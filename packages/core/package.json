@@ -22,10 +22,10 @@
     "lint-staged"
   ],
   "dependencies": {
-    "@borshch/utilities": "^2.3.0"
+    "@borshch/utilities": "^4.0.0"
   },
   "devDependencies": {
-    "chai": "^5.1.2",
-    "mocha": "^11.0.1"
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3"
   }
 }
