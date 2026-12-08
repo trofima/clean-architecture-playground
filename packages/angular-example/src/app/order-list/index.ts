@@ -4,6 +4,7 @@ import { RenderOrderList, UpdateOrderList, OpenOrder, RemoveOrderFromList } from
 import { dataStore, notifier } from '@clean-architecture-playground/core/dummy-dependencies';
 import { AngularNavigator } from '../dependencies/navigator';
 import {presentOrderList} from './presenter';
+import {OrderListFacade} from '@clean-architecture-playground/core';
 
 @Component({
   selector: 'app-order-list-page',
@@ -13,36 +14,11 @@ import {presentOrderList} from './presenter';
 })
 export class OrderListPage {
   constructor(navigator: AngularNavigator) {
-    this.#navigator = navigator
-    this.#useCases = {
-      renderOrderList: RenderOrderList({
-        presentation: this.#presentation,
-        updateOrderList: UpdateOrderList({
-          presentation: this.#presentation,
-          dataStore,
-          notifier,
-        }),
-      }),
-      updateOrderList: UpdateOrderList({
-        presentation: this.#presentation,
-        dataStore,
-        notifier,
-      }),
-      removeOrderFromList: RemoveOrderFromList({
-        presentation: this.#presentation,
-        dataStore,
-        notifier,
-      }),
-      openOrder: OpenOrder({
-        presentation: this.#presentation,
-        navigator: this.#navigator,
-        notifier,
-      }),
-    }
+    this.#orderList = OrderListFacade({dataStore, navigator, notifier})
   }
 
   ngOnInit() {
-    this.#unsubscribeFromPresentation = this.#presentation.subscribe((model: any) => {
+    this.#unsubscribeFromPresentation = this.#orderList.presentation.subscribe((model: any) => {
       this.viewModel = presentOrderList(model)
     })
     this.controller.initialize()
@@ -53,18 +29,16 @@ export class OrderListPage {
   }
 
   viewModel = {} as any
-  #presentation = new Atom()
-  #navigator
-  #useCases
+  #orderList
 
   controller = {
-    initialize: () => this.#useCases.renderOrderList(),
-    openOrder: (id: string) => this.#useCases.openOrder(id),
-    refresh: () => this.#useCases.updateOrderList({ refresh: true }),
-    loadMore: () => this.#useCases.updateOrderList(),
+    initialize: () => this.#orderList.render(),
+    openOrder: (id: string) => this.#orderList.openOrder(id),
+    refresh: () => this.#orderList.update({ refresh: true }),
+    loadMore: () => this.#orderList.update(),
     deleteOrder: (event: MouseEvent, orderId: string) => {
       event.stopPropagation()
-      this.#useCases.removeOrderFromList(orderId)
+      this.#orderList.removeOrder(orderId)
     },
   }
   
