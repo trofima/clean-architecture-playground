@@ -1,7 +1,8 @@
 import {AsyncFunctionSpy} from '@borshch/utilities'
 import {Order} from '../order/entities/order.js'
 import {OrderList} from '../order-list/entities/order-list.js'
-import {OrderListFacade} from '../root.js'
+import {OrderFacade, OrderListFacade} from '../root.js'
+import {User} from '../user/entities/user.js'
 
 export class DataStoreMock {
   get = new AsyncFunctionSpy()
@@ -33,6 +34,21 @@ export const setupOrderList = ({presentation: initialPresentation} = {}) => {
   return {
     orderList,
     presentation: orderList.presentation,
+    dataStore, navigator, notifier,
+  }
+}
+
+export const setupOrder = ({presentation: initialPresentation} = {}) => {
+  const dataStore = new DataStoreMock()
+  const navigator = new NavigatorMock()
+  const notifier = new NotifierMock()
+  dataStore.get.forArg(0, 'order').returns(Order.make())
+  dataStore.get.forArg(0, 'user').returns(User.make())
+  const order = OrderFacade({dataStore, navigator, notifier})
+  if (initialPresentation) order.presentation.update(() => initialPresentation)
+  return {
+    order,
+    presentation: order.presentation,
     dataStore, navigator, notifier,
   }
 }
