@@ -11,4 +11,6 @@ export const Order = {
   } = {}) => ({
     id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress,
   }),
+
+  getId: ({id}) => id,
 }

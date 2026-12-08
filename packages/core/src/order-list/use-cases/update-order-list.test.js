@@ -1,25 +1,24 @@
 import {assert} from 'chai'
-import {Atom} from '@borshch/utilities'
-import {UpdateOrderList} from './update-order-list.js'
 import {DataStoreError} from '../../dependencies/index.js'
-import {DataStoreMock, makeDummyOrders, NotifierMock} from '../../dependencies/test-utilities.js'
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
+import {makeDummyOrders, setupOrderList} from '../../dependencies/test-utilities.js'
 import {User} from '../../user/entities/user.js'
 import {OrderList} from '../entities/order-list.js'
+import {OrderListPresentation} from '../entities/order-list-presentation.js'
 import {Order} from '../../order/entities/order.js'
 
 suite('update order list', () => {
   test('present empty list', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentation.make({offset: 0, limit: 20}),
+    })
     dataStore.get.defer()
-    presentation.init(OrderListPresentation.make({offset: 0, limit: 20}))
 
-    const listing = updateOrderList()
+    const updating = orderList.update()
     assert.deepEqual(presentation.get(), {loading: true, list: [], error: undefined, offset: 0, limit: 20, total: 0})
     assert.deepEqual(dataStore.get.lastCall, ['orders', {offset: 0, limit: 20}])
 
     await dataStore.get.resolve(0, OrderList.make({list: [], total: 0}))
-    await listing
+    await updating
     assert.deepEqual(presentation.get(), {loading: false, list: [], error: undefined, offset: 0, limit: 20, total: 0})
   })
 
@@ -28,11 +27,10 @@ suite('update order list', () => {
     {message: 'Oj vavoj', code: '100'},
   ].forEach(({message, code}) => {
     test('present error, when data getting failed and list is empty', async () => {
-      const {updateOrderList, presentation, dataStore} = setup()
-      presentation.init(OrderListPresentation.make())
+      const {orderList, presentation, dataStore} = setupOrderList()
       dataStore.get.fails(new DataStoreError(message, {code}))
 
-      await updateOrderList()
+      await orderList.update()
 
       assert.deepInclude(presentation.get(), {
         loading: false,
@@ -42,11 +40,10 @@ suite('update order list', () => {
   })
 
   test('hide error from previous loading', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
+    const {orderList, presentation, dataStore} = setupOrderList()
     dataStore.get.defer()
-    presentation.init(OrderListPresentation.make())
 
-    const firstUpdating = updateOrderList()
+    const firstUpdating = orderList.update()
     await dataStore.get.reject(0, new DataStoreError('Oj vej', {code: '001'}))
     await firstUpdating
     assert.deepInclude(presentation.get(), {
@@ -57,13 +54,13 @@ suite('update order list', () => {
       },
     })
 
-    const secondUpdating = updateOrderList()
+    const secondUpdating = orderList.update()
     assert.deepInclude(presentation.get(), {
       loading: true,
       error: undefined,
     })
 
-    await dataStore.get.resolve(1, OrderListPresentation.make())
+    await dataStore.get.resolve(1, OrderList.make())
     await secondUpdating
   })
 
@@ -72,17 +69,17 @@ suite('update order list', () => {
     {message: 'Oj vavoj', code: '100'},
   ].forEach(({message, code}) => {
     test('show error notification, when data getting failed and list is not empty', async () => {
-      const {updateOrderList, presentation, dataStore, notifier} = setup()
-      presentation.init(OrderListPresentation.make({list: [OrderListPresentation.makeOrder()]}))
+      const {orderList, presentation, dataStore, notifier} = setupOrderList({
+        presentation: OrderListPresentation.make({list: [OrderListPresentation.makeOrder()]}),
+      })
       dataStore.get.fails(new DataStoreError(message, {code}))
 
-      await updateOrderList()
+      await orderList.update()
 
       assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
       assert.deepInclude(presentation.get(), {loading: false, error: undefined})
     })
   })
-
 
   ;[{
     initialMetadata: {offset: 0, limit: 1},
@@ -96,13 +93,14 @@ suite('update order list', () => {
     offset: 3,
   }].forEach(({initialMetadata, orderCount, offset, total}) => {
     test('update order list meta data', async () => {
-      const {updateOrderList, presentation, dataStore} = setup()
-      presentation.init(OrderListPresentation.make(initialMetadata))
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentation.make(initialMetadata),
+      })
       dataStore.get
         .for('orders', initialMetadata)
         .returns(OrderList.make({list: makeDummyOrders(orderCount), total}))
 
-      await updateOrderList()
+      await orderList.update()
 
       assert.deepInclude(presentation.get(), {offset, total})
     })
@@ -130,15 +128,15 @@ suite('update order list', () => {
     userData: {id: 'anotherUserId', name: 'another user name'},
   }].forEach(({orderData, userData}) => {
     test('present order data', async () => {
-      const {updateOrderList, presentation, dataStore} = setup()
-      presentation.init(OrderListPresentation.make({offset: 0, limit: 1}))
-
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+      })
       dataStore.get.for('orders', {offset: 0, limit: 1})
         .returns(OrderList.make({list: [Order.make(orderData)]}))
       dataStore.get.for('users', [userData.id])
         .returns([User.make((userData))])
 
-      await updateOrderList()
+      await orderList.update()
 
       assert.deepEqual(presentation.get().list, [{
         id: orderData.id,
@@ -153,9 +151,9 @@ suite('update order list', () => {
   })
 
   test('present all orders data', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
-    presentation.init(OrderListPresentation.make({offset: 0, limit: 1}))
-
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+    })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderList.make({
       list: [Order.make({
         id: 'id',
@@ -180,7 +178,7 @@ suite('update order list', () => {
         User.make({id: 'anotherUserId', name: 'another user name'}),
       ])
 
-    await updateOrderList()
+    await orderList.update()
 
     assert.deepEqual(presentation.get().list, [{
       id: 'id',
@@ -202,9 +200,9 @@ suite('update order list', () => {
   })
 
   test('present orders of the same user', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
-    presentation.init(OrderListPresentation.make({offset: 0, limit: 1}))
-
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+    })
     dataStore.get
       .for('orders', {offset: 0, limit: 1})
       .returns(OrderList.make({
@@ -212,7 +210,7 @@ suite('update order list', () => {
       }))
     dataStore.get.for('users', ['userId']).returns([User.make({id: 'userId', name: 'user name'})])
 
-    await updateOrderList()
+    await orderList.update()
 
     assert.deepEqual(presentation.get().list.at(0).user, 'user name')
     assert.deepEqual(presentation.get().list.at(1).user, 'user name')
@@ -221,9 +219,9 @@ suite('update order list', () => {
   })
 
   test('loads more items to list by default', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
-    presentation.init(OrderListPresentation.make({offset: 0, limit: 1, list: []}))
-
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+    })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderList.make({
       list: [Order.make({id: 'id'})],
     }))
@@ -231,12 +229,12 @@ suite('update order list', () => {
       list: [Order.make({id: 'anotherId'})],
     }))
 
-    await updateOrderList()
+    await orderList.update()
     const {list: listAfterFirstUpdate} = presentation.get()
     assert.equal(listAfterFirstUpdate.length, 1)
     assert.equal(listAfterFirstUpdate.at(0).id, 'id')
 
-    await updateOrderList()
+    await orderList.update()
     const {list: listAfterSecondUpdate} = presentation.get()
     assert.equal(listAfterSecondUpdate.length, 2)
     assert.equal(listAfterSecondUpdate.at(0).id, 'id')
@@ -254,16 +252,17 @@ suite('update order list', () => {
     updatedOrder: {paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'},
   }].forEach(({initialOrder, updatedOrder}) => {
     test('refresh order list item', async () => {
-      const {updateOrderList, presentation, dataStore} = setup()
-      presentation.update(() => OrderListPresentation.make({
-        offset: 1,
-        limit: 1,
-        list: [OrderListPresentation.makeOrder(initialOrder)],
-      }))
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentation.make({
+          offset: 1,
+          limit: 1,
+          list: [OrderListPresentation.makeOrder(initialOrder)],
+        }),
+      })
       dataStore.get.for('orders', {offset: 0, limit: 1})
         .returns(OrderList.make({list: [Order.make(updatedOrder)]}))
 
-      await updateOrderList({refresh: true})
+      await orderList.update({refresh: true})
 
       const {list} = presentation.get()
       assert.deepInclude(list.at(0), updatedOrder)
@@ -271,15 +270,16 @@ suite('update order list', () => {
   })
 
   test('refresh all order list items', async () => {
-    const {updateOrderList, presentation, dataStore} = setup()
-    presentation.update(() => OrderListPresentation.make({
-      offset: 2,
-      limit: 1,
-      list: [
-        OrderListPresentation.makeOrder({paymentStatus: 'unpaid'}),
-        OrderListPresentation.makeOrder({fulfillmentStatus: 'pending'}),
-      ],
-    }))
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentation.make({
+        offset: 2,
+        limit: 1,
+        list: [
+          OrderListPresentation.makeOrder({paymentStatus: 'unpaid'}),
+          OrderListPresentation.makeOrder({fulfillmentStatus: 'pending'}),
+        ],
+      }),
+    })
     dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderList.make({
       list: [
         Order.make({paymentStatus: 'paid'}),
@@ -287,7 +287,7 @@ suite('update order list', () => {
       ],
     }))
 
-    await updateOrderList({refresh: true})
+    await orderList.update({refresh: true})
 
     const {list} = presentation.get()
     assert.deepInclude(list.at(0), {paymentStatus: 'paid'})
@@ -299,17 +299,18 @@ suite('update order list', () => {
     {currentOffset: 3},
   ].forEach(({currentOffset}) => {
     test('refresh order list of different length', async () => {
-      const {updateOrderList, presentation, dataStore} = setup()
-      presentation.update(() => OrderListPresentation.make({
-        offset: currentOffset,
-        limit: 1,
-        list: Array(currentOffset).fill().map(OrderListPresentation.makeOrder),
-      }))
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentation.make({
+          offset: currentOffset,
+          limit: 1,
+          list: Array(currentOffset).fill().map(OrderListPresentation.makeOrder),
+        }),
+      })
       dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderList.make({
-        list: Array(currentOffset).fill().map(Order.make),
+        list: makeDummyOrders(currentOffset),
       }))
 
-      await updateOrderList({refresh: true})
+      await orderList.update({refresh: true})
 
       const {list, offset} = presentation.get()
       assert.equal(list.length, currentOffset)
@@ -317,15 +318,3 @@ suite('update order list', () => {
     })
   })
 })
-
-const setup = () => {
-  const presentation = new Atom()
-  const dataStore = new DataStoreMock()
-  const notifier = new NotifierMock()
-  dataStore.get.forArg(0, 'users').returns([])
-  dataStore.get.forArg(0, 'orders').returns(OrderList.make())
-  return {
-    presentation, dataStore, notifier,
-    updateOrderList: UpdateOrderList({presentation, dataStore, notifier}),
-  }
-}

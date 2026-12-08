@@ -10,11 +10,11 @@ export const OrderListFacade = ({dataStore, navigator, notifier}) => {
 
   return {
     presentation,
-    renderOrderList: RenderOrderList({presentation, updateOrderList}),
-    updateOrderList,
+    render: RenderOrderList({presentation, updateOrderList}),
+    update: updateOrderList,
     openOrder: OpenOrder({presentation, navigator, notifier}),
-    removeOrderFromList: RemoveOrderFromList({presentation, dataStore, notifier}),
-    updateOrderInList: UpdateOrderInList({presentation}),
+    removeOrder: RemoveOrderFromList({presentation, dataStore, notifier}),
+    updateOrder: UpdateOrderInList({presentation}),
   }
 }
 
@@ -23,9 +23,9 @@ export const OrderFacade = ({dataStore, navigator, notifier}) => {
 
   return {
     presentation,
-    renderOrder: RenderOrder({presentation, dataStore}),
-    closeOrder: CloseOrder({presentation, navigator, notifier}),
-    changeOrderField: ChangeOrderField({presentation}),
-    saveOrder: SaveOrder({presentation, dataStore, navigator, notifier}),
+    render: RenderOrder({presentation, dataStore}),
+    close: CloseOrder({presentation, navigator, notifier}),
+    changeField: ChangeOrderField({presentation}),
+    save: SaveOrder({presentation, dataStore, navigator, notifier}),
   }
 }
