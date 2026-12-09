@@ -2,6 +2,7 @@ import {DataStoreMock, OrderRecordStub, UserRecordStub} from '../dependencies/da
 import {NavigatorMock} from '../dependencies/navigator/test-fixtures.js'
 import {NotifierMock} from '../dependencies/notifier/test-fixtures.js'
 import {OrderFacade} from './order-facade.js'
+import {OrderPresentation} from './order-presentation.js'
 
 export const setupOrder = ({presentation: initialPresentation} = {}) => {
   const dataStore = new DataStoreMock()
@@ -24,4 +25,11 @@ export const setupLoadedOrder = async ({order: orderRecord = OrderRecordStub.mak
   setup.dataStore.get.for('user', orderRecord.user).returns(user)
   await setup.order.render(orderRecord.id)
   return setup
+}
+
+export const OrderPresentationStub = {
+  makeLoaded: ({order, user} = {}) => OrderPresentation.setLoaded(OrderPresentation.make(), {
+    order: OrderRecordStub.make(order),
+    user: UserRecordStub.make(user),
+  }),
 }

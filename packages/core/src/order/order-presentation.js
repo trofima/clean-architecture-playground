@@ -4,24 +4,32 @@ import {isNonBlankString, isObject, oneOf} from '../validation/validation.js'
 
 export const OrderPresentation = {
   make: ({
-    data = {},
-    originalData = {...data},
+    data = undefined,
+    originalData = data && {...data},
     loading = false,
     error = undefined,
-  } = {}) => ({data, loading, error, originalData, hasChanges: hasChanges(data, originalData), fieldErrors: {}}),
+  } = {}) => ({
+    data, loading, error, originalData,
+    hasChanges: data ? hasChanges(data, originalData) : false,
+    fieldErrors: {},
+  }),
 
   setLoaded: (presentation, {order, user}) => {
     const data = {...order, user}
     return {...presentation, data, originalData: {...data}, loading: false, hasChanges: false, fieldErrors: {}}
   },
 
-  setLoading: (order, loading) => ({...order, loading}),
+  setLoading: (presentation, loading) => ({...presentation, loading}),
 
   hasFieldErrors: ({fieldErrors}) => Object.keys(fieldErrors).length > 0,
 
-  setFailed: (order, {message, code}) => ({...order, error: {message, code}, loading: false}),
+  isEditable: ({data, loading}) => data !== undefined && !loading,
 
-  updateField: ({data, fieldErrors, ...rest}, {name, value}) => {
+  setFailed: (presentation, {message, code}) => ({...presentation, error: {message, code}, loading: false}),
+
+  updateField: (presentation, {name, value}) => {
+    if (!OrderPresentation.isEditable(presentation)) throw new InputError('Order is not editable', {code: 'order-not-editable'})
+    const {data, fieldErrors, ...rest} = presentation
     const rule = fieldRules[name]
     if (!rule) throw new InputError(`Order field "${name}" is not editable`, {code: 'field-not-editable'})
     const updatedData = {...data, [name]: value}

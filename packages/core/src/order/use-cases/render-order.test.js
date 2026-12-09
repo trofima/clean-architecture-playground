@@ -11,8 +11,8 @@ suite('Render order', () => {
 
     assert.deepEqual(presentation.get(), {
       loading: true,
-      data: {},
-      originalData: {},
+      data: undefined,
+      originalData: undefined,
       error: undefined,
       hasChanges: false,
       fieldErrors: {},

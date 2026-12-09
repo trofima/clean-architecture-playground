@@ -2,14 +2,15 @@ import {assert} from 'chai'
 import {InputError} from '../errors/input-error.js'
 import {assertCoreError} from '../errors/test-fixtures.js'
 import {OrderPresentation} from './order-presentation.js'
+import {OrderPresentationStub} from './test-fixtures.js'
 import {OrderRecordStub, UserRecordStub} from '../dependencies/data-store/test-fixtures.js'
 
 suite('order presentation', () => {
   suite('make', () => {
     test('make initial presentation', () => {
       assert.deepEqual(OrderPresentation.make(), {
-        data: {},
-        originalData: {},
+        data: undefined,
+        originalData: undefined,
         loading: false,
         error: undefined,
         hasChanges: false,
@@ -57,24 +58,32 @@ suite('order presentation', () => {
     })
 
     test('stop loading', () => {
-      const presentation = OrderPresentation.setLoaded(OrderPresentation.make({loading: true}), loaded())
+      const presentation = OrderPresentation.setLoaded(OrderPresentation.make({loading: true}), {
+        order: OrderRecordStub.make(),
+        user: UserRecordStub.make(),
+      })
       assert.isFalse(presentation.loading)
     })
 
     test('reset field errors', () => {
-      const withErrors = OrderPresentation.updateField(
-        OrderPresentation.make({data: {paymentStatus: 'paid'}}),
-        {name: 'paymentStatus', value: 'refunded'},
-      )
-      assert.deepEqual(OrderPresentation.setLoaded(withErrors, loaded()).fieldErrors, {})
+      const withErrors = OrderPresentation.updateField(OrderPresentationStub.makeLoaded(), {name: 'paymentStatus', value: 'refunded'})
+      const presentation = OrderPresentation.setLoaded(withErrors, {
+        order: OrderRecordStub.make(),
+        user: UserRecordStub.make(),
+      })
+      assert.deepEqual(presentation.fieldErrors, {})
     })
 
     test('reset changes', () => {
       const withChanges = OrderPresentation.updateField(
-        OrderPresentation.make({data: {paymentStatus: 'unpaid'}}),
+        OrderPresentationStub.makeLoaded({order: {paymentStatus: 'unpaid'}}),
         {name: 'paymentStatus', value: 'paid'},
       )
-      assert.isFalse(OrderPresentation.setLoaded(withChanges, loaded()).hasChanges)
+      const presentation = OrderPresentation.setLoaded(withChanges, {
+        order: OrderRecordStub.make(),
+        user: UserRecordStub.make(),
+      })
+      assert.isFalse(presentation.hasChanges)
     })
   })
 
@@ -102,33 +111,46 @@ suite('order presentation', () => {
     })
 
     test('true with field errors', () => {
-      const presentation = OrderPresentation.updateField(
-        OrderPresentation.make({data: {shippingAddress: 'address'}}),
-        {name: 'shippingAddress', value: ''},
-      )
+      const presentation = OrderPresentation.updateField(OrderPresentationStub.makeLoaded(), {name: 'shippingAddress', value: ''})
       assert.isTrue(OrderPresentation.hasFieldErrors(presentation))
+    })
+  })
+
+  suite('is editable', () => {
+    test('false before order is loaded', () => {
+      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.make()))
+      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.make({loading: true})))
+    })
+
+    test('true when order is loaded', () => {
+      assert.isTrue(OrderPresentation.isEditable(OrderPresentationStub.makeLoaded()))
+    })
+
+    test('false while loaded order is busy', () => {
+      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.setLoading(OrderPresentationStub.makeLoaded(), true)))
+    })
+
+    test('false when loading failed', () => {
+      const failed = OrderPresentation.setFailed(OrderPresentation.make({loading: true}), {message: 'Oj vej'})
+      assert.isFalse(OrderPresentation.isEditable(failed))
     })
   })
 
   suite('update field', () => {
     test('update field value', () => {
-      const presentation = OrderPresentation.updateField(
-        OrderPresentation.make({data: {paymentStatus: 'unpaid', shippingAddress: 'address'}}),
-        {name: 'paymentStatus', value: 'paid'},
-      )
-      assert.deepEqual(presentation.data, {paymentStatus: 'paid', shippingAddress: 'address'})
+      const presentation = OrderPresentationStub.makeLoaded({order: {paymentStatus: 'unpaid'}})
+      const updated = OrderPresentation.updateField(presentation, {name: 'paymentStatus', value: 'paid'})
+      assert.deepEqual(updated.data, {...presentation.data, paymentStatus: 'paid'})
     })
 
     test('keep original data', () => {
-      const presentation = OrderPresentation.updateField(
-        OrderPresentation.make({data: {paymentStatus: 'unpaid'}}),
-        {name: 'paymentStatus', value: 'paid'},
-      )
-      assert.deepEqual(presentation.originalData, {paymentStatus: 'unpaid'})
+      const presentation = OrderPresentationStub.makeLoaded({order: {paymentStatus: 'unpaid'}})
+      const updated = OrderPresentation.updateField(presentation, {name: 'paymentStatus', value: 'paid'})
+      assert.deepEqual(updated.originalData, presentation.originalData)
     })
 
     test('determine changes against original data', () => {
-      const initial = OrderPresentation.make({data: {paymentStatus: 'unpaid'}})
+      const initial = OrderPresentationStub.makeLoaded({order: {paymentStatus: 'unpaid'}})
       const changed = OrderPresentation.updateField(initial, {name: 'paymentStatus', value: 'paid'})
       const reverted = OrderPresentation.updateField(changed, {name: 'paymentStatus', value: 'unpaid'})
       assert.isTrue(changed.hasChanges)
@@ -141,7 +163,7 @@ suite('order presentation', () => {
       ['shippingAddress', 'address'],
     ].forEach(([name, value]) => {
       test(`accept valid value: ${name} = ${value}`, () => {
-        const presentation = OrderPresentation.updateField(OrderPresentation.make(), {name, value})
+        const presentation = OrderPresentation.updateField(OrderPresentationStub.makeLoaded(), {name, value})
         assert.deepEqual(presentation.fieldErrors, {})
       })
     })
@@ -157,7 +179,7 @@ suite('order presentation', () => {
       ['shippingAddress', undefined, {code: 'required', message: 'Shipping address is required'}],
     ].forEach(([name, value, fieldError]) => {
       test(`present field error for invalid value: ${name} = ${JSON.stringify(value)}`, () => {
-        const presentation = OrderPresentation.updateField(OrderPresentation.make(), {name, value})
+        const presentation = OrderPresentation.updateField(OrderPresentationStub.makeLoaded(), {name, value})
         assert.deepEqual(presentation.fieldErrors, {[name]: fieldError})
         assert.equal(presentation.data[name], value)
       })
@@ -168,20 +190,31 @@ suite('order presentation', () => {
         {name: 'paymentStatus', value: 'refunded'},
         {name: 'shippingAddress', value: ''},
         {name: 'paymentStatus', value: 'paid'},
-      ].reduce(OrderPresentation.updateField, OrderPresentation.make())
+      ].reduce(OrderPresentation.updateField, OrderPresentationStub.makeLoaded())
       assert.deepEqual(Object.keys(withErrors.fieldErrors), ['shippingAddress'])
     })
 
     ;['id', 'createdDate', 'updatedDate', 'user', 'sum', 'unknown'].forEach((name) => {
       test(`reject not editable field: ${name}`, () => {
-        assertCoreError(() => OrderPresentation.updateField(OrderPresentation.make(), {name, value: 'value'}), {
+        assertCoreError(() => OrderPresentation.updateField(OrderPresentationStub.makeLoaded(), {name, value: 'value'}), {
           type: InputError,
           message: `Order field "${name}" is not editable`,
           code: 'field-not-editable',
         })
       })
     })
+
+    ;[
+      ['not loaded', () => OrderPresentation.make()],
+      ['loading', () => OrderPresentation.make({loading: true})],
+      ['busy', () => OrderPresentation.setLoading(OrderPresentationStub.makeLoaded(), true)],
+    ].forEach(([state, makePresentation]) => {
+      test(`reject update of ${state} order`, () => {
+        assertCoreError(
+          () => OrderPresentation.updateField(makePresentation(), {name: 'paymentStatus', value: 'paid'}),
+          {type: InputError, message: 'Order is not editable', code: 'order-not-editable'},
+        )
+      })
+    })
   })
 })
-
-const loaded = () => ({order: OrderRecordStub.make(), user: UserRecordStub.make()})

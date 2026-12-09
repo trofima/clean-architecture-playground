@@ -1,6 +1,6 @@
 import {assert} from 'chai'
 import {InputError} from '../../errors/input-error.js'
-import {setupLoadedOrder} from '../test-fixtures.js'
+import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
 import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 
 suite('Save order', () => {
@@ -82,5 +82,30 @@ suite('Save order', () => {
     await order.save()
 
     assert.isTrue(dataStore.set.called)
+  })
+
+  test('reject saving, when order is not loaded', async () => {
+    const {order, dataStore} = setupOrder()
+
+    const error = await order.save().catch((error) => error)
+
+    assert.instanceOf(error, InputError)
+    assert.equal(error.message, 'Order is not editable')
+    assert.equal(error.code, 'order-not-editable')
+    assert.isFalse(dataStore.set.called)
+  })
+
+  test('reject saving, while order is being saved', async () => {
+    const {order, dataStore} = await setupLoadedOrder()
+    dataStore.set.defer()
+    const saving = order.save()
+
+    const error = await order.save().catch((error) => error)
+
+    assert.instanceOf(error, InputError)
+    assert.equal(error.code, 'order-not-editable')
+    assert.equal(dataStore.set.callCount, 1)
+    await dataStore.set.resolve(0)
+    await saving
   })
 })

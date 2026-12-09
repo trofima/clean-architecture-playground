@@ -1,8 +1,8 @@
 import {assert} from 'chai'
 import {InputError} from '../../errors/input-error.js'
 import {assertCoreError} from '../../errors/test-fixtures.js'
-import {OrderPresentation} from '../order-presentation.js'
-import {setupOrder} from '../test-fixtures.js'
+import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
+import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
 
 suite('change order field', () => {
   ;[{
@@ -30,12 +30,12 @@ suite('change order field', () => {
     changes: [['shippingAddress', 'new address']],
     expectedData: {shippingAddress: 'new address'},
   }].forEach(({data, changes, expectedData}) => {
-    test('update field value', () => {
-      const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data})})
+    test('update field value', async () => {
+      const {order, presentation} = await setupLoadedOrder({order: OrderRecordStub.make(data)})
 
       changes.forEach(([name, value]) => order.changeField(name, value))
 
-      assert.deepEqual(presentation.get().data, expectedData)
+      assert.deepInclude(presentation.get().data, expectedData)
     })
   })
 
@@ -52,8 +52,8 @@ suite('change order field', () => {
     changes: [['paymentStatus', 'paid'], ['fulfillmentStatus', 'fulfilled'], ['paymentStatus', 'unpaid']],
     hasChanges: true,
   }].forEach(({data, changes, hasChanges}) => {
-    test('determine if order has changes', () => {
-      const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data})})
+    test('determine if order has changes', async () => {
+      const {order, presentation} = await setupLoadedOrder({order: OrderRecordStub.make(data)})
 
       changes.forEach(([name, value]) => order.changeField(name, value))
 
@@ -62,9 +62,9 @@ suite('change order field', () => {
   })
 
   ;['id', 'createdDate', 'updatedDate', 'user', 'sum', 'unknown'].forEach((name) => {
-    test(`reject change of not editable field: ${name}`, () => {
-      const initialPresentation = OrderPresentation.make({data: {paymentStatus: 'unpaid'}})
-      const {order, presentation} = setupOrder({presentation: initialPresentation})
+    test(`reject change of not editable field: ${name}`, async () => {
+      const {order, presentation} = await setupLoadedOrder()
+      const initialPresentation = presentation.get()
 
       assertCoreError(() => order.changeField(name, 'value'), {
         type: InputError,
@@ -88,8 +88,8 @@ suite('change order field', () => {
     value: '  ',
     fieldError: {code: 'required', message: 'Shipping address is required'},
   }].forEach(({name, value, fieldError}) => {
-    test(`present error for invalid value: ${name}`, () => {
-      const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data: {[name]: 'initial'}})})
+    test(`present error for invalid value: ${name}`, async () => {
+      const {order, presentation} = await setupLoadedOrder()
 
       order.changeField(name, value)
 
@@ -98,8 +98,8 @@ suite('change order field', () => {
     })
   })
 
-  test('remove field error when value becomes valid', () => {
-    const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data: {paymentStatus: 'unpaid'}})})
+  test('remove field error when value becomes valid', async () => {
+    const {order, presentation} = await setupLoadedOrder()
 
     order.changeField('paymentStatus', 'refunded')
     order.changeField('paymentStatus', 'paid')
@@ -107,15 +107,38 @@ suite('change order field', () => {
     assert.deepEqual(presentation.get().fieldErrors, {})
   })
 
-  test('keep errors of other fields', () => {
-    const {order, presentation} = setupOrder({presentation: OrderPresentation.make({
-      data: {paymentStatus: 'unpaid', shippingAddress: 'address'},
-    })})
+  test('keep errors of other fields', async () => {
+    const {order, presentation} = await setupLoadedOrder({order: OrderRecordStub.make({shippingAddress: 'address'})})
 
     order.changeField('paymentStatus', 'refunded')
     order.changeField('shippingAddress', '')
     order.changeField('paymentStatus', 'paid')
 
     assert.deepEqual(Object.keys(presentation.get().fieldErrors), ['shippingAddress'])
+  })
+
+  test('reject change, when order is not loaded', () => {
+    const {order} = setupOrder()
+
+    assertCoreError(() => order.changeField('paymentStatus', 'paid'), {
+      type: InputError,
+      message: 'Order is not editable',
+      code: 'order-not-editable',
+    })
+  })
+
+  test('reject change, while order is loading', async () => {
+    const {order, dataStore} = setupOrder()
+    dataStore.get.defer()
+    const rendering = order.render('orderId')
+
+    assertCoreError(() => order.changeField('paymentStatus', 'paid'), {
+      type: InputError,
+      message: 'Order is not editable',
+      code: 'order-not-editable',
+    })
+    await dataStore.get.resolve(0, OrderRecordStub.make())
+    await dataStore.get.resolve(1, UserRecordStub.make())
+    await rendering
   })
 })
