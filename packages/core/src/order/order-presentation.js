@@ -26,6 +26,8 @@ export const OrderPresentation = {
 
   setLoading: (order, loading) => ({...order, loading}),
 
+  hasFieldErrors: ({fieldErrors}) => Object.keys(fieldErrors).length > 0,
+
   setFailed: (order, {message, code}) => ({...order, error: {message, code}, loading: false}),
 
   updateField: ({data, fieldErrors, ...rest}, {name, value}) => {
