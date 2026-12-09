@@ -1,0 +1,14 @@
+export const isString = (value) => typeof value === 'string'
+
+export const isNonNegativeNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0
+
+export const isIsoDate = (value) => isString(value) && !Number.isNaN(Date.parse(value))
+  && new Date(value).toISOString() === value
+
+export const oneOf = (...allowed) => (value) => allowed.includes(value)
+
+export const isObject = (value) => value !== null && typeof value === 'object'
+
+export const findInvalidFields = (data, shape) => Object.keys(shape).filter((field) => !shape[field](data[field]))
+
+export const pickFields = (data, shape) => Object.fromEntries(Object.keys(shape).map((field) => [field, data[field]]))

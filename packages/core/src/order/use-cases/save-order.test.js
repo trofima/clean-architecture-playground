@@ -1,13 +1,13 @@
 import {assert} from 'chai'
 import {setupOrder} from '../test-fixtures.js'
 import {OrderPresentation} from '../order-presentation.js'
-import {OrderRecord} from '../../dependencies/data-store/order-record.js'
+import {OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 import {UserRecord} from '../../dependencies/data-store/user-record.js'
 
 suite('Save order', () => {
   test('present loader', async () => {
     const {order, presentation} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
+      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
     })
 
     await order.save()
@@ -33,7 +33,7 @@ suite('Save order', () => {
   ;['Oj vej', 'Oj vavoj'].forEach((message) => {
     test('show error notification, when saving failed', async () => {
       const {order, presentation, dataStore, notifier} = setupOrder({
-        presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
+        presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
       })
       dataStore.set.fails(new Error(message))
 
@@ -46,7 +46,7 @@ suite('Save order', () => {
 
   test('close order form after successful saving', async () => {
     const {order, navigator} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
+      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
     })
 
     await order.save()

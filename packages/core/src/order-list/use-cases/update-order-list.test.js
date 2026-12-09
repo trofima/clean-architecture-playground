@@ -1,11 +1,10 @@
 import {assert} from 'chai'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
 import {setupOrderList} from '../test-fixtures.js'
-import {makeDummyOrders} from '../../dependencies/data-store/test-fixtures.js'
+import {OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 import {UserRecord} from '../../dependencies/data-store/user-record.js'
 import {OrderPage} from '../../dependencies/data-store/order-page.js'
 import {OrderListPresentation} from '../order-list-presentation.js'
-import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 
 suite('update order list', () => {
   test('present empty list', async () => {
@@ -99,7 +98,7 @@ suite('update order list', () => {
       })
       dataStore.get
         .for('orders', initialMetadata)
-        .returns(OrderPage.make({list: makeDummyOrders(orderCount), total}))
+        .returns(OrderPage.make({list: OrderRecordStub.makeMany(orderCount), total}))
 
       await orderList.update()
 
@@ -133,7 +132,7 @@ suite('update order list', () => {
         presentation: OrderListPresentation.make({offset: 0, limit: 1}),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderPage.make({list: [OrderRecord.make(orderData)]}))
+        .returns(OrderPage.make({list: [OrderRecordStub.make(orderData)]}))
       dataStore.get.for('users', [userData.id])
         .returns([UserRecord.make((userData))])
 
@@ -156,14 +155,14 @@ suite('update order list', () => {
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
-      list: [OrderRecord.make({
+      list: [OrderRecordStub.make({
         id: 'id',
         createdDate: '2023-11-12T08:12:01.010Z',
         user: 'userId',
         sum: 0.5,
         paymentStatus: 'unpaid',
         fulfillmentStatus: 'pending',
-      }), OrderRecord.make({
+      }), OrderRecordStub.make({
         id: 'anotherId',
         createdDate: '2024-07-10T11:85:20.390Z',
         user: 'anotherUserId',
@@ -207,7 +206,7 @@ suite('update order list', () => {
     dataStore.get
       .for('orders', {offset: 0, limit: 1})
       .returns(OrderPage.make({
-        list: [OrderRecord.make({user: 'userId'}), OrderRecord.make({user: 'userId'})],
+        list: [OrderRecordStub.make({user: 'userId'}), OrderRecordStub.make({user: 'userId'})],
       }))
     dataStore.get.for('users', ['userId']).returns([UserRecord.make({id: 'userId', name: 'user name'})])
 
@@ -224,10 +223,10 @@ suite('update order list', () => {
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
-      list: [OrderRecord.make({id: 'id'})],
+      list: [OrderRecordStub.make({id: 'id'})],
     }))
     dataStore.get.for('orders', {offset: 1, limit: 1}).returns(OrderPage.make({
-      list: [OrderRecord.make({id: 'anotherId'})],
+      list: [OrderRecordStub.make({id: 'anotherId'})],
     }))
 
     await orderList.update()
@@ -261,7 +260,7 @@ suite('update order list', () => {
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderPage.make({list: [OrderRecord.make(updatedOrder)]}))
+        .returns(OrderPage.make({list: [OrderRecordStub.make(updatedOrder)]}))
 
       await orderList.update({refresh: true})
 
@@ -283,8 +282,8 @@ suite('update order list', () => {
     })
     dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderPage.make({
       list: [
-        OrderRecord.make({paymentStatus: 'paid'}),
-        OrderRecord.make({fulfillmentStatus: 'fulfilled'}),
+        OrderRecordStub.make({paymentStatus: 'paid'}),
+        OrderRecordStub.make({fulfillmentStatus: 'fulfilled'}),
       ],
     }))
 
@@ -308,7 +307,7 @@ suite('update order list', () => {
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderPage.make({
-        list: makeDummyOrders(currentOffset),
+        list: OrderRecordStub.makeMany(currentOffset),
       }))
 
       await orderList.update({refresh: true})
