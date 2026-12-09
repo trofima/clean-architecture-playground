@@ -17,3 +17,11 @@ export const setupOrder = ({presentation: initialPresentation} = {}) => {
     dataStore, navigator, notifier,
   }
 }
+
+export const setupLoadedOrder = async ({order: orderRecord = OrderRecordStub.make(), user = UserRecordStub.make()} = {}) => {
+  const setup = setupOrder()
+  setup.dataStore.get.for('order', {id: orderRecord.id}).returns(orderRecord)
+  setup.dataStore.get.for('user', orderRecord.user).returns(user)
+  await setup.order.render(orderRecord.id)
+  return setup
+}

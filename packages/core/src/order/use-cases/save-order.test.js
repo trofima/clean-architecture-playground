@@ -1,14 +1,11 @@
 import {assert} from 'chai'
 import {InputError} from '../../errors/input-error.js'
-import {setupOrder} from '../test-fixtures.js'
-import {OrderPresentation} from '../order-presentation.js'
+import {setupLoadedOrder} from '../test-fixtures.js'
 import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 
 suite('Save order', () => {
   test('present loader', async () => {
-    const {order, presentation} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
-    })
+    const {order, presentation} = await setupLoadedOrder()
 
     await order.save()
     assert.equal(presentation.get().loading, true)
@@ -19,22 +16,32 @@ suite('Save order', () => {
     {id: '2', userId: 'anotherUserId'},
   ].forEach(({id, userId}) => {
     test('save order to data store', async () => {
-      const orderData = OrderPresentation.makeData({id, user: UserRecordStub.make({id: userId})})
-      const {order, dataStore} = setupOrder({
-        presentation: OrderPresentation.make({data: orderData}),
-      })
+      const orderRecord = OrderRecordStub.make({id, user: userId})
+      const {order, dataStore} = await setupLoadedOrder({order: orderRecord, user: UserRecordStub.make({id: userId})})
 
       await order.save()
 
-      assert.deepEqual(dataStore.set.lastCall, ['order', {...orderData, user: userId}])
+      assert.deepEqual(dataStore.set.lastCall, ['order', orderRecord])
     })
+  })
+
+  test('save changed fields to data store', async () => {
+    const orderRecord = OrderRecordStub.make({paymentStatus: 'unpaid', shippingAddress: 'old address'})
+    const {order, dataStore} = await setupLoadedOrder({order: orderRecord})
+    order.changeField('paymentStatus', 'paid')
+    order.changeField('shippingAddress', 'new address')
+
+    await order.save()
+
+    assert.deepEqual(dataStore.set.lastCall, [
+      'order',
+      {...orderRecord, paymentStatus: 'paid', shippingAddress: 'new address'},
+    ])
   })
 
   ;['Oj vej', 'Oj vavoj'].forEach((message) => {
     test('show error notification, when saving failed', async () => {
-      const {order, presentation, dataStore, notifier} = setupOrder({
-        presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
-      })
+      const {order, presentation, dataStore, notifier} = await setupLoadedOrder()
       dataStore.set.fails(new Error(message))
 
       await order.save()
@@ -45,9 +52,7 @@ suite('Save order', () => {
   })
 
   test('close order form after successful saving', async () => {
-    const {order, navigator} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
-    })
+    const {order, navigator} = await setupLoadedOrder()
 
     await order.save()
 
@@ -55,9 +60,7 @@ suite('Save order', () => {
   })
 
   test('reject saving, when order has field errors', async () => {
-    const {order, presentation, dataStore, navigator} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
-    })
+    const {order, presentation, dataStore, navigator} = await setupLoadedOrder()
     order.changeField('paymentStatus', 'refunded')
     const presentationWithErrors = presentation.get()
 
@@ -72,9 +75,7 @@ suite('Save order', () => {
   })
 
   test('save, when field errors are fixed', async () => {
-    const {order, dataStore} = setupOrder({
-      presentation: OrderPresentation.make({data: OrderRecordStub.make({id: '1'})}),
-    })
+    const {order, dataStore} = await setupLoadedOrder()
     order.changeField('paymentStatus', 'refunded')
     order.changeField('paymentStatus', 'paid')
 

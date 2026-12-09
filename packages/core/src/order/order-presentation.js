@@ -10,18 +10,6 @@ export const OrderPresentation = {
     error = undefined,
   } = {}) => ({data, loading, error, originalData, hasChanges: hasChanges(data, originalData), fieldErrors: {}}),
 
-  makeData: ({
-    id = '',
-    createdDate = '',
-    updatedDate = '',
-    user = {id: '', name: '', billingAddress: ''},
-    sum = 0,
-    paymentStatus = '',
-    fulfillmentStatus = '',
-    shippingAddress = '',
-  } = {}) =>
-    ({id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress}),
-
   setLoaded: (presentation, {order, user}) => {
     const data = {...order, user}
     return {...presentation, data, originalData: {...data}, loading: false, hasChanges: false, fieldErrors: {}}
