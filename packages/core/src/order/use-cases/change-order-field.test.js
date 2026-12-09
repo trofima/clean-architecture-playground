@@ -74,4 +74,48 @@ suite('change order field', () => {
       assert.deepEqual(presentation.get(), initialPresentation)
     })
   })
+
+  ;[{
+    name: 'paymentStatus',
+    value: 'refunded',
+    fieldError: {code: 'not-allowed-value', message: 'Payment status must be one of: paid, unpaid'},
+  }, {
+    name: 'fulfillmentStatus',
+    value: 'shipped',
+    fieldError: {code: 'not-allowed-value', message: 'Fulfillment status must be one of: pending, fulfilled'},
+  }, {
+    name: 'shippingAddress',
+    value: '  ',
+    fieldError: {code: 'required', message: 'Shipping address is required'},
+  }].forEach(({name, value, fieldError}) => {
+    test(`present error for invalid value: ${name}`, () => {
+      const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data: {[name]: 'initial'}})})
+
+      order.changeField(name, value)
+
+      assert.deepEqual(presentation.get().fieldErrors, {[name]: fieldError})
+      assert.equal(presentation.get().data[name], value)
+    })
+  })
+
+  test('remove field error when value becomes valid', () => {
+    const {order, presentation} = setupOrder({presentation: OrderPresentation.make({data: {paymentStatus: 'unpaid'}})})
+
+    order.changeField('paymentStatus', 'refunded')
+    order.changeField('paymentStatus', 'paid')
+
+    assert.deepEqual(presentation.get().fieldErrors, {})
+  })
+
+  test('keep errors of other fields', () => {
+    const {order, presentation} = setupOrder({presentation: OrderPresentation.make({
+      data: {paymentStatus: 'unpaid', shippingAddress: 'address'},
+    })})
+
+    order.changeField('paymentStatus', 'refunded')
+    order.changeField('shippingAddress', '')
+    order.changeField('paymentStatus', 'paid')
+
+    assert.deepEqual(Object.keys(presentation.get().fieldErrors), ['shippingAddress'])
+  })
 })

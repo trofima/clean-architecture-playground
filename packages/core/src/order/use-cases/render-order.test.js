@@ -15,6 +15,7 @@ suite('Render order', () => {
       originalData: {},
       error: undefined,
       hasChanges: false,
+      fieldErrors: {},
     })
     await rendering
   })

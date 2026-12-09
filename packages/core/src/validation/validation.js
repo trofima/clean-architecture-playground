@@ -1,5 +1,7 @@
 export const isString = (value) => typeof value === 'string'
 
+export const isNonBlankString = (value) => isString(value) && value.trim() !== ''
+
 export const isNonNegativeNumber = (value) => typeof value === 'number' && Number.isFinite(value) && value >= 0
 
 export const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0
