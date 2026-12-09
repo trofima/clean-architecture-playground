@@ -27,6 +27,10 @@ export const UserRecordStub = {
   make: ({id = 'userId', name = 'User Name', billingAddress = ''} = {}) => ({id, name, billingAddress}),
 }
 
+export const OrderPageStub = {
+  make: ({list = [], total = list.length} = {}) => ({list, total}),
+}
+
 export const assertInvalidRecord = (validate, record, message) => {
   const error = catchError(() => validate(record))
   assert.instanceOf(error, DataStoreError, `for ${JSON.stringify(record)}`)

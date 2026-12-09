@@ -1,5 +1,17 @@
+import {isNonNegativeInteger} from '../../validation/validation.js'
+import {validateRecord} from './data-store.js'
+import {OrderRecord} from './order-record.js'
+
 export const OrderPage = {
-  make: ({list = [], total = 0} = {}) => ({list, total}),
+  validate: (page) => {
+    const {list, total} = validateRecord('order page', page, {
+      list: Array.isArray,
+      total: isNonNegativeInteger,
+    }, {
+      'total is less than list length': ({list, total}) => total >= list.length,
+    })
+    return {list: list.map(OrderRecord.validate), total}
+  },
 
   getList: ({list}) => list,
 

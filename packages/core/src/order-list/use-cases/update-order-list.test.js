@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
 import {setupOrderList} from '../test-fixtures.js'
-import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
-import {OrderPage} from '../../dependencies/data-store/order-page.js'
+import {OrderRecordStub, UserRecordStub, OrderPageStub} from '../../dependencies/data-store/test-fixtures.js'
 import {OrderListPresentation} from '../order-list-presentation.js'
 
 suite('update order list', () => {
@@ -16,7 +15,7 @@ suite('update order list', () => {
     assert.deepEqual(presentation.get(), {loading: true, list: [], error: undefined, offset: 0, limit: 20, total: 0})
     assert.deepEqual(dataStore.get.lastCall, ['orders', {offset: 0, limit: 20}])
 
-    await dataStore.get.resolve(0, OrderPage.make({list: [], total: 0}))
+    await dataStore.get.resolve(0, OrderPageStub.make({list: [], total: 0}))
     await updating
     assert.deepEqual(presentation.get(), {loading: false, list: [], error: undefined, offset: 0, limit: 20, total: 0})
   })
@@ -59,7 +58,7 @@ suite('update order list', () => {
       error: undefined,
     })
 
-    await dataStore.get.resolve(1, OrderPage.make())
+    await dataStore.get.resolve(1, OrderPageStub.make())
     await secondUpdating
   })
 
@@ -97,7 +96,7 @@ suite('update order list', () => {
       })
       dataStore.get
         .for('orders', initialMetadata)
-        .returns(OrderPage.make({list: OrderRecordStub.makeMany(orderCount), total}))
+        .returns(OrderPageStub.make({list: OrderRecordStub.makeMany(orderCount), total}))
 
       await orderList.update()
 
@@ -131,7 +130,7 @@ suite('update order list', () => {
         presentation: OrderListPresentation.make({offset: 0, limit: 1}),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderPage.make({list: [OrderRecordStub.make(orderData)]}))
+        .returns(OrderPageStub.make({list: [OrderRecordStub.make(orderData)]}))
       dataStore.get.for('users', [userData.id])
         .returns([UserRecordStub.make((userData))])
 
@@ -153,7 +152,7 @@ suite('update order list', () => {
     const {orderList, presentation, dataStore} = setupOrderList({
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
+    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPageStub.make({
       list: [OrderRecordStub.make({
         id: 'id',
         createdDate: '2023-11-12T08:12:01.010Z',
@@ -204,7 +203,7 @@ suite('update order list', () => {
     })
     dataStore.get
       .for('orders', {offset: 0, limit: 1})
-      .returns(OrderPage.make({
+      .returns(OrderPageStub.make({
         list: [OrderRecordStub.make({user: 'userId'}), OrderRecordStub.make({user: 'userId'})],
       }))
     dataStore.get.for('users', ['userId']).returns([UserRecordStub.make({id: 'userId', name: 'user name'})])
@@ -221,10 +220,10 @@ suite('update order list', () => {
     const {orderList, presentation, dataStore} = setupOrderList({
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
+    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPageStub.make({
       list: [OrderRecordStub.make({id: 'id'})],
     }))
-    dataStore.get.for('orders', {offset: 1, limit: 1}).returns(OrderPage.make({
+    dataStore.get.for('orders', {offset: 1, limit: 1}).returns(OrderPageStub.make({
       list: [OrderRecordStub.make({id: 'anotherId'})],
     }))
 
@@ -259,7 +258,7 @@ suite('update order list', () => {
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderPage.make({list: [OrderRecordStub.make(updatedOrder)]}))
+        .returns(OrderPageStub.make({list: [OrderRecordStub.make(updatedOrder)]}))
 
       await orderList.update({refresh: true})
 
@@ -279,7 +278,7 @@ suite('update order list', () => {
         ],
       }),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderPage.make({
+    dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderPageStub.make({
       list: [
         OrderRecordStub.make({paymentStatus: 'paid'}),
         OrderRecordStub.make({fulfillmentStatus: 'fulfilled'}),
@@ -305,7 +304,7 @@ suite('update order list', () => {
           list: Array(currentOffset).fill().map(OrderListPresentation.makeOrder),
         }),
       })
-      dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderPage.make({
+      dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderPageStub.make({
         list: OrderRecordStub.makeMany(currentOffset),
       }))
 
