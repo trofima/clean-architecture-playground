@@ -105,6 +105,24 @@ suite('order presentation', () => {
     })
   })
 
+  suite('has changes', () => {
+    test('false for loaded order', () => {
+      assert.isFalse(OrderPresentation.hasChanges(OrderPresentationStub.makeLoaded()))
+    })
+
+    test('true after field change', () => {
+      const presentation = OrderPresentation.updateField(
+        OrderPresentationStub.makeLoaded({order: {paymentStatus: 'unpaid'}}),
+        {name: 'paymentStatus', value: 'paid'},
+      )
+      assert.isTrue(OrderPresentation.hasChanges(presentation))
+    })
+
+    test('false before order is loaded', () => {
+      assert.isFalse(OrderPresentation.hasChanges(OrderPresentation.make()))
+    })
+  })
+
   suite('has field errors', () => {
     test('false without field errors', () => {
       assert.isFalse(OrderPresentation.hasFieldErrors(OrderPresentation.make()))
@@ -133,6 +151,31 @@ suite('order presentation', () => {
     test('false when loading failed', () => {
       const failed = OrderPresentation.setFailed(OrderPresentation.make({loading: true}), {message: 'Oj vej'})
       assert.isFalse(OrderPresentation.isEditable(failed))
+    })
+  })
+
+  suite('to order record', () => {
+    test('return loaded order record', () => {
+      const order = OrderRecordStub.make({id: 'orderId', user: 'userId'})
+      const presentation = OrderPresentationStub.makeLoaded({order, user: {id: 'userId'}})
+      assert.deepEqual(OrderPresentation.toOrderRecord(presentation), order)
+    })
+
+    test('include changed fields', () => {
+      const order = OrderRecordStub.make({paymentStatus: 'unpaid', shippingAddress: 'old address'})
+      const presentation = [
+        {name: 'paymentStatus', value: 'paid'},
+        {name: 'shippingAddress', value: 'new address'},
+      ].reduce(OrderPresentation.updateField, OrderPresentationStub.makeLoaded({order}))
+      assert.deepEqual(
+        OrderPresentation.toOrderRecord(presentation),
+        {...order, paymentStatus: 'paid', shippingAddress: 'new address'},
+      )
+    })
+
+    test('reference user by id', () => {
+      const presentation = OrderPresentationStub.makeLoaded({user: {id: 'anotherUserId'}})
+      assert.equal(OrderPresentation.toOrderRecord(presentation).user, 'anotherUserId')
     })
   })
 

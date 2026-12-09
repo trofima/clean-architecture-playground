@@ -21,11 +21,15 @@ export const OrderPresentation = {
 
   setLoading: (presentation, loading) => ({...presentation, loading}),
 
+  hasChanges: ({hasChanges}) => hasChanges,
+
   hasFieldErrors: ({fieldErrors}) => Object.keys(fieldErrors).length > 0,
 
   isEditable: ({data, loading}) => data !== undefined && !loading,
 
   setFailed: (presentation, {message, code}) => ({...presentation, error: {message, code}, loading: false}),
+
+  toOrderRecord: ({data: {user, ...rest}}) => ({...rest, user: user.id}),
 
   updateField: (presentation, {name, value}) => {
     if (!OrderPresentation.isEditable(presentation)) throw new InputError('Order is not editable', {code: 'order-not-editable'})

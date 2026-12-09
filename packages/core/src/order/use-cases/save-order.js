@@ -8,8 +8,7 @@ export const SaveOrder = ({presentation, dataStore, navigator, notifier}) => asy
     throw new InputError('Order with field errors cannot be saved', {code: 'order-has-field-errors'})
   presentation.update(OrderPresentation.setLoading, true)
   try {
-    const {data} = presentation.get()
-    await dataStore.set('order', {...data, user: data.user.id})
+    await dataStore.set('order', presentation.get(OrderPresentation.toOrderRecord))
     await navigator.close()
   } catch (error) {
     presentation.update(OrderPresentation.setLoading, false)
