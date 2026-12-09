@@ -1,5 +1,3 @@
-import {UserRecord} from '../dependencies/data-store/user-record.js'
-
 export const OrderPresentation = {
   make: ({
     data = {},
@@ -12,7 +10,7 @@ export const OrderPresentation = {
     id = '',
     createdDate = '',
     updatedDate = '',
-    user = UserRecord.make(),
+    user = {id: '', name: '', billingAddress: ''},
     sum = 0,
     paymentStatus = '',
     fulfillmentStatus = '',

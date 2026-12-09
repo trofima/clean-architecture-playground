@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {setupOrder} from '../test-fixtures.js'
 import {OrderPresentation} from '../order-presentation.js'
-import {OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
-import {UserRecord} from '../../dependencies/data-store/user-record.js'
+import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 
 suite('Save order', () => {
   test('present loader', async () => {
@@ -19,7 +18,7 @@ suite('Save order', () => {
     {id: '2', userId: 'anotherUserId'},
   ].forEach(({id, userId}) => {
     test('save order to data store', async () => {
-      const orderData = OrderPresentation.makeData({id, user: UserRecord.make({id: userId})})
+      const orderData = OrderPresentation.makeData({id, user: UserRecordStub.make({id: userId})})
       const {order, dataStore} = setupOrder({
         presentation: OrderPresentation.make({data: orderData}),
       })

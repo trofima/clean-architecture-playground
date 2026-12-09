@@ -1,7 +1,6 @@
 import {assert} from 'chai'
-import {DataStoreError} from './data-store.js'
 import {OrderRecord} from './order-record.js'
-import {OrderRecordStub} from './test-fixtures.js'
+import {OrderRecordStub, assertInvalidRecord} from './test-fixtures.js'
 
 suite('order record', () => {
   test('return valid record', () => {
@@ -16,7 +15,7 @@ suite('order record', () => {
 
   test('reject not an object', () => {
     for (const value of [undefined, null, 'order', 1])
-      assertInvalid(value, 'Invalid order record: is not an object')
+      assertInvalidRecord(OrderRecord.validate, value, 'Invalid order record: is not an object')
   })
 
   test('reject invalid fields', () => {
@@ -33,28 +32,14 @@ suite('order record', () => {
 
     for (const [field, values] of Object.entries(invalidFields))
       for (const value of values)
-        assertInvalid({...OrderRecordStub.make(), [field]: value}, `Invalid order record: has invalid fields: ${field}`)
+        assertInvalidRecord(OrderRecord.validate, {...OrderRecordStub.make(), [field]: value}, `Invalid order record: has invalid fields: ${field}`)
   })
 
   test('list all invalid fields', () => {
-    assertInvalid(
+    assertInvalidRecord(
+      OrderRecord.validate,
       {...OrderRecordStub.make(), id: 1, sum: -1},
       'Invalid order record: has invalid fields: id, sum',
     )
   })
 })
-
-const assertInvalid = (record, message) => {
-  const error = catchError(() => OrderRecord.validate(record))
-  assert.instanceOf(error, DataStoreError, `for ${JSON.stringify(record)}`)
-  assert.equal(error.message, message)
-  assert.equal(error.code, 'invalid-record')
-}
-
-const catchError = (fn) => {
-  try {
-    fn()
-  } catch (error) {
-    return error
-  }
-}

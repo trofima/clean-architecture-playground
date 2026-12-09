@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {setupOrder} from '../test-fixtures.js'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
-import {UserRecord} from '../../dependencies/data-store/user-record.js'
-import {OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
+import {UserRecordStub, OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 
 suite('Render order', () => {
   test('initialize order presentation', async () => {
@@ -48,7 +47,7 @@ suite('Render order', () => {
     test('present order data', async () => {
       const {order, presentation, dataStore} = setupOrder()
       dataStore.get.for('order', {id: orderData.id}).returns(OrderRecordStub.make(orderData))
-      dataStore.get.for('user', userData.id).returns(UserRecord.make(userData))
+      dataStore.get.for('user', userData.id).returns(UserRecordStub.make(userData))
 
       await order.render(orderData.id)
 

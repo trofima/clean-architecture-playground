@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
 import {setupOrderList} from '../test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
-import {UserRecord} from '../../dependencies/data-store/user-record.js'
+import {OrderRecordStub, UserRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 import {OrderPage} from '../../dependencies/data-store/order-page.js'
 import {OrderListPresentation} from '../order-list-presentation.js'
 
@@ -134,7 +133,7 @@ suite('update order list', () => {
       dataStore.get.for('orders', {offset: 0, limit: 1})
         .returns(OrderPage.make({list: [OrderRecordStub.make(orderData)]}))
       dataStore.get.for('users', [userData.id])
-        .returns([UserRecord.make((userData))])
+        .returns([UserRecordStub.make((userData))])
 
       await orderList.update()
 
@@ -174,8 +173,8 @@ suite('update order list', () => {
     dataStore.get
       .for('users', ['userId', 'anotherUserId'])
       .returns([
-        UserRecord.make({id: 'userId', name: 'user name'}),
-        UserRecord.make({id: 'anotherUserId', name: 'another user name'}),
+        UserRecordStub.make({id: 'userId', name: 'user name'}),
+        UserRecordStub.make({id: 'anotherUserId', name: 'another user name'}),
       ])
 
     await orderList.update()
@@ -208,7 +207,7 @@ suite('update order list', () => {
       .returns(OrderPage.make({
         list: [OrderRecordStub.make({user: 'userId'}), OrderRecordStub.make({user: 'userId'})],
       }))
-    dataStore.get.for('users', ['userId']).returns([UserRecord.make({id: 'userId', name: 'user name'})])
+    dataStore.get.for('users', ['userId']).returns([UserRecordStub.make({id: 'userId', name: 'user name'})])
 
     await orderList.update()
 

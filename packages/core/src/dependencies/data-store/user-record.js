@@ -1,3 +1,10 @@
+import {isString} from '../../validation/validation.js'
+import {validateRecord} from './data-store.js'
+
 export const UserRecord = {
-  make: ({id = '', name = '', billingAddress = ''} = {}) => ({id, name, billingAddress}),
+  validate: (record) => validateRecord('user', record, {
+    id: isString,
+    name: isString,
+    billingAddress: isString,
+  }),
 }
