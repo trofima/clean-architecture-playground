@@ -13,6 +13,7 @@
     "lint-staged": "lint-staged"
   },
   "dependencies": {
+    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "vue": "^3.5.13",
     "vue-router": "^4.5.0"
   },

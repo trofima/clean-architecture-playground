@@ -19,6 +19,7 @@
   "dependencies": {
     "@borshch/utilities": "^2.3.0",
     "@clean-architecture-playground/core": "file:../core",
+    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "@react-navigation/native": "^7.0.14",
     "@react-navigation/native-stack": "^7.2.0",
     "react": "18.3.1",

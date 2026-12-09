@@ -21,7 +21,8 @@
   ],
   "dependencies": {
     "@borshch/utilities": "^2.3.0",
-    "@clean-architecture-playground/core": "file:../core"
+    "@clean-architecture-playground/core": "file:../core",
+    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies"
   },
   "devDependencies": {
     "@rollup/plugin-commonjs": "^28.0.2",

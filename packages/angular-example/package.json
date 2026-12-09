@@ -32,6 +32,7 @@
     "@angular/router": "^19.0.0",
     "@borshch/utilities": "^2.3.0",
     "@clean-architecture-playground/core": "file:../core",
+    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.15.0"

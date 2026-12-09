@@ -5,7 +5,7 @@
 import OrderListItem from '@/components/order-list/OrderListItem.vue'
 import {Atom} from '@borshch/utilities';
 import {OpenOrder, RenderOrderList, RemoveOrderFromList, UpdateOrderList} from '@clean-architecture-playground/core'
-import {dataStore, notifier} from '@clean-architecture-playground/core/dummy-dependencies'
+import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from '../../dependencies/navigator.js';
 import {useIntegration} from '../../common/integration.js';
 import {presentOrderList} from './presenter.js';

@@ -1,4 +1,4 @@
-import {DataStoreError} from '../dependencies/data-store/data-store.js'
+import {DataStoreError} from '@clean-architecture-playground/core'
 
 /**
  * The following are dummy dependencies used by framework examples.

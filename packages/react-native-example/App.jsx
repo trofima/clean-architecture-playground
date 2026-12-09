@@ -4,7 +4,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import {OrderList} from './src/order-list'
 import {Order} from './src/order'
 import {DependencyContext} from './src/common/context';
-import {InMemoryDataStore} from '@clean-architecture-playground/core/dummy-dependencies';
+import {InMemoryDataStore} from '@clean-architecture-playground/dummy-dependencies';
 import {withNavigator} from './src/dependencies/navigator';
 import {Notifier} from './src/dependencies/notifier';
 import {Toast} from 'react-native-ui-lib';

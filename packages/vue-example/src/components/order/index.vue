@@ -5,7 +5,7 @@
 import {Atom} from '@borshch/utilities'
 import {useRoute} from 'vue-router'
 import {ChangeOrderField, CloseOrder, RenderOrder, SaveOrder} from '@clean-architecture-playground/core'
-import {dataStore, notifier} from '@clean-architecture-playground/core/dummy-dependencies'
+import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from '../../dependencies/navigator.js'
 import {useIntegration} from '../../common/integration.js'
 import {presentOrder} from './presenter.js'

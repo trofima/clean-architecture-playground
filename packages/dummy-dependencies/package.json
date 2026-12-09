@@ -1,0 +1,26 @@
+{
+  "name": "dummy-dependencies",
+  "version": "0.0.1",
+  "description": "Dummy dependency implementations shared by Clean Architecture Playground examples",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "author": "trofima",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com:trofima/clean-architecture-playground.git"
+  },
+  "scripts": {
+    "test": ":",
+    "lint": "eslint --fix",
+    "lint-staged": "lint-staged"
+  },
+  "pre-commit": [
+    "lint-staged"
+  ],
+  "dependencies": {
+    "@clean-architecture-playground/core": "file:../core"
+  }
+}

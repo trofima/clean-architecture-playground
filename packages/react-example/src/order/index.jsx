@@ -1,6 +1,6 @@
 import {useSearchParams} from 'react-router';
 import {Atom} from '@borshch/utilities';
-import {dataStore, notifier} from '@clean-architecture-playground/core/dummy-dependencies'
+import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from '../dependencies/navigator.js';
 import {ChangeOrderField, CloseOrder, RenderOrder, SaveOrder} from '@clean-architecture-playground/core';
 import {OrderView} from './view.jsx';

@@ -1,6 +1,6 @@
 import { Component } from '@angular/core'
 import { Atom } from '@borshch/utilities'
-import { dataStore, notifier } from '@clean-architecture-playground/core/dummy-dependencies'
+import { dataStore, notifier } from '@clean-architecture-playground/dummy-dependencies'
 import { ChangeOrderField, CloseOrder, RenderOrder, SaveOrder } from '@clean-architecture-playground/core'
 import { AngularNavigator } from '../dependencies/navigator'
 import {presentOrder} from './presenter'
