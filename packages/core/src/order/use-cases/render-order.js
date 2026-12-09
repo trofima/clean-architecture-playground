@@ -5,8 +5,7 @@ export const RenderOrder = ({presentation, dataStore}) => async (id) => {
   try {
     const order = await dataStore.get('order', {id})
     const user = await dataStore.get('user', order.user)
-    const data = {...order, user}
-    presentation.update(OrderPresentation.setData, data)
+    presentation.update(OrderPresentation.setLoaded, {order, user})
   } catch (error) {
     presentation.update(OrderPresentation.setFailed, error)
   }

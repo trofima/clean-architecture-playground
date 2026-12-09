@@ -1,6 +1,6 @@
 import {InputError} from '../errors/input-error.js'
 import {OrderRecord} from '../dependencies/data-store/order-record.js'
-import {isNonBlankString, oneOf} from '../validation/validation.js'
+import {isNonBlankString, isObject, oneOf} from '../validation/validation.js'
 
 export const OrderPresentation = {
   make: ({
@@ -22,7 +22,10 @@ export const OrderPresentation = {
   } = {}) =>
     ({id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress}),
 
-  setData: (order, data) => ({...order, data, originalData: {...data}, loading: false, fieldErrors: {}}),
+  setLoaded: (presentation, {order, user}) => {
+    const data = {...order, user}
+    return {...presentation, data, originalData: {...data}, loading: false, hasChanges: false, fieldErrors: {}}
+  },
 
   setLoading: (order, loading) => ({...order, loading}),
 
@@ -65,9 +68,5 @@ const fieldRules = {
   },
 }
 
-const hasChanges = (data, originalData) => {
-  for (const [key, value] of Object.entries(data))
-    if (typeof value === 'object') hasChanges(value, originalData[key])
-    else if (value !== originalData[key]) return true
-  return false
-}
+const hasChanges = (data, originalData) => Object.entries(data).some(([key, value]) =>
+  isObject(value) && isObject(originalData[key]) ? hasChanges(value, originalData[key]) : value !== originalData[key])
