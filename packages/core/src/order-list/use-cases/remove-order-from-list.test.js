@@ -1,7 +1,7 @@
 import {assert} from 'chai'
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
-import {setupOrderList} from '../../dependencies/test-utilities.js'
-import {DataStoreError} from '../../dependencies/index.js'
+import {OrderListPresentation} from '../order-list-presentation.js'
+import {setupOrderList} from '../test-fixtures.js'
+import {DataStoreError} from '../../dependencies/data-store/data-store.js'
 
 suite('Remove order from list', () => {
   test('ask for removal confirmation', async () => {

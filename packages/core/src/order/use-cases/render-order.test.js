@@ -1,8 +1,8 @@
 import {assert} from 'chai'
-import {setupOrder} from '../../dependencies/test-utilities.js'
-import {DataStoreError} from '../../dependencies/index.js'
-import {User} from '../../user/entities/user.js'
-import {Order} from '../entities/order.js'
+import {setupOrder} from '../test-fixtures.js'
+import {DataStoreError} from '../../dependencies/data-store/data-store.js'
+import {UserRecord} from '../../dependencies/data-store/user-record.js'
+import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 
 suite('Render order', () => {
   test('initialize order presentation', async () => {
@@ -47,8 +47,8 @@ suite('Render order', () => {
   }].forEach(({orderData, userData}) => {
     test('present order data', async () => {
       const {order, presentation, dataStore} = setupOrder()
-      dataStore.get.for('order', {id: orderData.id}).returns(Order.make(orderData))
-      dataStore.get.for('user', userData.id).returns(User.make(userData))
+      dataStore.get.for('order', {id: orderData.id}).returns(OrderRecord.make(orderData))
+      dataStore.get.for('user', userData.id).returns(UserRecord.make(userData))
 
       await order.render(orderData.id)
 

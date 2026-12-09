@@ -1,10 +1,11 @@
 import {assert} from 'chai'
-import {DataStoreError} from '../../dependencies/index.js'
-import {makeDummyOrders, setupOrderList} from '../../dependencies/test-utilities.js'
-import {User} from '../../user/entities/user.js'
-import {OrderList} from '../entities/order-list.js'
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
-import {Order} from '../../order/entities/order.js'
+import {DataStoreError} from '../../dependencies/data-store/data-store.js'
+import {setupOrderList} from '../test-fixtures.js'
+import {makeDummyOrders} from '../../dependencies/data-store/test-fixtures.js'
+import {UserRecord} from '../../dependencies/data-store/user-record.js'
+import {OrderPage} from '../../dependencies/data-store/order-page.js'
+import {OrderListPresentation} from '../order-list-presentation.js'
+import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 
 suite('update order list', () => {
   test('present empty list', async () => {
@@ -17,7 +18,7 @@ suite('update order list', () => {
     assert.deepEqual(presentation.get(), {loading: true, list: [], error: undefined, offset: 0, limit: 20, total: 0})
     assert.deepEqual(dataStore.get.lastCall, ['orders', {offset: 0, limit: 20}])
 
-    await dataStore.get.resolve(0, OrderList.make({list: [], total: 0}))
+    await dataStore.get.resolve(0, OrderPage.make({list: [], total: 0}))
     await updating
     assert.deepEqual(presentation.get(), {loading: false, list: [], error: undefined, offset: 0, limit: 20, total: 0})
   })
@@ -60,7 +61,7 @@ suite('update order list', () => {
       error: undefined,
     })
 
-    await dataStore.get.resolve(1, OrderList.make())
+    await dataStore.get.resolve(1, OrderPage.make())
     await secondUpdating
   })
 
@@ -98,7 +99,7 @@ suite('update order list', () => {
       })
       dataStore.get
         .for('orders', initialMetadata)
-        .returns(OrderList.make({list: makeDummyOrders(orderCount), total}))
+        .returns(OrderPage.make({list: makeDummyOrders(orderCount), total}))
 
       await orderList.update()
 
@@ -132,9 +133,9 @@ suite('update order list', () => {
         presentation: OrderListPresentation.make({offset: 0, limit: 1}),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderList.make({list: [Order.make(orderData)]}))
+        .returns(OrderPage.make({list: [OrderRecord.make(orderData)]}))
       dataStore.get.for('users', [userData.id])
-        .returns([User.make((userData))])
+        .returns([UserRecord.make((userData))])
 
       await orderList.update()
 
@@ -154,15 +155,15 @@ suite('update order list', () => {
     const {orderList, presentation, dataStore} = setupOrderList({
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderList.make({
-      list: [Order.make({
+    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
+      list: [OrderRecord.make({
         id: 'id',
         createdDate: '2023-11-12T08:12:01.010Z',
         user: 'userId',
         sum: 0.5,
         paymentStatus: 'unpaid',
         fulfillmentStatus: 'pending',
-      }), Order.make({
+      }), OrderRecord.make({
         id: 'anotherId',
         createdDate: '2024-07-10T11:85:20.390Z',
         user: 'anotherUserId',
@@ -174,8 +175,8 @@ suite('update order list', () => {
     dataStore.get
       .for('users', ['userId', 'anotherUserId'])
       .returns([
-        User.make({id: 'userId', name: 'user name'}),
-        User.make({id: 'anotherUserId', name: 'another user name'}),
+        UserRecord.make({id: 'userId', name: 'user name'}),
+        UserRecord.make({id: 'anotherUserId', name: 'another user name'}),
       ])
 
     await orderList.update()
@@ -205,10 +206,10 @@ suite('update order list', () => {
     })
     dataStore.get
       .for('orders', {offset: 0, limit: 1})
-      .returns(OrderList.make({
-        list: [Order.make({user: 'userId'}), Order.make({user: 'userId'})],
+      .returns(OrderPage.make({
+        list: [OrderRecord.make({user: 'userId'}), OrderRecord.make({user: 'userId'})],
       }))
-    dataStore.get.for('users', ['userId']).returns([User.make({id: 'userId', name: 'user name'})])
+    dataStore.get.for('users', ['userId']).returns([UserRecord.make({id: 'userId', name: 'user name'})])
 
     await orderList.update()
 
@@ -222,11 +223,11 @@ suite('update order list', () => {
     const {orderList, presentation, dataStore} = setupOrderList({
       presentation: OrderListPresentation.make({offset: 0, limit: 1}),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderList.make({
-      list: [Order.make({id: 'id'})],
+    dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPage.make({
+      list: [OrderRecord.make({id: 'id'})],
     }))
-    dataStore.get.for('orders', {offset: 1, limit: 1}).returns(OrderList.make({
-      list: [Order.make({id: 'anotherId'})],
+    dataStore.get.for('orders', {offset: 1, limit: 1}).returns(OrderPage.make({
+      list: [OrderRecord.make({id: 'anotherId'})],
     }))
 
     await orderList.update()
@@ -260,7 +261,7 @@ suite('update order list', () => {
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
-        .returns(OrderList.make({list: [Order.make(updatedOrder)]}))
+        .returns(OrderPage.make({list: [OrderRecord.make(updatedOrder)]}))
 
       await orderList.update({refresh: true})
 
@@ -280,10 +281,10 @@ suite('update order list', () => {
         ],
       }),
     })
-    dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderList.make({
+    dataStore.get.for('orders', {offset: 0, limit: 2}).returns(OrderPage.make({
       list: [
-        Order.make({paymentStatus: 'paid'}),
-        Order.make({fulfillmentStatus: 'fulfilled'}),
+        OrderRecord.make({paymentStatus: 'paid'}),
+        OrderRecord.make({fulfillmentStatus: 'fulfilled'}),
       ],
     }))
 
@@ -306,7 +307,7 @@ suite('update order list', () => {
           list: Array(currentOffset).fill().map(OrderListPresentation.makeOrder),
         }),
       })
-      dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderList.make({
+      dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderPage.make({
         list: makeDummyOrders(currentOffset),
       }))
 

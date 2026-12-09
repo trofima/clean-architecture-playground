@@ -1,6 +1,6 @@
 import {assert} from 'chai'
-import {OrderPresentation} from '../entities/order-presentation.js'
-import {setupOrder} from '../../dependencies/test-utilities.js'
+import {OrderPresentation} from '../order-presentation.js'
+import {setupOrder} from '../test-fixtures.js'
 
 suite('change order field', () => {
   ;[{

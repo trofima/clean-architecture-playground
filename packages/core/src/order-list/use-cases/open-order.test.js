@@ -1,7 +1,7 @@
 import {assert} from 'chai'
-import {NavigatorError} from '../../dependencies/index.js'
-import {setupOrderList} from '../../dependencies/test-utilities.js'
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
+import {NavigatorError} from '../../dependencies/navigator/navigator.js'
+import {setupOrderList} from '../test-fixtures.js'
+import {OrderListPresentation} from '../order-list-presentation.js'
 
 suite('open order', () => {
   test('navigate to order', async () => {

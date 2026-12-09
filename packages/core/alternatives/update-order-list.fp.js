@@ -1,5 +1,5 @@
 import {Atom} from '@borshch/utilities'
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
+import {OrderListPresentation} from '../src/order-list/order-list-presentation.js'
 
 /**
  * fp example.

@@ -1,4 +1,4 @@
-import {DataStoreError} from '../dependencies/index.js'
+import {DataStoreError} from '../dependencies/data-store/data-store.js'
 
 /**
  * The following are dummy dependencies used by framework examples.

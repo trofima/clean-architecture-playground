@@ -1,13 +1,13 @@
 import {assert} from 'chai'
-import {setupOrder} from '../../dependencies/test-utilities.js'
-import {OrderPresentation} from '../entities/order-presentation.js'
-import {Order} from '../entities/order.js'
-import {User} from '../../user/entities/user.js'
+import {setupOrder} from '../test-fixtures.js'
+import {OrderPresentation} from '../order-presentation.js'
+import {OrderRecord} from '../../dependencies/data-store/order-record.js'
+import {UserRecord} from '../../dependencies/data-store/user-record.js'
 
 suite('Save order', () => {
   test('present loader', async () => {
     const {order, presentation} = setupOrder({
-      presentation: OrderPresentation.make({data: Order.make({id: '1'})}),
+      presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
     })
 
     await order.save()
@@ -19,7 +19,7 @@ suite('Save order', () => {
     {id: '2', userId: 'anotherUserId'},
   ].forEach(({id, userId}) => {
     test('save order to data store', async () => {
-      const orderData = OrderPresentation.makeData({id, user: User.make({id: userId})})
+      const orderData = OrderPresentation.makeData({id, user: UserRecord.make({id: userId})})
       const {order, dataStore} = setupOrder({
         presentation: OrderPresentation.make({data: orderData}),
       })
@@ -33,7 +33,7 @@ suite('Save order', () => {
   ;['Oj vej', 'Oj vavoj'].forEach((message) => {
     test('show error notification, when saving failed', async () => {
       const {order, presentation, dataStore, notifier} = setupOrder({
-        presentation: OrderPresentation.make({data: Order.make({id: '1'})}),
+        presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
       })
       dataStore.set.fails(new Error(message))
 
@@ -46,7 +46,7 @@ suite('Save order', () => {
 
   test('close order form after successful saving', async () => {
     const {order, navigator} = setupOrder({
-      presentation: OrderPresentation.make({data: Order.make({id: '1'})}),
+      presentation: OrderPresentation.make({data: OrderRecord.make({id: '1'})}),
     })
 
     await order.save()

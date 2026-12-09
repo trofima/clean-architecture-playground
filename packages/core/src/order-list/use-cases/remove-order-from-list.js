@@ -1,4 +1,4 @@
-import {OrderListPresentation} from '../entities/order-list-presentation.js'
+import {OrderListPresentation} from '../order-list-presentation.js'
 
 export const RemoveOrderFromList = ({presentation, dataStore, notifier}) => async (id) => {
   try {

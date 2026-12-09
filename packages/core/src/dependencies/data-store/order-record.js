@@ -1,4 +1,4 @@
-export const Order = {
+export const OrderRecord = {
   make: ({
     id = '',
     createdDate = '',

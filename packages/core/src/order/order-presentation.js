@@ -1,4 +1,4 @@
-import {User} from '../../user/entities/user.js'
+import {UserRecord} from '../dependencies/data-store/user-record.js'
 
 export const OrderPresentation = {
   make: ({
@@ -12,7 +12,7 @@ export const OrderPresentation = {
     id = '',
     createdDate = '',
     updatedDate = '',
-    user = User.make(),
+    user = UserRecord.make(),
     sum = 0,
     paymentStatus = '',
     fulfillmentStatus = '',

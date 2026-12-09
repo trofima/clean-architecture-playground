@@ -1,4 +1,4 @@
-export const OrderList = {
+export const OrderPage = {
   make: ({list = [], total = 0} = {}) => ({list, total}),
 
   getList: ({list}) => list,

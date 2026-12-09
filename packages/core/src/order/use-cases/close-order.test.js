@@ -1,6 +1,6 @@
 import {assert} from 'chai'
-import {setupOrder} from '../../dependencies/test-utilities.js'
-import {OrderPresentation} from '../entities/order-presentation.js'
+import {setupOrder} from '../test-fixtures.js'
+import {OrderPresentation} from '../order-presentation.js'
 
 suite('Close order', () => {
   test('close order form', async () => {

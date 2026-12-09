@@ -1,4 +1,4 @@
-import {OrderPresentation} from '../entities/order-presentation.js'
+import {OrderPresentation} from '../order-presentation.js'
 
 export const SaveOrder = ({presentation, dataStore, navigator, notifier}) => async () => {
   presentation.update(OrderPresentation.setLoading, true)

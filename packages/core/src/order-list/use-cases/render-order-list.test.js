@@ -1,7 +1,7 @@
 import {assert} from 'chai'
-import {setupOrderList} from '../../dependencies/test-utilities.js'
-import {OrderList} from '../entities/order-list.js'
-import {Order} from '../../order/entities/order.js'
+import {setupOrderList} from '../test-fixtures.js'
+import {OrderPage} from '../../dependencies/data-store/order-page.js'
+import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 
 suite('Render order list', () => {
   test('present empty order list before rendering', () => {
@@ -33,7 +33,7 @@ suite('Render order list', () => {
   test('present loaded first page', async () => {
     const {orderList, presentation, dataStore} = setupOrderList()
     dataStore.get.for('orders', {offset: 0, limit: 5})
-      .returns(OrderList.make({list: [Order.make({id: '1'}), Order.make({id: '2'})], total: 2}))
+      .returns(OrderPage.make({list: [OrderRecord.make({id: '1'}), OrderRecord.make({id: '2'})], total: 2}))
 
     await orderList.render()
 
@@ -43,13 +43,13 @@ suite('Render order list', () => {
   test('replace previously rendered orders, when rendered again', async () => {
     const {orderList, presentation, dataStore} = setupOrderList()
     dataStore.get.for('orders', {offset: 0, limit: 5})
-      .returns(OrderList.make({list: [Order.make({id: 'previous'})], total: 1}))
+      .returns(OrderPage.make({list: [OrderRecord.make({id: 'previous'})], total: 1}))
     dataStore.get.for('orders', {offset: 0, limit: 3})
-      .returns(OrderList.make({list: [Order.make({id: 'current'})], total: 1}))
+      .returns(OrderPage.make({list: [OrderRecord.make({id: 'current'})], total: 1}))
     await orderList.render({limit: 5})
 
     await orderList.render({limit: 3})
 
-    assert.deepEqual(presentation.get().list.map(Order.getId), ['current'])
+    assert.deepEqual(presentation.get().list.map(OrderRecord.getId), ['current'])
   })
 })

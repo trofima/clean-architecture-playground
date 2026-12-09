@@ -1,4 +1,4 @@
-import {OrderPresentation} from '../entities/order-presentation.js'
+import {OrderPresentation} from '../order-presentation.js'
 
 export const RenderOrder = ({presentation, dataStore}) => async (id) => {
   presentation.update(() => OrderPresentation.make({loading: true}))
