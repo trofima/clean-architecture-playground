@@ -37,6 +37,33 @@ suite('update order list', () => {
     })
   })
 
+  ;[{
+    page: {...OrderPageStub.make(), total: -1},
+    users: [],
+    message: 'Invalid order page record: has invalid fields: total',
+  }, {
+    page: OrderPageStub.make({list: [OrderRecordStub.make()]}),
+    users: [{...UserRecordStub.make(), name: null}],
+    message: 'Invalid user record: has invalid fields: name',
+  }, {
+    page: OrderPageStub.make({list: [OrderRecordStub.make()]}),
+    users: undefined,
+    message: 'Invalid user records: is not a list',
+  }].forEach(({page, users, message}) => {
+    test('present error, when data store returns invalid data', async () => {
+      const {orderList, presentation, dataStore} = setupOrderList()
+      dataStore.get.forArg(0, 'orders').returns(page)
+      dataStore.get.forArg(0, 'users').returns(users)
+
+      await orderList.update()
+
+      assert.deepInclude(presentation.get(), {
+        loading: false,
+        error: {message, code: 'invalid-record'},
+      })
+    })
+  })
+
   test('hide error from previous loading', async () => {
     const {orderList, presentation, dataStore} = setupOrderList()
     dataStore.get.defer()
@@ -117,7 +144,7 @@ suite('update order list', () => {
   }, {
     orderData: {
       id: 'anotherId',
-      createdDate: '2024-07-10T11:85:20.390Z',
+      createdDate: '2024-07-10T11:55:20.390Z',
       user: 'anotherUserId',
       sum: 5.6,
       paymentStatus: 'paid',
@@ -162,7 +189,7 @@ suite('update order list', () => {
         fulfillmentStatus: 'pending',
       }), OrderRecordStub.make({
         id: 'anotherId',
-        createdDate: '2024-07-10T11:85:20.390Z',
+        createdDate: '2024-07-10T11:55:20.390Z',
         user: 'anotherUserId',
         sum: 5.6,
         paymentStatus: 'paid',
@@ -188,7 +215,7 @@ suite('update order list', () => {
       updating: false,
     }, {
       id: 'anotherId',
-      createdDate: '2024-07-10T11:85:20.390Z',
+      createdDate: '2024-07-10T11:55:20.390Z',
       user: 'another user name',
       sum: 5.6,
       paymentStatus: 'paid',

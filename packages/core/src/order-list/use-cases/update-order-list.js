@@ -1,13 +1,14 @@
 import {OrderListPresentation} from '../order-list-presentation.js'
 import {OrderPage} from '../../dependencies/data-store/order-page.js'
+import {UserRecord} from '../../dependencies/data-store/user-record.js'
 
 export const UpdateOrderList = ({presentation, dataStore, notifier}) => async ({refresh = false} = {}) => {
   const presentationModel = presentation.update(OrderListPresentation.setLoading, true)
   try {
     const readOptions = OrderListPresentation.getReadOptions(presentationModel, {refresh})
-    const orderList = await dataStore.get('orders', readOptions)
+    const orderList = OrderPage.validate(await dataStore.get('orders', readOptions))
     const uniqueUserIds = OrderPage.getUniqueUserIds(orderList)
-    const users = !OrderPage.isEmpty(orderList) ? await dataStore.get('users', uniqueUserIds) : []
+    const users = !OrderPage.isEmpty(orderList) ? UserRecord.validateList(await dataStore.get('users', uniqueUserIds)) : []
 
     presentation.update(OrderListPresentation.update, {
       refresh,

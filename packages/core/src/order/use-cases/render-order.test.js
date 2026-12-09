@@ -35,8 +35,8 @@ suite('Render order', () => {
   }, {
     orderData: {
       id: 'anotherId',
-      createdDate: '2024-07-10T11:85:20.390Z',
-      updatedDate: '2024-10-30T24:48:15.555Z',
+      createdDate: '2024-07-10T11:55:20.390Z',
+      updatedDate: '2024-10-30T23:48:15.555Z',
       user: 'anotherUserId',
       sum: 5.6,
       paymentStatus: 'paid',
@@ -79,6 +79,29 @@ suite('Render order', () => {
       assert.deepInclude(presentation.get(), {
         loading: false,
         error: {message, code},
+      })
+    })
+  })
+
+  ;[{
+    order: {...OrderRecordStub.make(), sum: -1},
+    user: UserRecordStub.make(),
+    message: 'Invalid order record: has invalid fields: sum',
+  }, {
+    order: OrderRecordStub.make(),
+    user: {...UserRecordStub.make(), name: null},
+    message: 'Invalid user record: has invalid fields: name',
+  }].forEach(({order: orderRecord, user, message}) => {
+    test('present error, when data store returns invalid data', async () => {
+      const {order, presentation, dataStore} = setupOrder()
+      dataStore.get.for('order', {id: orderRecord.id}).returns(orderRecord)
+      dataStore.get.for('user', user.id).returns(user)
+
+      await order.render(orderRecord.id)
+
+      assert.deepInclude(presentation.get(), {
+        loading: false,
+        error: {message, code: 'invalid-record'},
       })
     })
   })

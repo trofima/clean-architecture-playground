@@ -15,5 +15,11 @@ export const validateRecord = (name, record, shape, constraints = {}) => {
   return pickFields(record, shape)
 }
 
+export const validateRecordList = (name, records, validate) => {
+  if (!Array.isArray(records))
+    throw new DataStoreError(`Invalid ${name} records: is not a list`, {code: 'invalid-record'})
+  return records.map(validate)
+}
+
 const makeInvalidRecordError = (name, reason) =>
   new DataStoreError(`Invalid ${name} record: ${reason}`, {code: 'invalid-record'})

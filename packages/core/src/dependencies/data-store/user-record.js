@@ -1,5 +1,5 @@
 import {isString} from '../../validation/validation.js'
-import {validateRecord} from './data-store.js'
+import {validateRecord, validateRecordList} from './data-store.js'
 
 export const UserRecord = {
   validate: (record) => validateRecord('user', record, {
@@ -7,4 +7,6 @@ export const UserRecord = {
     name: isString,
     billingAddress: isString,
   }),
+
+  validateList: (records) => validateRecordList('user', records, UserRecord.validate),
 }
