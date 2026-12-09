@@ -1,11 +1,7 @@
 import {findInvalidFields, findViolatedConstraints, isObject, pickFields} from '../../validation/validation.js'
+import {CoreError} from '../../errors/core-error.js'
 
-export class DataStoreError extends Error {
-  constructor(message, {code, cause}) {
-    super(message, {cause})
-    this.code = code
-  }
-}
+export class DataStoreError extends CoreError {}
 
 export const validateRecord = (name, record, shape, constraints = {}) => {
   if (!isObject(record)) throw makeInvalidRecordError(name, 'is not an object')

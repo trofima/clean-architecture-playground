@@ -1,6 +1,3 @@
-export class NavigatorError extends Error {
-  constructor(message, {code, cause}) {
-    super(message, {cause})
-    this.code = code
-  }
-}
+import {CoreError} from '../../errors/core-error.js'
+
+export class NavigatorError extends CoreError {}

@@ -1,5 +1,5 @@
 import {AsyncFunctionSpy} from '@borshch/utilities'
-import {assert} from 'chai'
+import {assertCoreError} from '../../errors/test-fixtures.js'
 import {DataStoreError} from './data-store.js'
 
 export class DataStoreMock {
@@ -31,17 +31,9 @@ export const OrderPageStub = {
   make: ({list = [], total = list.length} = {}) => ({list, total}),
 }
 
-export const assertInvalidRecord = (validate, record, message) => {
-  const error = catchError(() => validate(record))
-  assert.instanceOf(error, DataStoreError, `for ${JSON.stringify(record)}`)
-  assert.equal(error.message, message)
-  assert.equal(error.code, 'invalid-record')
-}
-
-const catchError = (fn) => {
-  try {
-    fn()
-  } catch (error) {
-    return error
-  }
-}
+export const assertInvalidRecord = (validate, record, message) => assertCoreError(() => validate(record), {
+  type: DataStoreError,
+  message,
+  code: 'invalid-record',
+  context: `for ${JSON.stringify(record)}`,
+})

@@ -1,3 +1,5 @@
+import {InputError} from '../errors/input-error.js'
+
 export const OrderPresentation = {
   make: ({
     data = {},
@@ -25,6 +27,7 @@ export const OrderPresentation = {
   setFailed: (order, {message, code}) => ({...order, error: {message, code}, loading: false}),
 
   updateField: ({data, ...rest}, {name, value}) => {
+    if (!editableFields.includes(name)) throw new InputError(`Order field "${name}" is not editable`, {code: 'field-not-editable'})
     const updatedData = {...data, [name]: value}
     return ({
       ...rest,
@@ -33,6 +36,8 @@ export const OrderPresentation = {
     })
   },
 }
+
+const editableFields = ['paymentStatus', 'fulfillmentStatus', 'shippingAddress']
 
 const hasChanges = (data, originalData) => {
   for (const [key, value] of Object.entries(data))

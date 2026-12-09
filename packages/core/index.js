@@ -5,5 +5,7 @@ export {OrderListPresentation} from './src/order-list/order-list-presentation.js
 export {OrderRecord} from './src/dependencies/data-store/order-record.js'
 export {UserRecord} from './src/dependencies/data-store/user-record.js'
 export {OrderPage} from './src/dependencies/data-store/order-page.js'
+export {CoreError} from './src/errors/core-error.js'
+export {InputError} from './src/errors/input-error.js'
 export {DataStoreError} from './src/dependencies/data-store/data-store.js'
 export {NavigatorError} from './src/dependencies/navigator/navigator.js'
