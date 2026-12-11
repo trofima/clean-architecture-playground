@@ -84,12 +84,12 @@ suite('Render order', () => {
   })
 
   ;[{
-    order: {...OrderRecordStub.make(), sum: -1},
+    order: OrderRecordStub.makeCorrupted({sum: -1}),
     user: UserRecordStub.make(),
     message: 'Invalid order record: has invalid fields: sum',
   }, {
     order: OrderRecordStub.make(),
-    user: {...UserRecordStub.make(), name: null},
+    user: UserRecordStub.makeCorrupted({name: null}),
     message: 'Invalid user record: has invalid fields: name',
   }].forEach(({order: orderRecord, user, message}) => {
     test('present error, when data store returns invalid data', async () => {

@@ -24,10 +24,14 @@ export const OrderRecordStub = {
   } = {}) => OrderRecord.make({id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress}),
 
   makeMany: (count) => Array(count).fill(undefined).map(() => OrderRecordStub.make()),
+
+  makeCorrupted: (record = {}) => ({...OrderRecordStub.make(), ...record}),
 }
 
 export const UserRecordStub = {
   make: ({id = 'userId', name = 'User Name', billingAddress = ''} = {}) => UserRecord.make({id, name, billingAddress}),
+
+  makeCorrupted: (record = {}) => ({...UserRecordStub.make(), ...record}),
 }
 
 export const OrderPageStub = {

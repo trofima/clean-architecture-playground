@@ -44,7 +44,7 @@ suite('update order list', () => {
     message: 'Invalid order page record: has invalid fields: total',
   }, {
     page: OrderPageStub.make({list: [OrderRecordStub.make()]}),
-    users: [{...UserRecordStub.make(), name: null}],
+    users: [UserRecordStub.makeCorrupted({name: null})],
     message: 'Invalid user record: has invalid fields: name',
   }, {
     page: OrderPageStub.make({list: [OrderRecordStub.make()]}),

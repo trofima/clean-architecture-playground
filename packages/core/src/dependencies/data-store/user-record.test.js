@@ -30,7 +30,7 @@ suite('user record', () => {
         for (const value of values)
           assertInvalidRecord(
             UserRecord.make,
-            {...UserRecordStub.make(), [field]: value},
+            UserRecordStub.makeCorrupted({[field]: value}),
             `Invalid user record: has invalid fields: ${field}`,
           )
     })
@@ -54,7 +54,7 @@ suite('user record', () => {
     test('reject invalid record in list', () => {
       assertInvalidRecord(
         UserRecord.makeList,
-        [UserRecordStub.make(), {...UserRecordStub.make(), name: null}],
+        [UserRecordStub.make(), UserRecordStub.makeCorrupted({name: null})],
         'Invalid user record: has invalid fields: name',
       )
     })

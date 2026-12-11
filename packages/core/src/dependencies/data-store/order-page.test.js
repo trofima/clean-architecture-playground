@@ -46,7 +46,7 @@ suite('order page', () => {
     test('reject invalid order in list', () => {
       assertInvalidRecord(
         OrderPage.make,
-        OrderPageStub.makeCorrupted({list: [OrderRecordStub.make(), {...OrderRecordStub.make(), sum: -1}]}),
+        OrderPageStub.makeCorrupted({list: [OrderRecordStub.make(), OrderRecordStub.makeCorrupted({sum: -1})]}),
         'Invalid order record: has invalid fields: sum',
       )
     })

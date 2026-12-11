@@ -35,7 +35,7 @@ suite('order record', () => {
         for (const value of values)
           assertInvalidRecord(
             OrderRecord.make,
-            {...OrderRecordStub.make(), [field]: value},
+            OrderRecordStub.makeCorrupted({[field]: value}),
             `Invalid order record: has invalid fields: ${field}`,
           )
     })
@@ -43,7 +43,7 @@ suite('order record', () => {
     test('list all invalid fields', () => {
       assertInvalidRecord(
         OrderRecord.make,
-        {...OrderRecordStub.make(), id: 1, sum: -1},
+        OrderRecordStub.makeCorrupted({id: 1, sum: -1}),
         'Invalid order record: has invalid fields: id, sum',
       )
     })
