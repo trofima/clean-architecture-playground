@@ -9,9 +9,9 @@ export const UpdateOrderList = ({presentation, dataStore, notifier}) => async ({
   const presentationModel = presentation.update(OrderListPresentation.setLoading, true)
   try {
     const readOptions = OrderListPresentation.getReadOptions(presentationModel, {refresh})
-    const orderList = OrderPage.validate(await dataStore.get('orders', readOptions))
+    const orderList = OrderPage.make(await dataStore.get('orders', readOptions))
     const uniqueUserIds = OrderPage.getUniqueUserIds(orderList)
-    const users = !OrderPage.isEmpty(orderList) ? UserRecord.validateList(await dataStore.get('users', uniqueUserIds)) : []
+    const users = !OrderPage.isEmpty(orderList) ? UserRecord.makeList(await dataStore.get('users', uniqueUserIds)) : []
 
     presentation.update(OrderListPresentation.update, {
       refresh,

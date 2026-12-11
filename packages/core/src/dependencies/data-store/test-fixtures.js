@@ -1,6 +1,9 @@
 import {AsyncFunctionSpy} from '@borshch/utilities'
 import {assertCoreError} from '../../errors/test-fixtures.js'
 import {DataStoreError} from './data-store.js'
+import {OrderRecord} from './order-record.js'
+import {UserRecord} from './user-record.js'
+import {OrderPage} from './order-page.js'
 
 export class DataStoreMock {
   get = new AsyncFunctionSpy()
@@ -18,20 +21,22 @@ export const OrderRecordStub = {
     paymentStatus = 'unpaid',
     fulfillmentStatus = 'pending',
     shippingAddress = '',
-  } = {}) => ({id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress}),
+  } = {}) => OrderRecord.make({id, createdDate, updatedDate, user, sum, paymentStatus, fulfillmentStatus, shippingAddress}),
 
   makeMany: (count) => Array(count).fill(undefined).map(() => OrderRecordStub.make()),
 }
 
 export const UserRecordStub = {
-  make: ({id = 'userId', name = 'User Name', billingAddress = ''} = {}) => ({id, name, billingAddress}),
+  make: ({id = 'userId', name = 'User Name', billingAddress = ''} = {}) => UserRecord.make({id, name, billingAddress}),
 }
 
 export const OrderPageStub = {
-  make: ({list = [], total = list.length} = {}) => ({list, total}),
+  make: ({list = [], total = list.length} = {}) => OrderPage.make({list, total}),
+
+  makeCorrupted: (page = {}) => ({list: [], total: page.list?.length ?? 0, ...page}),
 }
 
-export const assertInvalidRecord = (validate, record, message) => assertCoreError(() => validate(record), {
+export const assertInvalidRecord = (make, record, message) => assertCoreError(() => make(record), {
   type: DataStoreError,
   message,
   code: 'invalid-record',

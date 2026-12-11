@@ -3,7 +3,7 @@ import {CoreError} from '../../errors/core-error.js'
 
 export class DataStoreError extends CoreError {}
 
-export const validateRecord = (name, record, shape, constraints = {}) => {
+export const makeRecord = (name, record, shape, constraints = {}) => {
   if (!isObject(record)) throw makeInvalidRecordError(name, 'is not an object')
 
   const invalidFields = findInvalidFields(record, shape)
@@ -15,10 +15,10 @@ export const validateRecord = (name, record, shape, constraints = {}) => {
   return pickFields(record, shape)
 }
 
-export const validateRecordList = (name, records, validate) => {
+export const makeRecordList = (name, records, make) => {
   if (!Array.isArray(records))
     throw new DataStoreError(`Invalid ${name} records: is not a list`, {code: 'invalid-record'})
-  return records.map(validate)
+  return records.map(make)
 }
 
 const makeInvalidRecordError = (name, reason) =>

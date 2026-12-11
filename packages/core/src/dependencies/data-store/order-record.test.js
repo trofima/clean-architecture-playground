@@ -3,20 +3,20 @@ import {OrderRecord} from './order-record.js'
 import {OrderRecordStub, assertInvalidRecord} from './test-fixtures.js'
 
 suite('order record', () => {
-  suite('validate', () => {
+  suite('make', () => {
     test('return valid record', () => {
       const record = OrderRecordStub.make()
-      assert.deepEqual(OrderRecord.validate(record), record)
+      assert.deepEqual(OrderRecord.make(record), record)
     })
 
     test('keep only known fields', () => {
       const record = OrderRecordStub.make()
-      assert.deepEqual(OrderRecord.validate({...record, unknown: 'field'}), record)
+      assert.deepEqual(OrderRecord.make({...record, unknown: 'field'}), record)
     })
 
     test('reject not an object', () => {
       for (const value of [undefined, null, 'order', 1, []])
-        assertInvalidRecord(OrderRecord.validate, value, 'Invalid order record: is not an object')
+        assertInvalidRecord(OrderRecord.make, value, 'Invalid order record: is not an object')
     })
 
     test('reject invalid fields', () => {
@@ -34,7 +34,7 @@ suite('order record', () => {
       for (const [field, values] of Object.entries(invalidFields))
         for (const value of values)
           assertInvalidRecord(
-            OrderRecord.validate,
+            OrderRecord.make,
             {...OrderRecordStub.make(), [field]: value},
             `Invalid order record: has invalid fields: ${field}`,
           )
@@ -42,7 +42,7 @@ suite('order record', () => {
 
     test('list all invalid fields', () => {
       assertInvalidRecord(
-        OrderRecord.validate,
+        OrderRecord.make,
         {...OrderRecordStub.make(), id: 1, sum: -1},
         'Invalid order record: has invalid fields: id, sum',
       )

@@ -1,12 +1,12 @@
 import {isIsoDate, isNonNegativeNumber, isString, oneOf} from '../../validation/validation.js'
-import {validateRecord} from './data-store.js'
+import {makeRecord} from './data-store.js'
 
 export const OrderRecord = {
   paymentStatuses: ['paid', 'unpaid'],
 
   fulfillmentStatuses: ['pending', 'fulfilled'],
 
-  validate: (record) => validateRecord('order', record, {
+  make: (record) => makeRecord('order', record, {
     id: isString,
     createdDate: isIsoDate,
     updatedDate: isIsoDate,

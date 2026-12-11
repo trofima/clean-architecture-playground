@@ -3,20 +3,20 @@ import {UserRecord} from './user-record.js'
 import {UserRecordStub, assertInvalidRecord} from './test-fixtures.js'
 
 suite('user record', () => {
-  suite('validate', () => {
+  suite('make', () => {
     test('return valid record', () => {
       const record = UserRecordStub.make()
-      assert.deepEqual(UserRecord.validate(record), record)
+      assert.deepEqual(UserRecord.make(record), record)
     })
 
     test('keep only known fields', () => {
       const record = UserRecordStub.make()
-      assert.deepEqual(UserRecord.validate({...record, unknown: 'field'}), record)
+      assert.deepEqual(UserRecord.make({...record, unknown: 'field'}), record)
     })
 
     test('reject not an object', () => {
       for (const value of [undefined, null, 'user', 1, []])
-        assertInvalidRecord(UserRecord.validate, value, 'Invalid user record: is not an object')
+        assertInvalidRecord(UserRecord.make, value, 'Invalid user record: is not an object')
     })
 
     test('reject invalid fields', () => {
@@ -29,31 +29,31 @@ suite('user record', () => {
       for (const [field, values] of Object.entries(invalidFields))
         for (const value of values)
           assertInvalidRecord(
-            UserRecord.validate,
+            UserRecord.make,
             {...UserRecordStub.make(), [field]: value},
             `Invalid user record: has invalid fields: ${field}`,
           )
     })
   })
 
-  suite('validate list', () => {
+  suite('make list', () => {
     test('return valid records', () => {
       const records = [UserRecordStub.make({id: '1'}), UserRecordStub.make({id: '2'})]
-      assert.deepEqual(UserRecord.validateList(records), records)
+      assert.deepEqual(UserRecord.makeList(records), records)
     })
 
     test('return empty list', () => {
-      assert.deepEqual(UserRecord.validateList([]), [])
+      assert.deepEqual(UserRecord.makeList([]), [])
     })
 
     test('reject not a list', () => {
       for (const value of [undefined, null, {}, UserRecordStub.make()])
-        assertInvalidRecord(UserRecord.validateList, value, 'Invalid user records: is not a list')
+        assertInvalidRecord(UserRecord.makeList, value, 'Invalid user records: is not a list')
     })
 
     test('reject invalid record in list', () => {
       assertInvalidRecord(
-        UserRecord.validateList,
+        UserRecord.makeList,
         [UserRecordStub.make(), {...UserRecordStub.make(), name: null}],
         'Invalid user record: has invalid fields: name',
       )
