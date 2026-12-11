@@ -21,6 +21,8 @@ export const OrderPresentation = {
 
   setLoading: (presentation, loading) => ({...presentation, loading}),
 
+  isSaving: ({data, loading}) => data !== undefined && loading,
+
   hasChanges: ({hasChanges}) => hasChanges,
 
   hasFieldErrors: ({fieldErrors}) => Object.keys(fieldErrors).length > 0,

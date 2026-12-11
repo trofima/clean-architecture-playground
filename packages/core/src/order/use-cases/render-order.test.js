@@ -1,5 +1,7 @@
 import {assert} from 'chai'
-import {setupOrder} from '../test-fixtures.js'
+import {InputError} from '../../errors/input-error.js'
+import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
+import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
 import {UserRecordStub, OrderRecordStub} from '../../dependencies/data-store/test-fixtures.js'
 
@@ -104,6 +106,24 @@ suite('Render order', () => {
         error: {message, code: 'invalid-record'},
       })
     })
+  })
+
+  test('reject rendering, while order is being saved', async () => {
+    const {order, presentation, dataStore} = await setupLoadedOrder()
+    dataStore.set.defer()
+    const saving = order.save()
+    const savingPresentation = presentation.get()
+
+    await assertCoreErrorAsync(() => order.render('anotherId'), {
+      type: InputError,
+      message: 'Order is being saved',
+      code: 'order-is-saving',
+    })
+    assert.deepEqual(presentation.get(), savingPresentation)
+
+    const savingCompletion = dataStore.set.resolve(0)
+    await savingCompletion
+    await saving
   })
 
   suite('when rendered again during rendering', () => {

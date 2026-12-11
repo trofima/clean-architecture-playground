@@ -1,3 +1,4 @@
+import {InputError} from '../../errors/input-error.js'
 import {OrderPresentation} from '../order-presentation.js'
 import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 import {UserRecord} from '../../dependencies/data-store/user-record.js'
@@ -6,6 +7,8 @@ export const RenderOrder = ({presentation, dataStore}) => {
   let abortController
 
   return async (id) => {
+    if (presentation.get(OrderPresentation.isSaving))
+      throw new InputError('Order is being saved', {code: 'order-is-saving'})
     abortController?.abort()
     abortController = new AbortController()
     const {signal} = abortController
