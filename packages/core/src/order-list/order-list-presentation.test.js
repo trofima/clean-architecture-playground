@@ -42,6 +42,11 @@ suite('order list presentation', () => {
     test('read first page of empty list', () => {
       assert.deepEqual(OrderListPresentation.getNextPageQuery(OrderListPresentation.make()), {offset: 0, limit: 5})
     })
+
+    test('read from offset, not from loaded order count', () => {
+      const orderList = OrderListPresentationStub.make({limit: 2, offset: 4, list: OrderListPresentationStub.makeOrders(6)})
+      assert.deepEqual(OrderListPresentation.getNextPageQuery(orderList), {offset: 4, limit: 2})
+    })
   })
 
   suite('get refresh query', () => {
