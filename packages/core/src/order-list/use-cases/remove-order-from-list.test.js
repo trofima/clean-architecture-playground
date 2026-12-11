@@ -147,4 +147,58 @@ suite('Remove order from list', () => {
     await dataStore.remove.resolve(0)
     await removing
   })
+
+  suite('when order list is rendered again during removal', () => {
+    const setupRerendered = () => setupOrderList({
+      presentation: OrderListPresentationStub.make({list: [OrderListPresentationStub.makeOrder({id: '1'})]}),
+    })
+
+    test('do not remove order, which is no longer listed after confirmation', async () => {
+      const {orderList, presentation, dataStore, notifier} = setupRerendered()
+      notifier.confirm.defer()
+
+      const removing = orderList.removeOrder('1')
+      await orderList.render()
+      const rerendered = presentation.get()
+      await notifier.confirm.resolve(0, true)
+      await removing
+
+      assert.isFalse(dataStore.remove.called)
+      assert.isFalse(notifier.showNotification.called)
+      assert.deepEqual(presentation.get(), rerendered)
+    })
+
+    test('keep rerendered list, when removal succeeded', async () => {
+      const {orderList, presentation, dataStore, notifier} = setupRerendered()
+      notifier.confirm.defer()
+      dataStore.remove.defer()
+
+      const removing = orderList.removeOrder('1')
+      await notifier.confirm.resolve(0, true)
+      await orderList.render()
+      const rerendered = presentation.get()
+      await dataStore.remove.resolve(0)
+      await removing
+
+      assert.deepEqual(dataStore.remove.theOnlyCall, ['order', '1'])
+      assert.isFalse(notifier.showNotification.called)
+      assert.deepEqual(presentation.get(), rerendered)
+    })
+
+    test('keep rerendered list and show notification, when removal failed', async () => {
+      const {orderList, presentation, dataStore, notifier} = setupRerendered()
+      notifier.confirm.defer()
+      dataStore.remove.defer()
+
+      const removing = orderList.removeOrder('1')
+      await notifier.confirm.resolve(0, true)
+      await orderList.render()
+      const rerendered = presentation.get()
+      await dataStore.remove.reject(0, new DataStoreError('Oj vej', {code: '001'}))
+      await removing
+
+      assert.deepEqual(notifier.showNotification.theOnlyCall, [{type: 'error', message: 'Oj vej'}])
+      assert.deepEqual(presentation.get(), rerendered)
+    })
+  })
 })
