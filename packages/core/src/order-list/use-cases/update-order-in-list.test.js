@@ -45,6 +45,22 @@ suite('update order in list', () => {
     assert.equal(presentation.get().list.at(0).paymentStatus, 'unpaid')
   })
 
+  test('reject updating order, which is being updated', async () => {
+    const {orderList, presentation} = setupOrderList({
+      presentation: OrderListPresentationStub.make({list: [
+        OrderListPresentationStub.makeOrder({id: 'id', paymentStatus: 'unpaid', updating: true}),
+      ]}),
+    })
+    const initialPresentation = presentation.get()
+
+    await assertCoreErrorAsync(() => orderList.updateOrder('id', {paymentStatus: 'paid'}), {
+      type: InputError,
+      message: 'Order "id" is being updated',
+      code: 'order-is-updating',
+    })
+    assert.deepEqual(presentation.get(), initialPresentation)
+  })
+
   test('reject updating order, which is not in the list', async () => {
     const {orderList} = setupOrderList({
       presentation: OrderListPresentationStub.make({list: [OrderListPresentationStub.makeOrder({id: 'id'})]}),
