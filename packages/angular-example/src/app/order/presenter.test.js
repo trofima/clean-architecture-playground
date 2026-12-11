@@ -2,6 +2,8 @@ import {assert} from 'chai'
 import {presentOrder} from './presenter.js'
 import {OrderPresentation} from '@clean-architecture-playground/core'
 
+const orderData = (fields) => ({user: {name: 'A Name', billingAddress: 'billing address'}, ...fields})
+
 suite('present order', () => {
   test('build view model', () => {
     const viewModel = presentOrder(OrderPresentation.make({
@@ -52,51 +54,51 @@ suite('present order', () => {
 
   test('format created date', () => {
     const {data: {createdDate: emptyCreatedDate}} = presentOrder(OrderPresentation.make({
-      data: {createdDate: ''},
+      data: orderData({createdDate: ''}),
     }))
     assert.equal(emptyCreatedDate, '')
 
     const {data: {createdDate}} = presentOrder(OrderPresentation.make({
-      data: {createdDate: '2023-11-12T08:12:01.010Z'},
+      data: orderData({createdDate: '2023-11-12T08:12:01.010Z'}),
     }))
     assert.equal(createdDate, '2023-11-12, 08:12')
 
     const {data: {createdDate: anotherCreatedDate}} = presentOrder(OrderPresentation.make({
-      data: {createdDate: '2024-12-24T17:57:03.444Z'},
+      data: orderData({createdDate: '2024-12-24T17:57:03.444Z'}),
     }))
     assert.equal(anotherCreatedDate, '2024-12-24, 17:57')
   })
 
   test('format updated date', () => {
     const {data: {updatedDate: emptyUpdatedDate}} = presentOrder(OrderPresentation.make({
-      data: {updatedDate: ''},
+      data: orderData({updatedDate: ''}),
     }))
     assert.equal(emptyUpdatedDate, '')
 
     const {data: {updatedDate}} = presentOrder(OrderPresentation.make({
-      data: {updatedDate: '2023-11-12T08:12:01.010Z'},
+      data: orderData({updatedDate: '2023-11-12T08:12:01.010Z'}),
     }))
     assert.equal(updatedDate, '2023-11-12, 08:12')
 
     const {data: {updatedDate: anotherUpdatedDate}} = presentOrder(OrderPresentation.make({
-      data: {updatedDate: '2024-12-24T17:57:03.444Z'},
+      data: orderData({updatedDate: '2024-12-24T17:57:03.444Z'}),
     }))
     assert.equal(anotherUpdatedDate, '2024-12-24, 17:57')
   })
 
   test('format sum', () => {
     const {data: {sum: zeroSum}} = presentOrder(OrderPresentation.make({
-      data: {sum: '0'},
+      data: orderData({sum: '0'}),
     }))
     assert.equal(zeroSum, '0.00')
 
     const {data: {sum}} = presentOrder(OrderPresentation.make({
-      data: {sum: '1.123'},
+      data: orderData({sum: '1.123'}),
     }))
     assert.equal(sum, '1.12')
 
     const {data: {sum: roundedSum}} = presentOrder(OrderPresentation.make({
-      data: {sum: '1.125'},
+      data: orderData({sum: '1.125'}),
     }))
     assert.equal(roundedSum, '1.13')
   })

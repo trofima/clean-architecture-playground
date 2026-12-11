@@ -1,22 +1,23 @@
+import {OrderPresentation} from '@clean-architecture-playground/core'
+
 export const presentOrder = (presentation) => {
-  const dataIsEmpty = !presentation.data || Object.keys(presentation.data).length === 0
-  const {createdDate, updatedDate, sum, user, ...rest} = presentation.data ?? {}
-  return ({
+  const {data} = presentation
+  return {
     ...presentation,
-    dataIsEmpty,
-    hasFieldErrors: Object.keys(presentation.fieldErrors ?? {}).length > 0,
-    data: dataIsEmpty
-      ? {}
-      : {
-        ...rest,
-        user: user?.name ?? '',
-        billingAddress: user?.billingAddress ?? '',
-        createdDate: formatDate(createdDate),
-        updatedDate: formatDate(updatedDate),
-        sum: formatSum(sum),
-      },
-  })
+    dataIsEmpty: !data,
+    hasFieldErrors: OrderPresentation.hasFieldErrors(presentation),
+    data: data ? presentData(data) : {},
+  }
 }
+
+const presentData = ({createdDate, updatedDate, sum, user, ...rest}) => ({
+  ...rest,
+  user: user.name,
+  billingAddress: user.billingAddress,
+  createdDate: formatDate(createdDate),
+  updatedDate: formatDate(updatedDate),
+  sum: formatSum(sum),
+})
 
 const formatDate = (isoDate) => {
   if (!isoDate) return ''
