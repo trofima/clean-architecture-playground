@@ -15,7 +15,7 @@ suite('order record', () => {
     })
 
     test('reject not an object', () => {
-      for (const value of [undefined, null, 'order', 1])
+      for (const value of [undefined, null, 'order', 1, []])
         assertInvalidRecord(OrderRecord.validate, value, 'Invalid order record: is not an object')
     })
 

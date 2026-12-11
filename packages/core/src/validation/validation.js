@@ -6,12 +6,14 @@ export const isNonNegativeNumber = (value) => typeof value === 'number' && Numbe
 
 export const isNonNegativeInteger = (value) => Number.isInteger(value) && value >= 0
 
+export const isPositiveInteger = (value) => Number.isInteger(value) && value > 0
+
 export const isIsoDate = (value) => isString(value) && !Number.isNaN(Date.parse(value))
   && new Date(value).toISOString() === value
 
 export const oneOf = (...allowed) => (value) => allowed.includes(value)
 
-export const isObject = (value) => value !== null && typeof value === 'object'
+export const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)
 
 export const findInvalidFields = (data, shape) => Object.keys(shape).filter((field) => !shape[field](data[field]))
 

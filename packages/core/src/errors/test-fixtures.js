@@ -9,8 +9,12 @@ export const catchError = (fn) => {
   }
 }
 
-export const assertCoreError = (fn, {type = CoreError, message, code, context = ''}) => {
-  const error = catchError(fn)
+export const assertCoreError = (fn, expected) => assertError(catchError(fn), expected)
+
+export const assertCoreErrorAsync = async (fn, expected) =>
+  assertError(await fn().then(() => undefined, (error) => error), expected)
+
+const assertError = (error, {type = CoreError, message, code, context = ''}) => {
   const prefix = context ? `${context}: ` : ''
   assert.instanceOf(error, type, `${prefix}expected ${type.name} to be thrown`)
   assert.equal(error.message, message, `${prefix}message`)

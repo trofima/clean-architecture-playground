@@ -1,6 +1,8 @@
 import {OrderListPresentation} from '../order-list-presentation.js'
+import {assertOrderAvailable} from '../assert-order-available.js'
 
 export const RemoveOrderFromList = ({presentation, dataStore, notifier}) => async (id) => {
+  assertOrderAvailable(presentation, id)
   try {
     const confirmed = await notifier.confirm('Are you sure you want to remove this order?', {type: 'danger'})
     if (confirmed) {

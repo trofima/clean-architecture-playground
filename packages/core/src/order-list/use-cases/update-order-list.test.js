@@ -1,13 +1,14 @@
 import {assert} from 'chai'
+import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
+import {InputError} from '../../errors/input-error.js'
 import {DataStoreError} from '../../dependencies/data-store/data-store.js'
-import {setupOrderList} from '../test-fixtures.js'
+import {OrderListPresentationStub, setupOrderList} from '../test-fixtures.js'
 import {OrderRecordStub, UserRecordStub, OrderPageStub} from '../../dependencies/data-store/test-fixtures.js'
-import {OrderListPresentation} from '../order-list-presentation.js'
 
 suite('update order list', () => {
   test('present empty list', async () => {
     const {orderList, presentation, dataStore} = setupOrderList({
-      presentation: OrderListPresentation.make({offset: 0, limit: 20}),
+      presentation: OrderListPresentationStub.make({offset: 0, limit: 20}),
     })
     dataStore.get.defer()
 
@@ -95,7 +96,7 @@ suite('update order list', () => {
   ].forEach(({message, code}) => {
     test('show error notification, when data getting failed and list is not empty', async () => {
       const {orderList, presentation, dataStore, notifier} = setupOrderList({
-        presentation: OrderListPresentation.make({list: [OrderListPresentation.makeOrder()]}),
+        presentation: OrderListPresentationStub.make({list: [OrderListPresentationStub.makeOrder()]}),
       })
       dataStore.get.fails(new DataStoreError(message, {code}))
 
@@ -119,7 +120,7 @@ suite('update order list', () => {
   }].forEach(({initialMetadata, orderCount, offset, total}) => {
     test('update order list meta data', async () => {
       const {orderList, presentation, dataStore} = setupOrderList({
-        presentation: OrderListPresentation.make(initialMetadata),
+        presentation: OrderListPresentationStub.make(initialMetadata),
       })
       dataStore.get
         .for('orders', initialMetadata)
@@ -154,7 +155,7 @@ suite('update order list', () => {
   }].forEach(({orderData, userData}) => {
     test('present order data', async () => {
       const {orderList, presentation, dataStore} = setupOrderList({
-        presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+        presentation: OrderListPresentationStub.make({offset: 0, limit: 1}),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
         .returns(OrderPageStub.make({list: [OrderRecordStub.make(orderData)]}))
@@ -177,7 +178,7 @@ suite('update order list', () => {
 
   test('present all orders data', async () => {
     const {orderList, presentation, dataStore} = setupOrderList({
-      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+      presentation: OrderListPresentationStub.make({offset: 0, limit: 1}),
     })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPageStub.make({
       list: [OrderRecordStub.make({
@@ -226,7 +227,7 @@ suite('update order list', () => {
 
   test('present orders of the same user', async () => {
     const {orderList, presentation, dataStore} = setupOrderList({
-      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+      presentation: OrderListPresentationStub.make({offset: 0, limit: 1}),
     })
     dataStore.get
       .for('orders', {offset: 0, limit: 1})
@@ -245,7 +246,7 @@ suite('update order list', () => {
 
   test('loads more items to list by default', async () => {
     const {orderList, presentation, dataStore} = setupOrderList({
-      presentation: OrderListPresentation.make({offset: 0, limit: 1}),
+      presentation: OrderListPresentationStub.make({offset: 0, limit: 1}),
     })
     dataStore.get.for('orders', {offset: 0, limit: 1}).returns(OrderPageStub.make({
       list: [OrderRecordStub.make({id: 'id'})],
@@ -278,10 +279,10 @@ suite('update order list', () => {
   }].forEach(({initialOrder, updatedOrder}) => {
     test('refresh order list item', async () => {
       const {orderList, presentation, dataStore} = setupOrderList({
-        presentation: OrderListPresentation.make({
+        presentation: OrderListPresentationStub.make({
           offset: 1,
           limit: 1,
-          list: [OrderListPresentation.makeOrder(initialOrder)],
+          list: [OrderListPresentationStub.makeOrder(initialOrder)],
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: 1})
@@ -296,12 +297,12 @@ suite('update order list', () => {
 
   test('refresh all order list items', async () => {
     const {orderList, presentation, dataStore} = setupOrderList({
-      presentation: OrderListPresentation.make({
+      presentation: OrderListPresentationStub.make({
         offset: 2,
         limit: 1,
         list: [
-          OrderListPresentation.makeOrder({paymentStatus: 'unpaid'}),
-          OrderListPresentation.makeOrder({fulfillmentStatus: 'pending'}),
+          OrderListPresentationStub.makeOrder({paymentStatus: 'unpaid'}),
+          OrderListPresentationStub.makeOrder({fulfillmentStatus: 'pending'}),
         ],
       }),
     })
@@ -325,10 +326,10 @@ suite('update order list', () => {
   ].forEach(({currentOffset}) => {
     test('refresh order list of different length', async () => {
       const {orderList, presentation, dataStore} = setupOrderList({
-        presentation: OrderListPresentation.make({
+        presentation: OrderListPresentationStub.make({
           offset: currentOffset,
           limit: 1,
-          list: Array(currentOffset).fill().map(OrderListPresentation.makeOrder),
+          list: OrderListPresentationStub.makeOrders(currentOffset),
         }),
       })
       dataStore.get.for('orders', {offset: 0, limit: currentOffset}).returns(OrderPageStub.make({
@@ -341,5 +342,47 @@ suite('update order list', () => {
       assert.equal(list.length, currentOffset)
       assert.equal(offset, currentOffset)
     })
+  })
+
+  test('reject updating, while order list is loading', async () => {
+    const {orderList, dataStore} = setupOrderList({presentation: OrderListPresentationStub.make({limit: 1})})
+    dataStore.get.defer()
+    const updating = orderList.update()
+
+    await assertCoreErrorAsync(() => orderList.update(), {
+      type: InputError,
+      message: 'Order list is already loading',
+      code: 'order-list-is-loading',
+    })
+    assert.equal(dataStore.get.callCount, 1)
+    await dataStore.get.resolve(0, OrderPageStub.make())
+    await updating
+  })
+
+  test('refresh empty order list with first page', async () => {
+    const {orderList, presentation, dataStore} = setupOrderList({presentation: OrderListPresentationStub.make({limit: 2})})
+    dataStore.get.for('orders', {offset: 0, limit: 2})
+      .returns(OrderPageStub.make({list: OrderRecordStub.makeMany(2), total: 5}))
+
+    await orderList.update({refresh: true})
+
+    const {list, offset} = presentation.get()
+    assert.equal(list.length, 2)
+    assert.equal(offset, 2)
+  })
+
+  test('continue after refreshed orders, when loading more', async () => {
+    const {orderList, presentation, dataStore} = setupOrderList({presentation: OrderListPresentationStub.make({limit: 2})})
+    dataStore.get.for('orders', {offset: 0, limit: 2})
+      .returns(OrderPageStub.make({list: OrderRecordStub.makeMany(2), total: 5}))
+    dataStore.get.for('orders', {offset: 2, limit: 2})
+      .returns(OrderPageStub.make({list: OrderRecordStub.makeMany(2), total: 5}))
+
+    await orderList.update({refresh: true})
+    await orderList.update()
+
+    const {list, offset} = presentation.get()
+    assert.equal(list.length, 4)
+    assert.equal(offset, 4)
   })
 })

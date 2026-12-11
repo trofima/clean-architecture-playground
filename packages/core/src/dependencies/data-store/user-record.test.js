@@ -15,7 +15,7 @@ suite('user record', () => {
     })
 
     test('reject not an object', () => {
-      for (const value of [undefined, null, 'user', 1])
+      for (const value of [undefined, null, 'user', 1, []])
         assertInvalidRecord(UserRecord.validate, value, 'Invalid user record: is not an object')
     })
 

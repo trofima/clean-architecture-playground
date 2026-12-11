@@ -1,4 +1,6 @@
 import {assert} from 'chai'
+import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
+import {InputError} from '../../errors/input-error.js'
 import {setupOrderList} from '../test-fixtures.js'
 import {OrderRecordStub, OrderPageStub} from '../../dependencies/data-store/test-fixtures.js'
 
@@ -6,7 +8,7 @@ suite('Render order list', () => {
   test('present empty order list before rendering', () => {
     const {presentation} = setupOrderList()
 
-    assert.deepEqual(presentation.get(), {loading: false, list: [], error: undefined, offset: 0, limit: 0, total: 0})
+    assert.deepEqual(presentation.get(), {loading: false, list: [], error: undefined, offset: 0, limit: 5, total: 0})
   })
 
   test('load first page of 5 orders by default', async () => {
@@ -50,5 +52,18 @@ suite('Render order list', () => {
     await orderList.render({limit: 3})
 
     assert.deepEqual(presentation.get().list.map(({id}) => id), ['current'])
+  })
+
+  ;[0, -1, 1.5, '5', null].forEach((limit) => {
+    test(`reject invalid limit: ${JSON.stringify(limit)}`, async () => {
+      const {orderList, dataStore} = setupOrderList()
+
+      await assertCoreErrorAsync(() => orderList.render({limit}), {
+        type: InputError,
+        message: 'Limit must be a positive integer',
+        code: 'invalid-limit',
+      })
+      assert.isFalse(dataStore.get.called)
+    })
   })
 })
