@@ -29,10 +29,13 @@ export const OrderListPresentation = {
     list: refresh ? list : [...orderList.list, ...list],
   }),
 
-  setOrderUpdating: (orderList, {id, updating}) => ({
-    ...orderList,
-    list: orderList.list.map((order) => order.id === id ? {...order, updating} : order),
-  }),
+  setOrderUpdating: (orderList, {id, updating}) => {
+    if (!OrderListPresentation.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
+    return {
+      ...orderList,
+      list: orderList.list.map((order) => order.id === id ? {...order, updating} : order),
+    }
+  },
 
   updateOrder: (orderList, {id, updates}) => {
     if (!OrderListPresentation.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
@@ -56,12 +59,15 @@ export const OrderListPresentation = {
     }
   },
 
-  removeOrder: (orderList, id) => ({
-    ...orderList,
-    list: orderList.list.filter((order) => order.id !== id),
-    offset: orderList.offset - 1,
-    total: orderList.total - 1,
-  }),
+  removeOrder: (orderList, id) => {
+    if (!OrderListPresentation.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
+    return {
+      ...orderList,
+      list: orderList.list.filter((order) => order.id !== id),
+      offset: orderList.offset - 1,
+      total: orderList.total - 1,
+    }
+  },
 
   hasOrders: ({list: {length}}) => length > 0,
 

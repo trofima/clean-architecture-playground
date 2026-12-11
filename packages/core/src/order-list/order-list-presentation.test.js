@@ -145,6 +145,15 @@ suite('order list presentation', () => {
       )
       assert.isFalse(orderList.list[0].updating)
     })
+
+    test('reject order, which is not in the list', () => {
+      const orderList = OrderListPresentationStub.make({list: [OrderListPresentationStub.makeOrder({id: '1'})]})
+      assertCoreError(() => OrderListPresentation.setOrderUpdating(orderList, {id: '2', updating: true}), {
+        type: InputError,
+        message: 'Order "2" is not in the list',
+        code: 'order-not-in-list',
+      })
+    })
   })
 
   suite('update order', () => {
@@ -211,6 +220,15 @@ suite('order list presentation', () => {
         '1',
       )
       assert.deepInclude(orderList, {list: [second], offset: 1, total: 4})
+    })
+
+    test('reject order, which is not in the list', () => {
+      const orderList = OrderListPresentationStub.make({list: [OrderListPresentationStub.makeOrder({id: '1'})]})
+      assertCoreError(() => OrderListPresentation.removeOrder(orderList, '2'), {
+        type: InputError,
+        message: 'Order "2" is not in the list',
+        code: 'order-not-in-list',
+      })
     })
   })
 
