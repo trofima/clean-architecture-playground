@@ -2,13 +2,23 @@ import {OrderPresentation} from '../order-presentation.js'
 import {OrderRecord} from '../../dependencies/data-store/order-record.js'
 import {UserRecord} from '../../dependencies/data-store/user-record.js'
 
-export const RenderOrder = ({presentation, dataStore}) => async (id) => {
-  presentation.update(() => OrderPresentation.make({loading: true}))
-  try {
-    const order = OrderRecord.make(await dataStore.get('order', {id}))
-    const user = UserRecord.make(await dataStore.get('user', order.user))
-    presentation.update(OrderPresentation.setLoaded, {order, user})
-  } catch (error) {
-    presentation.update(OrderPresentation.setFailed, error)
+export const RenderOrder = ({presentation, dataStore}) => {
+  let abortController
+
+  return async (id) => {
+    abortController?.abort()
+    abortController = new AbortController()
+    const {signal} = abortController
+    presentation.update(() => OrderPresentation.make({loading: true}))
+    try {
+      const order = OrderRecord.make(await dataStore.get('order', {id}, signal))
+      signal.throwIfAborted()
+      const user = UserRecord.make(await dataStore.get('user', order.user, signal))
+      signal.throwIfAborted()
+      presentation.update(OrderPresentation.setLoaded, {order, user})
+    } catch (error) {
+      if (signal.aborted) return
+      presentation.update(OrderPresentation.setFailed, error)
+    }
   }
 }

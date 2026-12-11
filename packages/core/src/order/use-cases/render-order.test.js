@@ -105,4 +105,68 @@ suite('Render order', () => {
       })
     })
   })
+
+  suite('when rendered again during rendering', () => {
+    test('present only latest order, when previous order arrives later', async () => {
+      const {order, presentation, dataStore} = setupOrder()
+      dataStore.get.defer()
+
+      const renderingPrevious = order.render('previous')
+      const renderingLatest = order.render('latest')
+      const latestOrder = dataStore.get.resolve(1, OrderRecordStub.make({id: 'latest', user: 'latestUser'}))
+      await latestOrder
+      const latestUser = dataStore.get.resolve(2, UserRecordStub.make({id: 'latestUser'}))
+      await latestUser
+      await renderingLatest
+      const previousOrder = dataStore.get.resolve(0, OrderRecordStub.make({id: 'previous'}))
+      await previousOrder
+      await renderingPrevious
+
+      assert.equal(presentation.get().data.id, 'latest')
+    })
+
+    test('present only latest order, when previous user arrives later', async () => {
+      const {order, presentation, dataStore} = setupOrder()
+      dataStore.get.defer()
+
+      const renderingPrevious = order.render('previous')
+      const previousOrder = dataStore.get.resolve(0, OrderRecordStub.make({id: 'previous', user: 'previousUser'}))
+      await previousOrder
+      const renderingLatest = order.render('latest')
+      const previousUserArrival = dataStore.get.resolve(1, UserRecordStub.make({id: 'previousUser'}))
+      await previousUserArrival
+      await renderingPrevious
+
+      assert.deepInclude(presentation.get(), {data: undefined, loading: true})
+
+      const latestOrder = dataStore.get.resolve(2, OrderRecordStub.make({id: 'latest', user: 'latestUser'}))
+      await latestOrder
+      const latestUser = dataStore.get.resolve(3, UserRecordStub.make({id: 'latestUser'}))
+      await latestUser
+      await renderingLatest
+
+      assert.equal(presentation.get().data.id, 'latest')
+    })
+
+    test('ignore failure of previous rendering', async () => {
+      const {order, presentation, dataStore} = setupOrder()
+      dataStore.get.defer()
+
+      const renderingPrevious = order.render('previous')
+      const renderingLatest = order.render('latest')
+      const previousOrderFailure = dataStore.get.reject(0, new DataStoreError('Oj vej', {code: '001'}))
+      await previousOrderFailure
+      await renderingPrevious
+
+      assert.deepInclude(presentation.get(), {error: undefined, loading: true})
+
+      const latestOrder = dataStore.get.resolve(1, OrderRecordStub.make({id: 'latest', user: 'latestUser'}))
+      await latestOrder
+      const latestUser = dataStore.get.resolve(2, UserRecordStub.make({id: 'latestUser'}))
+      await latestUser
+      await renderingLatest
+
+      assert.deepInclude(presentation.get(), {error: undefined, loading: false})
+    })
+  })
 })
