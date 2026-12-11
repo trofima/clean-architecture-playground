@@ -21,7 +21,7 @@
     "lint-staged"
   ],
   "dependencies": {
-    "@borshch/utilities": "^4.1.0"
+    "@borshch/utilities": "^4.2.0"
   },
   "devDependencies": {
     "chai": "^6.3.0",
