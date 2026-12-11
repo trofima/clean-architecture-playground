@@ -3,6 +3,7 @@ import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
 import {InputError} from '../../errors/input-error.js'
 import {setupOrderList} from '../test-fixtures.js'
 import {OrderRecordStub, OrderPageStub} from '../../dependencies/data-store/test-fixtures.js'
+import {OrderListPresentationStub} from '../test-fixtures.js'
 
 suite('Render order list', () => {
   test('present empty order list before rendering', () => {
@@ -16,7 +17,7 @@ suite('Render order list', () => {
 
     await orderList.render()
 
-    assert.deepEqual(dataStore.get.theOnlyCall, ['orders', {offset: 0, limit: 5}])
+    assert.deepEqual(dataStore.get.theOnlyCall.slice(0, 2), ['orders', {offset: 0, limit: 5}])
     assert.equal(presentation.get().limit, 5)
   })
 
@@ -26,7 +27,7 @@ suite('Render order list', () => {
 
       await orderList.render({limit})
 
-      assert.deepEqual(dataStore.get.theOnlyCall, ['orders', {offset: 0, limit}])
+      assert.deepEqual(dataStore.get.theOnlyCall.slice(0, 2), ['orders', {offset: 0, limit}])
       assert.equal(presentation.get().limit, limit)
     })
   })
@@ -65,5 +66,26 @@ suite('Render order list', () => {
       })
       assert.isFalse(dataStore.get.called)
     })
+  })
+
+  test('present only rendered orders, when rendered during loading more', async () => {
+    const {orderList, presentation, dataStore} = setupOrderList({
+      presentation: OrderListPresentationStub.make({list: OrderListPresentationStub.makeOrders(5)}),
+    })
+    dataStore.get.defer()
+
+    const loadingMore = orderList.update()
+    const rendering = orderList.render({limit: 10})
+    const renderedPage = dataStore.get.resolve(1, OrderPageStub.make({list: [OrderRecordStub.make({id: 'rendered'})]}))
+    const renderedPageUsers = dataStore.get.resolve(2, [])
+    const stalePage = dataStore.get.resolve(0, OrderPageStub.make({list: [OrderRecordStub.make({id: 'stale'})]}))
+
+    await renderedPage
+    await renderedPageUsers
+    await rendering
+    await stalePage
+    await loadingMore
+
+    assert.deepEqual(presentation.get().list.map(({id}) => id), ['rendered'])
   })
 })

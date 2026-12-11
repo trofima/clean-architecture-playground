@@ -14,7 +14,7 @@ suite('update order list', () => {
 
     const updating = orderList.update()
     assert.deepEqual(presentation.get(), {loading: true, list: [], error: undefined, offset: 0, limit: 20, total: 0})
-    assert.deepEqual(dataStore.get.lastCall, ['orders', {offset: 0, limit: 20}])
+    assert.deepEqual(dataStore.get.lastCall.slice(0, 2), ['orders', {offset: 0, limit: 20}])
 
     await dataStore.get.resolve(0, OrderPageStub.make({list: [], total: 0}))
     await updating
@@ -240,7 +240,7 @@ suite('update order list', () => {
 
     assert.deepEqual(presentation.get().list.at(0).user, 'user name')
     assert.deepEqual(presentation.get().list.at(1).user, 'user name')
-    assert.deepEqual(dataStore.get.lastCall, ['users', ['userId']])
+    assert.deepEqual(dataStore.get.lastCall.slice(0, 2), ['users', ['userId']])
     assert.deepEqual(dataStore.get.callCount, 2)
   })
 
@@ -384,5 +384,136 @@ suite('update order list', () => {
     const {list, offset} = presentation.get()
     assert.equal(list.length, 4)
     assert.equal(offset, 4)
+  })
+
+  suite('aborting', () => {
+    const ids = (presentation) => presentation.get().list.map(({id}) => id)
+    const makePage = (...ids) => OrderPageStub.make({list: ids.map((id) => OrderRecordStub.make({id})), total: 10})
+
+    test('pass abort signal to data store requests', async () => {
+      const {orderList, dataStore} = setupOrderList()
+      dataStore.get.forArg(0, 'orders').returns(makePage('1'))
+
+      await orderList.update()
+
+      const [[, , ordersSignal], [, , usersSignal]] = dataStore.get.calls
+      assert.instanceOf(ordersSignal, AbortSignal)
+      assert.strictEqual(usersSignal, ordersSignal)
+      assert.isFalse(ordersSignal.aborted)
+    })
+
+    ;[{}, {refresh: true}].forEach((options) => {
+      test(`abort ${options.refresh ? 'refreshing' : 'loading'}, when refreshing`, async () => {
+        const {orderList, dataStore} = setupOrderList()
+        dataStore.get.defer()
+        const updating = orderList.update(options)
+
+        const refreshing = orderList.update({refresh: true})
+
+        const [[, , abortedSignal], [, , signal]] = dataStore.get.calls
+        assert.isTrue(abortedSignal.aborted)
+        assert.isFalse(signal.aborted)
+        await dataStore.get.resolve(0, OrderPageStub.make())
+        await dataStore.get.resolve(1, OrderPageStub.make())
+        await Promise.all([updating, refreshing])
+      })
+    })
+
+    test('reject loading next page, while refreshing', async () => {
+      const {orderList, dataStore} = setupOrderList()
+      dataStore.get.defer()
+      const refreshing = orderList.update({refresh: true})
+
+      await assertCoreErrorAsync(() => orderList.update(), {
+        type: InputError,
+        message: 'Order list is already loading',
+        code: 'order-list-is-loading',
+      })
+      const [, , signal] = dataStore.get.theOnlyCall
+      assert.isFalse(signal.aborted)
+      await dataStore.get.resolve(0, OrderPageStub.make())
+      await refreshing
+    })
+
+    test('ignore aborted page, which arrives after refreshed one', async () => {
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentationStub.make({limit: 2, list: ['1', '2'].map((id) => OrderListPresentationStub.makeOrder({id}))}),
+      })
+      dataStore.get.defer()
+      const loading = orderList.update()
+      const refreshing = orderList.update({refresh: true})
+
+      await dataStore.get.resolve(1, makePage('refreshed1', 'refreshed2'))
+      await dataStore.get.resolve(2, [])
+      await refreshing
+      await dataStore.get.resolve(0, makePage('stale'))
+      await loading
+
+      assert.deepEqual(ids(presentation), ['refreshed1', 'refreshed2'])
+      assert.deepInclude(presentation.get(), {offset: 2, loading: false})
+    })
+
+    test('ignore aborted page, which arrives before refreshed one', async () => {
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentationStub.make({limit: 2, list: ['1', '2'].map((id) => OrderListPresentationStub.makeOrder({id}))}),
+      })
+      dataStore.get.defer()
+      const loading = orderList.update()
+      const refreshing = orderList.update({refresh: true})
+
+      await dataStore.get.resolve(0, makePage('stale'))
+      await loading
+      assert.deepEqual(ids(presentation), ['1', '2'])
+      assert.isTrue(presentation.get().loading)
+
+      await dataStore.get.resolve(1, makePage('refreshed1', 'refreshed2'))
+      await dataStore.get.resolve(2, [])
+      await refreshing
+
+      assert.deepEqual(ids(presentation), ['refreshed1', 'refreshed2'])
+      assert.deepInclude(presentation.get(), {offset: 2, loading: false})
+    })
+
+    test('ignore aborted page, when refreshed while loading its users', async () => {
+      const {orderList, presentation, dataStore} = setupOrderList({
+        presentation: OrderListPresentationStub.make({limit: 2, list: ['1', '2'].map((id) => OrderListPresentationStub.makeOrder({id}))}),
+      })
+      dataStore.get.defer()
+
+      const loading = orderList.update()
+      const stalePage = dataStore.get.resolve(0, makePage('stale'))
+      await stalePage
+      const refreshing = orderList.update({refresh: true})
+      const stalePageUsers = dataStore.get.resolve(1, [])
+      await stalePageUsers
+      await loading
+
+      assert.deepEqual(ids(presentation), ['1', '2'])
+
+      const refreshedPage = dataStore.get.resolve(2, makePage('refreshed'))
+      await refreshedPage
+      const refreshedPageUsers = dataStore.get.resolve(3, [])
+      await refreshedPageUsers
+      await refreshing
+
+      assert.deepEqual(ids(presentation), ['refreshed'])
+    })
+
+    test('ignore failure of aborted request', async () => {
+      const {orderList, presentation, dataStore, notifier} = setupOrderList({
+        presentation: OrderListPresentationStub.make({list: OrderListPresentationStub.makeOrders(2)}),
+      })
+      dataStore.get.defer()
+      const loading = orderList.update()
+      const refreshing = orderList.update({refresh: true})
+
+      await dataStore.get.reject(0, new DataStoreError('Oj vej', {code: '001'}))
+      await loading
+
+      assert.isFalse(notifier.showNotification.called)
+      assert.deepInclude(presentation.get(), {error: undefined, loading: true})
+      await dataStore.get.resolve(1, OrderPageStub.make())
+      await refreshing
+    })
   })
 })
