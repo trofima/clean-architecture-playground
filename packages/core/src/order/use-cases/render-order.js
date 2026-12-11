@@ -12,7 +12,7 @@ export const RenderOrder = ({presentation, dataStore}) => {
     abortController?.abort()
     abortController = new AbortController()
     const {signal} = abortController
-    presentation.update(() => OrderPresentation.make({loading: true}))
+    presentation.update(() => OrderPresentation.make({busy: true}))
     try {
       const order = OrderRecord.make(await dataStore.get('order', {id}, signal))
       signal.throwIfAborted()

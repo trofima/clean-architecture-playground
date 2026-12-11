@@ -11,7 +11,7 @@ suite('order presentation', () => {
       assert.deepEqual(OrderPresentation.make(), {
         data: undefined,
         originalData: undefined,
-        loading: false,
+        busy: false,
         error: undefined,
         hasChanges: false,
         fieldErrors: {},
@@ -57,12 +57,12 @@ suite('order presentation', () => {
       assert.notStrictEqual(presentation.originalData, presentation.data)
     })
 
-    test('stop loading', () => {
-      const presentation = OrderPresentation.setLoaded(OrderPresentation.make({loading: true}), {
+    test('stop being busy', () => {
+      const presentation = OrderPresentation.setLoaded(OrderPresentation.make({busy: true}), {
         order: OrderRecordStub.make(),
         user: UserRecordStub.make(),
       })
-      assert.isFalse(presentation.loading)
+      assert.isFalse(presentation.busy)
     })
 
     test('reset field errors', () => {
@@ -87,10 +87,10 @@ suite('order presentation', () => {
     })
   })
 
-  suite('set loading', () => {
-    test('set loading state', () => {
-      assert.isTrue(OrderPresentation.setLoading(OrderPresentation.make(), true).loading)
-      assert.isFalse(OrderPresentation.setLoading(OrderPresentation.make({loading: true}), false).loading)
+  suite('set busy', () => {
+    test('set busy state', () => {
+      assert.isTrue(OrderPresentation.setBusy(OrderPresentation.make(), true).busy)
+      assert.isFalse(OrderPresentation.setBusy(OrderPresentation.make({busy: true}), false).busy)
     })
   })
 
@@ -99,23 +99,23 @@ suite('order presentation', () => {
       assert.isFalse(OrderPresentation.isSaving(OrderPresentationStub.makeLoaded()))
     })
 
-    test('true while loaded order is loading', () => {
-      assert.isTrue(OrderPresentation.isSaving(OrderPresentation.setLoading(OrderPresentationStub.makeLoaded(), true)))
+    test('true while loaded order is busy', () => {
+      assert.isTrue(OrderPresentation.isSaving(OrderPresentation.setBusy(OrderPresentationStub.makeLoaded(), true)))
     })
 
     test('false while order is being rendered', () => {
-      assert.isFalse(OrderPresentation.isSaving(OrderPresentation.make({loading: true})))
+      assert.isFalse(OrderPresentation.isSaving(OrderPresentation.make({busy: true})))
     })
   })
 
   suite('set failed', () => {
-    test('present error and stop loading', () => {
+    test('present error and stop being busy', () => {
       const presentation = OrderPresentation.setFailed(
-        OrderPresentation.make({loading: true}),
+        OrderPresentation.make({busy: true}),
         {message: 'Oj vej', code: 'code', stack: 'stack'},
       )
       assert.deepEqual(presentation.error, {message: 'Oj vej', code: 'code'})
-      assert.isFalse(presentation.loading)
+      assert.isFalse(presentation.busy)
     })
   })
 
@@ -151,7 +151,7 @@ suite('order presentation', () => {
   suite('is editable', () => {
     test('false before order is loaded', () => {
       assert.isFalse(OrderPresentation.isEditable(OrderPresentation.make()))
-      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.make({loading: true})))
+      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.make({busy: true})))
     })
 
     test('true when order is loaded', () => {
@@ -159,11 +159,11 @@ suite('order presentation', () => {
     })
 
     test('false while order is being saved', () => {
-      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.setLoading(OrderPresentationStub.makeLoaded(), true)))
+      assert.isFalse(OrderPresentation.isEditable(OrderPresentation.setBusy(OrderPresentationStub.makeLoaded(), true)))
     })
 
     test('false when loading failed', () => {
-      const failed = OrderPresentation.setFailed(OrderPresentation.make({loading: true}), {message: 'Oj vej'})
+      const failed = OrderPresentation.setFailed(OrderPresentation.make({busy: true}), {message: 'Oj vej'})
       assert.isFalse(OrderPresentation.isEditable(failed))
     })
   })
@@ -263,8 +263,8 @@ suite('order presentation', () => {
 
     ;[
       ['not loaded', () => OrderPresentation.make()],
-      ['loading', () => OrderPresentation.make({loading: true})],
-      ['saving', () => OrderPresentation.setLoading(OrderPresentationStub.makeLoaded(), true)],
+      ['loading', () => OrderPresentation.make({busy: true})],
+      ['saving', () => OrderPresentation.setBusy(OrderPresentationStub.makeLoaded(), true)],
     ].forEach(([state, makePresentation]) => {
       test(`reject update of ${state} order`, () => {
         assertCoreError(

@@ -8,7 +8,7 @@ suite('Save order', () => {
     const {order, presentation} = await setupLoadedOrder()
 
     await order.save()
-    assert.isTrue(presentation.get().loading)
+    assert.isTrue(presentation.get().busy)
   })
 
   ;[
@@ -47,7 +47,7 @@ suite('Save order', () => {
       await order.save()
 
       assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
-      assert.isFalse(presentation.get().loading)
+      assert.isFalse(presentation.get().busy)
     })
   })
 

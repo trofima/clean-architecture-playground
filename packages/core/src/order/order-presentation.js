@@ -6,30 +6,30 @@ export const OrderPresentation = {
   make: ({
     data = undefined,
     originalData = data && {...data},
-    loading = false,
+    busy = false,
     error = undefined,
   } = {}) => ({
-    data, loading, error, originalData,
+    data, busy, error, originalData,
     hasChanges: data ? hasChanges(data, originalData) : false,
     fieldErrors: {},
   }),
 
   setLoaded: (presentation, {order, user}) => {
     const data = {...order, user}
-    return {...presentation, data, originalData: {...data}, loading: false, hasChanges: false, fieldErrors: {}}
+    return {...presentation, data, originalData: {...data}, busy: false, hasChanges: false, fieldErrors: {}}
   },
 
-  setLoading: (presentation, loading) => ({...presentation, loading}),
+  setBusy: (presentation, busy) => ({...presentation, busy}),
 
-  isSaving: ({data, loading}) => data !== undefined && loading,
+  isSaving: ({data, busy}) => data !== undefined && busy,
 
   hasChanges: ({hasChanges}) => hasChanges,
 
   hasFieldErrors: ({fieldErrors}) => Object.keys(fieldErrors).length > 0,
 
-  isEditable: ({data, loading}) => data !== undefined && !loading,
+  isEditable: ({data, busy}) => data !== undefined && !busy,
 
-  setFailed: (presentation, {message, code}) => ({...presentation, error: {message, code}, loading: false}),
+  setFailed: (presentation, {message, code}) => ({...presentation, error: {message, code}, busy: false}),
 
   toOrderRecord: ({data: {user, ...rest}}) => ({...rest, user: user.id}),
 

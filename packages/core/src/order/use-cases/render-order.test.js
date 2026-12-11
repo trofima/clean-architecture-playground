@@ -12,7 +12,7 @@ suite('Render order', () => {
     const rendering = order.render('id')
 
     assert.deepEqual(presentation.get(), {
-      loading: true,
+      busy: true,
       data: undefined,
       originalData: undefined,
       error: undefined,
@@ -65,7 +65,7 @@ suite('Render order', () => {
 
     await order.render('id')
 
-    assert.equal(presentation.get().loading, false)
+    assert.equal(presentation.get().busy, false)
   })
 
   ;[
@@ -79,7 +79,7 @@ suite('Render order', () => {
       await order.render('id')
 
       assert.deepInclude(presentation.get(), {
-        loading: false,
+        busy: false,
         error: {message, code},
       })
     })
@@ -102,7 +102,7 @@ suite('Render order', () => {
       await order.render(orderRecord.id)
 
       assert.deepInclude(presentation.get(), {
-        loading: false,
+        busy: false,
         error: {message, code: 'invalid-record'},
       })
     })
@@ -157,7 +157,7 @@ suite('Render order', () => {
       await previousUserArrival
       await renderingPrevious
 
-      assert.deepInclude(presentation.get(), {data: undefined, loading: true})
+      assert.deepInclude(presentation.get(), {data: undefined, busy: true})
 
       const latestOrder = dataStore.get.resolve(2, OrderRecordStub.make({id: 'latest', user: 'latestUser'}))
       await latestOrder
@@ -178,7 +178,7 @@ suite('Render order', () => {
       await previousOrderFailure
       await renderingPrevious
 
-      assert.deepInclude(presentation.get(), {error: undefined, loading: true})
+      assert.deepInclude(presentation.get(), {error: undefined, busy: true})
 
       const latestOrder = dataStore.get.resolve(1, OrderRecordStub.make({id: 'latest', user: 'latestUser'}))
       await latestOrder
@@ -186,7 +186,7 @@ suite('Render order', () => {
       await latestUser
       await renderingLatest
 
-      assert.deepInclude(presentation.get(), {error: undefined, loading: false})
+      assert.deepInclude(presentation.get(), {error: undefined, busy: false})
     })
   })
 })

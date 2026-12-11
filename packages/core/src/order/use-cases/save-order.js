@@ -6,12 +6,12 @@ export const SaveOrder = ({presentation, dataStore, navigator, notifier}) => asy
     throw new InputError('Order is not editable', {code: 'order-not-editable'})
   if (presentation.get(OrderPresentation.hasFieldErrors))
     throw new InputError('Order with field errors cannot be saved', {code: 'order-has-field-errors'})
-  presentation.update(OrderPresentation.setLoading, true)
+  presentation.update(OrderPresentation.setBusy, true)
   try {
     await dataStore.set('order', presentation.get(OrderPresentation.toOrderRecord))
     await navigator.close()
   } catch (error) {
-    presentation.update(OrderPresentation.setLoading, false)
+    presentation.update(OrderPresentation.setBusy, false)
     await notifier.showNotification({type: 'error', message: error.message})
   }
 }
