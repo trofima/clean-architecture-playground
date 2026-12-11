@@ -3,7 +3,7 @@ import {InputError} from '../errors/input-error.js'
 import {assertCoreError} from '../errors/test-fixtures.js'
 import {OrderListPresentation} from './order-list-presentation.js'
 import {OrderListPresentationStub} from './test-fixtures.js'
-import {OrderRecordStub} from '../dependencies/data-store/test-fixtures.js'
+import {OrderPageStub, OrderRecordStub, UserRecordStub} from '../dependencies/data-store/test-fixtures.js'
 
 suite('order list presentation', () => {
   suite('make', () => {
@@ -33,42 +33,30 @@ suite('order list presentation', () => {
     })
   })
 
-  suite('make order', () => {
-    test('pick order list fields', () => {
-      const order = OrderListPresentation.makeOrder({...OrderRecordStub.make(), user: 'User Name'})
-      assert.deepEqual(order, {
-        id: 'orderId',
-        createdDate: '2024-01-01T00:00:00.000Z',
-        user: 'User Name',
-        sum: 0,
-        paymentStatus: 'unpaid',
-        fulfillmentStatus: 'pending',
-        updating: false,
-      })
+  suite('get next page query', () => {
+    test('read page after loaded orders', () => {
+      const orderList = OrderListPresentationStub.make({limit: 2, list: OrderListPresentationStub.makeOrders(4)})
+      assert.deepEqual(OrderListPresentation.getNextPageQuery(orderList), {offset: 4, limit: 2})
+    })
+
+    test('read first page of empty list', () => {
+      assert.deepEqual(OrderListPresentation.getNextPageQuery(OrderListPresentation.make()), {offset: 0, limit: 5})
     })
   })
 
-  suite('get read options', () => {
-    test('read next page', () => {
+  suite('get refresh query', () => {
+    test('read all loaded orders', () => {
       const orderList = OrderListPresentationStub.make({limit: 2, list: OrderListPresentationStub.makeOrders(4)})
-      assert.deepEqual(OrderListPresentation.getReadOptions(orderList), {offset: 4, limit: 2})
+      assert.deepEqual(OrderListPresentation.getRefreshQuery(orderList), {offset: 0, limit: 4})
     })
 
-    test('read all loaded orders, when refreshing', () => {
-      const orderList = OrderListPresentationStub.make({limit: 2, list: OrderListPresentationStub.makeOrders(4)})
-      assert.deepEqual(OrderListPresentation.getReadOptions(orderList, {refresh: true}), {offset: 0, limit: 4})
-    })
-
-    test('read at least one page, when refreshing', () => {
+    test('read at least one page', () => {
       const orderList = OrderListPresentationStub.make({limit: 2, list: OrderListPresentationStub.makeOrders(1)})
-      assert.deepEqual(OrderListPresentation.getReadOptions(orderList, {refresh: true}), {offset: 0, limit: 2})
+      assert.deepEqual(OrderListPresentation.getRefreshQuery(orderList), {offset: 0, limit: 2})
     })
 
-    test('read first page, when refreshing empty list', () => {
-      assert.deepEqual(
-        OrderListPresentation.getReadOptions(OrderListPresentation.make(), {refresh: true}),
-        {offset: 0, limit: 5},
-      )
+    test('read first page of empty list', () => {
+      assert.deepEqual(OrderListPresentation.getRefreshQuery(OrderListPresentation.make()), {offset: 0, limit: 5})
     })
   })
 
@@ -104,27 +92,74 @@ suite('order list presentation', () => {
     })
   })
 
-  suite('update', () => {
-    test('append loaded page', () => {
-      const [first, second] = ['1', '2'].map((id) => OrderListPresentationStub.makeOrder({id}))
-      const orderList = OrderListPresentation.update(
-        OrderListPresentationStub.make({list: [first], total: 5}),
-        {list: [second], total: 6},
-      )
-      assert.deepInclude(orderList, {list: [first, second], offset: 2, total: 6})
+  suite('append page', () => {
+    test('present page orders with their user names', () => {
+      const order = OrderRecordStub.make({id: '1', user: 'userId'})
+      const orderList = OrderListPresentation.appendPage(OrderListPresentation.make(), {
+        page: OrderPageStub.make({list: [order]}),
+        users: [UserRecordStub.make({id: 'anotherUserId', name: 'Another'}), UserRecordStub.make({id: 'userId', name: 'Name'})],
+      })
+      assert.deepEqual(orderList.list, [{
+        id: '1',
+        createdDate: order.createdDate,
+        user: 'Name',
+        sum: order.sum,
+        paymentStatus: order.paymentStatus,
+        fulfillmentStatus: order.fulfillmentStatus,
+        updating: false,
+      }])
     })
 
-    test('replace orders, when refreshing', () => {
-      const [first, second, third] = ['1', '2', '3'].map((id) => OrderListPresentationStub.makeOrder({id}))
-      const orderList = OrderListPresentation.update(
-        OrderListPresentationStub.make({list: [first, second], total: 5}),
-        {list: [third], total: 4, refresh: true},
-      )
-      assert.deepInclude(orderList, {list: [third], offset: 1, total: 4})
+    test('present no user name, when user is missing', () => {
+      const orderList = OrderListPresentation.appendPage(OrderListPresentation.make(), {
+        page: OrderPageStub.make({list: [OrderRecordStub.make({user: 'userId'})]}),
+        users: [],
+      })
+      assert.isUndefined(orderList.list[0].user)
+    })
+
+    test('append page orders and move offset', () => {
+      const first = OrderListPresentationStub.makeOrder({id: '1'})
+      const orderList = OrderListPresentation.appendPage(OrderListPresentationStub.make({list: [first], total: 5}), {
+        page: OrderPageStub.make({list: [OrderRecordStub.make({id: '2'})], total: 6}),
+        users: [],
+      })
+      assert.deepEqual(orderList.list.map(({id}) => id), ['1', '2'])
+      assert.deepInclude(orderList, {offset: 2, total: 6})
     })
 
     test('stop loading', () => {
-      const orderList = OrderListPresentation.update(OrderListPresentationStub.make({loading: true}), {list: [], total: 0})
+      const orderList = OrderListPresentation.appendPage(OrderListPresentationStub.make({loading: true}), {
+        page: OrderPageStub.make(),
+        users: [],
+      })
+      assert.isFalse(orderList.loading)
+    })
+  })
+
+  suite('refresh', () => {
+    test('replace orders with page orders and reset offset', () => {
+      const orderList = OrderListPresentation.refresh(
+        OrderListPresentationStub.make({list: ['1', '2'].map((id) => OrderListPresentationStub.makeOrder({id})), total: 5}),
+        {page: OrderPageStub.make({list: [OrderRecordStub.make({id: '3'})], total: 4}), users: []},
+      )
+      assert.deepEqual(orderList.list.map(({id}) => id), ['3'])
+      assert.deepInclude(orderList, {offset: 1, total: 4})
+    })
+
+    test('present page orders with their user names', () => {
+      const orderList = OrderListPresentation.refresh(OrderListPresentationStub.make({list: OrderListPresentationStub.makeOrders(1)}), {
+        page: OrderPageStub.make({list: [OrderRecordStub.make({user: 'userId'})]}),
+        users: [UserRecordStub.make({id: 'userId', name: 'Name'})],
+      })
+      assert.equal(orderList.list[0].user, 'Name')
+    })
+
+    test('stop loading', () => {
+      const orderList = OrderListPresentation.refresh(OrderListPresentationStub.make({loading: true}), {
+        page: OrderPageStub.make(),
+        users: [],
+      })
       assert.isFalse(orderList.loading)
     })
   })

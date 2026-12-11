@@ -8,25 +8,18 @@ export const UpdateOrderList = ({presentation, dataStore, notifier}) => async ({
     throw new InputError('Order list is already loading', {code: 'order-list-is-loading'})
   const presentationModel = presentation.update(OrderListPresentation.setLoading, true)
   try {
-    const readOptions = OrderListPresentation.getReadOptions(presentationModel, {refresh})
-    const orderList = OrderPage.make(await dataStore.get('orders', readOptions))
-    const uniqueUserIds = OrderPage.getUniqueUserIds(orderList)
-    const users = !OrderPage.isEmpty(orderList) ? UserRecord.makeList(await dataStore.get('users', uniqueUserIds)) : []
+    const query = refresh
+      ? OrderListPresentation.getRefreshQuery(presentationModel)
+      : OrderListPresentation.getNextPageQuery(presentationModel)
+    const page = OrderPage.make(await dataStore.get('orders', query))
+    const users = !OrderPage.isEmpty(page)
+      ? UserRecord.makeList(await dataStore.get('users', OrderPage.getUniqueUserIds(page)))
+      : []
 
-    presentation.update(OrderListPresentation.update, {
-      refresh,
-      total: OrderPage.getTotal(orderList),
-      list: mapUsers(orderList, users),
-    })
+    presentation.update(refresh ? OrderListPresentation.refresh : OrderListPresentation.appendPage, {page, users})
   } catch (error) {
     presentation.update(OrderListPresentation.setError, error)
     if (OrderListPresentation.hasOrders(presentationModel))
       notifier.showNotification({type: 'error', message: error.message})
   }
 }
-
-const mapUsers = (orderList, users) => OrderPage.getList(orderList)
-  .map(({user, ...rest}) => OrderListPresentation.makeOrder({
-    user: users.find(({id: userId}) => userId === user)?.name,
-    ...rest,
-  }))

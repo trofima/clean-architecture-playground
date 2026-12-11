@@ -39,7 +39,7 @@ suite('update order list', () => {
   })
 
   ;[{
-    page: {...OrderPageStub.make(), total: -1},
+    page: OrderPageStub.makeCorrupted({total: -1}),
     users: [],
     message: 'Invalid order page record: has invalid fields: total',
   }, {

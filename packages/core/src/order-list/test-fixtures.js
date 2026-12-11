@@ -1,4 +1,4 @@
-import {DataStoreMock, OrderPageStub, OrderRecordStub} from '../dependencies/data-store/test-fixtures.js'
+import {DataStoreMock, OrderPageStub} from '../dependencies/data-store/test-fixtures.js'
 import {NavigatorMock} from '../dependencies/navigator/test-fixtures.js'
 import {NotifierMock} from '../dependencies/notifier/test-fixtures.js'
 import {OrderListFacade} from './order-list-facade.js'
@@ -29,10 +29,15 @@ export const OrderListPresentationStub = {
     error = undefined,
   } = {}) => ({...OrderListPresentation.make({limit}), list, offset, total, loading, error}),
 
-  makeOrder: ({user = 'User Name', updating = false, ...order} = {}) => ({
-    ...OrderListPresentation.makeOrder({...OrderRecordStub.make(order), user}),
-    updating,
-  }),
+  makeOrder: ({
+    id = 'orderId',
+    createdDate = '2024-01-01T00:00:00.000Z',
+    user = 'User Name',
+    sum = 0,
+    paymentStatus = 'unpaid',
+    fulfillmentStatus = 'pending',
+    updating = false,
+  } = {}) => ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating}),
 
   makeOrders: (count) => Array(count).fill(undefined).map(() => OrderListPresentationStub.makeOrder()),
 }

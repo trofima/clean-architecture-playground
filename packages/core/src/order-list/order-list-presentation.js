@@ -1,5 +1,6 @@
 import {InputError} from '../errors/input-error.js'
 import {OrderRecord} from '../dependencies/data-store/order-record.js'
+import {OrderPage} from '../dependencies/data-store/order-page.js'
 import {findInvalidFields, isObject, isPositiveInteger, oneOf, pickFields} from '../validation/validation.js'
 
 export const OrderListPresentation = {
@@ -8,11 +9,9 @@ export const OrderListPresentation = {
     return {loading: false, error: undefined, list: [], offset: 0, limit, total: 0}
   },
 
-  makeOrder: ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus}) =>
-    ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating: false}),
+  getNextPageQuery: ({offset, limit}) => ({offset, limit}),
 
-  getReadOptions: ({offset, limit}, {refresh = false} = {}) =>
-    refresh ? {offset: 0, limit: Math.max(offset, limit)} : {offset, limit},
+  getRefreshQuery: ({offset, limit}) => ({offset: 0, limit: Math.max(offset, limit)}),
 
   setLoading: (orderList, loading) => ({...orderList, loading, error: undefined}),
 
@@ -21,13 +20,21 @@ export const OrderListPresentation = {
     error: !orderList.list.length ? {message, code} : undefined, loading: false,
   }),
 
-  update: (orderList, {total, list, refresh = false}) => ({
-    ...orderList,
-    total,
-    loading: false,
-    offset: refresh ? list.length : orderList.offset + list.length,
-    list: refresh ? list : [...orderList.list, ...list],
-  }),
+  appendPage: (orderList, {page, users}) => {
+    const orders = makeOrders(page, users)
+    return {
+      ...orderList,
+      list: [...orderList.list, ...orders],
+      offset: orderList.offset + orders.length,
+      total: OrderPage.getTotal(page),
+      loading: false,
+    }
+  },
+
+  refresh: (orderList, {page, users}) => {
+    const orders = makeOrders(page, users)
+    return {...orderList, list: orders, offset: orders.length, total: OrderPage.getTotal(page), loading: false}
+  },
 
   setOrderUpdating: (orderList, {id, updating}) => {
     if (!OrderListPresentation.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
@@ -82,6 +89,14 @@ export const makeOrderNotInListError = (id) =>
   new InputError(`Order "${id}" is not in the list`, {code: 'order-not-in-list'})
 
 const defaultLimit = 5
+
+const makeOrders = (page, users) => OrderPage.getList(page).map((order) => makeOrder(order, users))
+
+const makeOrder = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus}, users) => ({
+  id, createdDate, sum, paymentStatus, fulfillmentStatus,
+  user: users.find(({id: userId}) => userId === user)?.name,
+  updating: false,
+})
 
 const updatableFields = {
   paymentStatus: oneOf(...OrderRecord.paymentStatuses),
