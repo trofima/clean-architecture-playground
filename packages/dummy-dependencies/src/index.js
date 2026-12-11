@@ -37,7 +37,7 @@ export const dummyData = {
   }, {
     id: '4',
     createdDate: '2024-12-12T07:12:01.010Z',
-    updatedDate: '2024-12-24T30:57:03.444Z',
+    updatedDate: '2024-12-24T20:57:03.444Z',
     user: '3',
     sum: 100.234,
     paymentStatus: 'paid',
@@ -46,7 +46,7 @@ export const dummyData = {
   }, {
     id: '5',
     createdDate: '2024-12-12T07:12:01.010Z',
-    updatedDate: '2024-12-24T30:57:03.444Z',
+    updatedDate: '2024-12-24T20:57:03.444Z',
     user: '2',
     sum: 1100.234,
     paymentStatus: 'paid',
@@ -82,7 +82,7 @@ export const dummyData = {
   }, {
     id: '9',
     createdDate: '2024-12-12T07:12:01.010Z',
-    updatedDate: '2024-12-24T30:57:03.444Z',
+    updatedDate: '2024-12-24T20:57:03.444Z',
     user: '3',
     sum: 100.234,
     paymentStatus: 'paid',
@@ -91,7 +91,7 @@ export const dummyData = {
   }, {
     id: '10',
     createdDate: '2024-12-12T07:12:01.010Z',
-    updatedDate: '2024-12-24T30:57:03.444Z',
+    updatedDate: '2024-12-24T20:57:03.444Z',
     user: '2',
     sum: 2300.123,
     paymentStatus: 'paid',

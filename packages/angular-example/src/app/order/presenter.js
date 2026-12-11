@@ -1,15 +1,16 @@
 export const presentOrder = (presentation) => {
-  const dataIsEmpty = Object.keys(presentation.data).length === 0
-  const {createdDate, updatedDate, sum, user, ...rest} = presentation.data
+  const dataIsEmpty = !presentation.data || Object.keys(presentation.data).length === 0
+  const {createdDate, updatedDate, sum, user, ...rest} = presentation.data ?? {}
   return ({
     ...presentation,
     dataIsEmpty,
+    hasFieldErrors: Object.keys(presentation.fieldErrors ?? {}).length > 0,
     data: dataIsEmpty
       ? {}
       : {
         ...rest,
-        user: user.name,
-        billingAddress: user.billingAddress,
+        user: user?.name ?? '',
+        billingAddress: user?.billingAddress ?? '',
         createdDate: formatDate(createdDate),
         updatedDate: formatDate(updatedDate),
         sum: formatSum(sum),

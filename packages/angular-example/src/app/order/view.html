@@ -1,7 +1,7 @@
 <div class="order-page">
   <header>
     <button [disabled]="viewModel.loading" (click)="controller.close()">Back</button>
-    <button [disabled]="viewModel.loading || !viewModel.hasChanges" (click)="controller.save()">Save</button>
+    <button [disabled]="viewModel.loading || !viewModel.hasChanges || viewModel.hasFieldErrors" (click)="controller.save()">Save</button>
   </header>
 
   <div id="order-data" *ngIf="!viewModel.dataIsEmpty">
@@ -46,7 +46,7 @@
         <label>
           Fulfillment Status:
           <select name="fulfillmentStatus" (change)="controller.change($event)">
-            <option value="pending" value="paid" [selected]="viewModel.data.fulfillmentStatus === 'pending'">Pending</option>
+            <option value="pending" [selected]="viewModel.data.fulfillmentStatus === 'pending'">Pending</option>
             <option value="fulfilled" [selected]="viewModel.data.fulfillmentStatus === 'fulfilled'">Fulfilled</option>
           </select>
         </label> 

@@ -1,10 +1,8 @@
-import { Atom } from '@borshch/utilities';
 import { Component } from '@angular/core';
-import { RenderOrderList, UpdateOrderList, OpenOrder, RemoveOrderFromList } from '@clean-architecture-playground/core';
+import { OrderListFacade } from '@clean-architecture-playground/core';
 import { dataStore, notifier } from '@clean-architecture-playground/dummy-dependencies';
 import { AngularNavigator } from '../dependencies/navigator';
-import {presentOrderList} from './presenter';
-import {OrderListFacade} from '@clean-architecture-playground/core';
+import { presentOrderList } from './presenter';
 
 @Component({
   selector: 'app-order-list-page',
