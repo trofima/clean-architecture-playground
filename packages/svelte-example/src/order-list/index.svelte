@@ -1,5 +1,5 @@
 <script>
-  import {OrderListFacade} from 'core'
+  import {OrderManagement} from 'core'
   import {orderStore} from '../dependencies/order-store.js'
   import {userStore} from '../dependencies/user-store.js'
   import {notifier} from '../dependencies/notifier.js'
@@ -9,12 +9,12 @@
   import OrderListView from './view.svelte'
 
   const makeOrderListIntegration = () => {
-    const orderList = OrderListFacade({
+    const orderList = OrderManagement({
       orderStore,
       userStore,
       notifier,
       navigator: appNavigator,
-    })
+    }).makeOrderList()
 
     const controller = {
       initialize: () => orderList.render(),

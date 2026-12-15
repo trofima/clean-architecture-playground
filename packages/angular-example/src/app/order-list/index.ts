@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { OrderListFacade } from '@clean-architecture-playground/core';
+import { OrderManagement } from '@clean-architecture-playground/core';
 import { dataStore, notifier } from '@clean-architecture-playground/dummy-dependencies';
 import { AngularNavigator } from '../dependencies/navigator';
 import { presentOrderList } from './presenter';
@@ -12,7 +12,7 @@ import { presentOrderList } from './presenter';
 })
 export class OrderListPage {
   constructor(navigator: AngularNavigator) {
-    this.#orderList = OrderListFacade({dataStore, navigator, notifier})
+    this.#orderList = OrderManagement({dataStore, navigator, notifier}).makeOrderList()
   }
 
   ngOnInit() {

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core'
-import { OrderFacade } from '@clean-architecture-playground/core'
+import { OrderManagement } from '@clean-architecture-playground/core'
 import { dataStore, notifier } from '@clean-architecture-playground/dummy-dependencies'
 import { AngularNavigator } from '../dependencies/navigator'
 import { presentOrder } from './presenter'
@@ -14,11 +14,11 @@ import { Subscription } from 'rxjs'
 export class OrderPage {
   constructor(navigator: AngularNavigator) {
     this.#navigator = navigator
-    this.#order = OrderFacade({
+    this.#order = OrderManagement({
       dataStore,
       navigator: this.#navigator,
       notifier,
-    })
+    }).makeOrder()
   }
 
   viewModel = {

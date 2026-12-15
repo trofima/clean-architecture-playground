@@ -1,6 +1,6 @@
 <script>
   import {untrack} from 'svelte'
-  import {OrderFacade} from 'core'
+  import {OrderManagement} from 'core'
   import {orderStore} from '../dependencies/order-store.js'
   import {userStore} from '../dependencies/user-store.js'
   import {notifier} from '../dependencies/notifier.js'
@@ -12,12 +12,12 @@
   let {orderId} = $props()
 
   const makeOrderIntegration = (id) => {
-    const order = OrderFacade({
+    const order = OrderManagement({
       orderStore,
       userStore,
       notifier,
       navigator: appNavigator,
-    })
+    }).makeOrder()
 
     const controller = {
       initialize: () => order.render(id),
