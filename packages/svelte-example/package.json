@@ -1,0 +1,26 @@
+{
+  "name": "svelte-example",
+  "version": "0.0.1",
+  "description": "Clean Architecture Playground integration for Svelte",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "mocha",
+    "lint": "eslint --fix",
+    "lint-staged": "lint-staged"
+  },
+  "dependencies": {
+    "core": "file:../core",
+    "svelte": "^5.16.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "^5.0.3",
+    "chai": "^5.1.2",
+    "mocha": "^11.0.1",
+    "vite": "^6.0.5"
+  }
+}
