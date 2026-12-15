@@ -1,0 +1,18 @@
+import {OrderStoreMock, OrderPageStub, OrderRecordStub} from './dependencies/order-store/test-fixtures.js'
+import {UserStoreMock, UserRecordStub} from './dependencies/user-store/test-fixtures.js'
+import {NavigatorMock} from './dependencies/navigator/test-fixtures.js'
+import {NotifierMock} from './dependencies/notifier/test-fixtures.js'
+import {OrderManagement} from './app.js'
+
+export const setupOrderManagement = () => {
+  const orderStore = new OrderStoreMock()
+  const userStore = new UserStoreMock()
+  const navigator = new NavigatorMock()
+  const notifier = new NotifierMock()
+  orderStore.getOrder.returns(OrderRecordStub.make())
+  orderStore.listOrders.returns(OrderPageStub.make())
+  userStore.getUser.returns(UserRecordStub.make())
+  userStore.getUsers.returns([])
+  const orderManagement = OrderManagement({orderStore, userStore, navigator, notifier})
+  return {orderManagement, orderStore, userStore, navigator, notifier}
+}

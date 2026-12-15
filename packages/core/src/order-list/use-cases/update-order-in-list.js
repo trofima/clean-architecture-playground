@@ -1,7 +1,6 @@
 import {OrderList} from '../order-list.js'
-import {assertOrderAvailable} from '../assert-order-available.js'
 
-export const UpdateOrderInList = ({orderList}) => async (id, updates) => {
-  assertOrderAvailable(orderList, id)
-  orderList.update(OrderList.updateOrder, {id, updates})
+export const UpdateOrderInList = ({orderList}) => ({id, paymentStatus, fulfillmentStatus}) => {
+  if (!orderList.get(OrderList.hasOrder, id) || orderList.get(OrderList.isOrderUpdating, id)) return
+  orderList.update(OrderList.updateOrder, {id, updates: {paymentStatus, fulfillmentStatus}})
 }

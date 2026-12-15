@@ -3,7 +3,7 @@ import {OrderList} from '../order-list.js'
 import {OrderPage} from '../../dependencies/order-store/order-page.js'
 import {UserRecord} from '../../dependencies/user-store/user-record.js'
 
-export const UpdateOrderList = ({orderList, orderStore, userStore, notifier}) => {
+export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
   let abortController
 
   return async ({refresh = false} = {}) => {
@@ -11,7 +11,7 @@ export const UpdateOrderList = ({orderList, orderStore, userStore, notifier}) =>
       throw new InputError('Order list is already loading', {code: 'order-list-is-loading'})
     if (refresh) abortController?.abort()
     abortController = new AbortController()
-    const {signal} = abortController
+    const signal = AbortSignal.any([lifetime, abortController.signal])
     const listBeforeLoading = orderList.update(OrderList.setLoading, true)
     try {
       const query = refresh

@@ -1,23 +1,11 @@
-import {OrderStoreMock, OrderPageStub} from '../dependencies/order-store/test-fixtures.js'
-import {UserStoreMock} from '../dependencies/user-store/test-fixtures.js'
-import {NavigatorMock} from '../dependencies/navigator/test-fixtures.js'
-import {NotifierMock} from '../dependencies/notifier/test-fixtures.js'
-import {OrderListFacade} from './order-list-facade.js'
+import {OrderPageStub} from '../dependencies/order-store/test-fixtures.js'
+import {setupOrderManagement} from '../test-fixtures.js'
 import {OrderList} from './order-list.js'
 
 export const setupOrderList = () => {
-  const orderStore = new OrderStoreMock()
-  const userStore = new UserStoreMock()
-  const navigator = new NavigatorMock()
-  const notifier = new NotifierMock()
-  userStore.getUsers.returns([])
-  orderStore.listOrders.returns(OrderPageStub.make())
-  const orderList = OrderListFacade({orderStore, userStore, navigator, notifier})
-  return {
-    orderList,
-    presentation: orderList.presentation,
-    orderStore, userStore, navigator, notifier,
-  }
+  const setup = setupOrderManagement()
+  const orderList = setup.orderManagement.makeOrderList()
+  return {...setup, orderList, presentation: orderList.presentation}
 }
 
 export const setupRenderedOrderList = async ({orders = [], users = [], total = orders.length, pageSize} = {}) => {

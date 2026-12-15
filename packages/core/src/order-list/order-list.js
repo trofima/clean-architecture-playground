@@ -46,6 +46,8 @@ export const OrderList = {
 
   updateOrder: (orderList, {id, updates}) => {
     if (!OrderList.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
+    if (OrderList.isOrderUpdating(orderList, id))
+      throw new InputError(`Order "${id}" is being updated`, {code: 'order-is-updating'})
     if (!isObject(updates)) throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
 
     const notUpdatableFields = Object.keys(updates).filter((name) => !updatableFields[name])

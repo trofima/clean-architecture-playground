@@ -138,8 +138,6 @@ export type OrderListItem = {
   updating: boolean
 }
 
-export type OrderListItemUpdates = Partial<Pick<OrderListItem, 'paymentStatus' | 'fulfillmentStatus'>>
-
 export type OrderListPresentation = {
   orders: OrderListItem[]
   total: number
@@ -152,21 +150,27 @@ export type OrderListPresentation = {
 
 // Facades
 
-export declare function OrderFacade(dependencies: Dependencies): {
+export type OrderFacade = {
   presentation: PresentationContainer<OrderPresentation>
   render(id: string): Promise<void>
   close(): Promise<void>
   changeField(name: EditableOrderField, value: string): void
   save(): Promise<void>
+  dispose(): void
 }
 
-export declare function OrderListFacade(dependencies: Dependencies): {
+export type OrderListFacade = {
   presentation: PresentationContainer<OrderListPresentation>
   render(options?: {pageSize?: number}): Promise<void>
   update(options?: {refresh?: boolean}): Promise<void>
   openOrder(id: string): Promise<void>
   removeOrder(id: string): Promise<void>
-  updateOrder(id: string, updates: OrderListItemUpdates): Promise<void>
+  dispose(): void
+}
+
+export declare function OrderManagement(dependencies: Dependencies): {
+  makeOrder(): OrderFacade
+  makeOrderList(): OrderListFacade
 }
 
 // Errors

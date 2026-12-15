@@ -208,8 +208,19 @@ suite('order list', () => {
         id: '1',
         updates: {paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'},
       })
-      assert.deepInclude(orderList.list[0], {paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
-      assert.deepEqual(orderList.list[1], makeOrderList().list[1])
+      assert.deepEqual(orderList, OrderListStub.make({list: [
+        OrderListStub.makeOrder({id: '1', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
+        OrderListStub.makeOrder({id: '2', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'}),
+      ]}))
+    })
+
+    test('reject order, which is being updated', () => {
+      const orderList = OrderListStub.make({list: [OrderListStub.makeOrder({id: '1', updating: true})]})
+      assertCoreError(() => OrderList.updateOrder(orderList, {id: '1', updates: {paymentStatus: 'paid'}}), {
+        type: InputError,
+        message: 'Order "1" is being updated',
+        code: 'order-is-updating',
+      })
     })
 
     test('reject order, which is not in the list', () => {

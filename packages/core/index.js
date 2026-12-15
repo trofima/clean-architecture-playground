@@ -1,5 +1,4 @@
-export {OrderFacade} from './src/order/order-facade.js'
-export {OrderListFacade} from './src/order-list/order-list-facade.js'
+export {OrderManagement} from './src/app.js'
 export {OrderRecord} from './src/dependencies/order-store/order-record.js'
 export {UserRecord} from './src/dependencies/user-store/user-record.js'
 export {OrderPage} from './src/dependencies/order-store/order-page.js'

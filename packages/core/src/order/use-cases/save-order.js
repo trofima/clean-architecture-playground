@@ -1,7 +1,7 @@
 import {InputError} from '../../errors/input-error.js'
 import {Order} from '../order.js'
 
-export const SaveOrder = ({order, orderStore, navigator, notifier}) => async () => {
+export const SaveOrder = ({order, orderStore, navigator, notifier, orderEvents}) => async () => {
   if (!order.get(Order.isEditable))
     throw new InputError('Order is not editable', {code: 'order-not-editable'})
   if (!order.get(Order.hasChanges))
@@ -10,7 +10,9 @@ export const SaveOrder = ({order, orderStore, navigator, notifier}) => async () 
     throw new InputError('Order with field errors cannot be saved', {code: 'order-has-field-errors'})
   order.update(Order.setSaving)
   try {
-    await orderStore.saveOrder(order.get(Order.toOrderRecord))
+    const orderRecord = order.get(Order.toOrderRecord)
+    await orderStore.saveOrder(orderRecord)
+    orderEvents.emit('orderSaved', orderRecord)
     await navigator.close()
   } catch (error) {
     order.update(Order.setSaveFailed)

@@ -3,7 +3,7 @@ import {Order} from '../order.js'
 import {OrderRecord} from '../../dependencies/order-store/order-record.js'
 import {UserRecord} from '../../dependencies/user-store/user-record.js'
 
-export const RenderOrder = ({order, orderStore, userStore}) => {
+export const RenderOrder = ({order, orderStore, userStore, lifetime}) => {
   let abortController
 
   return async (id) => {
@@ -11,7 +11,7 @@ export const RenderOrder = ({order, orderStore, userStore}) => {
       throw new InputError('Order is being saved', {code: 'order-is-saving'})
     abortController?.abort()
     abortController = new AbortController()
-    const {signal} = abortController
+    const signal = AbortSignal.any([lifetime, abortController.signal])
     order.update(() => Order.make({busy: true}))
     try {
       const orderRecord = OrderRecord.make(await orderStore.getOrder(id, {signal}))
