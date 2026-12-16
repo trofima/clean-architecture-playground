@@ -1,3 +1,4 @@
+import './app.css'
 import {createApp} from 'vue'
 import {OrderManagement} from '@clean-architecture-playground/core'
 import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'

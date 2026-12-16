@@ -1,4 +1,5 @@
 <script setup>
+import vueLogo from '../assets/vue-logo.svg'
 import {vOnVisible} from '../common/on-visible.js'
 import OrderListItem from './OrderListItem.vue'
 
@@ -15,38 +16,50 @@ defineProps({
 </script>
 
 <template>
-  <div class="order-list-page">
-    <h1>Vue Example</h1>
-    <div class="order-page-header">
-      <h2>Order List</h2>
+  <main class="page">
+    <header class="brand-header">
+      <div class="brand-title">
+        <img :src="vueLogo" alt="Vue logo" class="brand-logo" />
+        <div>
+          <h1>Vue Example</h1>
+          <p class="subtitle">Clean Architecture Playground</p>
+        </div>
+      </div>
+
       <button
         type="button"
-        class="refresh-order-button"
+        class="btn-primary"
         :disabled="viewModel.loading"
         @click="controller.refresh"
       >
         {{ viewModel.loading ? 'Refreshing...' : 'Refresh orders' }}
       </button>
-    </div>
+    </header>
 
-    <p>Total orders: <span>{{ viewModel.total }}</span></p>
+    <section class="orders-card" aria-label="Order list">
+      <div class="toolbar">
+        <h2>Order List</h2>
+        <span class="count-pill">
+          Total orders: <strong>{{ viewModel.total }}</strong>
+        </span>
+      </div>
 
-    <div class="head-of-list grid-line">
-      <div><p>User Name</p></div>
-      <div class="create-date"><p>Created Date</p></div>
-      <div class="sum"><p>Sum</p></div>
-      <div class="payment-status"><p>Payment</p></div>
-      <div class="fulfillment-status"><p>Fulfillment</p></div>
-    </div>
+      <div class="table-head" aria-hidden="true">
+        <span>User Name</span>
+        <span>Created Date</span>
+        <span>Sum</span>
+        <span>Payment</span>
+        <span>Fulfillment</span>
+        <span></span>
+      </div>
 
-    <ul class="order-list">
-      <div v-if="viewModel.error" role="alert">
+      <div v-if="viewModel.error" class="error-banner" role="alert">
         <strong>Failed to load orders</strong>
         <p>
           {{ viewModel.error.message }}{{ viewModel.error.code ? ` (${viewModel.error.code})` : '' }}
         </p>
       </div>
-      <template v-else>
+      <ul v-else class="order-list">
         <OrderListItem
           v-for="order in viewModel.list"
           :key="order.id"
@@ -54,8 +67,8 @@ defineProps({
           :is-skeleton="viewModel.isSkeleton"
           :controller="controller"
         />
-      </template>
-    </ul>
+      </ul>
+    </section>
 
     <!-- Re-created after every page load, so it loads the next page as long as it stays in view -->
     <div
@@ -65,93 +78,161 @@ defineProps({
       aria-hidden="true"
     ></div>
 
-    <p v-if="viewModel.isLoadingMore" role="status">Loading more orders...</p>
-  </div>
+    <p v-if="viewModel.isLoadingMore" class="loading-more" role="status">Loading more orders...</p>
+  </main>
 </template>
 
 <style scoped>
-.order-list-page {
-  --baseline: 15px;
-  --option-transition-time: 0.3s;
-  width: 100%;
-  padding: var(--baseline) calc(var(--baseline) * 3);
-  box-sizing: border-box;
-  font-family: Arial, Helvetica, sans-serif;
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 3.5rem;
+  animation: fadeIn 0.16s ease;
 }
 
-.order-page-header {
-  width: 100%;
+.brand-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: calc(var(--baseline) * 2);
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 
-.refresh-order-button {
-  padding: var(--baseline);
-  border-radius: calc(var(--baseline) / 2);
-  font-size: var(--baseline);
+.brand-title {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brand-logo {
+  width: 44px;
+  height: 38px;
+  flex-shrink: 0;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  color: var(--vue-slate);
+}
+
+.orders-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
   font-weight: 600;
+  color: var(--text-primary);
+}
+
+.count-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--vue-green-soft);
+  border: 1px solid var(--vue-green-border);
+  color: var(--vue-green-dark);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.table-head {
+  display: grid;
+  grid-template-columns: 2.2fr 1.8fr 1.1fr 1.3fr 1.3fr 52px;
+  gap: 1rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--bg-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--vue-slate);
 }
 
 .order-list {
-  width: 100%;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--baseline);
   list-style: none;
-}
-
-.head-of-list,
-.order-list :deep(.grid-line) {
-  padding: calc(var(--baseline) / 3) var(--baseline);
-  display: grid;
-  grid-template-columns: repeat(2, 3fr) 2fr repeat(2, 3fr) 1fr;
-  gap: var(--baseline);
-  align-items: center;
-}
-
-.head-of-list p {
-  opacity: 0.5;
   margin: 0;
-  font-weight: 600;
+  padding: 0;
 }
 
-.order-list :deep(.order-item) {
-  cursor: pointer;
-  transition: background-color var(--option-transition-time) ease;
+.error-banner {
+  margin: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--status-error-bg);
+  border: 1px solid var(--status-error-border);
+  color: var(--status-error-text);
+  animation: fadeIn 0.15s ease;
 }
 
-.order-list :deep(.order-item:hover) {
-  background-color: rgba(0, 0, 0, 0.08);
-}
-
-.order-list :deep(.order-item.updating) {
-  background-color: rgba(0, 0, 0, 0.16);
-}
-
-.order-list :deep(.order-item p) {
-  margin: 0;
-  font-weight: 600;
-}
-
-.order-list :deep(.delete-button) {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.order-list :deep(.delete-button button) {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-}
-
-.order-list :deep(.delete-button img) {
-  height: calc(var(--baseline) * 1.5);
+.error-banner p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
 }
 
 .load-more-trigger {
   height: 1px;
+}
+
+.loading-more {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--vue-slate);
+  animation: fadeIn 0.15s ease;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--vue-green-dark);
+  background: var(--vue-green-dark);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--vue-green-hover);
+  border-color: var(--vue-green-hover);
+}
+
+.btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn-primary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 </style>
