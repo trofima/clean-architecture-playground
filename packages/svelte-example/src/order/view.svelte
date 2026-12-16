@@ -5,12 +5,6 @@
   let {viewModel, controller} = $props()
 </script>
 
-<svelte:head>
-  <title>
-    {viewModel.state === 'content' ? `Order #${viewModel.data.id}` : 'Order'} — Svelte Example
-  </title>
-</svelte:head>
-
 {#snippet readonlyField(id, label, value, tabular = false)}
   <div class="field">
     <label for={id}>{label}</label>

@@ -6,10 +6,6 @@
   let {viewModel, controller} = $props()
 </script>
 
-<svelte:head>
-  <title>Order List — Svelte Example</title>
-</svelte:head>
-
 <main class="page" in:fade={{duration: 160}}>
   <header class="brand-header">
     <div class="brand-title">
