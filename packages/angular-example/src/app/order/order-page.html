@@ -2,138 +2,122 @@
   @let viewModel = integration.viewModel();
   @let controller = integration.controller;
 
+  <mat-toolbar>
+    <button mat-button id="back" [disabled]="viewModel.backButton.disabled" (click)="controller.close()">
+      <mat-icon>arrow_back</mat-icon>
+      {{ viewModel.backButton.label }}
+    </button>
+    <span class="spacer"></span>
+    <button mat-flat-button id="save" [disabled]="viewModel.saveButton.disabled" (click)="controller.save()">
+      {{ viewModel.saveButton.label }}
+    </button>
+  </mat-toolbar>
+
   <main class="page">
-    <header class="brand-header">
-      <div class="brand-title">
-        <img src="/angular-logo.svg" alt="Angular logo" class="brand-logo" />
-        <div>
-          <h1>Angular Example</h1>
-          <p class="subtitle">Order Details</p>
-        </div>
+    @if (viewModel.state === 'content' && viewModel.data; as data) {
+      <mat-card appearance="outlined" id="order-data">
+        <mat-card-header>
+          <mat-card-title>Order <span id="order-id">#{{ data.id }}</span></mat-card-title>
+          <mat-card-subtitle>${{ data.sum }}</mat-card-subtitle>
+        </mat-card-header>
+
+        @if (viewModel.disabled) {
+          <mat-progress-bar mode="indeterminate" />
+        }
+
+        <mat-card-content class="fields">
+          <mat-form-field>
+            <mat-label>User Name</mat-label>
+            <input matInput id="user-name" [value]="data.user" disabled />
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Sum</mat-label>
+            <input matInput id="sum" [value]="'$' + data.sum" disabled />
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Created Date</mat-label>
+            <input matInput id="created-date" [value]="data.createdDate" disabled />
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Updated Date</mat-label>
+            <input matInput id="updated-date" [value]="data.updatedDate" disabled />
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Payment Status</mat-label>
+            <select
+              matNativeControl
+              id="payment-status"
+              name="paymentStatus"
+              [disabled]="viewModel.disabled"
+              [errorStateMatcher]="fieldErrorMatchers.paymentStatus"
+              (change)="controller.change($event)"
+            >
+              <option value="unpaid" [selected]="data.paymentStatus === 'unpaid'">Unpaid</option>
+              <option value="paid" [selected]="data.paymentStatus === 'paid'">Paid</option>
+            </select>
+            @if (viewModel.fieldErrors.paymentStatus; as error) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label>Fulfillment Status</mat-label>
+            <select
+              matNativeControl
+              id="fulfillment-status"
+              name="fulfillmentStatus"
+              [disabled]="viewModel.disabled"
+              [errorStateMatcher]="fieldErrorMatchers.fulfillmentStatus"
+              (change)="controller.change($event)"
+            >
+              <option value="pending" [selected]="data.fulfillmentStatus === 'pending'">Pending</option>
+              <option value="fulfilled" [selected]="data.fulfillmentStatus === 'fulfilled'">Fulfilled</option>
+            </select>
+            @if (viewModel.fieldErrors.fulfillmentStatus; as error) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="span-full">
+            <mat-label>Shipping Address</mat-label>
+            <input
+              matInput
+              id="shipping-address"
+              name="shippingAddress"
+              type="text"
+              [value]="data.shippingAddress"
+              [disabled]="viewModel.disabled"
+              [errorStateMatcher]="fieldErrorMatchers.shippingAddress"
+              (input)="controller.change($event)"
+            />
+            @if (viewModel.fieldErrors.shippingAddress; as error) {
+              <mat-error>{{ error.message }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field class="span-full">
+            <mat-label>Billing Address</mat-label>
+            <input matInput id="billing-address" type="text" [value]="data.billingAddress" disabled />
+          </mat-form-field>
+        </mat-card-content>
+      </mat-card>
+    } @else if (viewModel.state === 'error' && viewModel.error; as error) {
+      <mat-card appearance="outlined" role="alert">
+        <mat-card-header>
+          <mat-icon mat-card-avatar>error</mat-icon>
+          <mat-card-title>{{ error.title }}</mat-card-title>
+          <mat-card-subtitle>{{ error.description }}</mat-card-subtitle>
+        </mat-card-header>
+      </mat-card>
+    } @else {
+      <div class="loading" role="status">
+        <mat-spinner diameter="40" />
+        <p>Loading order...</p>
       </div>
-
-      <div class="header-actions">
-        <button
-          id="back"
-          type="button"
-          class="btn-secondary"
-          [disabled]="viewModel.backButton.disabled"
-          (click)="controller.close()"
-        >
-          ← {{ viewModel.backButton.label }}
-        </button>
-        <button
-          id="save"
-          type="button"
-          class="btn-primary"
-          [disabled]="viewModel.saveButton.disabled"
-          (click)="controller.save()"
-        >
-          {{ viewModel.saveButton.label }}
-        </button>
-      </div>
-    </header>
-
-    <section class="order-card">
-      @if (viewModel.state === 'content' && viewModel.data; as data) {
-        <div id="order-data" class="fade-in">
-          <div class="card-header">
-            <h2>
-              Order <span id="order-id" class="order-number">#{{ data.id }}</span>
-            </h2>
-            <span class="sum-pill">${{ data.sum }}</span>
-          </div>
-
-          <div class="order-parameters">
-            <div class="field">
-              <label for="user-name">User Name</label>
-              <input id="user-name" [value]="data.user" disabled />
-            </div>
-
-            <div class="field">
-              <label for="sum">Sum</label>
-              <input id="sum" [value]="'$' + data.sum" class="tabular" disabled />
-            </div>
-
-            <div class="field">
-              <label for="created-date">Created Date</label>
-              <input id="created-date" [value]="data.createdDate" class="tabular" disabled />
-            </div>
-
-            <div class="field">
-              <label for="updated-date">Updated Date</label>
-              <input id="updated-date" [value]="data.updatedDate" class="tabular" disabled />
-            </div>
-
-            <div class="field">
-              <label for="payment-status">Payment Status</label>
-              <select
-                id="payment-status"
-                name="paymentStatus"
-                [value]="data.paymentStatus"
-                [disabled]="viewModel.disabled"
-                [class.invalid]="!!viewModel.fieldErrors.paymentStatus"
-                (change)="controller.change($event)"
-              >
-                <option value="unpaid" [selected]="data.paymentStatus === 'unpaid'">Unpaid</option>
-                <option value="paid" [selected]="data.paymentStatus === 'paid'">Paid</option>
-              </select>
-              @if (viewModel.fieldErrors.paymentStatus; as err) {
-                <p class="field-error">{{ err.message }}</p>
-              }
-            </div>
-
-            <div class="field">
-              <label for="fulfillment-status">Fulfillment Status</label>
-              <select
-                id="fulfillment-status"
-                name="fulfillmentStatus"
-                [value]="data.fulfillmentStatus"
-                [disabled]="viewModel.disabled"
-                [class.invalid]="!!viewModel.fieldErrors.fulfillmentStatus"
-                (change)="controller.change($event)"
-              >
-                <option value="pending" [selected]="data.fulfillmentStatus === 'pending'">Pending</option>
-                <option value="fulfilled" [selected]="data.fulfillmentStatus === 'fulfilled'">Fulfilled</option>
-              </select>
-              @if (viewModel.fieldErrors.fulfillmentStatus; as err) {
-                <p class="field-error">{{ err.message }}</p>
-              }
-            </div>
-
-            <div class="field span-full">
-              <label for="shipping-address">Shipping Address</label>
-              <input
-                id="shipping-address"
-                name="shippingAddress"
-                type="text"
-                [value]="data.shippingAddress"
-                [disabled]="viewModel.disabled"
-                [class.invalid]="!!viewModel.fieldErrors.shippingAddress"
-                (input)="controller.change($event)"
-              />
-              @if (viewModel.fieldErrors.shippingAddress; as err) {
-                <p class="field-error">{{ err.message }}</p>
-              }
-            </div>
-
-            <div class="field span-full">
-              <label for="billing-address">Billing Address</label>
-              <input id="billing-address" type="text" [value]="data.billingAddress" disabled />
-            </div>
-          </div>
-        </div>
-      } @else if (viewModel.state === 'error' && viewModel.error; as error) {
-        <div class="error-state" role="alert">
-          <strong>{{ error.title }}</strong>
-          <p>{{ error.description }}</p>
-        </div>
-      } @else {
-        <div class="loading-state" role="status">
-          <span class="spinner" aria-hidden="true"></span>
-          <p>Loading order...</p>
-        </div>
-      }
-    </section>
+    }
   </main>
 }

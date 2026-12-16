@@ -1,7 +1,7 @@
 import {formatDate, formatSum} from '../common/formatters.js'
 
 export const presentOrderList = (presentation) => {
-  const isSkeleton = presentation.loading && !presentation.orders.length
+  const isFirstLoad = presentation.loading && !presentation.orders.length
 
   return {
     ...presentation,
@@ -9,8 +9,7 @@ export const presentOrderList = (presentation) => {
     currentPage: presentation.page,
     totalPages: Math.ceil(presentation.total / presentation.pageSize),
     canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
-    isLoadingMore: presentation.loading && !isSkeleton,
-    placeholders: isSkeleton ? placeholders : [],
+    isLoadingMore: presentation.loading && !isFirstLoad,
     list: presentation.orders.map(presentOrder),
   }
 }
@@ -35,6 +34,3 @@ const presentOrder = (order) => {
 }
 
 const presentTone = (status) => status === 'paid' || status === 'fulfilled' ? 'success' : 'pending'
-
-// Rows shown while the first page loads: they have no order behind them, only a key to render by
-const placeholders = ['placeholder0', 'placeholder1', 'placeholder2']

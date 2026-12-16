@@ -9,7 +9,17 @@ import {
   runInInjectionContext,
   signal,
   untracked,
+  viewChildren,
 } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInput, MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatToolbarModule } from '@angular/material/toolbar';
 import type { EditableOrderField, OrderPresentation } from '@clean-architecture-playground/core';
 import { Integration, IntegrationParts, injectIntegration } from '../common/inject-integration';
 import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
@@ -17,6 +27,16 @@ import { presentOrder } from './presenter';
 
 @Component({
   selector: 'app-order-page',
+  imports: [
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    MatProgressBarModule,
+    MatProgressSpinnerModule,
+    MatToolbarModule,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-page.html',
   styleUrl: './order-page.css',
@@ -26,6 +46,15 @@ export class OrderPage {
   readonly id = input.required<string>();
 
   protected readonly integration = signal<Integration<OrderViewModel, OrderController> | undefined>(undefined);
+
+  // Material shows a field's mat-error only while the field is in an error state:
+  // here that is whenever the view model has an error for the field
+  private readonly fields = viewChildren(MatInput);
+  protected readonly fieldErrorMatchers: Record<EditableOrderField, ErrorStateMatcher> = {
+    paymentStatus: this.#fieldErrorMatcher('paymentStatus'),
+    fulfillmentStatus: this.#fieldErrorMatcher('fulfillmentStatus'),
+    shippingAddress: this.#fieldErrorMatcher('shippingAddress'),
+  };
 
   constructor() {
     const orderManagement = inject(ORDER_MANAGEMENT);
@@ -41,6 +70,17 @@ export class OrderPage {
       ));
       onCleanup(() => scope.destroy());
     });
+
+    // MatInput re-checks its error state by itself only for Angular forms controls,
+    // and these fields are bound to the view model instead
+    effect(() => {
+      this.integration()?.viewModel();
+      for (const field of this.fields()) field.updateErrorState();
+    });
+  }
+
+  #fieldErrorMatcher(field: EditableOrderField): ErrorStateMatcher {
+    return { isErrorState: () => !!this.integration()?.viewModel().fieldErrors[field] };
   }
 }
 
@@ -90,7 +130,7 @@ export interface OrderViewModel {
   saveButton: { label: string; disabled: boolean };
   disabled: boolean;
   data?: OrderDataViewModel;
-  fieldErrors: Partial<Record<'paymentStatus' | 'fulfillmentStatus' | 'shippingAddress', OrderFieldError>>;
+  fieldErrors: Partial<Record<EditableOrderField, OrderFieldError>>;
   error?: { title: string; description: string };
 }
 

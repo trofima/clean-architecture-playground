@@ -24,13 +24,6 @@ const makeOrder = (overrides = {}) => ({
 })
 
 suite('present order list', () => {
-  test('render placeholders instead of orders when loading for the first time', () => {
-    const viewModel = presentOrderList(makePresentation({loading: true, orders: []}))
-
-    assert.deepEqual(viewModel.placeholders, ['placeholder0', 'placeholder1', 'placeholder2'])
-    assert.deepEqual(viewModel.list, [])
-  })
-
   test('render order items when list is loaded', () => {
     const viewModel = presentOrderList(makePresentation({
       orders: [
@@ -40,7 +33,6 @@ suite('present order list', () => {
       total: 2,
     }))
 
-    assert.deepEqual(viewModel.placeholders, [])
     assert.deepInclude(viewModel.list.at(0), {
       id: '1', userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
     })
@@ -49,13 +41,12 @@ suite('present order list', () => {
     })
   })
 
-  test('render orders and no placeholders when list is updating', () => {
+  test('keep rendering orders when list is updating', () => {
     const viewModel = presentOrderList(makePresentation({
       loading: true,
       orders: [makeOrder({userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})],
     }))
 
-    assert.deepEqual(viewModel.placeholders, [])
     assert.deepInclude(viewModel.list.at(0), {
       userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
     })
@@ -156,13 +147,6 @@ suite('present order list', () => {
     assert.strictEqual(second.list[0], first.list[0])
     assert.notStrictEqual(second.list[1], first.list[1])
     assert.equal(second.list[1].updating, true)
-  })
-
-  test('keep the same placeholders between updates', () => {
-    const first = presentOrderList(makePresentation({loading: true}))
-    const second = presentOrderList(makePresentation({loading: true}))
-
-    assert.strictEqual(second.placeholders, first.placeholders)
   })
 
   test('tone paid and fulfilled statuses as success and the rest as pending', () => {
