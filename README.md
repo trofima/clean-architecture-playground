@@ -89,16 +89,20 @@ See the instructions in the terminal.
 <br>
 
 ### Rough UML diagram of the project architecture:
-![image](https://github.com/user-attachments/assets/f4f9da3a-f52d-402b-8bd2-308200a98650)
+<img width="1123" height="435" alt="image" src="https://github.com/user-attachments/assets/19be679a-7f7e-4a0e-adac-37baccb41f69" />
 Note that all arrows cross the App boundary **inwards**. This means <ins>everything is dependent on business logic</ins>.
 <br>
 This is achieved by [Dependency Inversion](https://en.wikipedia.org/wiki/Dependency_inversion_principle).
 This allows easy testing, since any inverted dependency can be substituted by a test double.
 Also there is no need to render markup and simulate events for executing a UseCase. It can be simply called from the test suite.
+But even better: the whole app can be tested boundary to boundary.
+
+<br>Here is the UML of how the app integrates to a framework.
+<img width="859" height="565" alt="image" src="https://github.com/user-attachments/assets/428e5adf-1834-4d4d-8a75-65aad12332aa" />
 <br>
 
 ### Workflow diagram of the abstraction interactions:
-![image](https://github.com/user-attachments/assets/8fcc3d01-35b1-427d-b65f-9b06cfb3e98b)
+<img width="1354" height="624" alt="image" src="https://github.com/user-attachments/assets/bdbed887-b800-49b7-b45d-c035c8ce6530" />
 
 * **[abstractionName]?** means abstraction can be omitted for some reason.
 e.g. a controller can be so simple and degenerate that it would be unreasonable to abstract it from a framework.
