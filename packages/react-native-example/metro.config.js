@@ -9,14 +9,24 @@ const path = require('path');
  */
 const projectRoot = __dirname;
 const workspaceRoot = path.resolve(projectRoot, '../../');
+const projectNodeModules = path.resolve(projectRoot, 'node_modules');
+const workspaceNodeModules = path.resolve(workspaceRoot, 'node_modules');
+
 const config = {
   watchFolders: [workspaceRoot],
   resolver: {
-    nodeModulesPaths: [
-      path.resolve(projectRoot, 'node_modules'),
-      path.resolve(workspaceRoot, 'node_modules'),
-    ],
+    nodeModulesPaths: [projectNodeModules, workspaceNodeModules],
     unstable_enablePackageExports: true,
+    resolveRequest: (context, moduleName, platform) => {
+      if (moduleName === 'react' || moduleName.startsWith('react/')) {
+        return context.resolveRequest(
+          {...context, originModulePath: path.join(projectRoot, 'index.js')},
+          moduleName,
+          platform,
+        );
+      }
+      return context.resolveRequest(context, moduleName, platform);
+    },
   },
 };
 
