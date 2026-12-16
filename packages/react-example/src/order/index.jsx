@@ -1,42 +1,30 @@
-import {useSearchParams} from 'react-router';
-import {Atom} from '@borshch/utilities';
-import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-import {appNavigator} from '../dependencies/navigator.js';
-import {ChangeOrderField, CloseOrder, RenderOrder, SaveOrder} from '@clean-architecture-playground/core';
-import {OrderView} from './view.jsx';
-import {useIntegration} from '../common/hooks.js';
-import {PresentOrder} from './presenter.js';
-import {formatNumber, formatTime} from '../common/formatters.js';
+import {useIntegration} from '../common/integration.js'
+import {useOrderManagement} from '../common/order-management-context.js'
+import {presentOrder} from './presenter.js'
+import {OrderView} from './view.jsx'
 
-export const Order = () => {
-  const [urlSearchParams] = useSearchParams()
-  const {controller, viewModel} = useIntegration(makeOrderIntegration, [urlSearchParams])
+export const Order = ({orderId}) => {
+  const orderManagement = useOrderManagement()
 
-  return viewModel && <OrderView viewModel={viewModel} controller={controller} />
-}
+  const makeOrderIntegration = (id) => {
+    const order = orderManagement.makeOrder()
 
-const makeOrderIntegration = (urlSearchParams) => {
-  const presentation = new Atom()
-  const renderOrder = RenderOrder({dataStore, presentation})
-  const changeOrderField = ChangeOrderField({presentation})
-  const closeOrder = CloseOrder({
-    presentation, notifier,
-    navigator: appNavigator,
-  })
-  const saveOrder = SaveOrder({
-    presentation, dataStore, notifier,
-    navigator: appNavigator,
-  })
-  const id = urlSearchParams.get('id')
+    const controller = {
+      initialize: () => order.render(id),
+      change: ({currentTarget: {name, value}}) => order.changeField(name, value),
+      close: () => order.close(),
+      save: () => order.save(),
+    }
 
-  return {
-    presentation,
-    present: PresentOrder({formatTime, formatNumber}),
-    controller: {
-      initialize: () => renderOrder(id),
-      change: ({target: {name, value}}) => changeOrderField(name, value),
-      close: closeOrder,
-      save: saveOrder,
-    },
+    return {
+      controller,
+      presentation: order.presentation,
+      present: presentOrder,
+      dispose: () => order.dispose(),
+    }
   }
+
+  const {viewModel, controller} = useIntegration(makeOrderIntegration, orderId)
+
+  return viewModel ? <OrderView viewModel={viewModel} controller={controller} /> : null
 }

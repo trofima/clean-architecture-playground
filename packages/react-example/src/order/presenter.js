@@ -1,40 +1,41 @@
-export const PresentOrder = (formatters) => ({loading, error, data, hasChanges}) => ({
-  backButton: {
-    label: 'Back',
-    disabled: loading,
-  },
-  saveButton: {
-    label: 'Save',
-    disabled: !hasChanges,
-  },
-  data: isEmpty(data)
-    ? error
-      ? presentError(error)
-      : loading
-        ? presentLoader()
-        : presentError({message: 'Order is empty', code: 'should never happen, fire your server devs'})
-    : presentContent(data, formatters)
-})
+import {formatDate, formatSum} from '../common/formatters.js'
 
-const presentLoader = () => ({
-  state: 'loading',
-  text: 'Loading...',
-})
+export const presentOrder = (presentation) => {
+  const {status} = presentation
+  const isBusy = status === 'loading' || status === 'saving'
+  const hasContent = status === 'editing' || status === 'saving'
 
-const presentError = (error) => ({
-  state: 'error',
-  title: 'Order loading failed with error',
-  description: `${error.message} (${error.code})`,
-})
+  return {
+    state: hasContent
+      ? 'content'
+      : status === 'failed'
+        ? 'error'
+        : 'loading',
+    backButton: {
+      label: 'Back',
+      disabled: isBusy,
+    },
+    saveButton: {
+      label: status === 'saving' ? 'Saving...' : 'Save',
+      disabled: !presentation.canSave,
+    },
+    disabled: status === 'saving',
+    data: hasContent ? formatData(presentation.order) : undefined,
+    fieldErrors: hasContent ? presentation.fieldErrors : {},
+    error: status === 'failed' ? presentError(presentation.error) : undefined,
+  }
+}
 
-const presentContent = ({createdDate, updatedDate, sum, user, ...rest}, {formatTime, formatNumber}) => ({
+const formatData = ({user, createdDate, updatedDate, sum, ...rest}) => ({
   ...rest,
-  state: 'content',
-  user: user?.name,
-  billingAddress: user?.billingAddress,
-  createdDate: createdDate ? formatTime(createdDate) : '',
-  updatedDate: updatedDate ? formatTime(updatedDate) : '',
-  sum: formatNumber(sum),
+  user: user.name,
+  billingAddress: user.billingAddress,
+  createdDate: formatDate(createdDate),
+  updatedDate: formatDate(updatedDate),
+  sum: formatSum(sum),
 })
 
-const isEmpty = (data) => !Object.keys(data).length
+const presentError = ({message, code}) => ({
+  title: 'Order loading failed with error',
+  description: code ? `${message} (${code})` : message,
+})

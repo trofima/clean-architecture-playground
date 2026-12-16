@@ -1,72 +1,65 @@
 import './view.css'
-import deleteIcon from '../static/delete.svg'
+import {useOnVisible} from '../common/use-on-visible.js'
+import {OrderListItem} from './OrderListItem.jsx'
 
-export const OrderListView = ({viewModel: {total, list, error, loading, skeletonListIsDisplayed}, controller}) => (
+const LoadMoreTrigger = ({onVisible}) => {
+  const ref = useOnVisible(onVisible)
+  return <div ref={ref} className="load-more-trigger" aria-hidden="true" />
+}
+
+export const OrderListView = ({viewModel, controller}) => (
   <div className="order-list-page">
     <h1>React Example</h1>
     <div className="order-page-header">
       <h2>Order List</h2>
-      <button className="add-order-button" onClick={controller.refresh}>Refresh order list</button>
+      <button
+        type="button"
+        className="add-order-button"
+        disabled={viewModel.loading}
+        onClick={controller.refresh}
+      >
+        {viewModel.loading ? 'Refreshing...' : 'Refresh orders'}
+      </button>
     </div>
 
-    <p>Total order count: <span>{total}</span></p>
+    <p>Total orders: <span>{viewModel.total}</span></p>
 
     <div className="head-of-list">
-      <div>
-        <p>User Name</p>
-      </div>
-      <div className="create-date">
-        <p>Create Date</p>
-      </div>
-      <div className="sum">
-        <p>Sum</p>
-      </div>
-      <div className="payment-status">
-        <p>Payment Status</p>
-      </div>
-      <div className="fulfillment-status">
-        <p>Fulfillment Status</p>
-      </div>
+      <div><p>User Name</p></div>
+      <div className="create-date"><p>Created Date</p></div>
+      <div className="sum"><p>Sum</p></div>
+      <div className="payment-status"><p>Payment</p></div>
+      <div className="fulfillment-status"><p>Fulfillment</p></div>
     </div>
 
     <ul className="order-list">
       <div className="list">
-        {error
-          ? <p>Error: {error.message}; Code: {error.code}</p>
-          : list?.map(OrderItemView(controller, skeletonListIsDisplayed))
+        {viewModel.error
+          ? (
+            <div role="alert">
+              <strong>Failed to load orders</strong>
+              <p>
+                {viewModel.error.message}{viewModel.error.code ? ` (${viewModel.error.code})` : ''}
+              </p>
+            </div>
+          )
+          : viewModel.list.map((order) => (
+            <OrderListItem
+              key={order.id}
+              itemData={order}
+              isSkeleton={viewModel.isSkeleton}
+              controller={controller}
+            />
+          ))
         }
       </div>
     </ul>
-    {list.length < total &&
-      <button className="add-order-button" onClick={controller.loadMore} disabled={loading}>
-        {loading ? '...' : 'Load More'}
-      </button>
-    }
-  </div>
-)
 
-const OrderItemView = (controller, skeletonListIsDisplayed) => ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating}) => (
-  <li key={id} data-id={id} className={`order-item ${updating ? 'updating' : ''}`} onClick={!skeletonListIsDisplayed ? controller.open : undefined}>
-    <div>
-      <p>{user}</p>
-    </div>
-    <div>
-      <p>{createdDate}</p>
-    </div>
-    <div>
-      <p>{sum}</p>
-    </div>
-    <div>
-      <p>{paymentStatus}</p>
-    </div>
-    <div>
-      <p>{fulfillmentStatus}</p>
-    </div>
-    <div className="delete-button">
-      {id &&
-        <button disabled={updating} data-id={id} onClick={!skeletonListIsDisplayed ? controller.remove : undefined}>
-          <img src={deleteIcon} alt="Delete order button" />
-        </button>}
-    </div>
-  </li>
+    {/* Re-created after every page load, so it loads the next page as long as it stays in view */}
+    {viewModel.canLoadMore && <LoadMoreTrigger onVisible={controller.loadMore} />}
+
+    {viewModel.isLoadingMore && (
+      <p role="status">Loading more orders...</p>
+    )}
+  </div>
 )

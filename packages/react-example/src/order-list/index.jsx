@@ -1,31 +1,31 @@
-import {Atom} from '@borshch/utilities';
-import {OpenOrder, RenderOrderList, RemoveOrderFromList, UpdateOrderList} from '@clean-architecture-playground/core'
-import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-import {appNavigator} from '../dependencies/navigator.js'
+import {useIntegration} from '../common/integration.js'
+import {useOrderManagement} from '../common/order-management-context.js'
+import {presentOrderList} from './presenter.js'
 import {OrderListView} from './view.jsx'
-import {useIntegration} from '../common/hooks.js';
-import {presentOrderList} from './presenter.js';
-import {Controller} from './controller.js';
 
 export const OrderList = () => {
-  const {controller, viewModel} = useIntegration(makeOrderListIntegration)
-  
-  return viewModel && <OrderListView viewModel={viewModel} controller={controller} />
-}
+  const orderManagement = useOrderManagement()
 
-const makeOrderListIntegration = () => {
-  const presentation = new Atom()
-  const updateOrderList = UpdateOrderList({presentation, dataStore, notifier})
-  const renderOrderList = RenderOrderList({presentation, updateOrderList})
-  const removeOrderFromList = RemoveOrderFromList({dataStore, notifier, presentation})
-  const openOrder = OpenOrder({
-    notifier, presentation,
-    navigator: appNavigator,
-  })
+  const makeOrderListIntegration = () => {
+    const orderList = orderManagement.makeOrderList()
 
-  return {
-    presentation,
-    present: presentOrderList,
-    controller: Controller({renderOrderList, openOrder, updateOrderList, removeOrderFromList}),
+    const controller = {
+      initialize: () => orderList.render(),
+      refresh: () => orderList.update({refresh: true}),
+      loadMore: () => orderList.update(),
+      remove: (id) => orderList.removeOrder(id),
+      open: (id) => orderList.openOrder(id),
+    }
+
+    return {
+      controller,
+      presentation: orderList.presentation,
+      present: presentOrderList,
+      dispose: () => orderList.dispose(),
+    }
   }
+
+  const {viewModel, controller} = useIntegration(makeOrderListIntegration)
+
+  return viewModel ? <OrderListView viewModel={viewModel} controller={controller} /> : null
 }

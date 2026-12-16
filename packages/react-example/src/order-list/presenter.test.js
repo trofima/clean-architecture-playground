@@ -1,80 +1,144 @@
 import {assert} from 'chai'
 import {presentOrderList} from './presenter.js'
-import {OrderListPresentation} from '@clean-architecture-playground/core'
+
+const makePresentation = (overrides = {}) => ({
+  orders: [],
+  total: 0,
+  page: 0,
+  pageSize: 5,
+  loading: false,
+  hasMore: false,
+  error: undefined,
+  ...overrides,
+})
+
+const makeOrder = (overrides = {}) => ({
+  id: '1',
+  createdDate: '2024-01-01T00:00:00.000Z',
+  userName: 'User Name',
+  sum: 0,
+  paymentStatus: 'unpaid',
+  fulfillmentStatus: 'pending',
+  updating: false,
+  ...overrides,
+})
 
 suite('present order list', () => {
-  [
-    {user: 'Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'},
-    {user: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'},
-  ].forEach(({user, paymentStatus, fulfillmentStatus}) => {
-    test('render order item to view model', () => {
-      const viewModel = presentOrderList(
-        OrderListPresentation.make({list: [
-          OrderListPresentation.makeOrder({user, paymentStatus, fulfillmentStatus}),
-        ]}),
-      )
+  test('render skeleton items when loading for the first time', () => {
+    const viewModel = presentOrderList(makePresentation({loading: true, orders: []}))
 
-      assert.deepInclude(viewModel.list.at(0), {user, paymentStatus, fulfillmentStatus})
+    assert.equal(viewModel.isSkeleton, true)
+    assert.deepEqual(viewModel.list, [{
+      id: 'placeholder0',
+      createdDate: '...',
+      userName: '...',
+      sum: '...',
+      paymentStatus: '...',
+      fulfillmentStatus: '...',
+      updating: false,
+    }, {
+      id: 'placeholder1',
+      createdDate: '...',
+      userName: '...',
+      sum: '...',
+      paymentStatus: '...',
+      fulfillmentStatus: '...',
+      updating: false,
+    }, {
+      id: 'placeholder2',
+      createdDate: '...',
+      userName: '...',
+      sum: '...',
+      paymentStatus: '...',
+      fulfillmentStatus: '...',
+      updating: false,
+    }])
+  })
+
+  test('render order items when list is loaded', () => {
+    const viewModel = presentOrderList(makePresentation({
+      orders: [
+        makeOrder({id: '1', userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'}),
+        makeOrder({id: '2', userName: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
+      ],
+      total: 2,
+    }))
+
+    assert.equal(viewModel.isSkeleton, false)
+    assert.deepInclude(viewModel.list.at(0), {
+      id: '1', userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
+    })
+    assert.deepInclude(viewModel.list.at(1), {
+      id: '2', userName: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled',
     })
   })
 
-  test('render multiple order items to view model', () => {
-    const allViewModel = presentOrderList(
-      OrderListPresentation.make({list: [
-        OrderListPresentation.makeOrder({user: 'Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'}),
-        OrderListPresentation.makeOrder({user: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
-      ]}),
-    )
+  test('do not render skeleton items when list is updating', () => {
+    const viewModel = presentOrderList(makePresentation({
+      loading: true,
+      orders: [makeOrder({userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})],
+    }))
 
-    assert.deepInclude(allViewModel.list.at(0), {
-      user: 'Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
-    })
-    assert.deepInclude(allViewModel.list.at(1), {
-      user: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled',
+    assert.equal(viewModel.isSkeleton, false)
+    assert.deepInclude(viewModel.list.at(0), {
+      userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
     })
   })
 
-  ;[
-    {createdDate: '', formattedCreatedDate: ''},
-    {createdDate: '2023-11-12T08:12:01.010Z', formattedCreatedDate: '2023-11-12, 08:12'},
-    {createdDate: '2024-12-24T17:57:03.444Z', formattedCreatedDate: '2024-12-24, 17:57'},
-  ].forEach(({createdDate, formattedCreatedDate}) => {
-    test('format date', () => {
-      const {list: [{createdDate: renderedCreatedDate}]} = presentOrderList(
-        OrderListPresentation.make({list: [OrderListPresentation.makeOrder({createdDate})]}),
-      )
+  test('present empty string when user name is missing', () => {
+    const {list: [{userName}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({userName: undefined})],
+    }))
 
-      assert.equal(renderedCreatedDate, formattedCreatedDate)
-    })
+    assert.equal(userName, '')
   })
 
-  ;[
-    {sum: '0', formattedSum: '0.00'},
-    {sum: '1.123', formattedSum: '1.12'},
-    {sum: '1.125', formattedSum: '1.13'},
-  ].forEach(({sum, formattedSum}) => {
-    test('format sum', () => {
-      const {list: [{sum: renderedSum}]} = presentOrderList(
-        OrderListPresentation.make({list: [OrderListPresentation.makeOrder({sum})]}),
-      )
+  test('format date', () => {
+    const {list: [{createdDate: emptyCreatedDate}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({createdDate: ''})],
+    }))
+    assert.equal(emptyCreatedDate, '')
 
-      assert.equal(renderedSum, formattedSum)
-    })
+    const {list: [{createdDate}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({createdDate: '2023-11-12T08:12:01.010Z'})],
+    }))
+    assert.equal(createdDate, '2023-11-12, 08:12')
+
+    const {list: [{createdDate: anotherCreatedDate}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({createdDate: '2024-12-24T17:57:03.444Z'})],
+    }))
+    assert.equal(anotherCreatedDate, '2024-12-24, 17:57')
   })
 
-  test('render placeholder items (skeleton list), when loading empty list', () => {
-    const {list} = presentOrderList(
-      OrderListPresentation.make({list: [], loading: true}),
-    )
-    assert.deepEqual(list, [
-      {id: 'placeholder1', createdDate: '...', user: '...', sum: '...', paymentStatus: '...', fulfillmentStatus: '...'},
-      {id: 'placeholder2', createdDate: '...', user: '...', sum: '...', paymentStatus: '...', fulfillmentStatus: '...'},
-      {id: 'placeholder3', createdDate: '...', user: '...', sum: '...', paymentStatus: '...', fulfillmentStatus: '...'},
-    ])
+  test('format sum', () => {
+    const {list: [{sum: zeroSum}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({sum: 0})],
+    }))
+    assert.equal(zeroSum, '0.00')
 
-    const {list: emptyList} = presentOrderList(
-      OrderListPresentation.make({list: [], loading: false}),
-    )
-    assert.deepEqual(emptyList, [])
+    const {list: [{sum}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({sum: 1.123})],
+    }))
+    assert.equal(sum, '1.12')
+
+    const {list: [{sum: roundedSum}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({sum: 1.125})],
+    }))
+    assert.equal(roundedSum, '1.13')
+  })
+
+  test('allow loading more only when there are more orders, nothing is loading and there is no error', () => {
+    assert.isTrue(presentOrderList(makePresentation({hasMore: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({hasMore: false})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({hasMore: true, loading: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({
+      hasMore: true, error: {message: 'Failed'},
+    })).canLoadMore)
+  })
+
+  test('show loading more only when loading with orders already listed', () => {
+    assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
+    assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
   })
 })

@@ -1,11 +1,8 @@
-import moment from 'moment'
-import 'moment/min/locales.js'
-
-export const formatTime = (isoString) => {
-  moment.locale(window.navigator.language)
-  return moment(isoString).format('LL')
+export const formatDate = (isoDate) => {
+  if (!isoDate) return ''
+  const [date, time] = isoDate.split('T')
+  const [hours, minutes] = time.split(':')
+  return `${date}, ${hours}:${minutes}`
 }
 
-export const formatNumber = (number) =>
-  new window.Intl.NumberFormat('en-us', {style: 'currency', currency: 'USD'})
-    .format(number)
+export const formatSum = (sum) => Number(sum).toFixed(2).toString()

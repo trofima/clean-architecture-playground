@@ -1,32 +1,30 @@
+import {formatDate, formatSum} from '../common/formatters.js'
+
 export const presentOrderList = (presentation) => {
-  const skeletonListIsDisplayed = !presentation.list.length && presentation.loading
-  return ({
+  const isSkeleton = presentation.loading && !presentation.orders.length
+
+  return {
     ...presentation,
-    skeletonListIsDisplayed,
-    list: skeletonListIsDisplayed
-      ? Array(3).fill(undefined).map(makePlaceholderOrder)
-      : presentation.list.map(({createdDate, sum, ...rest}) => ({
+    isSkeleton,
+    canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
+    isLoadingMore: presentation.loading && !isSkeleton,
+    list: isSkeleton
+      ? renderSkeletonOrders()
+      : presentation.orders.map(({createdDate, sum, userName, ...rest}) => ({
         ...rest,
+        userName: userName ?? '',
         createdDate: formatDate(createdDate),
         sum: formatSum(sum),
       })),
-  })
+  }
 }
 
-const formatDate = (isoDate) => {
-  if (!isoDate) return ''
-  const [date, time] = isoDate.split('T')
-  const [hours, minutes] = time.split(':')
-  return `${date}, ${hours}:${minutes}`
-}
-
-const formatSum = (sum) => Number(sum).toFixed(2).toString()
-
-const makePlaceholderOrder = (_, index) => ({
-  id: `placeholder${index + 1}`,
+const renderSkeletonOrders = () => Array(3).fill(undefined).map((_, index) => ({
+  id: `placeholder${index}`,
   createdDate: '...',
-  user: '...',
+  userName: '...',
   sum: '...',
   paymentStatus: '...',
   fulfillmentStatus: '...',
-})
+  updating: false,
+}))
