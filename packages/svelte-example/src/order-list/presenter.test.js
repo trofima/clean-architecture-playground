@@ -126,4 +126,19 @@ suite('present order list', () => {
     }))
     assert.equal(roundedSum, '1.13')
   })
+
+  test('allow loading more only when there are more orders, nothing is loading and there is no error', () => {
+    assert.isTrue(presentOrderList(makePresentation({hasMore: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({hasMore: false})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({hasMore: true, loading: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({
+      hasMore: true, error: {message: 'Failed'},
+    })).canLoadMore)
+  })
+
+  test('show loading more only when loading with orders already listed', () => {
+    assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
+    assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
+  })
 })

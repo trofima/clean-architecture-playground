@@ -18,10 +18,13 @@ export class AppNavigator {
     this.#history = [initialUrl]
     this.#route = writable(parseRoute(initialUrl))
 
-    if (typeof window !== 'undefined')
+    if (typeof window !== 'undefined') {
+      // The app restores scroll itself; the browser's restoration would fight it on back navigation
+      window.history.scrollRestoration = 'manual'
       window.addEventListener('popstate', () => {
         this.#route.set(parseRoute(currentLocationUrl()))
       })
+    }
   }
 
   subscribe(subscriber) {

@@ -1,6 +1,7 @@
 <script>
   import {fade} from 'svelte/transition'
   import svelteLogo from '../assets/svelte-logo.svg'
+  import {onVisible} from '../common/on-visible.js'
   import OrderListItem from './OrderListItem.svelte'
 
   let {viewModel, controller} = $props()
@@ -63,17 +64,13 @@
     {/if}
   </section>
 
-  {#if viewModel.hasMore}
-    <div class="footer-actions">
-      <button
-        type="button"
-        class="btn-secondary"
-        disabled={viewModel.loading}
-        onclick={controller.loadMore}
-      >
-        {viewModel.loading ? 'Loading...' : 'Load More'}
-      </button>
-    </div>
+  <!-- Re-created after every page load, so it loads the next page as long as it stays in view -->
+  {#if viewModel.canLoadMore}
+    <div class="load-more-trigger" aria-hidden="true" use:onVisible={controller.loadMore}></div>
+  {/if}
+
+  {#if viewModel.isLoadingMore}
+    <p class="loading-more" role="status" transition:fade={{duration: 150}}>Loading more orders...</p>
   {/if}
 </main>
 
@@ -188,10 +185,15 @@
     font-size: 0.9rem;
   }
 
-  .footer-actions {
-    display: flex;
-    justify-content: center;
-    margin-top: 1.5rem;
+  .load-more-trigger {
+    height: 1px;
+  }
+
+  .loading-more {
+    margin: 1.5rem 0 0;
+    text-align: center;
+    font-size: 0.9rem;
+    color: var(--svelte-slate);
   }
 
   .btn-primary,
