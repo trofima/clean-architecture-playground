@@ -30,8 +30,7 @@
     "@clean-architecture-playground/core": "file:../core",
     "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "rxjs": "~7.8.0",
-    "tslib": "^2.3.0",
-    "zone.js": "~0.16.0"
+    "tslib": "^2.3.0"
   },
   "devDependencies": {
     "@angular/build": "^22.3.1",

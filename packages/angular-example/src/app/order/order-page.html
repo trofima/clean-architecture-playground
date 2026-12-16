@@ -1,4 +1,7 @@
-@if (viewModel$ | async; as viewModel) {
+@if (integration(); as integration) {
+  @let viewModel = integration.viewModel();
+  @let controller = integration.controller;
+
   <main class="page">
     <header class="brand-header">
       <div class="brand-title">
