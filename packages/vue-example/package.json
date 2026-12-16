@@ -1,27 +1,28 @@
 {
   "name": "vue-example",
-  "version": "0.0.0",
+  "version": "0.0.1",
+  "description": "Clean Architecture Playground integration for Vue",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "vite",
-    "test": "mocha",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "test": "mocha",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
   },
   "dependencies": {
+    "@clean-architecture-playground/core": "file:../core",
     "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
-    "vue": "^3.5.13",
-    "vue-router": "^4.5.0"
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.2.1",
-    "vite": "^6.0.5",
-    "vite-plugin-vue-devtools": "^7.6.8",
-    "chai": "^5.1.2",
-    "mocha": "^11.0.1"
+    "@vitejs/plugin-vue": "^6.1.1",
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "vite": "^8.4.4",
+    "vite-plugin-vue-devtools": "^8.2.1"
   }
 }
