@@ -46,7 +46,8 @@ export interface OrderController {
   styleUrl: './view.css',
 })
 export class OrderPage implements OnInit {
-  @Input({ required: true }) orderId!: string;
+  // Bound from the route's ?id= query param
+  @Input({ required: true, alias: 'id' }) orderId!: string;
 
   viewModel$!: Observable<OrderViewModel>;
   controller!: OrderController;

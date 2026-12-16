@@ -1,10 +1,6 @@
-<!-- The list stays mounted while an order is open, so it keeps its state and receives order updates -->
-<div [hidden]="isOrderOpen()">
+<!-- The list stays mounted while a routed page covers it, so it keeps its state and receives order updates -->
+<div [hidden]="isCovered()">
   <app-order-list-page />
 </div>
 
-@if (isOrderOpen()) {
-  @for (id of [orderId()]; track id) {
-    <app-order-page [orderId]="id" />
-  }
-}
+<router-outlet (activate)="isCovered.set(true)" (deactivate)="isCovered.set(false)" />

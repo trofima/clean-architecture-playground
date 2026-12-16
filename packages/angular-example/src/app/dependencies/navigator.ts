@@ -1,77 +1,21 @@
-import { Injectable } from '@angular/core';
-import { NavigationEnd, Router } from '@angular/router';
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { Location } from '@angular/common';
-import { BehaviorSubject, Observable, distinctUntilChanged, filter } from 'rxjs';
+import type { Navigator } from '@clean-architecture-playground/core';
 
-export interface AppRoute {
-  url: string;
-  pathname: string;
-  query: Record<string, string>;
-}
-
-export interface Navigator {
-  open(path: string): Promise<void>;
-  openModal(path: string): Promise<void>;
-  close(): Promise<void>;
-}
-
-const parseRoute = (url: string): AppRoute => {
-  const parsed = new URL(url, 'http://localhost');
-  return {
-    url: `${parsed.pathname}${parsed.search}`,
-    pathname: parsed.pathname,
-    query: Object.fromEntries(parsed.searchParams.entries()),
-  };
-};
-
-const currentLocationUrl = (): string =>
-  typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/';
+// Marks history entries the app pushed itself, so close() knows going back stays inside the app.
+// Kept in history.state by the browser, so it survives back/forward and reload.
+const IN_APP_STATE = 'inApp';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AngularNavigator implements Navigator {
-  readonly route$: Observable<AppRoute>;
-
-  constructor(
-    router: Router,
-    location: Location,
-  ) {
-    this.#router = router;
-    this.#location = location;
-
-    const initialUrl = currentLocationUrl();
-    this.#history = [initialUrl];
-    this.#route = new BehaviorSubject<AppRoute>(parseRoute(initialUrl));
-    this.route$ = this.#route.asObservable().pipe(
-      distinctUntilChanged((prev, next) => prev.url === next.url),
-    );
-
-    if (typeof window !== 'undefined') {
-      // The app restores scroll itself; the browser's restoration would fight it on back navigation
-      window.history.scrollRestoration = 'manual';
-    }
-
-    this.#router.events
-      .pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
-      .subscribe((event) => {
-        const nextRoute = parseRoute(event.urlAfterRedirects);
-        if (this.#history.length > 1 && this.#history.at(-2) === nextRoute.url) {
-          this.#history.pop();
-        }
-        this.#route.next(nextRoute);
-      });
-  }
-
-  get currentRoute(): AppRoute {
-    return this.#route.getValue();
-  }
+  readonly #router = inject(Router);
+  readonly #location = inject(Location);
 
   async open(url: string) {
-    const nextRoute = parseRoute(url);
-    this.#history.push(nextRoute.url);
-    await this.#router.navigateByUrl(nextRoute.url);
-    this.#route.next(nextRoute);
+    await this.#router.navigateByUrl(url, { state: { [IN_APP_STATE]: true } });
   }
 
   async openModal(url: string) {
@@ -79,18 +23,8 @@ export class AngularNavigator implements Navigator {
   }
 
   async close() {
-    if (this.#history.length > 1) {
-      this.#history.pop();
-      const previousUrl = this.#history.at(-1) ?? '/';
-      this.#location.back();
-      this.#route.next(parseRoute(previousUrl));
-    } else {
-      await this.open('/');
-    }
+    const state = this.#location.getState() as Record<string, unknown> | null;
+    if (state?.[IN_APP_STATE]) this.#location.back();
+    else await this.#router.navigateByUrl('/', { replaceUrl: true });
   }
-
-  #router: Router;
-  #location: Location;
-  #history: string[];
-  #route: BehaviorSubject<AppRoute>;
 }
