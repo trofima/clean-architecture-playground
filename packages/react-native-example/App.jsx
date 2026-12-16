@@ -1,11 +1,12 @@
 import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
-import {Pressable, StyleSheet, Text, View} from 'react-native'
+import {Pressable, StatusBar, StyleSheet, Text, View} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 import {NavigationContainer} from '@react-navigation/native'
 import {createNativeStackNavigator} from '@react-navigation/native-stack'
 import {OrderManagement} from '@clean-architecture-playground/core'
 import {orderStore, userStore} from '@clean-architecture-playground/dummy-dependencies'
 import {OrderManagementContext} from './src/common/order-management-context.js'
+import {cardShadow, colors, radii} from './src/common/theme.js'
 import {appNavigator, navigationRef} from './src/dependencies/navigator.js'
 import {Notifier} from './src/dependencies/notifier.js'
 import {OrderList} from './src/order-list/index.jsx'
@@ -47,6 +48,7 @@ const App = () => {
 
   return (
     <SafeAreaProvider>
+      <StatusBar barStyle="light-content" backgroundColor={colors.brandDark} />
       <OrderManagementContext.Provider value={orderManagement}>
         <NavigationContainer ref={navigationRef}>
           <Stack.Navigator initialRouteName="/" screenOptions={{headerShown: false}}>
@@ -57,7 +59,10 @@ const App = () => {
 
         {toast && (
           <View style={styles.toastContainer} pointerEvents="box-none">
-            <Pressable style={styles.toast} onPress={hideToast}>
+            <Pressable
+              style={[styles.toast, toast.type === 'error' && styles.toastError]}
+              onPress={hideToast}
+            >
               <Text style={styles.toastText}>{toast.message}</Text>
             </Pressable>
           </View>
@@ -78,12 +83,18 @@ const styles = StyleSheet.create({
   toast: {
     paddingHorizontal: 16,
     paddingVertical: 12,
-    borderRadius: 10,
-    backgroundColor: '#1f2937',
+    borderRadius: radii.md,
+    backgroundColor: colors.brandDark,
+    borderLeftWidth: 4,
+    borderLeftColor: colors.brandCyan,
     maxWidth: '100%',
+    ...cardShadow,
+  },
+  toastError: {
+    borderLeftColor: colors.statusErrorText,
   },
   toastText: {
-    color: '#ffffff',
+    color: colors.textOnDark,
     fontSize: 14,
     fontWeight: '500',
   },

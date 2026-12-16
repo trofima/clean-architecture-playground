@@ -8,6 +8,8 @@ import {
   View,
 } from 'react-native'
 import {SafeAreaView} from 'react-native-safe-area-context'
+import {ReactNativeLogo} from '../common/ReactNativeLogo.jsx'
+import {cardShadow, colors, radii} from '../common/theme.js'
 
 const paymentOptions = [
   {value: 'unpaid', label: 'Unpaid'},
@@ -19,10 +21,14 @@ const fulfillmentOptions = [
   {value: 'fulfilled', label: 'Fulfilled'},
 ]
 
-const ReadonlyField = ({label, value}) => (
-  <View style={styles.field}>
+const ReadonlyField = ({label, value, tabular = false, half = false}) => (
+  <View style={[styles.field, half && styles.halfField]}>
     <Text style={styles.label}>{label}</Text>
-    <TextInput style={[styles.input, styles.readonlyInput]} value={value} editable={false} />
+    <TextInput
+      style={[styles.input, styles.readonlyInput, tabular && styles.tabular]}
+      value={value}
+      editable={false}
+    />
   </View>
 )
 
@@ -37,13 +43,14 @@ const SelectField = ({label, options, value, disabled, error, onChange}) => (
             key={option.value}
             accessibilityRole="button"
             disabled={disabled}
-            style={[
+            onPress={() => onChange(option.value)}
+            style={({pressed}) => [
               styles.optionButton,
               selected && styles.optionButtonSelected,
+              pressed && !disabled && !selected && styles.optionButtonPressed,
               error && styles.invalidInput,
               disabled && styles.disabled,
             ]}
-            onPress={() => onChange(option.value)}
           >
             <Text style={[styles.optionText, selected && styles.optionTextSelected]}>
               {option.label}
@@ -57,169 +64,297 @@ const SelectField = ({label, options, value, disabled, error, onChange}) => (
 )
 
 export const OrderView = ({viewModel, controller}) => (
-  <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
-    <View style={styles.header}>
-      <Pressable
-        accessibilityRole="button"
-        disabled={viewModel.backButton.disabled}
-        style={[styles.secondaryButton, viewModel.backButton.disabled && styles.disabled]}
-        onPress={controller.close}
-      >
-        <Text style={styles.secondaryButtonText}>← {viewModel.backButton.label}</Text>
-      </Pressable>
-
-      <Text style={styles.headerTitle}>
-        {viewModel.data ? `Order #${viewModel.data.id}` : 'Order Details'}
-      </Text>
-
-      <Pressable
-        accessibilityRole="button"
-        disabled={viewModel.saveButton.disabled}
-        style={[styles.primaryButton, viewModel.saveButton.disabled && styles.disabled]}
-        onPress={controller.save}
-      >
-        <Text style={styles.primaryButtonText}>{viewModel.saveButton.label}</Text>
-      </Pressable>
-    </View>
-
-    {viewModel.state === 'content' && (
-      <ScrollView contentContainerStyle={styles.form}>
-        <ReadonlyField label="User Name" value={viewModel.data.user} />
-        <ReadonlyField label="Sum" value={`$${viewModel.data.sum}`} />
-        <ReadonlyField label="Created Date" value={viewModel.data.createdDate} />
-        <ReadonlyField label="Updated Date" value={viewModel.data.updatedDate} />
-
-        <SelectField
-          label="Payment Status"
-          options={paymentOptions}
-          value={viewModel.data.paymentStatus}
-          disabled={viewModel.disabled}
-          error={viewModel.fieldErrors.paymentStatus}
-          onChange={(value) => controller.change('paymentStatus', value)}
-        />
-
-        <SelectField
-          label="Fulfillment Status"
-          options={fulfillmentOptions}
-          value={viewModel.data.fulfillmentStatus}
-          disabled={viewModel.disabled}
-          error={viewModel.fieldErrors.fulfillmentStatus}
-          onChange={(value) => controller.change('fulfillmentStatus', value)}
-        />
-
-        <View style={styles.field}>
-          <Text style={styles.label}>Shipping Address</Text>
-          <TextInput
-            style={[
-              styles.input,
-              viewModel.disabled && styles.readonlyInput,
-              viewModel.fieldErrors.shippingAddress && styles.invalidInput,
-            ]}
-            value={viewModel.data.shippingAddress}
-            editable={!viewModel.disabled}
-            onChangeText={(value) => controller.change('shippingAddress', value)}
-          />
-          {viewModel.fieldErrors.shippingAddress && (
-            <Text style={styles.fieldError}>{viewModel.fieldErrors.shippingAddress.message}</Text>
-          )}
+  <View style={styles.screen}>
+    <SafeAreaView style={styles.brandBanner} edges={['top', 'left', 'right']}>
+      <View style={styles.accentBar} />
+      <View style={styles.brandHeader}>
+        <View style={styles.brandTitle}>
+          <ReactNativeLogo size={36} />
+          <View style={styles.brandText}>
+            <Text style={styles.title}>React Native Example</Text>
+            <Text style={styles.subtitle}>Order Details</Text>
+          </View>
         </View>
 
-        <ReadonlyField label="Billing Address" value={viewModel.data.billingAddress} />
-      </ScrollView>
-    )}
+        <View style={styles.headerActions}>
+          <Pressable
+            accessibilityRole="button"
+            disabled={viewModel.backButton.disabled}
+            onPress={controller.close}
+            style={({pressed}) => [
+              styles.btnSecondary,
+              pressed && !viewModel.backButton.disabled && styles.btnSecondaryPressed,
+              viewModel.backButton.disabled && styles.disabled,
+            ]}
+          >
+            <Text style={styles.btnSecondaryText}>← {viewModel.backButton.label}</Text>
+          </Pressable>
 
-    {viewModel.state === 'error' && (
-      <View style={styles.errorBox}>
-        <Text style={styles.errorTitle}>{viewModel.error.title}</Text>
-        <Text style={styles.errorMessage}>{viewModel.error.description}</Text>
+          <Pressable
+            accessibilityRole="button"
+            disabled={viewModel.saveButton.disabled}
+            onPress={controller.save}
+            style={({pressed}) => [
+              styles.btnPrimary,
+              pressed && !viewModel.saveButton.disabled && styles.btnPrimaryPressed,
+              viewModel.saveButton.disabled && styles.disabled,
+            ]}
+          >
+            <Text style={styles.btnPrimaryText}>{viewModel.saveButton.label}</Text>
+          </Pressable>
+        </View>
       </View>
-    )}
+    </SafeAreaView>
 
-    {viewModel.state === 'loading' && (
-      <View style={styles.loadingBox}>
-        <ActivityIndicator size="large" />
-        <Text style={styles.loadingText}>Loading order...</Text>
+    <ScrollView contentContainerStyle={styles.body} keyboardShouldPersistTaps="handled">
+      <View style={styles.orderCard}>
+        {viewModel.state === 'content' && (
+          <>
+            <View style={styles.cardHeader}>
+              <Text style={styles.cardTitle}>
+                Order <Text style={styles.orderNumber}>#{viewModel.data.id}</Text>
+              </Text>
+              <View style={styles.sumPill}>
+                <Text style={styles.sumPillText}>${viewModel.data.sum}</Text>
+              </View>
+            </View>
+
+            <View style={styles.form}>
+              <View style={styles.fieldRow}>
+                <ReadonlyField label="User Name" value={viewModel.data.user} half />
+                <ReadonlyField label="Sum" value={`$${viewModel.data.sum}`} tabular half />
+              </View>
+
+              <View style={styles.fieldRow}>
+                <ReadonlyField label="Created Date" value={viewModel.data.createdDate} tabular half />
+                <ReadonlyField label="Updated Date" value={viewModel.data.updatedDate} tabular half />
+              </View>
+
+              <SelectField
+                label="Payment Status"
+                options={paymentOptions}
+                value={viewModel.data.paymentStatus}
+                disabled={viewModel.disabled}
+                error={viewModel.fieldErrors.paymentStatus}
+                onChange={(value) => controller.change('paymentStatus', value)}
+              />
+
+              <SelectField
+                label="Fulfillment Status"
+                options={fulfillmentOptions}
+                value={viewModel.data.fulfillmentStatus}
+                disabled={viewModel.disabled}
+                error={viewModel.fieldErrors.fulfillmentStatus}
+                onChange={(value) => controller.change('fulfillmentStatus', value)}
+              />
+
+              <View style={styles.field}>
+                <Text style={styles.label}>Shipping Address</Text>
+                <TextInput
+                  style={[
+                    styles.input,
+                    viewModel.disabled && styles.readonlyInput,
+                    viewModel.fieldErrors.shippingAddress && styles.invalidInput,
+                  ]}
+                  value={viewModel.data.shippingAddress}
+                  editable={!viewModel.disabled}
+                  onChangeText={(value) => controller.change('shippingAddress', value)}
+                />
+                {viewModel.fieldErrors.shippingAddress && (
+                  <Text style={styles.fieldError}>{viewModel.fieldErrors.shippingAddress.message}</Text>
+                )}
+              </View>
+
+              <ReadonlyField label="Billing Address" value={viewModel.data.billingAddress} />
+            </View>
+          </>
+        )}
+
+        {viewModel.state === 'error' && (
+          <View style={styles.errorState} accessibilityRole="alert">
+            <Text style={styles.errorTitle}>{viewModel.error.title}</Text>
+            <Text style={styles.errorMessage}>{viewModel.error.description}</Text>
+          </View>
+        )}
+
+        {viewModel.state === 'loading' && (
+          <View style={styles.loadingState}>
+            <ActivityIndicator size="large" color={colors.brandPrimary} />
+            <Text style={styles.loadingText}>Loading order...</Text>
+          </View>
+        )}
       </View>
-    )}
-  </SafeAreaView>
+    </ScrollView>
+  </View>
 )
 
 const styles = StyleSheet.create({
-  container: {
+  screen: {
     flex: 1,
-    backgroundColor: '#f9fafb',
+    backgroundColor: colors.bgPage,
   },
-  header: {
+  brandBanner: {
+    backgroundColor: colors.brandDark,
+  },
+  accentBar: {
+    height: 3,
+    backgroundColor: colors.brandCyan,
+  },
+  brandHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: 14,
-    borderBottomWidth: 1,
-    borderBottomColor: '#e5e7eb',
-    backgroundColor: '#ffffff',
+    gap: 10,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
   },
-  headerTitle: {
+  brandTitle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    flex: 1,
+  },
+  brandText: {
+    flex: 1,
+  },
+  title: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#111827',
+    letterSpacing: -0.2,
+    color: colors.textOnDark,
   },
-  primaryButton: {
+  subtitle: {
+    marginTop: 1,
+    fontSize: 12,
+    color: colors.brandMutedOnDark,
+  },
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  btnPrimary: {
     paddingHorizontal: 14,
     paddingVertical: 8,
-    borderRadius: 8,
-    backgroundColor: '#111827',
+    borderRadius: radii.md,
+    backgroundColor: colors.brandPrimary,
+    borderWidth: 1,
+    borderColor: colors.brandCyan,
   },
-  primaryButtonText: {
-    color: '#ffffff',
-    fontSize: 14,
+  btnPrimaryPressed: {
+    backgroundColor: colors.brandPrimaryPressed,
+  },
+  btnPrimaryText: {
+    color: colors.textOnDark,
+    fontSize: 13,
     fontWeight: '600',
   },
-  secondaryButton: {
-    paddingHorizontal: 12,
+  btnSecondary: {
+    paddingHorizontal: 11,
     paddingVertical: 8,
-    borderRadius: 8,
+    borderRadius: radii.md,
+    backgroundColor: colors.brandSurfaceDark,
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    backgroundColor: '#ffffff',
+    borderColor: 'rgba(255, 255, 255, 0.2)',
   },
-  secondaryButtonText: {
-    color: '#111827',
-    fontSize: 14,
+  btnSecondaryPressed: {
+    borderColor: colors.brandCyan,
+  },
+  btnSecondaryText: {
+    color: colors.textOnDark,
+    fontSize: 13,
     fontWeight: '600',
   },
   disabled: {
     opacity: 0.5,
   },
+  body: {
+    padding: 14,
+    paddingBottom: 32,
+  },
+  orderCard: {
+    backgroundColor: colors.bgSurface,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.borderSubtle,
+    overflow: 'hidden',
+    ...cardShadow,
+  },
+  cardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    backgroundColor: colors.bgSubtle,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.borderSubtle,
+  },
+  cardTitle: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: colors.textPrimary,
+  },
+  orderNumber: {
+    color: colors.brandPrimary,
+    fontVariant: ['tabular-nums'],
+  },
+  sumPill: {
+    paddingHorizontal: 11,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+    backgroundColor: colors.brandPrimarySoft,
+    borderWidth: 1,
+    borderColor: colors.brandPrimaryBorder,
+  },
+  sumPillText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: colors.brandPrimary,
+    fontVariant: ['tabular-nums'],
+  },
   form: {
     padding: 16,
     gap: 14,
   },
+  fieldRow: {
+    flexDirection: 'row',
+    gap: 12,
+  },
   field: {
     gap: 6,
   },
+  halfField: {
+    flex: 1,
+  },
   label: {
-    fontSize: 12,
+    fontSize: 11,
     fontWeight: '600',
     textTransform: 'uppercase',
-    color: '#4b5563',
+    letterSpacing: 0.5,
+    color: colors.brandSlate,
   },
   input: {
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    borderRadius: 8,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.sm,
     paddingHorizontal: 12,
-    paddingVertical: 10,
-    fontSize: 15,
-    color: '#111827',
-    backgroundColor: '#ffffff',
+    paddingVertical: 9,
+    fontSize: 14,
+    color: colors.textPrimary,
+    backgroundColor: colors.bgSurface,
   },
   readonlyInput: {
-    backgroundColor: '#f3f4f6',
-    color: '#4b5563',
+    backgroundColor: colors.bgSubtle,
+    borderColor: colors.borderSubtle,
+    color: colors.textSecondary,
+  },
+  tabular: {
+    fontVariant: ['tabular-nums'],
   },
   invalidInput: {
-    borderColor: '#b91c1c',
-    backgroundColor: '#fef2f2',
+    borderColor: colors.statusErrorText,
+    backgroundColor: colors.statusErrorBg,
   },
   optionsRow: {
     flexDirection: 'row',
@@ -228,54 +363,61 @@ const styles = StyleSheet.create({
   optionButton: {
     flex: 1,
     paddingVertical: 10,
-    borderRadius: 8,
+    borderRadius: radii.sm,
     borderWidth: 1,
-    borderColor: '#d1d5db',
-    backgroundColor: '#ffffff',
+    borderColor: colors.borderStrong,
+    backgroundColor: colors.bgSurface,
     alignItems: 'center',
   },
+  optionButtonPressed: {
+    borderColor: colors.brandPrimary,
+    backgroundColor: colors.brandPrimarySoft,
+  },
   optionButtonSelected: {
-    borderColor: '#111827',
-    backgroundColor: '#111827',
+    borderColor: colors.brandPrimary,
+    backgroundColor: colors.brandPrimary,
   },
   optionText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#374151',
+    color: colors.textPrimary,
   },
   optionTextSelected: {
-    color: '#ffffff',
+    color: colors.textOnDark,
   },
   fieldError: {
-    fontSize: 13,
-    color: '#b91c1c',
+    fontSize: 12,
+    fontWeight: '500',
+    color: colors.statusErrorText,
   },
-  loadingBox: {
-    flex: 1,
-    justifyContent: 'center',
+  loadingState: {
+    paddingVertical: 56,
+    paddingHorizontal: 16,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: 12,
   },
   loadingText: {
-    fontSize: 15,
-    color: '#6b7280',
+    fontSize: 14,
+    fontWeight: '500',
+    color: colors.brandSlate,
   },
-  errorBox: {
+  errorState: {
     margin: 16,
-    padding: 14,
-    borderRadius: 8,
+    padding: 16,
+    borderRadius: radii.md,
+    backgroundColor: colors.statusErrorBg,
     borderWidth: 1,
-    borderColor: '#fecaca',
-    backgroundColor: '#fef2f2',
+    borderColor: colors.statusErrorBorder,
   },
   errorTitle: {
     fontSize: 15,
     fontWeight: '700',
-    color: '#b91c1c',
+    color: colors.statusErrorText,
   },
   errorMessage: {
-    fontSize: 14,
-    color: '#b91c1c',
     marginTop: 4,
+    fontSize: 14,
+    color: colors.statusErrorText,
   },
 })
