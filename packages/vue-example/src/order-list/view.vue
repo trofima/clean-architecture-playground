@@ -1,6 +1,5 @@
 <script setup>
 import vueLogo from '../assets/vue-logo.svg'
-import {vOnVisible} from '../common/on-visible.js'
 import OrderListItem from './OrderListItem.vue'
 
 defineProps({
@@ -70,13 +69,15 @@ defineProps({
       </ul>
     </section>
 
-    <!-- Re-created after every page load, so it loads the next page as long as it stays in view -->
-    <div
-      v-if="viewModel.canLoadMore"
-      v-on-visible="controller.loadMore"
-      class="load-more-trigger"
-      aria-hidden="true"
-    ></div>
+    <div v-if="viewModel.canLoadMore" class="load-more">
+      <button
+        type="button"
+        class="btn-secondary"
+        @click="controller.loadMore"
+      >
+        Load more
+      </button>
+    </div>
 
     <p v-if="viewModel.isLoadingMore" class="loading-more" role="status">Loading more orders...</p>
   </main>
@@ -195,8 +196,11 @@ h2 {
   font-size: 0.9rem;
 }
 
-.load-more-trigger {
-  height: 1px;
+.load-more {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+  animation: fadeIn 0.15s ease;
 }
 
 .loading-more {
@@ -207,19 +211,23 @@ h2 {
   animation: fadeIn 0.15s ease;
 }
 
-.btn-primary {
+.btn-primary,
+.btn-secondary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   padding: 0.65rem 1.2rem;
   border-radius: var(--radius-md);
-  border: 1px solid var(--vue-green-dark);
-  background: var(--vue-green-dark);
-  color: #ffffff;
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
   transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-primary {
+  border: 1px solid var(--vue-green-dark);
+  background: var(--vue-green-dark);
+  color: #ffffff;
 }
 
 .btn-primary:hover:not(:disabled) {
@@ -227,11 +235,24 @@ h2 {
   border-color: var(--vue-green-hover);
 }
 
-.btn-primary:active:not(:disabled) {
+.btn-secondary {
+  border: 1px solid var(--vue-green-border);
+  background: var(--bg-surface);
+  color: var(--vue-green-dark);
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--vue-green-soft);
+  border-color: var(--vue-green);
+}
+
+.btn-primary:active:not(:disabled),
+.btn-secondary:active:not(:disabled) {
   transform: translateY(1px);
 }
 
-.btn-primary:disabled {
+.btn-primary:disabled,
+.btn-secondary:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }

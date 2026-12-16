@@ -58,9 +58,17 @@
       }
     </section>
 
-    <!-- Re-created after every page load, so it loads the next page as long as it stays in view -->
     @if (viewModel.canLoadMore) {
-      <div class="load-more-trigger" aria-hidden="true" (appOnVisible)="controller.loadMore()"></div>
+      <div class="load-more">
+        <button
+          id="load-more"
+          type="button"
+          class="btn-secondary"
+          (click)="controller.loadMore()"
+        >
+          Load more
+        </button>
+      </div>
     }
 
     @if (viewModel.isLoadingMore) {
