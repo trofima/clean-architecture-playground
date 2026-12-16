@@ -1,9 +1,10 @@
 export const presentOrderList = (presentation) => ({
   ...presentation,
-  list: presentation.loading && !presentation.list?.length
+  list: presentation.loading && !presentation.orders?.length
     ? Array(3).fill(emptyOrderPresentation)
-    : presentation.list.map(({createdDate, sum, ...rest}) => ({
+    : (presentation.orders ?? []).map(({createdDate, sum, userName, ...rest}) => ({
       ...rest,
+      user: userName ?? '',
       createdDate: formatDate(createdDate),
       sum: formatSum(sum),
     })),

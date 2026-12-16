@@ -1,12 +1,14 @@
-import {OrderPresentation} from '@clean-architecture-playground/core'
-
 export const presentOrder = (presentation) => {
-  const {data} = presentation
+  const {status, order, canSave, fieldErrors, error} = presentation
+  const hasContent = status === 'editing' || status === 'saving'
   return {
     ...presentation,
-    dataIsEmpty: !data,
-    hasFieldErrors: OrderPresentation.hasFieldErrors(presentation),
-    data: data ? presentData(data) : {},
+    loading: status === undefined || status === 'loading' || status === 'saving',
+    dataIsEmpty: !hasContent,
+    canSave: Boolean(canSave),
+    hasFieldErrors: Boolean(fieldErrors && Object.keys(fieldErrors).length > 0),
+    data: hasContent ? presentData(order) : {},
+    error: status === 'failed' ? error : undefined,
   }
 }
 

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { OrderManagement } from '@clean-architecture-playground/core';
 import { orderStore, userStore, notifier } from '@clean-architecture-playground/dummy-dependencies';
 import { AngularNavigator } from '../dependencies/navigator';
@@ -7,6 +7,7 @@ import { presentOrderList } from './presenter';
 @Component({
   selector: 'app-order-list-page',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './view.html',
   styleUrl: './view.css'
 })
@@ -16,6 +17,7 @@ export class OrderListPage {
   }
 
   ngOnInit() {
+    this.viewModel = presentOrderList(this.#orderList.presentation.get())
     this.#unsubscribeFromPresentation = this.#orderList.presentation.subscribe((model: any) => {
       this.viewModel = presentOrderList(model)
     })
@@ -24,6 +26,7 @@ export class OrderListPage {
 
   ngOnDestroy() {
     this.#unsubscribeFromPresentation()
+    this.#orderList.dispose()
   }
 
   viewModel = {} as any

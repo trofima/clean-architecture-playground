@@ -1,4 +1,4 @@
-import { Component } from '@angular/core'
+import { ChangeDetectionStrategy, Component } from '@angular/core'
 import { OrderManagement } from '@clean-architecture-playground/core'
 import { orderStore, userStore, notifier } from '@clean-architecture-playground/dummy-dependencies'
 import { AngularNavigator } from '../dependencies/navigator'
@@ -8,6 +8,7 @@ import { Subscription } from 'rxjs'
 @Component({
   selector: 'app-order-page',
   standalone: false,
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './view.html',
   styleUrl: './view.css'
 })
@@ -38,6 +39,7 @@ export class OrderPage {
   }
 
   ngOnInit() {
+    this.viewModel = presentOrder(this.#order.presentation.get())
     this.#unsubscribeFromPresentation = this.#order.presentation.subscribe((model: any) => {
       this.viewModel = presentOrder(model)
     })
@@ -49,6 +51,7 @@ export class OrderPage {
   ngOnDestroy() {
     this.#unsubscribeFromPresentation()
     this.#queryParamsSubscriber.unsubscribe()
+    this.#order.dispose()
   }
 
   #order

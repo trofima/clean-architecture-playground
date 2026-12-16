@@ -1,7 +1,7 @@
 <div class="order-page">
   <header>
     <button [disabled]="viewModel.loading" (click)="controller.close()">Back</button>
-    <button [disabled]="viewModel.loading || !viewModel.hasChanges || viewModel.hasFieldErrors" (click)="controller.save()">Save</button>
+    <button [disabled]="!viewModel.canSave" (click)="controller.save()">Save</button>
   </header>
 
   <div id="order-data" *ngIf="!viewModel.dataIsEmpty">
@@ -77,7 +77,7 @@
 
   <div class="error-state" *ngIf="viewModel.error && viewModel.dataIsEmpty">
     <p>Order loading failed with error</p>
-    <p>{{viewModel.error.message}} ({{viewModel.error.code}})</p>
+    <p>{{viewModel.error.message}}<span *ngIf="viewModel.error.code"> ({{viewModel.error.code}})</span></p>
   </div>
 </div>
 

@@ -4,6 +4,7 @@ import { Location } from '@angular/common'
 
 export interface Navigator {
   open(path: string): Promise<void>
+  openModal(path: string): Promise<void>
   close(): Promise<void>
   currentRoute: ActivatedRoute
 }
@@ -27,6 +28,10 @@ export class AngularNavigator implements Navigator {
   async open(path: string) {
     this.#history.push(path)
     await this.#router.navigateByUrl(path)
+  }
+
+  async openModal(path: string) {
+    await this.open(path)
   }
 
   async close() {
