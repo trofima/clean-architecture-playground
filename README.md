@@ -40,7 +40,7 @@ The project contains the [core](./packages/core) module and its integrations wit
 
 <br>
 
-<img width="180" alt="image" align="right" src="https://github.com/user-attachments/assets/b82b3ec7-b576-4dc9-9f3e-849614a85bfb" />
+<img width="1282" height="571" alt="image" src="https://github.com/user-attachments/assets/020e936a-bffc-4990-8e4d-51d40844b3f6" />
 
 Regarding **tests**. 
 <br>
