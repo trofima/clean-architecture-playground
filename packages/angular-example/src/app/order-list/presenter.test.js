@@ -160,4 +160,13 @@ suite('present order list', () => {
     assert.deepInclude(viewModel.list.at(0), {paymentTone: 'success', fulfillmentTone: 'pending'})
     assert.deepInclude(viewModel.list.at(1), {paymentTone: 'pending', fulfillmentTone: 'success'})
   })
+
+  test('present the user initial for the avatar, or nothing when the user name is missing', () => {
+    const viewModel = presentOrderList(makePresentation({
+      orders: [makeOrder({id: '1', userName: 'evan Gutmann'}), makeOrder({id: '2', userName: undefined})],
+    }))
+
+    assert.equal(viewModel.list.at(0).userInitial, 'E')
+    assert.equal(viewModel.list.at(1).userInitial, '')
+  })
 })

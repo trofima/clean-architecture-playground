@@ -1,119 +1,116 @@
 @let viewModel = integration.viewModel();
 @let controller = integration.controller;
 
-<mat-toolbar>
-  <span>Orders</span>
-  <span class="spacer"></span>
-  <button mat-button id="refresh" [disabled]="viewModel.loading" (click)="controller.refresh()">
-    <mat-icon>refresh</mat-icon>
-    {{ viewModel.loading ? 'Refreshing...' : 'Refresh' }}
-  </button>
-</mat-toolbar>
-
 <main class="page">
-  <mat-card appearance="outlined">
-    <mat-card-header>
-      <mat-card-title>Order List</mat-card-title>
-      <mat-card-subtitle>
-        Page <span id="page-mark">{{ viewModel.currentPage }}/{{ viewModel.totalPages }}</span> ·
-        <span id="displayed-count">{{ viewModel.displayed }}</span> of
-        <span id="total-count">{{ viewModel.total }}</span> orders shown
-      </mat-card-subtitle>
-    </mat-card-header>
+  <header class="page-header">
+    <div>
+      <h1>Orders</h1>
+      <p class="subtitle">Manage orders and their payment and fulfillment status</p>
+    </div>
+    <button matButton="tonal" id="refresh" [disabled]="viewModel.loading" (click)="controller.refresh()">
+      <mat-icon>refresh</mat-icon>
+      {{ viewModel.loading ? 'Refreshing...' : 'Refresh' }}
+    </button>
+  </header>
 
+  <section class="table-panel" aria-label="Order list">
     @if (viewModel.loading) {
       <mat-progress-bar mode="indeterminate" />
     }
 
-    <mat-card-content>
-      @if (viewModel.error; as error) {
-        <p class="error" role="alert">
-          <mat-icon>error</mat-icon>
-          Failed to load orders: {{ error.message }}{{ error.code ? ' (' + error.code + ')' : '' }}
-        </p>
-      } @else {
-        <table mat-table [dataSource]="viewModel.list" [trackBy]="trackById">
-          <ng-container matColumnDef="userName">
-            <th mat-header-cell *matHeaderCellDef>User Name</th>
-            <td mat-cell *matCellDef="let order" class="user-name">{{ order.userName }}</td>
-          </ng-container>
+    @if (viewModel.error; as error) {
+      <p class="error" role="alert">
+        <mat-icon>error</mat-icon>
+        Failed to load orders: {{ error.message }}{{ error.code ? ' (' + error.code + ')' : '' }}
+      </p>
+    } @else {
+      <table mat-table [dataSource]="viewModel.list" [trackBy]="trackById">
+        <ng-container matColumnDef="userName">
+          <th mat-header-cell *matHeaderCellDef>User</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="user">
+              <span class="avatar" aria-hidden="true">{{ order.userInitial }}</span>
+              <span class="user-name">{{ order.userName }}</span>
+            </span>
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="createdDate">
-            <th mat-header-cell *matHeaderCellDef>Created Date</th>
-            <td mat-cell *matCellDef="let order">{{ order.createdDate }}</td>
-          </ng-container>
+        <ng-container matColumnDef="createdDate">
+          <th mat-header-cell *matHeaderCellDef>Created</th>
+          <td mat-cell *matCellDef="let order">{{ order.createdDate }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="sum">
-            <th mat-header-cell *matHeaderCellDef>Sum</th>
-            <td mat-cell *matCellDef="let order">${{ order.sum }}</td>
-          </ng-container>
+        <ng-container matColumnDef="sum">
+          <th mat-header-cell *matHeaderCellDef>Sum</th>
+          <td mat-cell *matCellDef="let order" class="sum">${{ order.sum }}</td>
+        </ng-container>
 
-          <ng-container matColumnDef="paymentStatus">
-            <th mat-header-cell *matHeaderCellDef>Payment</th>
-            <td mat-cell *matCellDef="let order">
-              <mat-chip-set>
-                <mat-chip>
-                  <mat-icon matChipAvatar>{{ order.paymentTone === 'success' ? 'check_circle' : 'schedule' }}</mat-icon>
-                  {{ order.paymentStatus }}
-                </mat-chip>
-              </mat-chip-set>
-            </td>
-          </ng-container>
+        <ng-container matColumnDef="paymentStatus">
+          <th mat-header-cell *matHeaderCellDef>Payment</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="pill" [class]="order.paymentTone">{{ order.paymentStatus }}</span>
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="fulfillmentStatus">
-            <th mat-header-cell *matHeaderCellDef>Fulfillment</th>
-            <td mat-cell *matCellDef="let order">
-              <mat-chip-set>
-                <mat-chip>
-                  <mat-icon matChipAvatar>{{ order.fulfillmentTone === 'success' ? 'check_circle' : 'schedule' }}</mat-icon>
-                  {{ order.fulfillmentStatus }}
-                </mat-chip>
-              </mat-chip-set>
-            </td>
-          </ng-container>
+        <ng-container matColumnDef="fulfillmentStatus">
+          <th mat-header-cell *matHeaderCellDef>Fulfillment</th>
+          <td mat-cell *matCellDef="let order">
+            <span class="pill" [class]="order.fulfillmentTone">{{ order.fulfillmentStatus }}</span>
+          </td>
+        </ng-container>
 
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef></th>
-            <td mat-cell *matCellDef="let order" class="actions">
-              @if (order.updating) {
-                <mat-spinner diameter="24" />
-              } @else {
-                <button
-                  mat-icon-button
-                  class="delete-button"
-                  aria-label="Delete order"
-                  [attr.data-order-id]="order.id"
-                  (click)="controller.remove($event)"
-                >
-                  <mat-icon>delete</mat-icon>
-                </button>
-              }
-            </td>
-          </ng-container>
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef></th>
+          <td mat-cell *matCellDef="let order" class="actions">
+            @if (order.updating) {
+              <mat-spinner diameter="20" />
+            } @else {
+              <button
+                matIconButton
+                class="delete-button"
+                aria-label="Delete order"
+                [attr.data-order-id]="order.id"
+                (click)="controller.remove($event)"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
 
-          <tr mat-header-row *matHeaderRowDef="columns"></tr>
-          <tr
-            mat-row
-            *matRowDef="let order; columns: columns"
-            class="order-row"
-            tabindex="0"
-            [attr.data-order-id]="order.id"
-            (click)="controller.open($event)"
-            (keydown.enter)="controller.open($event)"
-            (keydown.space)="controller.open($event)"
-          ></tr>
-        </table>
-      }
-    </mat-card-content>
-
-    @if (viewModel.canLoadMore) {
-      <mat-card-actions align="end">
-        <button mat-button id="load-more" (click)="controller.loadMore()">Load more</button>
-      </mat-card-actions>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let order; columns: columns"
+          class="order-row"
+          tabindex="0"
+          [attr.data-order-id]="order.id"
+          (click)="controller.open($event)"
+          (keydown.enter)="controller.open($event)"
+          (keydown.space)="controller.open($event)"
+        ></tr>
+      </table>
     }
 
-    @if (viewModel.isLoadingMore) {
-      <mat-card-footer class="loading-more" role="status">Loading more orders...</mat-card-footer>
-    }
-  </mat-card>
+    <footer class="table-footer">
+      <span>
+        Page <span id="page-mark">{{ viewModel.currentPage }}/{{ viewModel.totalPages }}</span>
+      </span>
+      <span class="footer-end">
+        <span>
+          <span id="displayed-count">{{ viewModel.displayed }}</span> of
+          <span id="total-count">{{ viewModel.total }}</span>
+        </span>
+        @if (viewModel.canLoadMore) {
+          <button matButton id="load-more" (click)="controller.loadMore()">
+            Load more
+            <mat-icon iconPositionEnd>expand_more</mat-icon>
+          </button>
+        }
+        @if (viewModel.isLoadingMore) {
+          <span role="status">Loading more...</span>
+        }
+      </span>
+    </footer>
+  </section>
 </main>

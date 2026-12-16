@@ -12,14 +12,12 @@ import {
   viewChildren,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ErrorStateMatcher } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import type { EditableOrderField, OrderPresentation } from '@clean-architecture-playground/core';
 import { Integration, IntegrationParts, injectIntegration } from '../common/inject-integration';
 import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
@@ -29,13 +27,11 @@ import { presentOrder } from './presenter';
   selector: 'app-order-page',
   imports: [
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
-    MatToolbarModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-page.html',

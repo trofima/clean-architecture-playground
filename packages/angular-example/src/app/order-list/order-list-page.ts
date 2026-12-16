@@ -1,12 +1,9 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { MatChipsModule } from '@angular/material/chips';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
-import { MatToolbarModule } from '@angular/material/toolbar';
 import { injectIntegration } from '../common/inject-integration';
 import { ORDER_MANAGEMENT } from '../dependencies/order-management';
 import { makeOrderListController } from './controller';
@@ -16,13 +13,10 @@ import { presentOrderList } from './presenter';
   selector: 'app-order-list-page',
   imports: [
     MatButtonModule,
-    MatCardModule,
-    MatChipsModule,
     MatIconModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatTableModule,
-    MatToolbarModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-list-page.html',
@@ -62,6 +56,7 @@ export interface OrderListViewModel {
 export interface OrderListItemViewModel {
   id: string;
   userName: string;
+  userInitial: string;
   createdDate: string;
   sum: string;
   paymentStatus: string;

@@ -24,6 +24,7 @@ const presentOrder = (order) => {
     presentedOrders.set(order, {
       ...rest,
       userName: userName ?? '',
+      userInitial: userName?.charAt(0).toUpperCase() ?? '',
       createdDate: formatDate(createdDate),
       sum: formatSum(sum),
       paymentTone: presentTone(rest.paymentStatus),

@@ -1,0 +1,96 @@
+@use '@angular/material' as mat;
+
+// Graphite palette of the reference design
+$background: #1c1c1f;
+$surface-raised: #26262a;
+$surface-hover: #242428;
+$border: #2e2e33;
+$border-strong: #3a3a40;
+$text: #ededef;
+$text-muted: #9a9aa3;
+$primary: #3e63dd;
+
+html {
+  color-scheme: dark;
+
+  @include mat.theme((
+    color: (
+      primary: mat.$blue-palette,
+      theme-type: dark,
+    ),
+    typography: Inter,
+    density: 0,
+  ));
+
+  @include mat.theme-overrides((
+    background: $background,
+    on-background: $text,
+    surface: $background,
+    on-surface: $text,
+    on-surface-variant: $text-muted,
+    surface-container: $surface-raised,
+    surface-container-high: $surface-raised,
+    surface-container-highest: $surface-raised,
+    outline: $border-strong,
+    outline-variant: $border,
+    primary: $primary,
+    on-primary: #ffffff,
+    corner-full: 8px,
+  ));
+
+  @include mat.button-overrides((
+    filled-container-color: $primary,
+    filled-label-text-color: #ffffff,
+    tonal-container-color: $surface-raised,
+    tonal-label-text-color: $text,
+    text-label-text-color: $text,
+    outlined-label-text-color: $text,
+    outlined-outline-color: $border-strong,
+    filled-container-height: 36px,
+    tonal-container-height: 36px,
+    text-container-height: 36px,
+  ));
+
+  @include mat.table-overrides((
+    background-color: transparent,
+    header-headline-color: $text-muted,
+    header-headline-weight: 400,
+    header-headline-size: 15px,
+    row-item-label-text-color: $text,
+    row-item-label-text-size: 15px,
+    row-item-outline-color: $border,
+    row-item-container-height: 64px,
+  ));
+
+  @include mat.form-field-overrides((
+    outlined-outline-color: $border-strong,
+    outlined-container-shape: 8px,
+  ));
+
+  // Rendered as `--app-*` so component styles can use the same palette
+  --app-surface-raised: #{$surface-raised};
+  --app-surface-hover: #{$surface-hover};
+  --app-border: #{$border};
+  --app-border-strong: #{$border-strong};
+  --app-text: #{$text};
+  --app-text-muted: #{$text-muted};
+  --app-success: #30a46c;
+  --app-pending: #f5a524;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+// Secondary buttons of the reference design are raised surfaces with a border
+.mat-tonal-button {
+  border: 1px solid $border-strong;
+}
+
+body {
+  margin: 0;
+  background: $background;
+  color: $text;
+  font-family: Inter, "Helvetica Neue", sans-serif;
+}

@@ -2,51 +2,63 @@
   @let viewModel = integration.viewModel();
   @let controller = integration.controller;
 
-  <mat-toolbar>
-    <button mat-button id="back" [disabled]="viewModel.backButton.disabled" (click)="controller.close()">
-      <mat-icon>arrow_back</mat-icon>
-      {{ viewModel.backButton.label }}
-    </button>
-    <span class="spacer"></span>
-    <button mat-flat-button id="save" [disabled]="viewModel.saveButton.disabled" (click)="controller.save()">
-      {{ viewModel.saveButton.label }}
-    </button>
-  </mat-toolbar>
-
   <main class="page">
-    @if (viewModel.state === 'content' && viewModel.data; as data) {
-      <mat-card appearance="outlined" id="order-data">
-        <mat-card-header>
-          <mat-card-title>Order <span id="order-id">#{{ data.id }}</span></mat-card-title>
-          <mat-card-subtitle>${{ data.sum }}</mat-card-subtitle>
-        </mat-card-header>
+    <header class="page-header">
+      <div>
+        <h1>
+          @if (viewModel.data; as data) {
+            Order <span id="order-id">#{{ data.id }}</span>
+          } @else {
+            Order
+          }
+        </h1>
+        <p class="subtitle">
+          @if (viewModel.data; as data) {
+            {{ data.user }} · ${{ data.sum }}
+          } @else {
+            Order details
+          }
+        </p>
+      </div>
+      <div class="header-actions">
+        <button matButton="tonal" id="back" [disabled]="viewModel.backButton.disabled" (click)="controller.close()">
+          <mat-icon>arrow_back</mat-icon>
+          {{ viewModel.backButton.label }}
+        </button>
+        <button matButton="filled" id="save" [disabled]="viewModel.saveButton.disabled" (click)="controller.save()">
+          {{ viewModel.saveButton.label }}
+        </button>
+      </div>
+    </header>
 
+    @if (viewModel.state === 'content' && viewModel.data; as data) {
+      <section class="panel" id="order-data">
         @if (viewModel.disabled) {
           <mat-progress-bar mode="indeterminate" />
         }
 
-        <mat-card-content class="fields">
-          <mat-form-field>
+        <div class="fields">
+          <mat-form-field appearance="outline">
             <mat-label>User Name</mat-label>
             <input matInput id="user-name" [value]="data.user" disabled />
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Sum</mat-label>
             <input matInput id="sum" [value]="'$' + data.sum" disabled />
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Created Date</mat-label>
             <input matInput id="created-date" [value]="data.createdDate" disabled />
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Updated Date</mat-label>
             <input matInput id="updated-date" [value]="data.updatedDate" disabled />
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Payment Status</mat-label>
             <select
               matNativeControl
@@ -64,7 +76,7 @@
             }
           </mat-form-field>
 
-          <mat-form-field>
+          <mat-form-field appearance="outline">
             <mat-label>Fulfillment Status</mat-label>
             <select
               matNativeControl
@@ -82,7 +94,7 @@
             }
           </mat-form-field>
 
-          <mat-form-field class="span-full">
+          <mat-form-field appearance="outline" class="span-full">
             <mat-label>Shipping Address</mat-label>
             <input
               matInput
@@ -99,20 +111,20 @@
             }
           </mat-form-field>
 
-          <mat-form-field class="span-full">
+          <mat-form-field appearance="outline" class="span-full">
             <mat-label>Billing Address</mat-label>
             <input matInput id="billing-address" type="text" [value]="data.billingAddress" disabled />
           </mat-form-field>
-        </mat-card-content>
-      </mat-card>
+        </div>
+      </section>
     } @else if (viewModel.state === 'error' && viewModel.error; as error) {
-      <mat-card appearance="outlined" role="alert">
-        <mat-card-header>
-          <mat-icon mat-card-avatar>error</mat-icon>
-          <mat-card-title>{{ error.title }}</mat-card-title>
-          <mat-card-subtitle>{{ error.description }}</mat-card-subtitle>
-        </mat-card-header>
-      </mat-card>
+      <section class="panel error" role="alert">
+        <mat-icon>error</mat-icon>
+        <div>
+          <strong>{{ error.title }}</strong>
+          <p>{{ error.description }}</p>
+        </div>
+      </section>
     } @else {
       <div class="loading" role="status">
         <mat-spinner diameter="40" />

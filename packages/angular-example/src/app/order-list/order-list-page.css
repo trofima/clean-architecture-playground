@@ -1,11 +1,32 @@
-.spacer {
-  flex: 1;
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 32px 48px;
 }
 
-.page {
-  max-width: 1100px;
-  margin: 24px auto;
-  padding: 0 16px;
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--app-text-muted);
+  font-size: 1rem;
+}
+
+.table-panel {
+  border-top: 1px solid var(--app-border);
 }
 
 table {
@@ -14,23 +35,92 @@ table {
 
 .order-row {
   cursor: pointer;
+  transition: background-color 0.12s ease;
 }
 
-.order-row:hover {
-  background: var(--mat-sys-surface-container-high);
+.order-row:hover,
+.order-row:focus-visible {
+  background: var(--app-surface-hover);
+  outline: none;
+}
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--app-surface-raised);
+  border: 1px solid var(--app-border-strong);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.sum {
+  font-variant-numeric: tabular-nums;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 2px 10px;
+  border: 1px solid var(--app-border-strong);
+  border-radius: 6px;
+  background: var(--app-surface-raised);
+  font-size: 0.875rem;
+  text-transform: capitalize;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.pill.success::before {
+  background: var(--app-success);
+}
+
+.pill.pending::before {
+  background: var(--app-pending);
 }
 
 .actions {
   text-align: end;
 }
 
+.delete-button {
+  color: var(--app-text-muted);
+}
+
 .error {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 16px;
   color: var(--mat-sys-error);
 }
 
-.loading-more {
-  padding: 0 16px 16px;
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.footer-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
 }
