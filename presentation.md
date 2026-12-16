@@ -5,8 +5,8 @@
 ### Code reusability between projects or platforms.
 Often there is a lot of code to share between 
 modules, projects (editor, viewer), or even platforms (web, mobile).
-Usually it end up's in sharing some functions, but not business, let alone application logic.
-That's because code, describing behaviors, coupled to specific frameworks or libs.
+Usually it ends up as sharing some functions, but not business logic, let alone application logic.
+That's because code describing behaviors is coupled to specific frameworks or libs.
 <br>
 **Solution: Clean Architecture**
 <br>
@@ -14,53 +14,53 @@ Isolate your entities, invert dependencies to frameworks and libs.
 Finally implement your use cases using the entities and inverted dependencies.
 
 ### Hard to make changes, add new features.
-After some time code tend to start rotting, problems pile up making any changes hard or risky or both.
-Eventually we can totally loose control of the system.
-Usually among the reasons devs would list things like: 
+After some time code tends to start rotting, problems pile up making any changes hard or risky or both.
+Eventually we can totally lose control of the system.
+Among the reasons, devs usually list things like: 
 * frequently changing product requirements, that were impossible to predict at the early stages
-* outdated framework, tool whatever version
-* change in server contract
+* an outdated framework, tool or whatever version
+* a change in the server contract
 * etc
 
 **Solution: Clean Architecture**
 <br>
 Well, the only thing we can predict at the early stages of any project 
-is that all those thing will *definitely* happen sooner or later (rather sooner).
+is that all those things will *definitely* happen sooner or later (rather sooner).
 So code rotting is solved by not trying to predict everything.
-Work with what you know now, do not thing ahead too much.
-Better focus on making system agile - ready for changes from the very start.
+Work with what you know now, do not think ahead too much.
+Better focus on making the system agile - ready for changes from the very start.
 How? By decoupling from frameworks, servers, tools etc.
 Will you do everything right? Surely NO!
 But when your system is ready for change it won't be a problem, because it's ready for **the** change! 
-Agile methodology implies *relentless* refactor. If you afraid to refactor - you did something wrong.
+Agile methodology implies *relentless* refactor. If you are afraid to refactor, you did something wrong.
 
 ### Hard to test, fragile tests, flaky tests
 The best tests are e2e, because they test how fully integrated system works. Sure!
 At the same time these are the slowest and the flakiest tests. Very hard to write and maintain.
 <br>
-Another options is to fake some staff, like server, to render UI in memory and so to test.
+Another option is to fake some stuff, like the server, to render UI in memory and so to test.
 Such tests are more like integration by complexity level.
 While they are much faster than e2e, they are still slow, 
-because in memory rendering is hard thing to do.
+because in-memory rendering is a hard thing to do.
 The setup of the tests is often very complex.
-For checking certain aspect you need to setup or mock tons of irrelevant stuff 
+To check a certain aspect, you need to set up or mock tons of irrelevant stuff 
 just for the thing to run.
 Fake implementations grow complex by themselves and so may have bugs, that are very hard to find.
 Changing some code may break dozens or even hundreds of seemingly irrelevant tests.
-Sometimes you need to spend more time for writing and fixing tests
+Sometimes you need to spend more time writing and fixing tests
 than writing actual code that implements the desired change.
 <br>
 **Solution: Clean Architecture**
 <br>
-Decoupling your use cases allows you to substitute any dependency with mock.
+Decoupling your use cases allows you to substitute any dependency with a mock.
 You do not need to render anything for checking the **behavior**. Checking use case's output is enough. 
-And so your test will be fast, the mocks will be simple (no fakes!!!)
+And so your tests will be fast, the mocks will be simple (no fakes!!!)
 and the test suites will be isolated themselves so no irrelevant tests failures.
 You still need integration and e2e tests. 
 But since all behaviors are already tested, integration tests will test only... integrations!
 So you'll need not many of them and they will be much simpler.
-Adding couple e2e's for some happy and critical flows 
-will be sufficient to sleep well after Friday evening GA
+Adding a couple of e2e tests for some happy and critical flows 
+will be sufficient to sleep well after a Friday evening GA.
 
 <br>
 
@@ -74,14 +74,13 @@ It's not about that at all. It's about **abstraction organization** principles.
 **Entity[^2] contains critical business rules operating on critical business data**.
 
 ```javascript
-// here OrderList is just namespece of functions that operate on `orderList` data structure
+// here OrderList is just namespace of functions that operate on `orderList` data structure
 export const OrderList = {
-  make: ({list = [], total = 0} = {}) => ({list, total}),
-  getUniqueUserIds: ({list}) => {
-    const userIds = list.map(({user}) => user)
-    const uniqueUserIds = new Set(userIds)
-    return Array.from(uniqueUserIds)
-  },
+  make: ({limit = 5} = {}) => ({loading: false, error: undefined, list: [], offset: 0, limit, total: 0}),
+  getNextPageQuery: ({offset, limit}) => ({offset, limit}),
+  getPage: ({offset, limit}) => Math.ceil(offset / limit),
+  hasMore: ({list, total}) => list.length < total,
+  // ...
 }
 ```
 <br>
@@ -94,15 +93,14 @@ the critical business rules within the Entities.
 
 ```javascript
 // UpdateOrderList is a factory for `updateOrderList` use case. it's just closuring dependencies upon the use case creation
-export const UpdateOrderList = ({presentation, dataStore, notifier}) => async ({refresh = false} = {}) => {
-  const presentationModel = presentation.update(OrderListPresentation.setLoading, true)
+// `orderList` is an atom holding the entity; `orderStore` and `userStore` are inverted dependencies
+export const UpdateOrderList = ({orderList, orderStore, userStore, notifier}) => async ({refresh = false} = {}) => {
+  const listBeforeLoading = orderList.update(OrderList.setLoading, true)
   try {
-    const readOptions = OrderListPresentation.getReadOptions(presentationModel, {refresh})
-    const orderList = await dataStore.get('orders', readOptions)
-    const uniqueUserIds = OrderList.getUniqueUserIds(orderList)
-    const {list, total} = orderList
-    const users = list.length ? await dataStore.get('users', uniqueUserIds) : []
-    // ...
+    const query = refresh ? OrderList.getRefreshQuery(listBeforeLoading) : OrderList.getNextPageQuery(listBeforeLoading)
+    const page = OrderPage.make(await orderStore.listOrders(query))
+    const users = UserRecord.makeList(await userStore.getUsers(OrderPage.getUniqueUserIds(page)))
+    orderList.update(refresh ? OrderList.refresh : OrderList.appendPage, {page, users})
   } catch (error) {
     // ...
   }
@@ -115,15 +113,15 @@ export const UpdateOrderList = ({presentation, dataStore, notifier}) => async ({
 This abstraction implements dependency inversion.
 
 ```javascript
-// adaptation of the "foreign" server interface to internal DataStore interface
+// adaptation of the "foreign" server interface to the OrderStore interface the use cases dictate
 
-export class DataStore {
-  async get(entitiName, options) {
-    const response = await fetch(`http://server.url/${entityName}?${makeQueryParams(options)}}`)
+export class HttpOrderStore {
+  async listOrders({offset, limit}, {signal}) {
+    const response = await fetch(`http://server.url/orders?offset=${offset}&limit=${limit}`, {signal})
     return await response.json()
   }
 
-  async set(entityName) {
+  async saveOrder(order) {
     //...
   }
 }
@@ -132,10 +130,10 @@ export class DataStore {
 ### Controllers
 **Controller receives and parses input data, invokes use cases**. 
 It also controls how and when use cases are invoked 
-(e.g., they implement retry rules for use cases that failed because of an offline error).
+(e.g., it implements retry rules for use cases that failed because of an offline error).
 
 ```javascript
-  const Controller = ({system, reportError, renderOrder, changeOrderField, closeOrder, saveOrder) => ({
+  const Controller = ({system, reportError, renderOrder, changeOrderField, closeOrder, saveOrder}) => ({
     initialize: (orderId) => {
       try {
         await renderOrder(orderId)
@@ -157,13 +155,13 @@ for presentation so that the View can simply display it on the screen.
 ```javascript
 // note it's indifferent to the rendering framework. but it depends on view structure.
 export const presentOrderList = (presentation) => {
-  const firstLoading = !presentation.list.length && presentation.loading
+  const firstLoading = !presentation.orders.length && presentation.loading
   return ({
     ...presentation,
     firstLoading,
     list: firstLoading
       ? Array(3).fill(undefined).map(makePlaceholderOrder)
-      : presentation.list.map(({createdDate, sum, ...rest}) => ({
+      : presentation.orders.map(({createdDate, sum, ...rest}) => ({
         ...rest,
         createdDate: formatDate(createdDate),
         sum: formatSum(sum),
@@ -188,6 +186,41 @@ export const OrderView = ({userInput, submitButtonLabel, controller}) => (
 )
 ```
 
+### Facade
+**Facade is the boundary of a feature**. It's the only thing the outer world sees:
+a read-only `presentation` to render and subscribe to, the use cases to call, and `dispose()`.
+The entity, its atom and the wiring stay hidden behind it.
+
+```javascript
+export const OrderListFacade = ({orderStore, userStore, navigator, notifier, orderEvents}) => {
+  const orderList = Atom.of(OrderList.make())
+  const updateOrderList = UpdateOrderList({orderList, orderStore, userStore, notifier})
+  const unsubscribeFromOrderSaved = orderEvents.on('orderSaved', UpdateOrderInList({orderList}))
+
+  return makeDisposableFacade({
+    presentation: orderList.view(OrderListPresentation.fromOrderList),
+    render: RenderOrderList({orderList, updateOrderList}),
+    update: updateOrderList,
+    // ...
+  }, () => unsubscribeFromOrderSaved())
+}
+```
+
+### App (composition root)
+**App is the Main component of the core**: the one place that knows all features.
+It creates shared internal facilities (like the event bus) and makes facades on demand,
+so a caller that needs one screen builds only that screen.
+
+```javascript
+export const OrderManagement = (dependencies) => {
+  const orderEvents = new EventEmitter()
+  return {
+    makeOrder: () => OrderFacade({...dependencies, orderEvents}),
+    makeOrderList: () => OrderListFacade({...dependencies, orderEvents}),
+  }
+}
+```
+
 ### Dirty Class (Function)
 **Dirty Class (Function) is an integration point**. 
 This is the place where everything is initialized and connected.
@@ -203,15 +236,13 @@ It is "dirty" because it has a lot of dependencies and is almost impossible to t
   }
   
   const makeOrderListIntegration = () => {
-    const presentation = new Atom()
-    const updateOrderList = UpdateOrderList({presentation, dataStore, notifier})
-    const renderOrderList = RenderOrderList({presentation, updateOrderList})
-    //...
+    const orderList = orderManagement.makeOrderList() // one OrderManagement per app
   
     return {
-      presentation,
+      presentation: orderList.presentation,
       present: presentOrderList,
-      controller: Controller({renderOrderList, updateOrderList, ...}),
+      controller: Controller(orderList),
+      dispose: orderList.dispose,
     }
   }
 ```
@@ -223,7 +254,7 @@ _**Are all those abstractions mandatory? - No.**_
 a separate set of functions to operate on it. 
 The controller may also be degenerate - only accepting data 
 and calling use cases with it without modification. 
-Such abstractions are not needed. Do not create them just to be..
+Such abstractions are not needed. Do not create them just to have them.
 
 _**Should the system consist only of those four layers? - No.**_
 <br>There are very complex systems that will definitely require more layers. 
@@ -251,14 +282,23 @@ and can be implemented with any convenient interface of your choice.
 The current view needs to be updated upon state changes, 
 so it's reasonable to implement its state container as some variant of the Observer pattern.
 
-_**What is the main difference of Clean Architecure for Clien Side - Presentation is an entity!**_
+_**What is the main difference of Clean Architecture on the client side? - App state is an entity!**_
 <br>On servers implementing CA, 
 they usually have some entity data structure that is converted to presentation, 
 wrapped into the response model, sent by network, and is forgotten. 
-On the client side, we actually render the presentation and often need to know its current state. 
-So, it's an entity for us! We still have the same data entity obtained from the server, 
-but we also have the data we actually presented. 
-These are two separate entities and should be treated as such. 
+On the client side, we keep the state of what the user sees and works with (the order being edited, the loaded page of orders), 
+and use cases constantly need its current value. 
+So, it's an entity for us! We still have the records obtained from the server, 
+but we also have this application state. 
+These are separate things and should be treated as such. 
+The presentation is still a response model: it's derived from the entity (`OrderListPresentation.fromOrderList`) 
+and is all the app ever sees. Each app's presenter then turns it into its own view model.
+
+_**How do features talk to each other? - Through business events.**_
+<br>When an order is saved, the order list must show the saved values. 
+Instead of the order feature knowing about the list, it emits `orderSaved`, and the list reacts. 
+The event bus is internal to core and created by the app root, so features stay independent 
+and adding another screen that cares about saved orders changes nothing in the save use case.
 
 _**What about tests? - You should start with them.**_
 <br>Entities, Use Cases, Controllers, and Presenters should be easy to test 
@@ -269,7 +309,7 @@ If you need complex test kits, you are doing something wrong.
 Should you test entities separately and substitute them with spies while testing use cases? 
 I prefer not to because testing use cases and entities together ensures better system integrity. 
 However, entities may be very complex, leading to a very complex test setup for use cases. 
-In such cases, it may be totally reasonable to spy on them and test separately."
+In such cases, it may be totally reasonable to spy on them and test them separately.
 
 _**But what about integration tests? - It's a good idea to have them. Few of them.**_
 <br>You should test complex integrations (dependency inversions, base classes, and hooks) 
@@ -311,7 +351,7 @@ You'll win 1 or 10 or even 100ms of execution time. And you will be fired. For a
 Apply common sense - care for your references to clear them, 
 do not create redundant abstractions just in case, cache things, optimize heavy calculations, etc.
 
-**So start at last writing trully flexible, reusable and reliable code.**
+**So start, at last, writing truly flexible, reusable and reliable code.**
 
 [^1]: Based on "Clean Architecture" and "Functional Design" books by Uncle Bob Martin.
 

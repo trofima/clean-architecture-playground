@@ -1,39 +1,42 @@
 # Clean Architecture Playground
-Opinionated example of how you can apply SOLID principles and CA to UI Web development. Based on Uncle Bob Martin Clean Architecture and Functional Design books.
+An opinionated example of how you can apply SOLID principles and CA to UI web development. Based on Uncle Bob Martin's Clean Architecture and Functional Design books.
 You will see **UseCases**, **Entities**, **Presenters**, **Controllers**, inverted dependencies etc.
 <br>
 And **TESTS** of course - simple, fast Developer tests (as Kent Beck commanded).
 <br>
-(experiment: copy pasted tests just to make plenty of them and ran. result - 20k tests passed in 4s. try to beat it)
+(experiment: I copy-pasted tests just to have plenty of them and ran them. Result: 20k tests passed in 4s. Try to beat it)
 <br>
 <img width="172" alt="image" src="https://github.com/user-attachments/assets/18c5a9ba-507f-4445-83b0-0fa4a57ca69a" />
 <br>
-Used `mocha/chai` for testing (you prefer `jest` - you are my enemy).
+Used `mocha/chai` for testing (if you prefer `jest`, you are my enemy).
 <br>
 <br>
 The examples are not intended to be "true" FP, since true FP is readable only to chosen ones.
 <br>
 The examples are not intended to be "true" OOP. Because... because!
 <br>
-The intent is make it conceivable to everyone.
+The intent is to make it understandable to everyone.
 
 >[!CAUTION]
 >**VERY DRAMATICALLY SUPER IMPORTANT NOTE:**
 ><br>
 ><span style="color:red">If you don't like something - I don't care...</span>
 ><br>
->If you have better ideas (unlikely:) - create a PR and prepare to fight.
+>If you have better ideas (unlikely :), create a PR and prepare to fight.
 
 <br>
 
-The project contains [core](./packages/core) module and it's integration to the different ui frameworks, like [react](./packages/react-example), [angular](./packages/angular-example), [vue](./packages/vue-example) etc. There is also pure [native](./packages/native-example) example.
+The project contains the [core](./packages/core) module and its integrations with different UI frameworks, like [react](./packages/react-example), [angular](./packages/angular-example), [vue](./packages/vue-example) etc. There is also a pure [native](./packages/native-example) example.
 <br><b>It showcases how you can split business logic not only from view, but also from framework(!) and even platform</b> (yes there is [react-native](./packages/react-native-example) integration).
 
 * Usecases and Entities can be found in [core (order, order-list)](./packages/core/src).
-* Simple inverted dependency examples are in [core/src/dummy-dependencies](./packages/core/src/dummy-dependencies/index.js).
-* More complex presenter example is [here](./packages/react-example/src/order/presenter.js).
-* Since the system is very simple, controllers are quite degenerate and so not extracted, but there is one example [here](./packages/react-example/src/order-list/controller.js).
-* Usecases and entities are written in procedural style. On UpdateOrderList usecase example you can see alternative [FP](./packages/core/src/alternatives/update-order-list.fp.js) or [OOP](./packages/core/src/alternatives/update-order-list.oop.js) style. Style doesn't really matter.
+* Each feature is exposed through a facade: a read-only `presentation` plus its use cases. Facades are made by the app root [`OrderManagement`](./packages/core/src/app.js), the single entry point of core. Call `dispose()` on a facade when its screen goes away.
+* Features don't know each other. When an order is saved, the order feature emits `orderSaved` on an internal event bus, and the order list updates its row. The app root creates the bus and wires it.
+* All public types live in one hand-written [index.d.ts](./packages/core/index.d.ts).
+* Simple inverted dependency examples are in [dummy-dependencies](./packages/dummy-dependencies/src/index.js).
+* A more complex presenter example is [here](./packages/react-example/src/order/presenter.js).
+* Since the system is very simple, controllers are quite degenerate and so not extracted, but there is some examples like [here](./packages/react-example/src/order-list/controller.js).
+* Usecases and entities are written in procedural style: plain data plus namespaces of functions (`OrderList.appendPage(orderList, ...)`). Style doesn't really matter.
 
 <br>
 
@@ -41,13 +44,17 @@ The project contains [core](./packages/core) module and it's integration to the 
 
 Regarding **tests**. 
 <br>
-Such architectural approach allows you to implement classical testing pyramid -
+Such an architectural approach allows you to implement the classical testing pyramid:
 many unit tests, some integration, few e2e.
 <br>
 **Whole application logic is tested with fast and simple unit tests**, like [here](./packages/core/src/order-list/use-cases/update-order-list.test.js).
 <br>
 Integration tests should test only... **integrations, not application logic**! 
 These are things like custom [hooks](./packages/react-example/src/common/hooks.it.test.jsx), base classes, inverted dependencies etc.
+<br>
+Use case tests go boundary to boundary: through the facade, with only external dependencies mocked. Entities are pure rules, so their tests stub the needed state directly.
+<br>
+The public types are tested too: `npm test` in core also type-checks [index.types.test.ts](./packages/core/index.types.test.ts) against `index.d.ts`, so the types can't silently drift from the code.
 
 <br>
 
@@ -56,18 +63,20 @@ These are things like custom [hooks](./packages/react-example/src/common/hooks.i
 ><br>
 >It really doesn't matter what you are using under the hood.
 ><br>
->You just need some util to rerender view when presentation changes by a UseCase.
+>You just need some utility to rerender the view when a UseCase changes the presentation.
 ><br>
->It can be existing tool or you can implement yours, the bestest and perfectest one.
+>Core keeps its state in private atoms and exposes only a read-only view of them (`atom.view(map)`), so the app can read and subscribe, but never update.
+><br>
+>It can be an existing tool, or you can implement your own, the bestest and perfectest one.
 
 >[!NOTE]
 > UI is primitive, because I'm not going to waste time on styles; only structure and use cases matter.
 ><br>
-> But your are welcome to PR better styles.
+> But you are welcome to PR better styles.
 
 <br>
 
-To run example locally, clone repo, then navigate to example you are interested in (i.e. `packages/react-example`). Then:
+To run an example locally, clone the repo, then navigate to the example you are interested in (i.e. `packages/react-example`). Then:
 
 ```
 npm i
@@ -75,7 +84,7 @@ npm i
 ```
 npm start
 ```
-See instructions in terminal.
+See the instructions in the terminal.
 
 <br>
 
@@ -83,7 +92,7 @@ See instructions in terminal.
 ![image](https://github.com/user-attachments/assets/f4f9da3a-f52d-402b-8bd2-308200a98650)
 Note that all arrows cross the App boundary **inwards**. This means <ins>everything is dependent on business logic</ins>.
 <br>
-This is acheived by [Dependency Inversion](https://en.wikipedia.org/wiki/Dependency_inversion_principle).
+This is achieved by [Dependency Inversion](https://en.wikipedia.org/wiki/Dependency_inversion_principle).
 This allows easy testing, since any inverted dependency can be substituted by a test double.
 Also there is no need to render markup and simulate events for executing a UseCase. It can be simply called from the test suite.
 <br>
@@ -92,20 +101,20 @@ Also there is no need to render markup and simulate events for executing a UseCa
 ![image](https://github.com/user-attachments/assets/8fcc3d01-35b1-427d-b65f-9b06cfb3e98b)
 
 * **[abstractionName]?** means abstraction can be omitted for some reason.
-e.g. controller can be so simple and degenerate that it would be unreasonable to abstract it from a framework.
+e.g. a controller can be so simple and degenerate that it would be unreasonable to abstract it from a framework.
 * **"framework controller"** means a file where you usually bind view to the data and handlers.
-e.g. `.jsx` file where you write functional component for React or `[name].component.ts` file for Angular.
+e.g. a `.jsx` file where you write a functional component for React or `[name].component.ts` file for Angular.
 In this project for consistency between frameworks those files are placed to the `[component-name]` folder and called `index.[js|ts|jsx|vue]`
 
 ## User Stories
-In this example I implement part of backoffice for the online store. 
-I do not intend to cover all edge cases and implement fully functional online store admin app. 
-<ins>I intend to implement practical example of several parts just as a showcase</ins>. 
+In this example I implement part of a back office for an online store. 
+I do not intend to cover all edge cases and implement a fully functional online store admin app. 
+<ins>I intend to implement a practical example of several parts, just as a showcase</ins>. 
 The following user stories will give you an idea of what is covered.
 
 ### Order List
 #### Render Order List :heavy_check_mark:
-User should see list of the orders (first page) and total order count.
+User should see a list of orders (the first page) and the total order count.
 <br>Each order should contain id, created date, customer name, sum, payment status, fulfillment status.
 <br>While loading the orders, user should see some indication of that.
 
@@ -113,28 +122,29 @@ User should see list of the orders (first page) and total order count.
 User should be able to open the order to see its details.
 
 #### Remove an Order :heavy_check_mark:
-User should be able to remove order from the list.
+User should be able to remove an order from the list.
 <br>Removal should be confirmed by user.
 <br>While removing, user should not be able to interact with the order.
 
 #### Render Next Page of Order List :heavy_check_mark:
-User should be able to load next batch of the orders
+User should be able to load the next batch of orders
 <br>(It might be infinite scroll or pagination, doesn't really matter)
 
 #### Refresh Order List :heavy_check_mark:
-User should be able to refresh order list in order to see current order data
+User should be able to refresh the order list to see current order data.
 
 ### Order Form
 #### Render Order Details ✔️
-User see all order details.
+User should see all order details.
 
 #### Change Order Field ✔️
-User should be able to change allowed fields.
-<br>For now those are: payment status, fulfillments status, shipping address.
+User should be able to change the allowed fields.
+<br>For now those are: payment status, fulfillment status, shipping address.
 
 #### Save Order ✔️
-User should be able to save changed order.
+User should be able to save a changed order.
+<br>After saving, the order list shows the saved values.
 
 #### Close Order ✔️
-User should be able to close order.
+User should be able to close the order.
 <br>Closing should be confirmed by user.
