@@ -1,1 +1,10 @@
-<router-outlet />
+<!-- The list stays mounted while an order is open, so it keeps its state and receives order updates -->
+<div [hidden]="isOrderOpen()">
+  <app-order-list-page />
+</div>
+
+@if (isOrderOpen()) {
+  @for (id of [orderId()]; track id) {
+    <app-order-page [orderId]="id" />
+  }
+}

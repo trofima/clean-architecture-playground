@@ -1,47 +1,61 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { OrderManagement } from '@clean-architecture-playground/core';
-import { orderStore, userStore, notifier } from '@clean-architecture-playground/dummy-dependencies';
-import { AngularNavigator } from '../dependencies/navigator';
+import { ChangeDetectionStrategy, Component, Inject } from '@angular/core';
+import { Observable } from 'rxjs';
+import { useIntegration } from '../common/integration';
+import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
 import { presentOrderList } from './presenter';
+import { OrderListItemViewModel } from './order-list-item.component';
+
+export interface OrderListViewModel {
+  total: number;
+  loading: boolean;
+  isSkeleton: boolean;
+  canLoadMore: boolean;
+  isLoadingMore: boolean;
+  error?: { message: string; code?: string };
+  list: OrderListItemViewModel[];
+}
+
+export interface OrderListController {
+  initialize(): Promise<void>;
+  refresh(): Promise<void>;
+  loadMore(): Promise<void>;
+  remove(id: string): Promise<void>;
+  open(id: string): Promise<void>;
+}
 
 @Component({
   selector: 'app-order-list-page',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './view.html',
-  styleUrl: './view.css'
+  styleUrl: './view.css',
 })
 export class OrderListPage {
-  constructor(navigator: AngularNavigator) {
-    this.#orderList = OrderManagement({orderStore, userStore, navigator, notifier}).makeOrderList()
-  }
+  readonly viewModel$: Observable<OrderListViewModel>;
+  readonly controller: OrderListController;
 
-  ngOnInit() {
-    this.viewModel = presentOrderList(this.#orderList.presentation.get())
-    this.#unsubscribeFromPresentation = this.#orderList.presentation.subscribe((model: any) => {
-      this.viewModel = presentOrderList(model)
-    })
-    this.controller.initialize()
-  }
+  constructor(@Inject(ORDER_MANAGEMENT) orderManagement: OrderManagementInstance) {
+    const makeOrderListIntegration = () => {
+      const orderList = orderManagement.makeOrderList();
 
-  ngOnDestroy() {
-    this.#unsubscribeFromPresentation()
-    this.#orderList.dispose()
-  }
+      const controller: OrderListController = {
+        initialize: () => orderList.render(),
+        refresh: () => orderList.update({ refresh: true }),
+        loadMore: () => orderList.update(),
+        remove: (id: string) => orderList.removeOrder(id),
+        open: (id: string) => orderList.openOrder(id),
+      };
 
-  viewModel = {} as any
-  #orderList
+      return {
+        controller,
+        presentation: orderList.presentation,
+        present: presentOrderList,
+        dispose: () => orderList.dispose(),
+      };
+    };
 
-  controller = {
-    initialize: () => this.#orderList.render(),
-    openOrder: (id: string) => this.#orderList.openOrder(id),
-    refresh: () => this.#orderList.update({ refresh: true }),
-    loadMore: () => this.#orderList.update(),
-    deleteOrder: (event: MouseEvent, orderId: string) => {
-      event.stopPropagation()
-      this.#orderList.removeOrder(orderId)
-    },
+    const { viewModel$, controller } = useIntegration(makeOrderListIntegration);
+    this.viewModel$ = viewModel$;
+    this.controller = controller;
   }
-  
-  #unsubscribeFromPresentation: any
 }

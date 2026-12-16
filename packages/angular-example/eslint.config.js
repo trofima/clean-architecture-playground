@@ -1,1 +1,7 @@
-export {commonEslintConfig as default} from '../../common-eslint.config.js'
+import {commonEslintConfig} from '../../common-eslint.config.js'
+
+export default [
+  ...commonEslintConfig, {
+    ignores: ['.angular/**', 'dist/**'],
+  },
+]

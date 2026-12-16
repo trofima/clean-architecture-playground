@@ -1,85 +1,136 @@
-<div class="order-page">
-  <header>
-    <button [disabled]="viewModel.loading" (click)="controller.close()">Back</button>
-    <button [disabled]="!viewModel.canSave" (click)="controller.save()">Save</button>
-  </header>
+@if (viewModel$ | async; as viewModel) {
+  <main class="page">
+    <header class="brand-header">
+      <div class="brand-title">
+        <img src="/angular-logo.svg" alt="Angular logo" class="brand-logo" />
+        <div>
+          <h1>Angular Example</h1>
+          <p class="subtitle">Order Details</p>
+        </div>
+      </div>
 
-  <div id="order-data" *ngIf="!viewModel.dataIsEmpty">
-    <div class="title">
-      Order No 
-      <span>{{viewModel.data.id}}</span>
-    </div>
-    <div class="order-parameters">
-      <div>
-        <label>
-          Created Date: 
-          <input value="{{viewModel.data.createdDate}}" readonly>
-        </label>
+      <div class="header-actions">
+        <button
+          id="back"
+          type="button"
+          class="btn-secondary"
+          [disabled]="viewModel.backButton.disabled"
+          (click)="controller.close()"
+        >
+          ← {{ viewModel.backButton.label }}
+        </button>
+        <button
+          id="save"
+          type="button"
+          class="btn-primary"
+          [disabled]="viewModel.saveButton.disabled"
+          (click)="controller.save()"
+        >
+          {{ viewModel.saveButton.label }}
+        </button>
       </div>
-      <div>
-        <label>
-          Updated Date: 
-          <input value="{{viewModel.data.updatedDate}}" readonly>
-        </label>
-      </div>
-      <div>
-        <label>
-          User Name: 
-          <input value="{{viewModel.data.user}}" readonly>
-        </label>
-      </div>
-      <div>
-        <label>Sum: 
-          <input value="{{viewModel.data.sum}}" readonly>
-        </label>
-      </div>
-      <div>
-        <label>
-          Payment Status:
-          <select name="paymentStatus" (change)="controller.change($event)">
-            <option value="unpaid" [selected]="viewModel.data.paymentStatus === 'unpaid'">Unpaid</option>
-            <option value="paid" [selected]="viewModel.data.paymentStatus === 'paid'">Paid</option>
-          </select>
-        </label>
-      </div>
-      <div>
-        <label>
-          Fulfillment Status:
-          <select name="fulfillmentStatus" (change)="controller.change($event)">
-            <option value="pending" [selected]="viewModel.data.fulfillmentStatus === 'pending'">Pending</option>
-            <option value="fulfilled" [selected]="viewModel.data.fulfillmentStatus === 'fulfilled'">Fulfilled</option>
-          </select>
-        </label> 
-      </div>
-      <div>
-        <label>
-          Shipping Address: 
-          <input
-            type="text"
-            value="{{viewModel.data.shippingAddress}}"
-            name="shippingAddress"
-            (input)="controller.change($event)"
-          >
-        </label>
-      </div>
-      <div>
-        <label>
-          Billing Address: 
-          <input type="text" value="{{viewModel.data.billingAddress}}" readonly>
-        </label>
-      </div>
-    </div>
-  </div>
+    </header>
 
-  <div class="loading-state" *ngIf="viewModel.loading && viewModel.dataIsEmpty">
-    <p>Loading...</p>
-  </div>
+    <section class="order-card">
+      @if (viewModel.state === 'content' && viewModel.data; as data) {
+        <div id="order-data" class="fade-in">
+          <div class="card-header">
+            <h2>
+              Order <span id="order-id" class="order-number">#{{ data.id }}</span>
+            </h2>
+            <span class="sum-pill">${{ data.sum }}</span>
+          </div>
 
-  <div class="error-state" *ngIf="viewModel.error && viewModel.dataIsEmpty">
-    <p>Order loading failed with error</p>
-    <p>{{viewModel.error.message}}<span *ngIf="viewModel.error.code"> ({{viewModel.error.code}})</span></p>
-  </div>
-</div>
+          <div class="order-parameters">
+            <div class="field">
+              <label for="user-name">User Name</label>
+              <input id="user-name" [value]="data.user" disabled />
+            </div>
 
+            <div class="field">
+              <label for="sum">Sum</label>
+              <input id="sum" [value]="'$' + data.sum" class="tabular" disabled />
+            </div>
 
+            <div class="field">
+              <label for="created-date">Created Date</label>
+              <input id="created-date" [value]="data.createdDate" class="tabular" disabled />
+            </div>
 
+            <div class="field">
+              <label for="updated-date">Updated Date</label>
+              <input id="updated-date" [value]="data.updatedDate" class="tabular" disabled />
+            </div>
+
+            <div class="field">
+              <label for="payment-status">Payment Status</label>
+              <select
+                id="payment-status"
+                name="paymentStatus"
+                [value]="data.paymentStatus"
+                [disabled]="viewModel.disabled"
+                [class.invalid]="!!viewModel.fieldErrors.paymentStatus"
+                (change)="controller.change($event)"
+              >
+                <option value="unpaid" [selected]="data.paymentStatus === 'unpaid'">Unpaid</option>
+                <option value="paid" [selected]="data.paymentStatus === 'paid'">Paid</option>
+              </select>
+              @if (viewModel.fieldErrors.paymentStatus; as err) {
+                <p class="field-error">{{ err.message }}</p>
+              }
+            </div>
+
+            <div class="field">
+              <label for="fulfillment-status">Fulfillment Status</label>
+              <select
+                id="fulfillment-status"
+                name="fulfillmentStatus"
+                [value]="data.fulfillmentStatus"
+                [disabled]="viewModel.disabled"
+                [class.invalid]="!!viewModel.fieldErrors.fulfillmentStatus"
+                (change)="controller.change($event)"
+              >
+                <option value="pending" [selected]="data.fulfillmentStatus === 'pending'">Pending</option>
+                <option value="fulfilled" [selected]="data.fulfillmentStatus === 'fulfilled'">Fulfilled</option>
+              </select>
+              @if (viewModel.fieldErrors.fulfillmentStatus; as err) {
+                <p class="field-error">{{ err.message }}</p>
+              }
+            </div>
+
+            <div class="field span-full">
+              <label for="shipping-address">Shipping Address</label>
+              <input
+                id="shipping-address"
+                name="shippingAddress"
+                type="text"
+                [value]="data.shippingAddress"
+                [disabled]="viewModel.disabled"
+                [class.invalid]="!!viewModel.fieldErrors.shippingAddress"
+                (input)="controller.change($event)"
+              />
+              @if (viewModel.fieldErrors.shippingAddress; as err) {
+                <p class="field-error">{{ err.message }}</p>
+              }
+            </div>
+
+            <div class="field span-full">
+              <label for="billing-address">Billing Address</label>
+              <input id="billing-address" type="text" [value]="data.billingAddress" disabled />
+            </div>
+          </div>
+        </div>
+      } @else if (viewModel.state === 'error' && viewModel.error; as error) {
+        <div class="error-state" role="alert">
+          <strong>{{ error.title }}</strong>
+          <p>{{ error.description }}</p>
+        </div>
+      } @else {
+        <div class="loading-state" role="status">
+          <span class="spinner" aria-hidden="true"></span>
+          <p>Loading order...</p>
+        </div>
+      }
+    </section>
+  </main>
+}

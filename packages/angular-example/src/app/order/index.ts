@@ -1,61 +1,86 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core'
-import { OrderManagement } from '@clean-architecture-playground/core'
-import { orderStore, userStore, notifier } from '@clean-architecture-playground/dummy-dependencies'
-import { AngularNavigator } from '../dependencies/navigator'
-import { presentOrder } from './presenter'
-import { Subscription } from 'rxjs'
+import { ChangeDetectionStrategy, Component, Inject, Input, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
+import { useIntegration } from '../common/integration';
+import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
+import { presentOrder } from './presenter';
+
+export interface OrderFieldError {
+  code: string;
+  message: string;
+}
+
+export interface OrderDataViewModel {
+  id: string;
+  user: string;
+  billingAddress: string;
+  createdDate: string;
+  updatedDate: string;
+  sum: string;
+  paymentStatus: string;
+  fulfillmentStatus: string;
+  shippingAddress: string;
+}
+
+export interface OrderViewModel {
+  state: 'loading' | 'content' | 'error';
+  backButton: { label: string; disabled: boolean };
+  saveButton: { label: string; disabled: boolean };
+  disabled: boolean;
+  data?: OrderDataViewModel;
+  fieldErrors: Partial<Record<'paymentStatus' | 'fulfillmentStatus' | 'shippingAddress', OrderFieldError>>;
+  error?: { title: string; description: string };
+}
+
+export interface OrderController {
+  initialize(): Promise<void>;
+  change(event: Event): void;
+  close(): Promise<void>;
+  save(): Promise<void>;
+}
 
 @Component({
   selector: 'app-order-page',
   standalone: false,
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './view.html',
-  styleUrl: './view.css'
+  styleUrl: './view.css',
 })
-export class OrderPage {
-  constructor(navigator: AngularNavigator) {
-    this.#navigator = navigator
-    this.#order = OrderManagement({
-      orderStore,
-      userStore,
-      navigator: this.#navigator,
-      notifier,
-    }).makeOrder()
-  }
+export class OrderPage implements OnInit {
+  @Input({ required: true }) orderId!: string;
 
-  viewModel = {
-    data: {},
-  } as any
+  viewModel$!: Observable<OrderViewModel>;
+  controller!: OrderController;
 
-  controller = {
-    initialize: (id: string) => this.#order.render(id),
-    change: (event: Event) => {
-      const {target} = event
-      const {name, value} = target as HTMLInputElement
-      this.#order.changeField(name, value)
-    },
-    save: () => this.#order.save(),
-    close: () => this.#order.close(),
+  constructor(@Inject(ORDER_MANAGEMENT) orderManagement: OrderManagementInstance) {
+    this.#orderManagement = orderManagement;
   }
 
   ngOnInit() {
-    this.viewModel = presentOrder(this.#order.presentation.get())
-    this.#unsubscribeFromPresentation = this.#order.presentation.subscribe((model: any) => {
-      this.viewModel = presentOrder(model)
-    })
-    this.#queryParamsSubscriber = this.#navigator.currentRoute.queryParams.subscribe(({id}) => {
-      this.controller.initialize(id)
-    })
+    const makeOrderIntegration = (id: string) => {
+      const order = this.#orderManagement.makeOrder();
+
+      const controller: OrderController = {
+        initialize: () => order.render(id),
+        change: (event: Event) => {
+          const target = (event.currentTarget ?? event.target) as HTMLInputElement | HTMLSelectElement;
+          order.changeField(target.name as 'paymentStatus' | 'fulfillmentStatus' | 'shippingAddress', target.value);
+        },
+        close: () => order.close(),
+        save: () => order.save(),
+      };
+
+      return {
+        controller,
+        presentation: order.presentation,
+        present: presentOrder,
+        dispose: () => order.dispose(),
+      };
+    };
+
+    const { viewModel$, controller } = useIntegration(makeOrderIntegration, this.orderId);
+    this.viewModel$ = viewModel$;
+    this.controller = controller;
   }
 
-  ngOnDestroy() {
-    this.#unsubscribeFromPresentation()
-    this.#queryParamsSubscriber.unsubscribe()
-    this.#order.dispose()
-  }
-
-  #order
-  #navigator
-  #queryParamsSubscriber!: Subscription
-  #unsubscribeFromPresentation!: () => void
+  #orderManagement: OrderManagementInstance;
 }

@@ -1,18 +1,32 @@
+import {formatDate, formatSum} from '../common/formatters.js'
+
 export const presentOrder = (presentation) => {
-  const {status, order, canSave, fieldErrors, error} = presentation
+  const {status} = presentation
+  const isBusy = status === 'loading' || status === 'saving'
   const hasContent = status === 'editing' || status === 'saving'
+
   return {
-    ...presentation,
-    loading: status === undefined || status === 'loading' || status === 'saving',
-    dataIsEmpty: !hasContent,
-    canSave: Boolean(canSave),
-    hasFieldErrors: Boolean(fieldErrors && Object.keys(fieldErrors).length > 0),
-    data: hasContent ? presentData(order) : {},
-    error: status === 'failed' ? error : undefined,
+    state: hasContent
+      ? 'content'
+      : status === 'failed'
+        ? 'error'
+        : 'loading',
+    backButton: {
+      label: 'Back',
+      disabled: isBusy,
+    },
+    saveButton: {
+      label: status === 'saving' ? 'Saving...' : 'Save',
+      disabled: !presentation.canSave,
+    },
+    disabled: status === 'saving',
+    data: hasContent ? formatData(presentation.order) : undefined,
+    fieldErrors: hasContent ? presentation.fieldErrors : {},
+    error: status === 'failed' ? presentError(presentation.error) : undefined,
   }
 }
 
-const presentData = ({createdDate, updatedDate, sum, user, ...rest}) => ({
+const formatData = ({user, createdDate, updatedDate, sum, ...rest}) => ({
   ...rest,
   user: user.name,
   billingAddress: user.billingAddress,
@@ -21,11 +35,7 @@ const presentData = ({createdDate, updatedDate, sum, user, ...rest}) => ({
   sum: formatSum(sum),
 })
 
-const formatDate = (isoDate) => {
-  if (!isoDate) return ''
-  const [date, time] = isoDate.split('T')
-  const [hours, minutes] = time.split(':')
-  return `${date}, ${hours}:${minutes}`
-}
-
-const formatSum = (sum) => Number(sum).toFixed(2).toString()
+const presentError = ({message, code}) => ({
+  title: 'Order loading failed with error',
+  description: code ? `${message} (${code})` : message,
+})

@@ -3,13 +3,17 @@ import { BrowserModule } from '@angular/platform-browser';
 
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
+import { OnVisibleDirective } from './common/on-visible.directive';
 import { OrderListPage } from './order-list';
+import { OrderListItemComponent } from './order-list/order-list-item.component';
 import { OrderPage } from './order';
 
 @NgModule({
   declarations: [
     AppComponent,
+    OnVisibleDirective,
     OrderListPage,
+    OrderListItemComponent,
     OrderPage,
   ],
   imports: [
@@ -17,6 +21,6 @@ import { OrderPage } from './order';
     AppRoutingModule,
   ],
   providers: [],
-  bootstrap: [AppComponent]
+  bootstrap: [AppComponent],
 })
 export class AppModule { }
