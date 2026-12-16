@@ -23,9 +23,17 @@
     <section class="orders-card" aria-label="Order list">
       <div class="toolbar">
         <h2>Order List</h2>
-        <span class="count-pill">
-          Total orders: <strong id="total-count">{{ viewModel.total }}</strong>
-        </span>
+        <div class="toolbar-counts">
+          <span class="count-pill">
+            Page: <strong id="page-mark">{{ viewModel.currentPage }}/{{ viewModel.totalPages }}</strong>
+          </span>
+          <span class="count-pill">
+            Displayed orders: <strong id="displayed-count">{{ viewModel.displayed }}</strong>
+          </span>
+          <span class="count-pill">
+            Total orders: <strong id="total-count">{{ viewModel.total }}</strong>
+          </span>
+        </div>
       </div>
 
       <div class="table-head" aria-hidden="true">

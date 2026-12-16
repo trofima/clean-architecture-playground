@@ -141,4 +141,31 @@ suite('present order list', () => {
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
     assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
   })
+
+  test('present displayed orders count in view model', () => {
+    assert.equal(presentOrderList(makePresentation({orders: []})).displayed, 0)
+    assert.equal(presentOrderList(makePresentation({
+      orders: [makeOrder({id: '1'}), makeOrder({id: '2'})],
+      total: 10,
+    })).displayed, 2)
+    assert.equal(presentOrderList(makePresentation({
+      orders: [makeOrder({id: '1'}), makeOrder({id: '2'}), makeOrder({id: '3'}), makeOrder({id: '4'}), makeOrder({id: '5'})],
+      total: 10,
+    })).displayed, 5)
+  })
+
+  test('present current page and total pages in view model', () => {
+    assert.deepInclude(presentOrderList(makePresentation({page: 0, pageSize: 5, total: 0})), {
+      currentPage: 0, totalPages: 0,
+    })
+    assert.deepInclude(presentOrderList(makePresentation({page: 2, pageSize: 5, total: 50})), {
+      currentPage: 2, totalPages: 10,
+    })
+    assert.deepInclude(presentOrderList(makePresentation({page: 1, pageSize: 5, total: 23})), {
+      currentPage: 1, totalPages: 5,
+    })
+    assert.deepInclude(presentOrderList(makePresentation({page: 5, pageSize: 5, total: 23})), {
+      currentPage: 5, totalPages: 5,
+    })
+  })
 })

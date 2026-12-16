@@ -5,6 +5,9 @@ export const presentOrderList = (presentation) => {
 
   return {
     ...presentation,
+    displayed: presentation.orders.length,
+    currentPage: presentation.page,
+    totalPages: Math.ceil(presentation.total / presentation.pageSize),
     isSkeleton,
     canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
     isLoadingMore: presentation.loading && !isSkeleton,

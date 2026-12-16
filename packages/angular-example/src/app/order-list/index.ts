@@ -6,7 +6,10 @@ import { presentOrderList } from './presenter';
 import { OrderListItemViewModel } from './order-list-item.component';
 
 export interface OrderListViewModel {
+  displayed: number;
   total: number;
+  currentPage: number;
+  totalPages: number;
   loading: boolean;
   isSkeleton: boolean;
   canLoadMore: boolean;
