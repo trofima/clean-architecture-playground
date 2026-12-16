@@ -1,21 +1,31 @@
 import {Alert} from 'react-native'
+
 export class Notifier {
-  constructor({appScreen}) {
-    this.#appScreen = appScreen
+  constructor({onNotify}) {
+    this.#onNotify = onNotify
   }
 
-  showNotification({message}) {
-    this.#appScreen.showToast({message, position: 'bottom'})
+  async showNotification({type, message}) {
+    this.#onNotify?.({type, message})
   }
 
-  confirm(message, {type}) {
+  confirm(message, {type} = {}) {
     return new Promise((resolve) => {
-      Alert.alert(message, '', [
-        {text: 'Cancel', onPress: () => resolve(false), style: 'cancel'},
-        {text: 'Yes', style: type === 'danger' || type === 'warning' ? 'destructive' : 'default', onPress: () => resolve(true)},
-      ]);
+      Alert.alert(
+        message,
+        '',
+        [
+          {text: 'Cancel', style: 'cancel', onPress: () => resolve(false)},
+          {
+            text: 'Confirm',
+            style: type === 'danger' || type === 'warning' ? 'destructive' : 'default',
+            onPress: () => resolve(true),
+          },
+        ],
+        {cancelable: true, onDismiss: () => resolve(false)},
+      )
     })
   }
 
-  #appScreen
+  #onNotify
 }

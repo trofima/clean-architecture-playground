@@ -1,68 +1,92 @@
-import {Component} from 'react';
-import { createStaticNavigation } from '@react-navigation/native';
-import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import {OrderList} from './src/order-list'
-import {Order} from './src/order'
-import {DependencyContext} from './src/common/context';
-import {InMemoryDataStore} from '@clean-architecture-playground/dummy-dependencies';
-import {withNavigator} from './src/dependencies/navigator';
-import {Notifier} from './src/dependencies/notifier';
-import {Toast} from 'react-native-ui-lib';
+import {useCallback, useEffect, useMemo, useRef, useState} from 'react'
+import {Pressable, StyleSheet, Text, View} from 'react-native'
+import {SafeAreaProvider} from 'react-native-safe-area-context'
+import {NavigationContainer} from '@react-navigation/native'
+import {createNativeStackNavigator} from '@react-navigation/native-stack'
+import {OrderManagement} from '@clean-architecture-playground/core'
+import {orderStore, userStore} from '@clean-architecture-playground/dummy-dependencies'
+import {OrderManagementContext} from './src/common/order-management-context.js'
+import {appNavigator, navigationRef} from './src/dependencies/navigator.js'
+import {Notifier} from './src/dependencies/notifier.js'
+import {OrderList} from './src/order-list/index.jsx'
+import {Order} from './src/order/index.jsx'
 
-const RootStack = createNativeStackNavigator({
-  initialRouteName: '/',
-  screens: {
-    '/': withNavigator(OrderList),
-    '/order': withNavigator(Order),
-  },
-});
+const Stack = createNativeStackNavigator()
 
-const Navigation = createStaticNavigation(RootStack);
+const App = () => {
+  const [toast, setToast] = useState(null)
+  const toastTimerRef = useRef(null)
 
-export default class App extends Component {
-  constructor() {
-    super()
-    this.#dependencies = {
-      dataStore: new InMemoryDataStore(), 
-      notifier: new Notifier({appScreen: this}),
+  const hideToast = useCallback(() => {
+    if (toastTimerRef.current) {
+      clearTimeout(toastTimerRef.current)
+      toastTimerRef.current = null
     }
-  }
+    setToast(null)
+  }, [])
 
-  state = {
-    toast: {
-      visible: false,
-      position: 'bottom',
-      autoDismiss: 3000,
-    },
-  }
+  const showToast = useCallback((notification) => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    setToast(notification)
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null)
+      toastTimerRef.current = null
+    }, 3500)
+  }, [])
 
-  render () {
-    return (
-      <DependencyContext.Provider value={this.#dependencies}>
-        <Navigation />
-        <Toast {...this.state.toast} onDismiss={this.hideToast}/>
-      </DependencyContext.Provider>
-    );
-  }
+  useEffect(() => () => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+  }, [])
 
-  showToast = (toastProps) => {
-    this.setState({
-      toast: {
-        ...this.state.toast,
-        ...toastProps,
-        visible: true,
-      },
-    })
-  }
+  const orderManagement = useMemo(() => OrderManagement({
+    orderStore,
+    userStore,
+    notifier: new Notifier({onNotify: showToast}),
+    navigator: appNavigator,
+  }), [showToast])
 
-  hideToast = () => {
-    this.setState({
-      toast: {
-        ...this.state.toast,
-        visible: false,
-      },
-    })
-  }
+  return (
+    <SafeAreaProvider>
+      <OrderManagementContext.Provider value={orderManagement}>
+        <NavigationContainer ref={navigationRef}>
+          <Stack.Navigator initialRouteName="/" screenOptions={{headerShown: false}}>
+            <Stack.Screen name="/" component={OrderList} />
+            <Stack.Screen name="/order" component={Order} />
+          </Stack.Navigator>
+        </NavigationContainer>
 
-  #dependencies
+        {toast && (
+          <View style={styles.toastContainer} pointerEvents="box-none">
+            <Pressable style={styles.toast} onPress={hideToast}>
+              <Text style={styles.toastText}>{toast.message}</Text>
+            </Pressable>
+          </View>
+        )}
+      </OrderManagementContext.Provider>
+    </SafeAreaProvider>
+  )
 }
+
+const styles = StyleSheet.create({
+  toastContainer: {
+    position: 'absolute',
+    left: 16,
+    right: 16,
+    bottom: 24,
+    alignItems: 'center',
+  },
+  toast: {
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    borderRadius: 10,
+    backgroundColor: '#1f2937',
+    maxWidth: '100%',
+  },
+  toastText: {
+    color: '#ffffff',
+    fontSize: 14,
+    fontWeight: '500',
+  },
+})
+
+export default App

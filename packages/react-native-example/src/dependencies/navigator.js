@@ -1,56 +1,58 @@
-import {useMemo} from 'react';
-import {useNavigation, usePreventRemove} from '@react-navigation/native';
+import {createNavigationContainerRef} from '@react-navigation/native'
 
-const parseQueryEntry = (rawEntry) => {
-  const [key, value] = rawEntry.split('=')
-  return {[decodeURIComponent(key)]: decodeURIComponent(value ?? '')}
+export const navigationRef = createNavigationContainerRef()
+
+const parseQuery = (rawQuery) => {
+  if (!rawQuery) return {}
+  return rawQuery.split('&').reduce((acc, entry) => {
+    if (!entry) return acc
+    const [key, value = ''] = entry.split('=')
+    return {
+      ...acc,
+      [decodeURIComponent(key)]: decodeURIComponent(value),
+    }
+  }, {})
 }
 
-const ReactNativeNavigator = (navigation, preventedClosing) => {
-  const context = {}
+export const parseRoute = (url) => {
+  const [pathname = '/', rawQuery = ''] = url.split('?')
   return {
-    ...navigation,
-    open: (name) => {
-      const [route, rawQueryParams] = name.split('?')
-      const rawQueryEntries = rawQueryParams.split('&')
-      const queryParams = rawQueryEntries.reduce((acc, rawEntry) => ({
-        ...acc,
-        ...parseQueryEntry(rawEntry),
-      }), {})
-
-      return navigation.navigate(route, {queryParams, context})
-    },
-    addToContext: (key, value) => context[key] = value,
-    removeFromContext: (key) => delete context[key],
-    close: () => preventedClosing.close(),
-    onClose: (handler) => preventedClosing.handle = handler
+    pathname: pathname || '/',
+    query: parseQuery(rawQuery),
   }
 }
 
-const useInvertedNavigation = () => {
-  const navigation = useNavigation()
-  const preventedClosing = useMemo(() => ({
-    close: navigation.goBack,
-    handle: undefined,
-  }), [navigation])
+export class AppNavigator {
+  constructor(ref = navigationRef) {
+    this.#ref = ref
+  }
 
-  usePreventRemove(true, ({data}) => {
-    const proceedClosing = () => navigation.dispatch(data.action)
-    if (data.action.type === 'POP') {
-      // in scenario: make changes ->press back->confirmation cancel->press save: 
-      // it will override close from navigation.goBack (GO_BACK event) to navigation.dispatch(data.action) (POP event).
-      // it will still work, but dispatching POP event instead of GO_BACK.
-      // not important for this example, but a bit inconsistent.
-      // i have no idea how to invert this crap better. rnn and hooks are evil.
-      preventedClosing.close = proceedClosing
-      preventedClosing.handle?.() ?? proceedClosing()
-    } else proceedClosing()
-  })
+  async open(url) {
+    if (!this.#ref.isReady()) return
+    const {pathname, query} = parseRoute(url)
+    this.#ref.navigate(pathname, query)
+  }
 
-  const navigator = useMemo(() => ReactNativeNavigator(navigation, preventedClosing), [navigation])
-  return navigator
+  async openModal(url) {
+    await this.open(url)
+  }
+
+  async close() {
+    if (!this.#ref.isReady()) return
+    if (this.#ref.canGoBack()) {
+      this.#closingProgrammatically = true
+      this.#ref.goBack()
+    } else this.#ref.navigate('/')
+  }
+
+  consumeProgrammaticClose() {
+    if (!this.#closingProgrammatically) return false
+    this.#closingProgrammatically = false
+    return true
+  }
+
+  #ref
+  #closingProgrammatically = false
 }
 
-export const withNavigator = (Component) => (props) => (
-  <Component {...props} navigator={useInvertedNavigation()} />
-)
+export const appNavigator = new AppNavigator()
