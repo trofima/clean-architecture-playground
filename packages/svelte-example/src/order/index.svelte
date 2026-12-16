@@ -1,21 +1,14 @@
 <script>
-  import {untrack} from 'svelte'
-  import {OrderManagement} from '@clean-architecture-playground/core'
-  import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-  import {appNavigator} from '../dependencies/navigator.js'
+  import {getContext, untrack} from 'svelte'
   import {useIntegration} from '../common/integration.js'
   import {presentOrder} from './presenter.js'
   import OrderView from './view.svelte'
 
   let {orderId} = $props()
+  const orderManagement = getContext('orderManagement')
 
   const makeOrderIntegration = (id) => {
-    const order = OrderManagement({
-      orderStore,
-      userStore,
-      notifier,
-      navigator: appNavigator,
-    }).makeOrder()
+    const order = orderManagement.makeOrder()
 
     const controller = {
       initialize: () => order.render(id),

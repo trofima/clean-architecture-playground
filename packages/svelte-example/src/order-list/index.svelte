@@ -1,18 +1,13 @@
 <script>
-  import {OrderManagement} from '@clean-architecture-playground/core'
-  import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-  import {appNavigator} from '../dependencies/navigator.js'
+  import {getContext} from 'svelte'
   import {useIntegration} from '../common/integration.js'
   import {presentOrderList} from './presenter.js'
   import OrderListView from './view.svelte'
 
+  const orderManagement = getContext('orderManagement')
+
   const makeOrderListIntegration = () => {
-    const orderList = OrderManagement({
-      orderStore,
-      userStore,
-      notifier,
-      navigator: appNavigator,
-    }).makeOrderList()
+    const orderList = orderManagement.makeOrderList()
 
     const controller = {
       initialize: () => orderList.render(),
