@@ -1,15 +1,14 @@
 import {createApp} from 'vue'
-import {createRouter, createWebHistory} from 'vue-router'
-import App from './App.vue'
+import {OrderManagement} from '@clean-architecture-playground/core'
+import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from './dependencies/navigator.js'
-import {routes} from './routes.js'
+import App from './App.vue'
 
-const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
-  routes: routes,
+const orderManagement = OrderManagement({
+  orderStore,
+  userStore,
+  notifier,
+  navigator: appNavigator,
 })
-const app = createApp(App)
 
-appNavigator.use(router)
-app.use(router)
-app.mount('#app')
+createApp(App, {orderManagement}).mount('#app')

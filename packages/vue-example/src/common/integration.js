@@ -1,24 +1,17 @@
-import {ref, onBeforeMount, onBeforeUnmount} from 'vue'
+import {onScopeDispose, shallowRef} from 'vue'
 
 export const useIntegration = (makeIntegration, ...options) => {
-  let unsubscribeFromPresentation
-  const controllerRef = ref({})
-  const viewModelRef = ref({})
+  const {controller, presentation, present = (model) => model, dispose = () => {}} = makeIntegration(...options)
+  const viewModel = shallowRef(present(presentation.get()))
+  const unsubscribe = presentation.subscribe((model) => {
+    viewModel.value = present(model)
+  })
+  controller.initialize()
 
-  onBeforeMount(() => {
-    const {controller, present, presentation} = makeIntegration(...options)
-    controllerRef.value = controller
-
-    unsubscribeFromPresentation = presentation.subscribe((model) => {
-      viewModelRef.value = present(model)
-    })
-
-    controller.initialize()
+  onScopeDispose(() => {
+    unsubscribe()
+    dispose()
   })
 
-  onBeforeUnmount(() => {
-    unsubscribeFromPresentation()
-  })
-
-  return {viewModel: viewModelRef, controller: controllerRef}
+  return {viewModel, controller}
 }
