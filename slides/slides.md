@@ -278,25 +278,32 @@ test('show saved values of listed order', async () => {
 
 # Architecture
 
-<div class="grid grid-cols-2 gap-6 items-start">
-<div>
+<v-switch>
+<template #0>
 
-<img src="https://github.com/user-attachments/assets/f4f9da3a-f52d-402b-8bd2-308200a98650" class="max-h-80 mx-auto" />
+<img src="https://github.com/user-attachments/assets/19be679a-7f7e-4a0e-adac-37baccb41f69" class="max-h-90 mx-auto" />
 
-<div class="text-sm pt-2">All arrows cross the App boundary <b>inwards</b>: everything depends on business logic.</div>
+<div class="text-center pt-4">All arrows cross the App boundary <b>inwards</b>: everything depends on business logic.</div>
 
-</div>
-<div>
+</template>
+<template #1>
 
-<img src="https://github.com/user-attachments/assets/8fcc3d01-35b1-427d-b65f-9b06cfb3e98b" class="max-h-80 mx-auto" />
+<img src="https://github.com/user-attachments/assets/428e5adf-1834-4d4d-8a75-65aad12332aa" class="max-h-90 mx-auto" />
 
-<div class="text-sm pt-2"><code>[abstraction]?</code> can be omitted, e.g. a degenerate controller.</div>
+<div class="text-center pt-4">How the app integrates with a framework.</div>
 
-</div>
-</div>
+</template>
+<template #2>
+
+<img src="https://github.com/user-attachments/assets/bdbed887-b800-49b7-b45d-c035c8ce6530" class="max-h-90 mx-auto" />
+
+<div class="text-center pt-4">How the abstractions interact. <code>[abstraction]?</code> can be omitted, e.g. a degenerate controller.</div>
+
+</template>
+</v-switch>
 
 <!--
-Dependency inversion makes any dependency replaceable with a test double, and use cases can be called straight from tests, no rendering, no simulated events.
+Dependency inversion makes any dependency replaceable with a test double, and use cases can be called straight from tests, no rendering, no simulated events. Even better: the whole app can be tested boundary to boundary.
 "Framework controller" is the file binding view to data and handlers: a .jsx component, an Angular component. Here it's always [component-name]/index.[js|ts|jsx|vue].
 -->
 
