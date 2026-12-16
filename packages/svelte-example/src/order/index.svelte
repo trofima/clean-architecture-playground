@@ -1,9 +1,7 @@
 <script>
   import {untrack} from 'svelte'
-  import {OrderManagement} from 'core'
-  import {orderStore} from '../dependencies/order-store.js'
-  import {userStore} from '../dependencies/user-store.js'
-  import {notifier} from '../dependencies/notifier.js'
+  import {OrderManagement} from '@clean-architecture-playground/core'
+  import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
   import {appNavigator} from '../dependencies/navigator.js'
   import {useIntegration} from '../common/integration.js'
   import {presentOrder} from './presenter.js'
@@ -30,6 +28,7 @@
       controller,
       presentation: order.presentation,
       present: presentOrder,
+      dispose: () => order.dispose(),
     }
   }
 

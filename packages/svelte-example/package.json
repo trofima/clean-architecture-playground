@@ -14,13 +14,14 @@
     "lint-staged": "lint-staged"
   },
   "dependencies": {
-    "core": "file:../core",
-    "svelte": "^5.16.0"
+    "@clean-architecture-playground/core": "file:../core",
+    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
+    "svelte": "^5.60.0"
   },
   "devDependencies": {
-    "@sveltejs/vite-plugin-svelte": "^5.0.3",
-    "chai": "^5.1.2",
-    "mocha": "^11.0.1",
-    "vite": "^6.0.5"
+    "@sveltejs/vite-plugin-svelte": "^7.3.2",
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "vite": "^8.4.1"
   }
 }

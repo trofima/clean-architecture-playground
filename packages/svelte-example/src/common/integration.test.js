@@ -20,9 +20,10 @@ const makeStubPresentation = (initial) => {
 }
 
 suite('useIntegration', () => {
-  test('initialize controller on subscribe, emit presented updates, and unsubscribe on cleanup', () => {
+  test('initialize controller on subscribe, emit presented updates, unsubscribe and dispose on cleanup', () => {
     const presentation = makeStubPresentation({count: 1})
     let initializedWith
+    let disposedWithSubscribers
     const makeIntegration = (initialArg) => ({
       presentation,
       present: ({count}) => ({label: `Count: ${count}`}),
@@ -30,6 +31,9 @@ suite('useIntegration', () => {
         initialize: () => {
           initializedWith = initialArg
         },
+      },
+      dispose: () => {
+        disposedWithSubscribers = presentation.subscriberCount()
       },
     })
 
@@ -44,8 +48,10 @@ suite('useIntegration', () => {
     presentation.emit({count: 2})
     assert.deepEqual(emitted, [{label: 'Count: 1'}, {label: 'Count: 2'}])
 
+    assert.isUndefined(disposedWithSubscribers)
     unsubscribe()
     assert.equal(presentation.subscriberCount(), 0)
+    assert.equal(disposedWithSubscribers, 0)
 
     presentation.emit({count: 3})
     assert.deepEqual(emitted, [{label: 'Count: 1'}, {label: 'Count: 2'}])
