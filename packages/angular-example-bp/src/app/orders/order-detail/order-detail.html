@@ -1,0 +1,97 @@
+<form class="page" [formRoot]="orderForm">
+  <header class="page-header">
+    <div>
+      @if (order.hasValue()) {
+        <h1>Order #{{ order.value().id }}</h1>
+        <p class="subtitle">{{ order.value().user.name }} · {{ order.value().sum | currency: 'USD' }}</p>
+      } @else {
+        <h1>Order</h1>
+        <p class="subtitle">Order details</p>
+      }
+    </div>
+    <div class="header-actions">
+      <button matButton="tonal" type="button" [disabled]="order.isLoading() || saving()" (click)="close()">
+        <mat-icon>arrow_back</mat-icon>
+        Back
+      </button>
+      <button matButton="filled" type="submit" [disabled]="!canSave()">
+        {{ saving() ? 'Saving...' : 'Save' }}
+      </button>
+    </div>
+  </header>
+
+  @if (order.hasValue()) {
+    @let details = order.value();
+    <section class="panel" aria-label="Order details">
+      @if (saving()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+
+      <div class="fields">
+        <mat-form-field appearance="outline">
+          <mat-label>User Name</mat-label>
+          <input matInput [value]="details.user.name" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Sum</mat-label>
+          <input matInput [value]="details.sum | currency: 'USD'" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Created Date</mat-label>
+          <input matInput [value]="details.createdDate | date: 'yyyy-MM-dd, HH:mm' : 'UTC'" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Updated Date</mat-label>
+          <input matInput [value]="details.updatedDate | date: 'yyyy-MM-dd, HH:mm' : 'UTC'" disabled />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Payment Status</mat-label>
+          <mat-select [formField]="orderForm.paymentStatus">
+            @for (status of paymentStatuses; track status) {
+              <mat-option [value]="status" class="status-option">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Fulfillment Status</mat-label>
+          <mat-select [formField]="orderForm.fulfillmentStatus">
+            @for (status of fulfillmentStatuses; track status) {
+              <mat-option [value]="status" class="status-option">{{ status }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="span-full">
+          <mat-label>Shipping Address</mat-label>
+          <input matInput type="text" [formField]="orderForm.shippingAddress" />
+          @for (error of orderForm.shippingAddress().errors(); track error.kind) {
+            <mat-error>{{ error.message }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="span-full">
+          <mat-label>Billing Address</mat-label>
+          <input matInput [value]="details.user.billingAddress" disabled />
+        </mat-form-field>
+      </div>
+    </section>
+  } @else if (loadError(); as error) {
+    <section class="panel error" role="alert">
+      <mat-icon>error</mat-icon>
+      <div>
+        <strong>Order loading failed with error</strong>
+        <p>{{ error.message }}{{ error.code ? ' (' + error.code + ')' : '' }}</p>
+      </div>
+    </section>
+  } @else {
+    <div class="loading" role="status">
+      <mat-spinner diameter="40" aria-label="Loading order" />
+      <p>Loading order...</p>
+    </div>
+  }
+</form>

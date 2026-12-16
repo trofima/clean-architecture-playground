@@ -1,0 +1,102 @@
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 32px 32px 48px;
+}
+
+.page-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  color: var(--app-text-muted);
+  font-size: 1rem;
+}
+
+.table-panel {
+  border-top: 1px solid var(--app-border);
+}
+
+table {
+  width: 100%;
+}
+
+.order-row {
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.order-row:hover,
+.order-row:focus-visible {
+  background: var(--app-surface-hover);
+  outline: none;
+}
+
+.user {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.avatar {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--app-surface-raised);
+  border: 1px solid var(--app-border-strong);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.avatar::before {
+  content: attr(data-initial);
+}
+
+.sum {
+  font-variant-numeric: tabular-nums;
+}
+
+.actions {
+  text-align: end;
+}
+
+.delete-button {
+  color: var(--app-text-muted);
+}
+
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px;
+  color: var(--mat-sys-error);
+}
+
+.table-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text);
+}
+
+.footer-end {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+}

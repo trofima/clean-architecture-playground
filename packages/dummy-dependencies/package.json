@@ -4,7 +4,8 @@
   "description": "Dummy dependency implementations shared by Clean Architecture Playground examples",
   "type": "module",
   "exports": {
-    ".": "./src/index.js"
+    ".": "./src/index.js",
+    "./data": "./src/dummy-data.js"
   },
   "author": "trofima",
   "license": "ISC",
