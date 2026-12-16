@@ -1,4 +1,8 @@
-import deleteIcon from '../static/delete.svg'
+import deleteIcon from '../assets/delete.svg'
+import styles from './OrderListItem.module.css'
+
+const statusTone = (status) =>
+  status === 'paid' || status === 'fulfilled' ? styles.success : styles.pending
 
 export const OrderListItem = ({itemData, isSkeleton, controller}) => {
   const handleOpen = () => {
@@ -17,33 +21,63 @@ export const OrderListItem = ({itemData, isSkeleton, controller}) => {
     if (!isSkeleton) controller.remove(itemData.id)
   }
 
+  const itemClasses = [
+    styles.orderItem,
+    itemData.updating ? styles.updating : '',
+    isSkeleton ? styles.skeleton : '',
+  ].filter(Boolean).join(' ')
+
   return (
     <li
-      className={`order-item ${itemData.updating ? 'updating' : ''}`}
+      className={itemClasses}
       role="button"
       tabIndex={isSkeleton ? -1 : 0}
       onClick={handleOpen}
       onKeyDown={handleKeyDown}
     >
-      <div>
-        <p>{itemData.userName}</p>
+      <div className={styles.cell}>
+        {isSkeleton
+          ? <span className={`${styles.shimmer} ${styles.barLg}`} />
+          : <span className={styles.userName}>{itemData.userName}</span>}
       </div>
-      <div>
-        <p>{itemData.createdDate}</p>
+
+      <div className={`${styles.cell} ${styles.muted} ${styles.tabular}`}>
+        {isSkeleton
+          ? <span className={`${styles.shimmer} ${styles.barMd}`} />
+          : itemData.createdDate}
       </div>
-      <div>
-        <p>{isSkeleton ? itemData.sum : `$${itemData.sum}`}</p>
+
+      <div className={`${styles.cell} ${styles.sum} ${styles.tabular}`}>
+        {isSkeleton
+          ? <span className={`${styles.shimmer} ${styles.barSm}`} />
+          : `$${itemData.sum}`}
       </div>
-      <div>
-        <p>{itemData.paymentStatus}</p>
+
+      <div className={styles.cell}>
+        {isSkeleton
+          ? <span className={`${styles.shimmer} ${styles.barPill}`} />
+          : (
+            <span className={`${styles.badge} ${statusTone(itemData.paymentStatus)}`}>
+              {itemData.paymentStatus}
+            </span>
+          )}
       </div>
-      <div>
-        <p>{itemData.fulfillmentStatus}</p>
+
+      <div className={styles.cell}>
+        {isSkeleton
+          ? <span className={`${styles.shimmer} ${styles.barPill}`} />
+          : (
+            <span className={`${styles.badge} ${statusTone(itemData.fulfillmentStatus)}`}>
+              {itemData.fulfillmentStatus}
+            </span>
+          )}
       </div>
-      <div className="delete-button">
+
+      <div className={`${styles.cell} ${styles.actions}`}>
         {!isSkeleton && (
           <button
             type="button"
+            className={styles.deleteButton}
             aria-label="Delete order"
             disabled={itemData.updating}
             onClick={handleRemove}

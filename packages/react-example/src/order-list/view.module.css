@@ -1,0 +1,152 @@
+.page {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 3.5rem;
+  animation: fadeIn 0.16s ease;
+}
+
+.brandHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
+}
+
+.brandTitle {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.brandLogo {
+  width: 44px;
+  height: 40px;
+  flex-shrink: 0;
+}
+
+.brandTitle h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  line-height: 1.15;
+}
+
+.subtitle {
+  margin: 0.2rem 0 0;
+  font-size: 0.875rem;
+  color: var(--react-slate);
+}
+
+.ordersCard {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.toolbar h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.countPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--react-cyan-soft);
+  border: 1px solid var(--react-cyan-border);
+  color: var(--react-cyan);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tableHead {
+  display: grid;
+  grid-template-columns: 2.2fr 1.8fr 1.1fr 1.3fr 1.3fr 52px;
+  gap: 1rem;
+  padding: 0.7rem 1.25rem;
+  background: var(--bg-subtle);
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--react-slate);
+}
+
+.orderList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.errorBanner {
+  margin: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--status-error-bg);
+  border: 1px solid var(--status-error-border);
+  color: var(--status-error-text);
+  animation: fadeIn 0.15s ease;
+}
+
+.errorBanner p {
+  margin: 0.35rem 0 0;
+  font-size: 0.9rem;
+}
+
+.loadMoreTrigger {
+  height: 1px;
+}
+
+.loadingMore {
+  margin: 1.5rem 0 0;
+  text-align: center;
+  font-size: 0.9rem;
+  color: var(--react-slate);
+  animation: fadeIn 0.15s ease;
+}
+
+.btnPrimary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.2rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--react-cyan);
+  background: var(--react-cyan);
+  color: #ffffff;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.btnPrimary:hover:not(:disabled) {
+  background: var(--react-cyan-hover);
+  border-color: var(--react-cyan-hover);
+}
+
+.btnPrimary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btnPrimary:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
