@@ -1,4 +1,4 @@
-import {Alert} from 'react-native'
+import {Alert, Platform} from 'react-native'
 
 export class Notifier {
   constructor({onNotify}) {
@@ -10,6 +10,8 @@ export class Notifier {
   }
 
   confirm(message, {type} = {}) {
+    if (Platform.OS === 'web') return Promise.resolve(window.confirm(message))
+
     return new Promise((resolve) => {
       Alert.alert(
         message,

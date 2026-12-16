@@ -13,6 +13,9 @@
     "android": "react-native run-android",
     "ios": "react-native run-ios",
     "start": "react-native start",
+    "web": "vite",
+    "build:web": "vite build",
+    "preview:web": "vite preview",
     "test": "mocha",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
@@ -38,14 +41,18 @@
     "@react-native-community/cli-platform-android": "21.1.2",
     "@react-native-community/cli-platform-ios": "21.1.2",
     "@react-native/babel-preset": "0.89.1",
+    "@react-native/community-cli-plugin": "0.89.1",
     "@react-native/metro-config": "0.89.1",
     "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
     "chai": "^6.3.0",
     "global-jsdom": "^31.0.0",
     "jsdom": "^31.3.0",
     "mocha": "^12.0.3",
     "prettier": "^3.10.3",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "react-native-web": "^0.22.0",
+    "vite": "^8.4.4"
   },
   "engines": {
     "node": ">=22.13.0"
