@@ -45,7 +45,7 @@ export class Order extends HTMLElement {
 
   #render(viewModel) {
     const backButton = this.shadowRoot.querySelector('#back')
-    backButton.textContent = viewModel.backButton.label
+    backButton.textContent = `← ${viewModel.backButton.label}`
     backButton.disabled = viewModel.backButton.disabled
 
     const saveButton = this.shadowRoot.querySelector('#save')

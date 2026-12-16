@@ -1,38 +1,54 @@
 import styles from './view.css?inline'
-import deleteIcon from '../../static/delete.svg'
+import webComponentsLogo from '../assets/web-components-logo.svg'
+import deleteIcon from '../assets/delete.svg'
 import {escapeHtml} from '../common/formatters.js'
+
+const statusTone = (status) =>
+  status === 'paid' || status === 'fulfilled' ? 'success' : 'pending'
 
 export const renderOrderListShell = () => `
   <style>${styles}</style>
-  <div class="order-list-page">
-    <h1>Native (Web Components) Example</h1>
-    <div class="order-page-header">
-      <h2>Order List</h2>
-      <button id="refresh" type="button" class="add-order-button">Refresh orders</button>
-    </div>
+  <main class="page">
+    <header class="brand-header">
+      <div class="brand-title">
+        <img src="${webComponentsLogo}" alt="Web Components logo" class="brand-logo" />
+        <div>
+          <h1>Native Example</h1>
+          <p class="subtitle">Clean Architecture Playground</p>
+        </div>
+      </div>
 
-    <p>Total orders: <span id="total-count">0</span></p>
+      <button id="refresh" type="button" class="btn-primary">Refresh orders</button>
+    </header>
 
-    <div class="head-of-list">
-      <div><p>User Name</p></div>
-      <div class="create-date"><p>Created Date</p></div>
-      <div class="sum"><p>Sum</p></div>
-      <div class="payment-status"><p>Payment Status</p></div>
-      <div class="fulfillment-status"><p>Fulfillment Status</p></div>
-      <div></div>
-    </div>
+    <section class="orders-card" aria-label="Order list">
+      <div class="toolbar">
+        <h2>Order List</h2>
+        <span class="count-pill">
+          Total orders: <strong id="total-count">0</strong>
+        </span>
+      </div>
 
-    <div id="list-content"></div>
+      <div class="table-head" aria-hidden="true">
+        <span>User Name</span>
+        <span>Created Date</span>
+        <span>Sum</span>
+        <span>Payment</span>
+        <span>Fulfillment</span>
+        <span></span>
+      </div>
+
+      <div id="list-content"></div>
+    </section>
+
     <div id="load-more-slot"></div>
-    <p id="loading-more" role="status" hidden>Loading more orders...</p>
-  </div>
+    <p id="loading-more" class="loading-more" role="status" hidden>Loading more orders...</p>
+  </main>
 `
 
 export const renderOrderListItems = (list, isSkeleton) => `
   <ul class="order-list">
-    <div class="list">
-      ${list.map((item) => renderOrderItem(item, isSkeleton)).join('')}
-    </div>
+    ${list.map((item) => renderOrderItem(item, isSkeleton)).join('')}
   </ul>
 `
 
@@ -46,18 +62,43 @@ export const renderOrderItem = (
     role="button"
     tabindex="${isSkeleton ? -1 : 0}"
   >
-    <div><p>${escapeHtml(userName)}</p></div>
-    <div><p>${escapeHtml(createdDate)}</p></div>
-    <div><p>${isSkeleton ? escapeHtml(sum) : `$${escapeHtml(sum)}`}</p></div>
-    <div><p>${escapeHtml(paymentStatus)}</p></div>
-    <div><p>${escapeHtml(fulfillmentStatus)}</p></div>
-    <div class="delete-button">
+    <div class="cell user-cell">
+      ${isSkeleton
+        ? '<span class="shimmer bar-lg"></span>'
+        : `<span class="user-name">${escapeHtml(userName)}</span>`}
+    </div>
+
+    <div class="cell muted tabular">
+      ${isSkeleton
+        ? '<span class="shimmer bar-md"></span>'
+        : escapeHtml(createdDate)}
+    </div>
+
+    <div class="cell sum tabular">
+      ${isSkeleton
+        ? '<span class="shimmer bar-sm"></span>'
+        : `$${escapeHtml(sum)}`}
+    </div>
+
+    <div class="cell">
+      ${isSkeleton
+        ? '<span class="shimmer bar-pill"></span>'
+        : `<span class="badge ${statusTone(paymentStatus)}">${escapeHtml(paymentStatus)}</span>`}
+    </div>
+
+    <div class="cell">
+      ${isSkeleton
+        ? '<span class="shimmer bar-pill"></span>'
+        : `<span class="badge ${statusTone(fulfillmentStatus)}">${escapeHtml(fulfillmentStatus)}</span>`}
+    </div>
+
+    <div class="cell actions">
       ${isSkeleton
         ? ''
         : `
           <button
             type="button"
-            class="delete-action"
+            class="delete-button delete-action"
             aria-label="Delete order"
             data-order-id="${escapeHtml(id)}"
             ${updating ? 'disabled' : ''}
