@@ -102,7 +102,7 @@ But even better: the whole app can be tested boundary to boundary.
 <br>
 
 ### Workflow diagram of the abstraction interactions:
-![image](https://github.com/user-attachments/assets/8fcc3d01-35b1-427d-b65f-9b06cfb3e98b)
+<img width="1354" height="624" alt="image" src="https://github.com/user-attachments/assets/bdbed887-b800-49b7-b45d-c035c8ce6530" />
 
 * **[abstractionName]?** means abstraction can be omitted for some reason.
 e.g. a controller can be so simple and degenerate that it would be unreasonable to abstract it from a framework.
