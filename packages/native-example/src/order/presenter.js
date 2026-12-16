@@ -1,23 +1,41 @@
+import {formatDate, formatSum} from '../common/formatters.js'
+
 export const presentOrder = (presentation) => {
-  const {createdDate, updatedDate, sum, user, ...rest} = presentation.data
-  return ({
-    ...presentation,
-    data: {
-      ...rest,
-      user: user.name,
-      billingAddress: user.billingAddress,
-      createdDate: formatDate(createdDate),
-      updatedDate: formatDate(updatedDate),
-      sum: formatSum(sum),
+  const {status} = presentation
+  const isBusy = status === 'loading' || status === 'saving'
+  const hasContent = status === 'editing' || status === 'saving'
+
+  return {
+    state: hasContent
+      ? 'content'
+      : status === 'failed'
+        ? 'error'
+        : 'loading',
+    backButton: {
+      label: 'Back',
+      disabled: isBusy,
     },
-  })
+    saveButton: {
+      label: status === 'saving' ? 'Saving...' : 'Save',
+      disabled: !presentation.canSave,
+    },
+    disabled: status === 'saving',
+    data: hasContent ? formatData(presentation.order) : undefined,
+    fieldErrors: hasContent ? presentation.fieldErrors : {},
+    error: status === 'failed' ? presentError(presentation.error) : undefined,
+  }
 }
 
-const formatDate = (isoDate) => {
-  if (!isoDate) return ''
-  const [date, time] = isoDate.split('T')
-  const [hours, minutes] = time.split(':')
-  return `${date}, ${hours}:${minutes}`
-}
+const formatData = ({user, createdDate, updatedDate, sum, ...rest}) => ({
+  ...rest,
+  user: user.name,
+  billingAddress: user.billingAddress,
+  createdDate: formatDate(createdDate),
+  updatedDate: formatDate(updatedDate),
+  sum: formatSum(sum),
+})
 
-const formatSum = (sum) => Number(sum).toFixed(2).toString()
+const presentError = ({message, code}) => ({
+  title: 'Order loading failed with error',
+  description: code ? `${message} (${code})` : message,
+})

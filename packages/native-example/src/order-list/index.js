@@ -1,95 +1,114 @@
-import {Atom} from '@borshch/utilities'
-import {OpenOrder, RenderOrderList, RemoveOrderFromList, UpdateOrderList} from '@clean-architecture-playground/core'
-import {renderEmptyOrderItem, renderErrorView, renderOrderItem, renderOrderListView} from './view.js'
-import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-import {appNavigator} from '../dependencies/navigator.js'
+import {useIntegration} from '../common/integration.js'
+import {onVisible} from '../common/on-visible.js'
 import {presentOrderList} from './presenter.js'
+import {renderErrorView, renderOrderListItems, renderOrderListShell} from './view.js'
 
 export class OrderList extends HTMLElement {
   connectedCallback() {
-    this.attachShadow({mode: 'open'})
-    this.shadowRoot.innerHTML = renderOrderListView()
-    this.#bind('#load-more', 'click', () => this.#controller.updateOrderList())
-    this.#bind('#refresh', 'click', () => this.#controller.updateOrderList({refresh: true}))
-    this.#presentation.subscribe(this.#renderHtml)
-    this.#controller.renderOrderList()
+    if (!this.shadowRoot) this.attachShadow({mode: 'open'})
+    this.shadowRoot.innerHTML = renderOrderListShell()
+
+    const {viewModel, controller} = useIntegration(() => this.#makeIntegration())
+    this.#controller = controller
+
+    this.shadowRoot.querySelector('#refresh').addEventListener('click', () => this.#controller.refresh())
+    const listContent = this.shadowRoot.querySelector('#list-content')
+    listContent.addEventListener('click', this.#handleListClick)
+    listContent.addEventListener('keydown', this.#handleListKeydown)
+
+    this.#unsubscribe = viewModel.subscribe((model) => this.#render(model))
   }
 
   disconnectedCallback() {
-    this.#presentation.unsubscribe(this.#renderHtml)
+    this.#stopObservingLoadMore?.()
+    this.#stopObservingLoadMore = undefined
+    this.#unsubscribe?.()
+    this.#unsubscribe = undefined
   }
 
-  #presentation = new Atom()
+  #makeIntegration() {
+    const orderList = this.orderManagement.makeOrderList()
 
-  #updateOrderList = UpdateOrderList({
-    dataStore, notifier,
-    presentation: this.#presentation,
-  })
+    const controller = {
+      initialize: () => orderList.render(),
+      refresh: () => orderList.update({refresh: true}),
+      loadMore: () => orderList.update(),
+      remove: (id) => orderList.removeOrder(id),
+      open: (id) => orderList.openOrder(id),
+    }
 
-  #controller = {
-    renderOrderList: RenderOrderList({
-      presentation: this.#presentation,
-      updateOrderList: this.#updateOrderList,
-    }),
-    updateOrderList: this.#updateOrderList,
-    removeOrderFromList: RemoveOrderFromList({
-      dataStore, notifier,
-      presentation: this.#presentation,
-    }),
-    openOrder: OpenOrder({
-      notifier,
-      navigator: appNavigator,
-      presentation: this.#presentation,
-    }),
-  }
-
-  #renderHtml = (presentationModel) => {
-    const viewModel = presentOrderList(presentationModel)
-    const firstLoading = viewModel.loading && !viewModel.list.length
-    const listContent = viewModel.error
-      ? renderErrorView(viewModel.error)
-      : this.#getOrderList(firstLoading, viewModel.list).map(renderOrderItem).join('')
-
-    this.#setContent('#total-count', viewModel.total)
-    this.#setContent('#list', listContent)
-    this.#updateLoadMoreButton(presentationModel)
-
-    if (!firstLoading) {
-      this.#bindAll('click', '.order-item', ({currentTarget}) =>
-        this.#controller.openOrder(currentTarget.dataset.orderId))
-
-      this.#bindAll('click', '.order-item > .delete-button > button', (event) => {
-        event.stopPropagation()
-        this.#controller.removeOrderFromList(event.currentTarget.dataset.orderId)
-      })
+    return {
+      controller,
+      presentation: orderList.presentation,
+      present: presentOrderList,
+      dispose: () => orderList.dispose(),
     }
   }
 
-  #getOrderList = (firstLoading, list) => firstLoading
-    ? Array(3).fill(renderEmptyOrderItem())
-    : list
+  #render(viewModel) {
+    this.#isSkeleton = viewModel.isSkeleton
 
-  #updateLoadMoreButton = (presentationModel) => {
-    const loadMoreButton = this.shadowRoot.querySelector('#load-more')
-    const hasMoreToLoad = presentationModel.total > presentationModel.list.length
-    loadMoreButton.style.setProperty('display', hasMoreToLoad ? 'block' : 'none')
-    loadMoreButton.innerText = presentationModel.loading ? '...' : 'Load more'
-    if (presentationModel.loading) loadMoreButton.setAttribute('disabled', '')
-    else loadMoreButton.removeAttribute('disabled')
+    const refreshButton = this.shadowRoot.querySelector('#refresh')
+    refreshButton.disabled = viewModel.loading
+    refreshButton.textContent = viewModel.loading ? 'Refreshing...' : 'Refresh orders'
+
+    this.shadowRoot.querySelector('#total-count').textContent = String(viewModel.total)
+
+    const listContent = this.shadowRoot.querySelector('#list-content')
+    listContent.innerHTML = viewModel.error
+      ? renderErrorView(viewModel.error)
+      : renderOrderListItems(viewModel.list, viewModel.isSkeleton)
+
+    this.#syncLoadMoreTrigger(viewModel.canLoadMore)
+    this.shadowRoot.querySelector('#loading-more').hidden = !viewModel.isLoadingMore
   }
 
-  #bind(selector, event, handler) {
-    this.shadowRoot.querySelector(selector).addEventListener(event, handler)
+  #syncLoadMoreTrigger(canLoadMore) {
+    this.#stopObservingLoadMore?.()
+    this.#stopObservingLoadMore = undefined
+
+    const slot = this.shadowRoot.querySelector('#load-more-slot')
+    slot.innerHTML = ''
+    if (!canLoadMore) return
+
+    // Re-created after every page load, so it loads the next page as long as it stays in view
+    const trigger = document.createElement('div')
+    trigger.className = 'load-more-trigger'
+    trigger.setAttribute('aria-hidden', 'true')
+    slot.append(trigger)
+    this.#stopObservingLoadMore = onVisible(trigger, () => this.#controller.loadMore())
   }
 
-  #bindAll(event, selector, handler) {
-    this.shadowRoot.querySelectorAll(selector)
-      .forEach(element => element.addEventListener(event, handler))
+  #handleListClick = (event) => {
+    if (this.#isSkeleton) return
+
+    const deleteButton = event.target.closest('.delete-action')
+    if (deleteButton) {
+      event.stopPropagation()
+      if (!deleteButton.disabled) this.#controller.remove(deleteButton.dataset.orderId)
+      return
+    }
+
+    const orderItem = event.target.closest('.order-item')
+    if (orderItem && !orderItem.classList.contains('skeleton'))
+      this.#controller.open(orderItem.dataset.orderId)
   }
 
-  #setContent(selector, content) {
-    this.shadowRoot.querySelector(selector).innerHTML = content
+  #handleListKeydown = (event) => {
+    if (this.#isSkeleton) return
+    if (event.key !== 'Enter' && event.key !== ' ') return
+
+    const orderItem = event.target.closest('.order-item')
+    if (!orderItem || event.target.closest('.delete-action')) return
+
+    event.preventDefault()
+    this.#controller.open(orderItem.dataset.orderId)
   }
+
+  #controller
+  #unsubscribe
+  #stopObservingLoadMore
+  #isSkeleton = true
 }
 
 customElements.define('app-order-list', OrderList)

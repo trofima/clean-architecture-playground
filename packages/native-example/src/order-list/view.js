@@ -1,72 +1,77 @@
-export const renderOrderListView = () => `
-  <link rel="stylesheet" href="src/order-list/view.css">
-    
+import styles from './view.css?inline'
+import deleteIcon from '../../static/delete.svg'
+import {escapeHtml} from '../common/formatters.js'
+
+export const renderOrderListShell = () => `
+  <style>${styles}</style>
   <div class="order-list-page">
     <h1>Native (Web Components) Example</h1>
     <div class="order-page-header">
       <h2>Order List</h2>
-      <button id="refresh" class="add-order-button">Refresh order list</button>
+      <button id="refresh" type="button" class="add-order-button">Refresh orders</button>
     </div>
-    
-    <p>Total order count: <span id="total-count"></span></p>
-      
+
+    <p>Total orders: <span id="total-count">0</span></p>
+
     <div class="head-of-list">
-      <div>
-        <p>User Name</p>
-      </div>
-      <div class="create-date">
-        <p>Create Date</p>
-      </div>
-      <div class="sum">
-        <p>Sum</p>
-      </div>
-      <div class="payment-status">
-        <p>Payment Status</p>
-      </div>
-      <div class="fulfillment-status">
-        <p>Fulfillment Status</p>
-      </div>
+      <div><p>User Name</p></div>
+      <div class="create-date"><p>Created Date</p></div>
+      <div class="sum"><p>Sum</p></div>
+      <div class="payment-status"><p>Payment Status</p></div>
+      <div class="fulfillment-status"><p>Fulfillment Status</p></div>
+      <div></div>
     </div>
-    
-    <ul class="order-list">
-      <div id="list" class="list"></div>
-    </ul>
-    <button id="load-more" class="add-order-button" disabled>Load More</button>
+
+    <div id="list-content"></div>
+    <div id="load-more-slot"></div>
+    <p id="loading-more" role="status" hidden>Loading more orders...</p>
   </div>
 `
 
-export const renderOrderItem = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating}) => `
-    <li class="order-item ${updating ? 'updating' : ''}" data-order-id="${id}">
-      <div>
-          <p>${user}</p>
-      </div>
-      <div>
-          <p>${createdDate}</p>
-      </div>
-      <div>
-          <p>${sum}</p>
-      </div>
-      <div>
-          <p>${paymentStatus}</p>
-      </div>
-      <div>
-          <p>${fulfillmentStatus}</p>
-      </div>
-      <div class="delete-button">
-      ${id
-          ? `
-          <button data-order-id="${id}" ${updating ? 'disabled' : ''}>
-            <img src = "static/delete.svg" alt="Delete order button"/>
-          </button>
-        `
-          : ''
-      }
-      </div>
-    </li>
+export const renderOrderListItems = (list, isSkeleton) => `
+  <ul class="order-list">
+    <div class="list">
+      ${list.map((item) => renderOrderItem(item, isSkeleton)).join('')}
+    </div>
+  </ul>
 `
 
-export const renderEmptyOrderItem = () => ({
-  createdDate: '...', user: '...', sum: '...', paymentStatus: '...', fulfillmentStatus: '...',
-})
+export const renderOrderItem = (
+  {id, createdDate, userName, sum, paymentStatus, fulfillmentStatus, updating},
+  isSkeleton,
+) => `
+  <li
+    class="order-item ${updating ? 'updating' : ''} ${isSkeleton ? 'skeleton' : ''}"
+    data-order-id="${escapeHtml(id)}"
+    role="button"
+    tabindex="${isSkeleton ? -1 : 0}"
+  >
+    <div><p>${escapeHtml(userName)}</p></div>
+    <div><p>${escapeHtml(createdDate)}</p></div>
+    <div><p>${isSkeleton ? escapeHtml(sum) : `$${escapeHtml(sum)}`}</p></div>
+    <div><p>${escapeHtml(paymentStatus)}</p></div>
+    <div><p>${escapeHtml(fulfillmentStatus)}</p></div>
+    <div class="delete-button">
+      ${isSkeleton
+        ? ''
+        : `
+          <button
+            type="button"
+            class="delete-action"
+            aria-label="Delete order"
+            data-order-id="${escapeHtml(id)}"
+            ${updating ? 'disabled' : ''}
+          >
+            <img src="${deleteIcon}" alt="" />
+          </button>
+        `}
+    </div>
+  </li>
+`
 
-export const renderErrorView = (error) => `<p>Error: ${error.message}; Code: ${error.code}</p>`
+export const renderErrorView = ({message, code}) => `
+  <div class="error-banner" role="alert">
+    <strong>Failed to load orders</strong>
+    <p>${escapeHtml(message)}${code ? ` (${escapeHtml(code)})` : ''}</p>
+  </div>
+`

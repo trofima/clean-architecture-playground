@@ -1,95 +1,117 @@
-import {Atom} from '@borshch/utilities'
-import {dataStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
-import {ChangeOrderField, CloseOrder, RenderOrder, SaveOrder} from '@clean-architecture-playground/core'
-import {renderOrderDataView, renderOrderLoadingErrorView, renderOrderLoadingView, renderOrderView} from './view.js'
-import {appNavigator} from '../dependencies/navigator.js'
+import {useIntegration} from '../common/integration.js'
 import {presentOrder} from './presenter.js'
+import {renderOrderDataView, renderOrderErrorView, renderOrderLoadingView, renderOrderShell} from './view.js'
+
+const editableFields = ['paymentStatus', 'fulfillmentStatus', 'shippingAddress']
 
 export class Order extends HTMLElement {
   connectedCallback() {
-    this.attachShadow({mode: 'open'})
-    this.shadowRoot.innerHTML = renderOrderView()
-    this.#bind('#back', 'click', () => this.#controller.closeOrder())
-    this.#bind('#save', 'click', () => this.#controller.saveOrder())
-    this.#presentation.subscribe(this.#renderHtml)
-    this.#controller.renderOrder(this.getAttribute('id'))
+    if (!this.shadowRoot) this.attachShadow({mode: 'open'})
+    this.shadowRoot.innerHTML = renderOrderShell()
+    this.#renderedState = undefined
+
+    const orderId = this.getAttribute('order-id')
+    const {viewModel, controller} = useIntegration((id) => this.#makeIntegration(id), orderId)
+    this.#controller = controller
+
+    this.shadowRoot.querySelector('#back').addEventListener('click', () => this.#controller.close())
+    this.shadowRoot.querySelector('#save').addEventListener('click', () => this.#controller.save())
+
+    this.#unsubscribe = viewModel.subscribe((model) => this.#render(model))
   }
 
   disconnectedCallback() {
-    this.#presentation.unsubscribe(this.#renderHtml)
+    this.#unsubscribe?.()
+    this.#unsubscribe = undefined
   }
 
-  #presentation = new Atom()
+  #makeIntegration(id) {
+    const order = this.orderManagement.makeOrder()
 
-  #controller = {
-    renderOrder: RenderOrder({
-      dataStore,
-      presentation: this.#presentation,
-    }),
-    closeOrder: CloseOrder({
-      notifier,
-      navigator: appNavigator,
-      presentation: this.#presentation,
-    }),
-    saveOrder: SaveOrder({
-      dataStore, notifier,
-      navigator: appNavigator,
-      presentation: this.#presentation,
-    }),
-    changeOrderField: ChangeOrderField({
-      presentation: this.#presentation,
-    }),
-  }
-
-  #isRenderingDataForTheFirstTime = true
-
-  get #dataContainer() {
-    return this.shadowRoot.querySelector('#order-data')
-  }
-
-  get #backButton() {
-    return this.shadowRoot.querySelector('#back')
-  }
-
-  get #saveButton() {
-    return this.shadowRoot.querySelector('#save')
-  }
-
-  #renderHtml = (presentationModel) => {
-    const {loading, error, data} = presentationModel
-    const isEmpty = Object.keys(data).length === 0
-
-    if (loading) this.#backButton.setAttribute('disabled', '')
-    else this.#backButton.removeAttribute('disabled')
-
-    if (isEmpty) {
-      if (loading) this.#dataContainer.innerHTML = renderOrderLoadingView()
-      else if (error) this.#dataContainer.innerHTML = renderOrderLoadingErrorView(error)
-    } else this.#renderOrderDataView(presentationModel)
-  }
-
-  #renderOrderDataView(presentationModel) {
-    const viewModel = presentOrder(presentationModel)
-
-    if (this.#isRenderingDataForTheFirstTime) {
-      this.#dataContainer.innerHTML = renderOrderDataView(viewModel)
-      this.#bindAll('input', '[editable]', ({currentTarget}) =>
-        this.#controller.changeOrderField(currentTarget.dataset.bindTo, currentTarget.value))
-      this.#isRenderingDataForTheFirstTime = false
+    const controller = {
+      initialize: () => order.render(id),
+      change: (name, value) => order.changeField(name, value),
+      close: () => order.close(),
+      save: () => order.save(),
     }
 
-    if (viewModel.hasChanges) this.#saveButton.removeAttribute('disabled')
-    else this.#saveButton.setAttribute('disabled', '')
+    return {
+      controller,
+      presentation: order.presentation,
+      present: presentOrder,
+      dispose: () => order.dispose(),
+    }
   }
 
-  #bind(selector, event, handler) {
-    this.shadowRoot.querySelector(selector).addEventListener(event, handler)
+  #render(viewModel) {
+    const backButton = this.shadowRoot.querySelector('#back')
+    backButton.textContent = viewModel.backButton.label
+    backButton.disabled = viewModel.backButton.disabled
+
+    const saveButton = this.shadowRoot.querySelector('#save')
+    saveButton.textContent = viewModel.saveButton.label
+    saveButton.disabled = viewModel.saveButton.disabled
+
+    const content = this.shadowRoot.querySelector('#order-content')
+
+    if (viewModel.state === 'loading') {
+      if (this.#renderedState !== 'loading') {
+        content.innerHTML = renderOrderLoadingView()
+        this.#renderedState = 'loading'
+      }
+      return
+    }
+
+    if (viewModel.state === 'error') {
+      content.innerHTML = renderOrderErrorView(viewModel.error)
+      this.#renderedState = 'error'
+      return
+    }
+
+    if (this.#renderedState !== 'content') {
+      content.innerHTML = renderOrderDataView(viewModel.data)
+      this.#bindFormInputs()
+      this.#renderedState = 'content'
+    }
+
+    this.#syncForm(viewModel)
   }
 
-  #bindAll(event, selector, handler) {
-    this.shadowRoot.querySelectorAll(selector)
-      .forEach(element => element.addEventListener(event, handler))
+  #bindFormInputs() {
+    this.shadowRoot.querySelectorAll('select[data-editable]').forEach((select) => {
+      select.addEventListener('change', ({currentTarget: {name, value}}) => {
+        this.#controller.change(name, value)
+      })
+    })
+    this.shadowRoot.querySelectorAll('input[data-editable]').forEach((input) => {
+      input.addEventListener('input', ({currentTarget: {name, value}}) => {
+        this.#controller.change(name, value)
+      })
+    })
   }
+
+  #syncForm(viewModel) {
+    editableFields.forEach((fieldName) => {
+      const field = this.shadowRoot.querySelector(`[name="${fieldName}"]`)
+      if (!field) return
+
+      const fieldValue = viewModel.data[fieldName] ?? ''
+      if (field.value !== fieldValue) field.value = fieldValue
+      field.disabled = viewModel.disabled
+
+      const fieldError = viewModel.fieldErrors[fieldName]
+      field.classList.toggle('invalid', Boolean(fieldError))
+
+      const errorNode = this.shadowRoot.querySelector(`[data-error-for="${fieldName}"]`)
+      if (!errorNode) return
+      errorNode.hidden = !fieldError
+      errorNode.textContent = fieldError ? fieldError.message : ''
+    })
+  }
+
+  #controller
+  #unsubscribe
+  #renderedState
 }
 
 customElements.define('app-order', Order)

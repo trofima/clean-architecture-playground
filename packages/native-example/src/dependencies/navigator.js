@@ -1,36 +1,65 @@
-class AppNavigator {
-  constructor() {
-    window.addEventListener('popstate', () => {
-      this.open(window.location.pathname)
-    })
+const parseRoute = (url) => {
+  const parsed = new URL(url, 'http://localhost')
+  return {
+    url: `${parsed.pathname}${parsed.search}`,
+    pathname: parsed.pathname,
+    query: Object.fromEntries(parsed.searchParams.entries()),
   }
-
-  open(path) {
-    const {search, pathname} = new URL(`${window.location.origin}${path}`)
-    const componentName = pathToComponent[pathname]
-    const urlParams = new URLSearchParams(search)
-    const componentAttributes = Array.from(urlParams.entries())
-      .reduce((acc, [name, value]) => `${acc} ${name}="${value}"`, '')
-    const appContainer = window.document.body.querySelector('#app-container')
-
-    window.history.pushState({}, '', path)
-    this.#history.push(path)
-    appContainer.innerHTML = `
-      <${componentName} ${componentAttributes}></${componentName}>
-    `
-  }
-
-  close() {
-    if (this.#history.length > 1) window.history.back()
-    else this.open('/')
-  }
-
-  #history = []
 }
 
-const pathToComponent = {
-  '/': 'app-order-list',
-  '/order': 'app-order',
+const currentLocationUrl = () =>
+  typeof window !== 'undefined' ? `${window.location.pathname}${window.location.search}` : '/'
+
+export class AppNavigator {
+  constructor() {
+    const initialUrl = currentLocationUrl()
+    this.#history = [initialUrl]
+    this.#route = parseRoute(initialUrl)
+
+    if (typeof window !== 'undefined') {
+      // The app restores scroll itself; the browser's restoration would fight it on back navigation
+      window.history.scrollRestoration = 'manual'
+      window.addEventListener('popstate', () => {
+        this.#setRoute(parseRoute(currentLocationUrl()))
+      })
+    }
+  }
+
+  subscribe(subscriber) {
+    this.#subscribers.add(subscriber)
+    subscriber(this.#route)
+    return () => this.#subscribers.delete(subscriber)
+  }
+
+  async open(url) {
+    if (typeof window !== 'undefined')
+      window.history.pushState({}, '', url)
+    this.#history.push(url)
+    this.#setRoute(parseRoute(url))
+  }
+
+  async openModal(url) {
+    await this.open(url)
+  }
+
+  async close() {
+    if (this.#history.length > 1) {
+      this.#history.pop()
+      const previousUrl = this.#history.at(-1)
+      if (typeof window !== 'undefined')
+        window.history.back()
+      this.#setRoute(parseRoute(previousUrl))
+    } else await this.open('/')
+  }
+
+  #setRoute(route) {
+    this.#route = route
+    this.#subscribers.forEach((subscriber) => subscriber(route))
+  }
+
+  #history
+  #route
+  #subscribers = new Set()
 }
 
 export const appNavigator = new AppNavigator()
