@@ -39,8 +39,8 @@ export class OrderListPage {
       const orderList = orderManagement.makeOrderList();
 
       const controller: OrderListController = {
-        initialize: () => orderList.render(),
-        refresh: () => orderList.update({ refresh: true }),
+        initialize: () => orderList.render({pageSize: 10}),
+        refresh: () => orderList.update({refresh: true}),
         loadMore: () => orderList.update(),
         remove: (id: string) => orderList.removeOrder(id),
         open: (id: string) => orderList.openOrder(id),
