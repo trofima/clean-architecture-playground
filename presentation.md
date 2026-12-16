@@ -85,6 +85,25 @@ export const OrderList = {
 ```
 <br>
 
+### State Entity (the client-side twist)
+**On the client, the state of what the user works with is an entity**.
+This is the most important difference from server-side Clean Architecture.
+A server builds a response, sends it, and forgets it.
+A client keeps the state for as long as the user works with it, and use cases constantly read and change it.
+So the rules about that state (can it be saved, is it editable, is there more to load) are business rules
+and belong to the entity, not to a state manager, a component or a server record.
+The container holding the state is a detail: it stays private to the feature,
+and the outer world gets only a read-only presentation derived from it.
+
+```javascript
+// the entity is the rules; the container only holds the data and notifies about changes
+const order = Atom.of(Order.make())
+order.update(Order.updateField, {name, value}) // use cases change state only through entity rules
+order.get(Order.canSave)
+const presentation = order.view(OrderPresentation.fromOrder) // read-only for the outer world
+```
+<br>
+
 ### Use Case
 **Use Case[^3] specifies the input provided by the user, the output returned to the user, 
 and the processing steps involved in producing that output**.
@@ -283,15 +302,9 @@ The current view needs to be updated upon state changes,
 so it's reasonable to implement its state container as some variant of the Observer pattern.
 
 _**What is the main difference of Clean Architecture on the client side? - App state is an entity!**_
-<br>On servers implementing CA, 
-they usually have some entity data structure that is converted to presentation, 
-wrapped into the response model, sent by network, and is forgotten. 
-On the client side, we keep the state of what the user sees and works with (the order being edited, the loaded page of orders), 
-and use cases constantly need its current value. 
-So, it's an entity for us! We still have the records obtained from the server, 
-but we also have this application state. 
-These are separate things and should be treated as such. 
-The presentation is still a response model: it's derived from the entity (`OrderListPresentation.fromOrderList`) 
+<br>See [State Entity](#state-entity-the-client-side-twist). On servers, the response model is built, sent and forgotten.
+On the client, the state lives on screen and use cases keep working with it, so it holds business rules and is an entity.
+Server records are a separate thing. The presentation is still a response model: it's derived from the entity
 and is all the app ever sees. Each app's presenter then turns it into its own view model.
 
 _**How do features talk to each other? - Through business events.**_
