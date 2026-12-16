@@ -2,8 +2,8 @@
   "name": "native-example",
   "version": "0.0.1",
   "description": "Clean Architecture Playground integration for native (web components)",
+  "private": true,
   "type": "module",
-  "exports": "./index.js",
   "author": "trofima",
   "license": "ISC",
   "repository": {
@@ -11,8 +11,11 @@
     "url": "git+https://github.com:trofima/clean-architecture-playground.git"
   },
   "scripts": {
-    "start": "node server.js",
-    "test": ":",
+    "start": "vite",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "mocha",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
   },
@@ -20,18 +23,12 @@
     "lint-staged"
   ],
   "dependencies": {
-    "@borshch/utilities": "^2.3.0",
     "@clean-architecture-playground/core": "file:../core",
     "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies"
   },
   "devDependencies": {
-    "@rollup/plugin-commonjs": "^28.0.2",
-    "@rollup/plugin-node-resolve": "^16.0.0",
-    "chai": "^5.1.2",
-    "chalk": "^5.4.1",
-    "ejs": "^3.1.10",
-    "express": "^4.21.2",
-    "mocha": "^11.0.1",
-    "rollup": "^4.29.1"
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "vite": "^8.4.4"
   }
 }
