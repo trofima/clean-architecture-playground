@@ -1,4 +1,6 @@
+import '@awesome.me/webawesome/dist/styles/webawesome.css'
 import './app.css'
+import './common/web-awesome.js'
 import {OrderManagement} from '@clean-architecture-playground/core'
 import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from './dependencies/navigator.js'

@@ -1,32 +1,26 @@
+import {html, nothing, unsafeCSS} from 'lit'
+import {repeat} from 'lit/directives/repeat.js'
+import {ref} from 'lit/directives/ref.js'
+import {pageStyles, renderPage} from '../common/page.js'
 import styles from './view.css?inline'
-import webComponentsLogo from '../assets/web-components-logo.svg'
 import deleteIcon from '../assets/delete.svg'
-import {escapeHtml} from '../common/formatters.js'
 
-const statusTone = (status) =>
-  status === 'paid' || status === 'fulfilled' ? 'success' : 'pending'
+export const orderListStyles = [pageStyles, unsafeCSS(styles)]
 
-export const renderOrderListShell = () => `
-  <style>${styles}</style>
-  <main class="page">
-    <header class="brand-header">
-      <div class="brand-title">
-        <img src="${webComponentsLogo}" alt="Web Components logo" class="brand-logo" />
-        <div>
-          <h1>Native Example</h1>
-          <p class="subtitle">Clean Architecture Playground</p>
-        </div>
-      </div>
-
-      <button id="refresh" type="button" class="btn-primary">Refresh orders</button>
-    </header>
-
-    <section class="orders-card" aria-label="Order list">
-      <div class="toolbar">
+export const renderOrderList = (viewModel, handlers) => renderPage({
+  subtitle: 'Clean Architecture Playground',
+  actions: html`
+    <wa-button variant="brand" ?disabled=${viewModel.loading} @click=${handlers.refresh}>
+      ${viewModel.loading ? 'Refreshing...' : 'Refresh orders'}
+    </wa-button>
+  `,
+  content: html`
+    <wa-card aria-label="Order list">
+      <div slot="header" class="toolbar">
         <h2>Order List</h2>
-        <span class="count-pill">
-          Total orders: <strong id="total-count">0</strong>
-        </span>
+        <wa-badge variant="brand" appearance="filled-outlined" pill>
+          Total orders: <strong class="tabular">${viewModel.total}</strong>
+        </wa-badge>
       </div>
 
       <div class="table-head" aria-hidden="true">
@@ -38,81 +32,81 @@ export const renderOrderListShell = () => `
         <span></span>
       </div>
 
-      <div id="list-content"></div>
-    </section>
+      ${viewModel.error ? renderError(viewModel.error) : html`
+        <ul class="order-list">
+          ${repeat(
+            viewModel.list,
+            ({id}) => id,
+            (item) => viewModel.isSkeleton ? renderSkeletonItem() : renderOrderItem(item, handlers),
+          )}
+        </ul>
+      `}
+    </wa-card>
 
-    <div id="load-more-slot"></div>
-    <p id="loading-more" class="loading-more" role="status" hidden>Loading more orders...</p>
-  </main>
-`
+    ${viewModel.canLoadMore
+      ? html`<div class="load-more-trigger" aria-hidden="true" ${ref(handlers.observeLoadMore)}></div>`
+      : nothing}
+    <p class="loading-more" role="status">
+      ${viewModel.isLoadingMore ? html`<wa-spinner></wa-spinner> Loading more orders...` : nothing}
+    </p>
+  `,
+})
 
-export const renderOrderListItems = (list, isSkeleton) => `
-  <ul class="order-list">
-    ${list.map((item) => renderOrderItem(item, isSkeleton)).join('')}
-  </ul>
-`
+const statusVariant = (status) =>
+  status === 'paid' || status === 'fulfilled' ? 'success' : 'warning'
 
-export const renderOrderItem = (
+const renderOrderItem = (
   {id, createdDate, userName, sum, paymentStatus, fulfillmentStatus, updating},
-  isSkeleton,
-) => `
+  {open, remove},
+) => html`
   <li
-    class="order-item ${updating ? 'updating' : ''} ${isSkeleton ? 'skeleton' : ''}"
-    data-order-id="${escapeHtml(id)}"
+    class="order-item ${updating ? 'updating' : ''}"
     role="button"
-    tabindex="${isSkeleton ? -1 : 0}"
+    tabindex="0"
+    @click=${() => open(id)}
+    @keydown=${(event) => {
+      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
+      event.preventDefault()
+      open(id)
+    }}
   >
-    <div class="cell user-cell">
-      ${isSkeleton
-        ? '<span class="shimmer bar-lg"></span>'
-        : `<span class="user-name">${escapeHtml(userName)}</span>`}
-    </div>
-
-    <div class="cell muted tabular">
-      ${isSkeleton
-        ? '<span class="shimmer bar-md"></span>'
-        : escapeHtml(createdDate)}
-    </div>
-
-    <div class="cell sum tabular">
-      ${isSkeleton
-        ? '<span class="shimmer bar-sm"></span>'
-        : `$${escapeHtml(sum)}`}
-    </div>
-
-    <div class="cell">
-      ${isSkeleton
-        ? '<span class="shimmer bar-pill"></span>'
-        : `<span class="badge ${statusTone(paymentStatus)}">${escapeHtml(paymentStatus)}</span>`}
-    </div>
-
-    <div class="cell">
-      ${isSkeleton
-        ? '<span class="shimmer bar-pill"></span>'
-        : `<span class="badge ${statusTone(fulfillmentStatus)}">${escapeHtml(fulfillmentStatus)}</span>`}
-    </div>
-
-    <div class="cell actions">
-      ${isSkeleton
-        ? ''
-        : `
-          <button
-            type="button"
-            class="delete-button delete-action"
-            aria-label="Delete order"
-            data-order-id="${escapeHtml(id)}"
-            ${updating ? 'disabled' : ''}
-          >
-            <img src="${deleteIcon}" alt="" />
-          </button>
-        `}
-    </div>
+    <span class="cell user-name">${userName}</span>
+    <span class="cell muted tabular">${createdDate}</span>
+    <span class="cell sum tabular">$${sum}</span>
+    <span class="cell">
+      <wa-badge variant=${statusVariant(paymentStatus)} appearance="filled-outlined" pill>${paymentStatus}</wa-badge>
+    </span>
+    <span class="cell">
+      <wa-badge variant=${statusVariant(fulfillmentStatus)} appearance="filled-outlined" pill>${fulfillmentStatus}</wa-badge>
+    </span>
+    <span class="cell actions" @click=${(event) => event.stopPropagation()}>
+      <wa-button
+        appearance="plain"
+        variant="danger"
+        size="s"
+        ?disabled=${updating}
+        @click=${() => remove(id)}
+      >
+        <wa-icon src=${deleteIcon} label="Delete order"></wa-icon>
+      </wa-button>
+    </span>
   </li>
 `
 
-export const renderErrorView = ({message, code}) => `
-  <div class="error-banner" role="alert">
-    <strong>Failed to load orders</strong>
-    <p>${escapeHtml(message)}${code ? ` (${escapeHtml(code)})` : ''}</p>
-  </div>
+const renderSkeletonItem = () => html`
+  <li class="order-item skeleton" aria-hidden="true">
+    <span class="cell"><wa-skeleton effect="sheen" class="bar-lg"></wa-skeleton></span>
+    <span class="cell"><wa-skeleton effect="sheen" class="bar-md"></wa-skeleton></span>
+    <span class="cell"><wa-skeleton effect="sheen" class="bar-sm"></wa-skeleton></span>
+    <span class="cell"><wa-skeleton effect="sheen" class="bar-pill"></wa-skeleton></span>
+    <span class="cell"><wa-skeleton effect="sheen" class="bar-pill"></wa-skeleton></span>
+    <span class="cell"></span>
+  </li>
+`
+
+const renderError = ({message, code}) => html`
+  <wa-callout variant="danger" role="alert">
+    <strong>Failed to load orders</strong><br />
+    ${message}${code ? ` (${code})` : ''}
+  </wa-callout>
 `

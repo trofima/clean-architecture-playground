@@ -1,63 +1,61 @@
+import {LitElement, css, html} from 'lit'
+import {keyed} from 'lit/directives/keyed.js'
 import './order-list/index.js'
 import './order/index.js'
 import {appNavigator} from './dependencies/navigator.js'
-import {createScrollPreserver} from './common/preserve-scroll.js'
 
-export class App extends HTMLElement {
+export class App extends LitElement {
+  static properties = {
+    orderManagement: {attribute: false},
+    route: {state: true},
+  }
+
+  static styles = css`
+    :host {
+      display: block;
+    }
+  `
+
   connectedCallback() {
-    this.#listWrapper = document.createElement('div')
-    this.#orderList = document.createElement('app-order-list')
-    this.#orderList.orderManagement = this.orderManagement
-    this.#listWrapper.append(this.#orderList)
-
-    this.#orderHost = document.createElement('div')
-    this.replaceChildren(this.#listWrapper, this.#orderHost)
-
-    this.#scrollPreserver = createScrollPreserver()
-    this.#unsubscribe = appNavigator.subscribe((route) => this.#renderRoute(route))
+    super.connectedCallback()
+    // Navigation resolves once the route is rendered, so the browser restores scroll against the final layout
+    this.#unsubscribe = appNavigator.subscribe((route) => {
+      this.route = route
+      return this.updateComplete
+    })
   }
 
   disconnectedCallback() {
+    super.disconnectedCallback()
     this.#unsubscribe?.()
     this.#unsubscribe = undefined
   }
 
-  #renderRoute(route) {
-    const isOrderOpen = route.pathname === '/order'
-    const orderId = route.query.id ?? ''
-
-    if (typeof document !== 'undefined')
-      document.title = isOrderOpen
-        ? `Order #${orderId} — Native Example`
-        : 'Order List — Native Example'
-
-    this.#scrollPreserver.beforeUpdate(isOrderOpen)
-
-    // The list stays mounted while an order is open, so it keeps its state and receives order updates
-    this.#listWrapper.hidden = isOrderOpen
-
-    if (isOrderOpen) {
-      if (this.#activeOrderId !== orderId) {
-        const orderElement = document.createElement('app-order')
-        orderElement.orderManagement = this.orderManagement
-        orderElement.setAttribute('order-id', orderId)
-        this.#orderHost.replaceChildren(orderElement)
-        this.#activeOrderId = orderId
-      }
-    } else if (this.#activeOrderId !== undefined) {
-      this.#orderHost.replaceChildren()
-      this.#activeOrderId = undefined
-    }
-
-    this.#scrollPreserver.afterUpdate(isOrderOpen)
+  updated() {
+    document.title = this.#isOrderOpen
+      ? `Order #${this.route.query.id ?? ''} — Native Example`
+      : 'Order List — Native Example'
   }
 
-  #listWrapper
-  #orderList
-  #orderHost
-  #scrollPreserver
+  render() {
+    const orderId = this.route.query.id ?? ''
+
+    // The list stays mounted while an order is open, so it keeps its state and receives order updates
+    return html`
+      <div ?hidden=${this.#isOrderOpen}>
+        <app-order-list .orderManagement=${this.orderManagement}></app-order-list>
+      </div>
+      ${this.#isOrderOpen ? keyed(orderId, html`
+        <app-order .orderManagement=${this.orderManagement} .orderId=${orderId}></app-order>
+      `) : ''}
+    `
+  }
+
+  get #isOrderOpen() {
+    return this.route.name === 'order'
+  }
+
   #unsubscribe
-  #activeOrderId
 }
 
 customElements.define('app-root', App)

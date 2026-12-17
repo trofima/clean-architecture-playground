@@ -6,10 +6,3 @@ export const formatDate = (isoDate) => {
 }
 
 export const formatSum = (sum) => Number(sum).toFixed(2).toString()
-
-export const escapeHtml = (value) => String(value ?? '')
-  .replaceAll('&', '&amp;')
-  .replaceAll('<', '&lt;')
-  .replaceAll('>', '&gt;')
-  .replaceAll('"', '&quot;')
-  .replaceAll('\'', '&#39;')
