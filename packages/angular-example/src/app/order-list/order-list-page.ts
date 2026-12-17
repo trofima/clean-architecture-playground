@@ -5,12 +5,11 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { injectIntegration } from '../common/inject-integration';
-import { ORDER_MANAGEMENT } from '../dependencies/order-management';
 import { makeOrderListController } from './controller';
+import { ORDER_LIST } from './order-list';
 import { presentOrderList } from './presenter';
 
 @Component({
-  selector: 'app-order-list-page',
   imports: [
     MatButtonModule,
     MatIconModule,
@@ -23,19 +22,19 @@ import { presentOrderList } from './presenter';
   styleUrl: './order-list-page.css',
 })
 export class OrderListPage {
-  readonly #orderManagement = inject(ORDER_MANAGEMENT);
+  readonly #orderList = inject(ORDER_LIST);
 
   protected readonly columns = ['userName', 'createdDate', 'sum', 'paymentStatus', 'fulfillmentStatus', 'actions'];
   // Rows of unchanged orders keep their view model, so the table keeps their elements too
   protected readonly trackById = (_index: number, order: OrderListItemViewModel) => order.id;
 
   protected readonly integration = injectIntegration(() => {
-    const orderList = this.#orderManagement.makeOrderList();
+    const orderList = this.#orderList;
     return {
       controller: makeOrderListController(orderList),
       presentation: orderList.presentation,
       present: presentOrderList,
-      initialize: () => orderList.render({ pageSize: 10 }),
+      initialize: orderList.renderOnce,
       dispose: orderList.dispose,
     };
   });
