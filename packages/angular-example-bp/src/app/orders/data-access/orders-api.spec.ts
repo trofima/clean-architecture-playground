@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { firstValueFrom } from 'rxjs';
 import type { OrderDto, User } from './order';
-import { OrdersApi, toApiError } from './orders-api';
+import { InvalidResponseError, OrdersApi, toApiError } from './orders-api';
 
 describe('OrdersApi', () => {
   let api: OrdersApi;
@@ -91,7 +91,77 @@ describe('OrdersApi', () => {
     await expect(removed).resolves.toBeNull();
   });
 
+  describe('invalid responses', () => {
+    const invalid = (message: string) => new InvalidResponseError(message);
+
+    it('rejects a page with invalid fields, naming them', async () => {
+      const page = firstValueFrom(api.listOrders({ offset: 0, limit: 2 }));
+
+      http.expectOne('/api/orders?offset=0&limit=2').flush({
+        total: 1.5,
+        list: [makeOrderDto(), { ...makeOrderDto(), sum: -1, paymentStatus: 'refunded', createdDate: 'yesterday' }],
+      });
+
+      await expect(page).rejects.toEqual(
+        invalid('Invalid order page: has invalid fields: total, list.1.createdDate, list.1.sum, list.1.paymentStatus'),
+      );
+    });
+
+    it('rejects a page listing more orders than its total', async () => {
+      const page = firstValueFrom(api.listOrders({ offset: 0, limit: 2 }));
+
+      http.expectOne('/api/orders?offset=0&limit=2').flush({ total: 1, list: [makeOrderDto(), makeOrderDto()] });
+
+      await expect(page).rejects.toEqual(invalid('Invalid order page: has invalid fields: total'));
+    });
+
+    it('rejects users of a page, which are not a list of users', async () => {
+      const page = firstValueFrom(api.listOrders({ offset: 0, limit: 1 }));
+
+      http.expectOne('/api/orders?offset=0&limit=1').flush({ total: 1, list: [makeOrderDto()] });
+      http.expectOne('/api/users?ids=u1').flush([{ id: 'u1', name: 7 }]);
+
+      await expect(page).rejects.toEqual(invalid('Invalid users: has invalid fields: 0.name, 0.billingAddress'));
+    });
+
+    it('rejects an order or its user with invalid fields', async () => {
+      const order = firstValueFrom(api.getOrder('7'));
+      http.expectOne('/api/orders/7').flush({ ...makeOrderDto(), fulfillmentStatus: 'lost' });
+      await expect(order).rejects.toEqual(invalid('Invalid order: has invalid fields: fulfillmentStatus'));
+
+      const orderOfUnknownUser = firstValueFrom(api.getOrder('7'));
+      http.expectOne('/api/orders/7').flush(makeOrderDto());
+      http.expectOne('/api/users/u1').flush(null);
+      await expect(orderOfUnknownUser).rejects.toEqual(invalid('Invalid user: has invalid fields: (root)'));
+    });
+
+    it('rejects a saved order with invalid fields', async () => {
+      const { user: _, ...order } = makeOrderDto();
+      const saved = firstValueFrom(api.saveOrder({ ...order, user: makeUser() }));
+
+      http.expectOne({ method: 'PUT', url: '/api/orders/1' }).flush({ ...order, updatedDate: undefined, user: 'u1' });
+
+      await expect(saved).rejects.toEqual(invalid('Invalid order: has invalid fields: updatedDate'));
+    });
+
+    it('keeps only the known fields of an order', async () => {
+      const order = firstValueFrom(api.getOrder('7'));
+
+      http.expectOne('/api/orders/7').flush({ ...makeOrderDto(), internalNote: 'secret' });
+      http.expectOne('/api/users/u1').flush({ ...makeUser(), password: 'secret' });
+
+      expect(await order).toEqual({ ...makeOrderDto(), user: makeUser() });
+    });
+  });
+
   describe('toApiError', () => {
+    it('takes the message and the code of an invalid response', () => {
+      expect(toApiError(new InvalidResponseError('Invalid order: has invalid fields: sum'))).toEqual({
+        message: 'Invalid order: has invalid fields: sum',
+        code: 'invalid-response',
+      });
+    });
+
     it('takes the message and the code from the error body', () => {
       const error = new HttpErrorResponse({ status: 404, error: { message: 'Order "1" not found', code: 'not-found' } });
 

@@ -10,6 +10,7 @@ import {
 import { AppTitleStrategy } from './app-title-strategy';
 import { routes } from './app.routes';
 import { fakeBackendInterceptor } from './backend/fake-backend.interceptor';
+import { withNavigationErrorNotifications } from './shared/navigation-errors';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -19,8 +20,13 @@ export const appConfig: ApplicationConfig = {
       withComponentInputBinding(),
       // Coming back to the list restores where it was scrolled to
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
-      // A back navigation cancelled by the unsaved changes guard leaves the browser history as it was
-      withRouterConfig({ canceledNavigationResolution: 'computed' }),
+      withRouterConfig({
+        // A back navigation cancelled by the unsaved changes guard leaves the browser history as it was
+        canceledNavigationResolution: 'computed',
+        // A failed navigation is notified (see below), so whoever navigated has nothing left to handle
+        resolveNavigationPromiseOnError: true,
+      }),
+      withNavigationErrorNotifications(),
     ),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
     provideHttpClient(withFetch(), withInterceptors([fakeBackendInterceptor])),
