@@ -45,12 +45,12 @@ const renderOrderData = ({data, disabled, fieldErrors}, {change}) => {
   return html`
     <div class="card-header">
       <h2>Order <span class="order-number">#${data.id}</span></h2>
-      <wa-badge variant="brand" appearance="filled-outlined" pill class="tabular">$${data.sum}</wa-badge>
+      <wa-badge variant="brand" appearance="filled-outlined" pill class="tabular">${data.sum}</wa-badge>
     </div>
 
     <div class="order-parameters">
       <wa-input label="User Name" .value=${data.user} appearance="filled" readonly></wa-input>
-      <wa-input label="Sum" class="tabular" .value=${`$${data.sum}`} appearance="filled" readonly></wa-input>
+      <wa-input label="Sum" class="tabular" .value=${data.sum} appearance="filled" readonly></wa-input>
       <wa-input label="Created Date" class="tabular" .value=${data.createdDate} appearance="filled" readonly></wa-input>
       <wa-input label="Updated Date" class="tabular" .value=${data.updatedDate} appearance="filled" readonly></wa-input>
 

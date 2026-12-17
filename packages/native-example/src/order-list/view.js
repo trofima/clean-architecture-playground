@@ -72,7 +72,7 @@ const renderOrderItem = (
   >
     <span class="cell user-name">${userName}</span>
     <span class="cell muted tabular">${createdDate}</span>
-    <span class="cell sum tabular">$${sum}</span>
+    <span class="cell sum tabular">${sum}</span>
     <span class="cell">
       <wa-badge variant=${statusVariant(paymentStatus)} appearance="filled-outlined" pill>${paymentStatus}</wa-badge>
     </span>

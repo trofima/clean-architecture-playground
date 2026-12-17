@@ -82,14 +82,14 @@ suite('present order', () => {
       },
     }))
 
-    assert.equal(data.createdDate, '2023-11-12, 08:12')
-    assert.equal(data.updatedDate, '2024-12-24, 17:57')
+    assert.equal(data.createdDate, 'Nov 12, 2023, 8:12 AM')
+    assert.equal(data.updatedDate, 'Dec 24, 2024, 5:57 PM')
   })
 
   test('format sum', () => {
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum, '0.00')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum, '1.12')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum, '1.13')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum, '$0.00')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum, '$1.12')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum, '$1.13')
   })
 
   test('disable controls appropriately for loading, editing, saving, and failed states', () => {

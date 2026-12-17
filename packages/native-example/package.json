@@ -15,7 +15,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "mocha",
+    "test": "LC_ALL=en_US.UTF-8 TZ=UTC mocha",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
   },

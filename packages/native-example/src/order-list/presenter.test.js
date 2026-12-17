@@ -102,29 +102,29 @@ suite('present order list', () => {
     const {list: [{createdDate}]} = presentOrderList(makePresentation({
       orders: [makeOrder({createdDate: '2023-11-12T08:12:01.010Z'})],
     }))
-    assert.equal(createdDate, '2023-11-12, 08:12')
+    assert.equal(createdDate, 'Nov 12, 2023, 8:12 AM')
 
     const {list: [{createdDate: anotherCreatedDate}]} = presentOrderList(makePresentation({
       orders: [makeOrder({createdDate: '2024-12-24T17:57:03.444Z'})],
     }))
-    assert.equal(anotherCreatedDate, '2024-12-24, 17:57')
+    assert.equal(anotherCreatedDate, 'Dec 24, 2024, 5:57 PM')
   })
 
   test('format sum', () => {
     const {list: [{sum: zeroSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 0})],
     }))
-    assert.equal(zeroSum, '0.00')
+    assert.equal(zeroSum, '$0.00')
 
     const {list: [{sum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.123})],
     }))
-    assert.equal(sum, '1.12')
+    assert.equal(sum, '$1.12')
 
     const {list: [{sum: roundedSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.125})],
     }))
-    assert.equal(roundedSum, '1.13')
+    assert.equal(roundedSum, '$1.13')
   })
 
   test('allow loading more only when there are more orders, nothing is loading and there is no error', () => {
