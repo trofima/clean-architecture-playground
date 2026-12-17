@@ -34,10 +34,10 @@ suite('app routing', () => {
   test('opens the order from the url in place of the list', async () => {
     const app = await setUp();
 
-    await app.navigator.open('/order?id=5');
+    await app.navigator.openOrder('5');
     await app.settle();
 
-    assert.strictEqual(app.router.url, '/order?id=5');
+    assert.strictEqual(app.router.url, '/orders/5');
     assert.strictEqual(app.orderPage()?.id(), '5');
     assert.isUndefined(app.orderListPage());
     assert.strictEqual(app.title(), 'Order #5 — Angular Example');
@@ -45,7 +45,7 @@ suite('app routing', () => {
 
   test('closes an opened order by going back to the list', async () => {
     const app = await setUp();
-    await app.navigator.open('/order?id=5');
+    await app.navigator.openOrder('5');
     await app.settle();
 
     await app.navigator.close();
@@ -58,11 +58,11 @@ suite('app routing', () => {
 
     app.location.forward();
     await app.settle();
-    assert.strictEqual(app.router.url, '/order?id=5', 'the order stays in history to go forward to');
+    assert.strictEqual(app.router.url, '/orders/5', 'the order stays in history to go forward to');
   });
 
   test('closes an order opened by a direct link by replacing it with the list', async () => {
-    const app = await setUp('/order?id=1');
+    const app = await setUp('/orders/1');
 
     await app.navigator.close();
     await app.settle();
@@ -80,7 +80,7 @@ suite('app routing', () => {
     await TestBed.inject(ORDER_LIST).update();
     await app.settle();
     const loads = app.orderStore.listOrders.mock.calls.length;
-    await app.navigator.open('/order?id=5');
+    await app.navigator.openOrder('5');
     await app.settle();
 
     await app.navigator.close();
@@ -91,7 +91,7 @@ suite('app routing', () => {
   });
 
   test('loads the list only when it is shown', async () => {
-    const app = await setUp('/order?id=1');
+    const app = await setUp('/orders/1');
     assert.strictEqual(app.orderStore.listOrders.mock.calls.length, 0, 'not while the order is open');
 
     await app.navigator.close();

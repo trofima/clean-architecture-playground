@@ -16,7 +16,7 @@ const orderStore: OrderStore = {
   removeOrder: async () => {},
 }
 const userStore: UserStore = {getUser: async () => userRecords[0]!, getUsers: async () => userRecords}
-const navigator: Navigator = {open: async () => {}, openModal: async () => {}, close: async () => {}}
+const navigator: Navigator = {openOrder: async () => {}, close: async () => {}}
 const notifier: Notifier = {showNotification: async () => {}, confirm: async () => true}
 
 // @ts-expect-error dependencies must implement their contracts

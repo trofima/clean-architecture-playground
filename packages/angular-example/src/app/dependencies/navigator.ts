@@ -14,12 +14,8 @@ export class AngularNavigator implements Navigator {
   readonly #router = inject(Router);
   readonly #location = inject(Location);
 
-  async open(url: string) {
-    await this.#router.navigateByUrl(url, { state: { [IN_APP_STATE]: true } });
-  }
-
-  async openModal(url: string) {
-    await this.open(url);
+  async openOrder(id: string) {
+    await this.#router.navigate(['/orders', id], { state: { [IN_APP_STATE]: true } });
   }
 
   async close() {

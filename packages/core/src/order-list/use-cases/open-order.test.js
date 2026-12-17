@@ -12,10 +12,10 @@ suite('open order', () => {
     })
 
     await orderList.openOrder('id')
-    assert.deepEqual(navigator.open.lastCall, ['/order?id=id'])
+    assert.deepEqual(navigator.openOrder.lastCall, ['id'])
 
     await orderList.openOrder('anotherId')
-    assert.deepEqual(navigator.open.lastCall, ['/order?id=anotherId'])
+    assert.deepEqual(navigator.openOrder.lastCall, ['anotherId'])
   })
 
   test('reject opening order, which is being removed', async () => {
@@ -32,7 +32,7 @@ suite('open order', () => {
       message: 'Order "id" is being updated',
       code: 'order-is-updating',
     })
-    assert.isFalse(navigator.open.called)
+    assert.isFalse(navigator.openOrder.called)
     await orderStore.removeOrder.resolve(0)
     await removing
   })
@@ -45,17 +45,17 @@ suite('open order', () => {
       message: 'Order "unknownId" is not in the list',
       code: 'order-not-in-list',
     })
-    assert.isFalse(navigator.open.called)
+    assert.isFalse(navigator.openOrder.called)
   })
 
   test('present error when navigation failed', async () => {
     const {orderList, navigator, notifier} = await setupRenderedOrderList({orders: OrderRecordStub.makeWithIds('id')})
 
-    navigator.open.fails(new NavigatorError('Oj vej', {code: '001'}))
+    navigator.openOrder.fails(new NavigatorError('Oj vej', {code: '001'}))
     await orderList.openOrder('id')
     assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message: 'Oj vej'}])
 
-    navigator.open.fails(new NavigatorError('Oj vavoj', {code: '002'}))
+    navigator.openOrder.fails(new NavigatorError('Oj vavoj', {code: '002'}))
     await orderList.openOrder('id')
     assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message: 'Oj vavoj'}])
   })

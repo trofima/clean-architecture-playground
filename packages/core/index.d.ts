@@ -21,9 +21,9 @@ export interface UserStore {
   getUsers(ids: string[], options?: RequestOptions): Promise<UserRecord[]>
 }
 
+// Where opening and closing lead, and how they look, is up to each app
 export interface Navigator {
-  open(url: string): Promise<void>
-  openModal(url: string): Promise<void>
+  openOrder(id: string): Promise<void>
   close(): Promise<void>
 }
 

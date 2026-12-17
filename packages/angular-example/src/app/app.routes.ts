@@ -1,8 +1,7 @@
 import { ActivatedRouteSnapshot, Routes } from '@angular/router';
 import { confirmCloseGuard } from './order/confirm-close.guard';
 
-const orderTitle = (route: ActivatedRouteSnapshot) =>
-  `Order #${route.queryParamMap.get('id') ?? ''} — Angular Example`;
+const orderTitle = (route: ActivatedRouteSnapshot) => `Order #${route.paramMap.get('id')} — Angular Example`;
 
 export const routes: Routes = [
   {
@@ -12,10 +11,9 @@ export const routes: Routes = [
     title: 'Order List — Angular Example',
   },
   {
-    path: 'order',
+    path: 'orders/:id',
     loadComponent: () => import('./order/order-page').then((m) => m.OrderPage),
     title: orderTitle,
-    runGuardsAndResolvers: 'paramsOrQueryParamsChange',
     canDeactivate: [confirmCloseGuard],
   },
   { path: '**', redirectTo: '' },

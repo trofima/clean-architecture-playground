@@ -41,7 +41,7 @@ import { presentOrder } from './presenter';
   styleUrl: './order-page.css',
 })
 export class OrderPage {
-  // Bound from the route's ?id= query param
+  // Bound from the route's :id param
   readonly id = input.required<string>();
 
   protected readonly integration = signal<Integration<OrderViewModel, OrderController> | undefined>(undefined);

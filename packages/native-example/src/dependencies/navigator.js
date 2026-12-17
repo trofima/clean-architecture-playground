@@ -31,15 +31,15 @@ export class AppNavigator {
     return () => this.#subscribers.delete(subscriber)
   }
 
-  async open(url) {
+  async openOrder(id) {
+    await this.#open(`/order?id=${encodeURIComponent(id)}`)
+  }
+
+  async #open(url) {
     if (typeof window !== 'undefined')
       window.history.pushState({}, '', url)
     this.#history.push(url)
     this.#setRoute(parseRoute(url))
-  }
-
-  async openModal(url) {
-    await this.open(url)
   }
 
   async close() {
@@ -49,7 +49,7 @@ export class AppNavigator {
       if (typeof window !== 'undefined')
         window.history.back()
       this.#setRoute(parseRoute(previousUrl))
-    } else await this.open('/')
+    } else await this.#open('/')
   }
 
   #setRoute(route) {
