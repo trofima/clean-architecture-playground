@@ -52,6 +52,16 @@ describe('OrdersApi', () => {
     expect(await page).toEqual({ total: 10, list: [] });
   });
 
+  it('stops asking for the users of a page, when listing is cancelled meanwhile', () => {
+    const listing = api.listOrders({ offset: 0, limit: 1 }).subscribe();
+    http.expectOne('/api/orders?offset=0&limit=1').flush({ total: 1, list: [makeOrderDto({ user: 'u1' })] });
+    const users = http.expectOne('/api/users?ids=u1');
+
+    listing.unsubscribe();
+
+    expect(users.cancelled).toBe(true);
+  });
+
   it('gets an order with its user', async () => {
     const order = firstValueFrom(api.getOrder('7'));
 

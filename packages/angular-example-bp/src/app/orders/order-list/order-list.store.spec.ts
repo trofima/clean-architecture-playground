@@ -119,6 +119,34 @@ describe('OrderListStore', () => {
       expect(store.loading()).toBe(false);
     });
 
+    it('ignores the cancelled page and its failure, whenever they arrive', () => {
+      const { store, api, notifications } = setUpListed(['1'], 20);
+      const nextPage = new Subject<Page<OrderSummary>>();
+      const refreshed = new Subject<Page<OrderSummary>>();
+      api.listOrders.mockReturnValueOnce(nextPage).mockReturnValueOnce(refreshed);
+      store.loadMore();
+      store.refresh();
+
+      nextPage.next(makePage(['before'], 20));
+      refreshed.next(makePage(['refreshed'], 20));
+      nextPage.next(makePage(['after'], 20));
+      nextPage.error(new Error('Network error'));
+
+      expect(ids(store.orders())).toEqual(['refreshed']);
+      expect(store.error()).toBeUndefined();
+      expect(notifications.error).not.toHaveBeenCalled();
+    });
+
+    it('loads the next page after the refreshed orders', () => {
+      const { store, api } = setUpListed(['1', '2', '3'], 10);
+      api.listOrders.mockReturnValueOnce(of(makePage(['1', '3'], 9)));
+      store.refresh();
+
+      store.loadMore();
+
+      expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 2, limit: 10 });
+    });
+
     it('shows loading more only while loading with orders listed', () => {
       const { store, api } = setUp();
       api.listOrders.mockReturnValue(new Subject());
@@ -224,6 +252,31 @@ describe('OrderListStore', () => {
       await store.remove('missing');
 
       expect(api.removeOrder).toHaveBeenCalledTimes(1);
+    });
+
+    it('loads the next page after the remaining orders', async () => {
+      const { store, api } = setUpListed(['1', '2'], 4);
+
+      await store.remove('1');
+      store.loadMore();
+
+      expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 1, limit: 10 });
+    });
+
+    it('keeps the refreshed list and notifies, when removing fails after a refresh', async () => {
+      const { store, api, notifications } = setUpListed(['1', '2'], 2);
+      const removal = new Subject<void>();
+      api.removeOrder.mockReturnValueOnce(removal);
+      api.listOrders.mockReturnValueOnce(of(makePage(['2', '1', '3'], 3)));
+
+      const removed = store.remove('1');
+      store.refresh();
+      removal.error(new Error('Forbidden'));
+      await removed;
+
+      expect(ids(store.orders())).toEqual(['2', '1', '3']);
+      expect(store.total()).toBe(3);
+      expect(notifications.error).toHaveBeenCalledWith('Forbidden');
     });
 
     it('does not count an order out twice when the list was refreshed without it meanwhile', async () => {

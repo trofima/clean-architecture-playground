@@ -14,6 +14,7 @@ import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { type Observable, Subject, of, throwError } from 'rxjs';
+import { AppNavigator } from '../../shared/app-navigator';
 import type { Order } from '../data-access/order';
 import { OrdersApi } from '../data-access/orders-api';
 import { OrderListStore } from '../order-list/order-list.store';
@@ -139,6 +140,21 @@ describe('OrderDetail', () => {
     expect(text()).toContain('Order "5" not found (not-found)');
   });
 
+  it('shows only the order of the url, when the previous one arrives or fails later', async () => {
+    const previous = new Subject<Order>();
+    const { api, harness, text } = await setUp({ order: previous });
+    api.getOrder.mockReturnValueOnce(of(makeOrder({ id: '6' })));
+
+    await harness.navigateByUrl('/orders/6');
+    previous.next(makeOrder({ id: '5' }));
+    previous.error(new Error('Network error'));
+    await harness.fixture.whenStable();
+
+    expect(previous.observed).toBe(false);
+    expect(text()).toContain('Order #6');
+    expect(text()).not.toContain('Network error');
+  });
+
   it('loads another order when the url changes to it', async () => {
     const { api, harness, text } = await setUp();
     api.getOrder.mockReturnValueOnce(of(makeOrder({ id: '6' })));
@@ -237,7 +253,70 @@ describe('OrderDetail', () => {
     });
   });
 
+  describe('leaving while saving', () => {
+    /** Saves a changed order and leaves it before the save completes, discarding the changes being saved. */
+    const leaveWhileSaving = async (context: Context, leave: () => unknown) => {
+      const saved = new Subject<Order>();
+      context.api.saveOrder.mockReturnValueOnce(saved);
+      await changeShippingAddress(context, 'Another address');
+      await (await context.button('Save')).click();
+
+      await whilePending(async (render) => {
+        leave();
+        await render();
+        await (await (await context.dialog()).getHarness(MatButtonHarness.with({ text: 'Discard' }))).click();
+      });
+      await context.settle();
+
+      saved.next(makeOrder({ shippingAddress: 'Another address', updatedDate: '2025-01-01T00:00:00.000Z' }));
+      saved.complete();
+      await context.settle();
+    };
+
+    it('saves, but does not go back again, when the order was left for the list', async () => {
+      const context = await setUp();
+      const back = vi.spyOn(TestBed.inject(AppNavigator), 'back');
+
+      await leaveWhileSaving(context, () => TestBed.inject(Router).navigateByUrl('/'));
+
+      expect(context.location.path()).toBe('');
+      expect(back).not.toHaveBeenCalled();
+      expect(context.orderList.applySavedOrder).toHaveBeenCalledWith(
+        makeOrder({ shippingAddress: 'Another address', updatedDate: '2025-01-01T00:00:00.000Z' }),
+      );
+    });
+
+    it('saves, but stays on the order the user went back to, showing that order', async () => {
+      const context = await setUp({ url: '/orders/4', order: of(makeOrder({ id: '4', shippingAddress: 'Address of 4' })) });
+      // As on a page load, the router follows the browser history (TestBed does not bootstrap the app)
+      TestBed.inject(Router).initialNavigation();
+      await context.settle();
+      context.api.getOrder.mockReturnValueOnce(of(makeOrder({ id: '5' })));
+      await TestBed.inject(AppNavigator).openOrder('5');
+      await context.settle();
+
+      await leaveWhileSaving(context, () => context.location.back());
+
+      expect(context.location.path()).toBe('/orders/4');
+      expect(context.text()).toContain('Order #4');
+      expect(await (await context.input('Shipping Address')).getValue()).toBe('Address of 4');
+      expect(context.orderList.applySavedOrder).toHaveBeenCalledTimes(1);
+    });
+  });
+
   describe('closing', () => {
+    it('lets a loading order be left without asking', async () => {
+      await setUp({ order: new Subject<Order>() });
+
+      expect(await TestBed.inject(Router).navigateByUrl('/')).toBe(true);
+    });
+
+    it('lets an order that failed to load be left without asking', async () => {
+      await setUp({ order: throwError(() => new Error('Network error')) });
+
+      expect(await TestBed.inject(Router).navigateByUrl('/')).toBe(true);
+    });
+
     it('goes back to the list at once when nothing changed', async () => {
       const context = await setUp();
 

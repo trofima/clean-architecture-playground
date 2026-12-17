@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, computed, inject, input, linkedSignal } from '@angular/core';
+import { Component, DestroyRef, computed, inject, input, linkedSignal } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, disabled, form, requiredError, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
@@ -46,6 +46,7 @@ export class OrderDetail implements HasUnsavedChanges {
   readonly #orderList = inject(OrderListStore);
   readonly #navigator = inject(AppNavigator);
   readonly #notifications = inject(Notifications);
+  readonly #destroyRef = inject(DestroyRef);
 
   protected readonly paymentStatuses = paymentStatuses;
   protected readonly fulfillmentStatuses = fulfillmentStatuses;
@@ -94,11 +95,14 @@ export class OrderDetail implements HasUnsavedChanges {
 
   async #save() {
     if (!this.order.hasValue() || !this.hasUnsavedChanges()) return undefined;
+    const id = this.id();
     try {
       const saved = await firstValueFrom(this.#api.saveOrder({ ...this.order.value(), ...this.#changes() }));
+      this.#orderList.applySavedOrder(saved);
+      // The user may have left the order while it was saving: the page is gone or shows another order by now
+      if (this.#destroyRef.destroyed || this.id() !== id) return undefined;
       // The form now shows the order as saved, so leaving it loses nothing
       this.order.set(saved);
-      this.#orderList.applySavedOrder(saved);
       await this.#navigator.back();
     } catch (failure) {
       this.#notifications.error(toApiError(failure).message);
