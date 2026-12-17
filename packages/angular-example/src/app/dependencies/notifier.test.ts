@@ -6,7 +6,7 @@ import { MatButtonHarness } from '@angular/material/button/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
-import { AngularNotifier } from './notifier';
+import { AngularNotifier, LOAD_CONFIRMATION_DIALOG } from './notifier';
 
 @Component({ template: '' })
 class Host {}
@@ -65,11 +65,28 @@ suite('angular notifier', () => {
     await (await overlays.getHarness(MatDialogHarness)).close();
     assert.isFalse(await dismissed);
   });
+
+  test('answer no and tell why, when the dialog cannot be loaded', async () => {
+    const { notifier, overlays } = setUp({
+      loadConfirmationDialog: () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
+    });
+
+    assert.isFalse(await notifier.confirm('Are you sure?', { type: 'warning' }));
+
+    assert.isFalse(await overlays.hasHarness(MatDialogHarness));
+    assert.strictEqual(
+      await (await overlays.getHarness(MatSnackBarHarness)).getMessage(),
+      'Failed to fetch dynamically imported module',
+    );
+  });
 });
 
-const setUp = () => {
+const setUp = ({ loadConfirmationDialog }: { loadConfirmationDialog?: () => Promise<never> } = {}) => {
   TestBed.configureTestingModule({
-    providers: [{ provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } }],
+    providers: [
+      { provide: MATERIAL_ANIMATIONS, useValue: { animationsDisabled: true } },
+      loadConfirmationDialog ? [{ provide: LOAD_CONFIRMATION_DIALOG, useValue: loadConfirmationDialog }] : [],
+    ],
   });
   const fixture = TestBed.createComponent(Host);
   return {
