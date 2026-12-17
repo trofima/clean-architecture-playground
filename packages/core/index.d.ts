@@ -154,6 +154,7 @@ export type OrderFacade = {
   presentation: PresentationContainer<OrderPresentation>
   render(id: string): Promise<void>
   close(): Promise<void>
+  confirmClose(): Promise<boolean>
   changeField(name: EditableOrderField, value: string): void
   save(): Promise<void>
   dispose(): void

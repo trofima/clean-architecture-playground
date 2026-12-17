@@ -81,17 +81,22 @@ suite('present order list', () => {
     const {list: [{sum: zeroSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 0})],
     }))
-    assert.equal(zeroSum, '0.00')
+    assert.equal(zeroSum, '$0.00')
 
     const {list: [{sum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.123})],
     }))
-    assert.equal(sum, '1.12')
+    assert.equal(sum, '$1.12')
 
     const {list: [{sum: roundedSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.125})],
     }))
-    assert.equal(roundedSum, '1.13')
+    assert.equal(roundedSum, '$1.13')
+
+    const {list: [{sum: thousands}]} = presentOrderList(makePresentation({
+      orders: [makeOrder({sum: 1234.5})],
+    }))
+    assert.equal(thousands, '$1,234.50')
   })
 
   test('allow loading more only when there are more orders, nothing is loading and there is no error', () => {

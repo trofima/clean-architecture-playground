@@ -22,6 +22,10 @@ export const Order = {
 
   setSaveFailed: (order) => ({...order, busy: false}),
 
+  setSaved: (order) => ({...order, originalData: {...order.data}}),
+
+  discardChanges: (order) => ({...order, data: {...order.originalData}, fieldErrors: {}}),
+
   isLoading: ({data, busy}) => data === undefined && busy,
 
   isFailed: ({data, error}) => data === undefined && error !== undefined,

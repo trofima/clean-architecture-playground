@@ -68,6 +68,31 @@ suite('order', () => {
     })
   })
 
+  suite('set saved', () => {
+    test('take saved data as original data, staying busy', () => {
+      const order = Order.setSaved(OrderStub.make({
+        data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'unpaid'}, busy: true,
+      }))
+      assert.deepEqual(order, OrderStub.make({data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'paid'}, busy: true}))
+      assert.notStrictEqual(order.originalData, order.data)
+    })
+  })
+
+  suite('discard changes', () => {
+    test('restore original data and drop field errors', () => {
+      const order = Order.discardChanges(OrderStub.make({
+        data: {paymentStatus: 'refunded', shippingAddress: ''},
+        originalData: {paymentStatus: 'unpaid', shippingAddress: 'address'},
+        fieldErrors: {paymentStatus: {code: 'not-allowed-value', message: 'Payment status must be one of: paid, unpaid'}},
+      }))
+      assert.deepEqual(order, OrderStub.make({
+        data: {paymentStatus: 'unpaid', shippingAddress: 'address'},
+        originalData: {paymentStatus: 'unpaid', shippingAddress: 'address'},
+      }))
+      assert.notStrictEqual(order.originalData, order.data)
+    })
+  })
+
   suite('set failed', () => {
     test('keep only error message and code, and stop being busy', () => {
       const order = Order.setFailed(OrderStub.make({busy: true}), {message: 'Oj vej', code: 'code', stack: 'stack'})

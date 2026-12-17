@@ -69,6 +69,28 @@ suite('Save order', () => {
     assert.deepEqual(navigator.close.called, true)
   })
 
+  test('leave nothing to confirm when closing saved order', async () => {
+    const {order, notifier} = await setupChangedOrder()
+
+    await order.save()
+
+    assert.isTrue(await order.confirmClose())
+    assert.isFalse(notifier.confirm.called)
+  })
+
+  test('save, but do not close order disposed while saving', async () => {
+    const {order, orderStore, navigator} = await setupChangedOrder()
+    orderStore.saveOrder.defer()
+    const saving = order.save()
+
+    order.dispose()
+    await orderStore.saveOrder.resolve(0)
+    await saving
+
+    assert.isTrue(orderStore.saveOrder.called)
+    assert.isFalse(navigator.close.called)
+  })
+
   test('reject saving, when order has field errors', async () => {
     const {order, presentation, orderStore, navigator} = await setupLoadedOrder()
     order.changeField('paymentStatus', 'refunded')

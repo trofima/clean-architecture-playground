@@ -88,11 +88,8 @@ describe('OrderDetail', () => {
 
   type Context = Awaited<ReturnType<typeof setUp>>;
 
-  const changeShippingAddress = async ({ input }: Context, value: string) => {
-    const address = await input('Shipping Address');
-    await address.setValue(value);
-    await address.blur();
-  };
+  const changeShippingAddress = async ({ input }: Context, value: string) =>
+    (await input('Shipping Address')).setValue(value);
 
   it('loads the order of the url and shows its details', async () => {
     const { api, text, input, select } = await setUp();
@@ -164,7 +161,7 @@ describe('OrderDetail', () => {
       expect(await (await context.button('Save')).isDisabled()).toBe(true);
     });
 
-    it('requires a shipping address', async () => {
+    it('requires a shipping address, showing it as soon as the address is blank', async () => {
       const context = await setUp();
 
       await changeShippingAddress(context, '   ');

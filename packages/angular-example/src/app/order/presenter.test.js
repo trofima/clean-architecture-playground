@@ -87,9 +87,10 @@ suite('present order', () => {
   })
 
   test('format sum', () => {
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum, '0.00')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum, '1.12')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum, '1.13')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum, '$0.00')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum, '$1.12')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum, '$1.13')
+    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1234.5}})).data.sum, '$1,234.50')
   })
 
   test('disable controls appropriately for loading, editing, saving, and failed states', () => {

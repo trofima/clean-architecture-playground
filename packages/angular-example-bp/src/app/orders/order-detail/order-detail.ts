@@ -3,6 +3,7 @@ import { Component, computed, inject, input, linkedSignal } from '@angular/core'
 import { rxResource } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, disabled, form, requiredError, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
+import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
@@ -34,6 +35,8 @@ import type { HasUnsavedChanges } from './unsaved-changes.guard';
   ],
   templateUrl: './order-detail.html',
   styleUrl: './order-detail.css',
+  // Field errors show as soon as a field is changed, not once it is left
+  providers: [{ provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }],
 })
 export class OrderDetail implements HasUnsavedChanges {
   /** Bound from the `:id` route param. */

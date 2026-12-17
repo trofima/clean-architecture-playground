@@ -18,9 +18,11 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelect, MatSelectModule } from '@angular/material/select';
 import type { EditableOrderField, OrderPresentation } from '@clean-architecture-playground/core';
 import { Integration, IntegrationParts, injectIntegration } from '../common/inject-integration';
 import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
+import { OrderController, makeOrderController } from './controller';
 import { presentOrder } from './presenter';
 
 @Component({
@@ -32,6 +34,7 @@ import { presentOrder } from './presenter';
     MatInputModule,
     MatProgressBarModule,
     MatProgressSpinnerModule,
+    MatSelectModule,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './order-page.html',
@@ -45,7 +48,8 @@ export class OrderPage {
 
   // Material shows a field's mat-error only while the field is in an error state:
   // here that is whenever the view model has an error for the field
-  private readonly fields = viewChildren(MatInput);
+  private readonly inputs = viewChildren(MatInput);
+  private readonly selects = viewChildren(MatSelect);
   protected readonly fieldErrorMatchers: Record<EditableOrderField, ErrorStateMatcher> = {
     paymentStatus: this.#fieldErrorMatcher('paymentStatus'),
     fulfillmentStatus: this.#fieldErrorMatcher('fulfillmentStatus'),
@@ -71,8 +75,13 @@ export class OrderPage {
     // and these fields are bound to the view model instead
     effect(() => {
       this.integration()?.viewModel();
-      for (const field of this.fields()) field.updateErrorState();
+      for (const field of [...this.inputs(), ...this.selects()]) field.updateErrorState();
     });
+  }
+
+  /** Asked by the route before the order is left: core asks to confirm losing changes. */
+  confirmClose(): Promise<boolean> | boolean {
+    return this.integration()?.controller.confirmClose() ?? true;
   }
 
   #fieldErrorMatcher(field: EditableOrderField): ErrorStateMatcher {
@@ -85,14 +94,7 @@ const makeOrderIntegration = (
   id: string,
 ) => (): IntegrationParts<OrderPresentation, OrderViewModel, OrderController> => {
   const order = orderManagement.makeOrder();
-  const controller: OrderController = {
-    change: (event: Event) => {
-      const target = (event.currentTarget ?? event.target) as HTMLInputElement | HTMLSelectElement;
-      order.changeField(target.name as EditableOrderField, target.value);
-    },
-    close: () => order.close(),
-    save: () => order.save(),
-  };
+  const controller = makeOrderController(order);
 
   return {
     controller,
@@ -128,10 +130,4 @@ export interface OrderViewModel {
   data?: OrderDataViewModel;
   fieldErrors: Partial<Record<EditableOrderField, OrderFieldError>>;
   error?: { title: string; description: string };
-}
-
-export interface OrderController {
-  change(event: Event): void;
-  close(): Promise<void>;
-  save(): Promise<void>;
 }

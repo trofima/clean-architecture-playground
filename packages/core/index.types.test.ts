@@ -35,6 +35,7 @@ void import('core').then(({OrderFacade: facade}) => facade)
 
 // Order
 
+void order.confirmClose().then((closable: boolean) => closable)
 order.changeField('shippingAddress', 'address')
 // @ts-expect-error not an editable field
 order.changeField('sum', '1')

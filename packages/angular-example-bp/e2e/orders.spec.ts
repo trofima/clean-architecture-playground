@@ -52,8 +52,9 @@ test('requires a shipping address', async ({ page }) => {
   const address = page.getByRole('textbox', { name: 'Shipping Address' });
 
   await address.fill(' ');
-  await address.blur();
 
+  // Shown while still typing, not once the field is left
+  await expect(address).toBeFocused();
   await expect(page.getByText('Shipping address is required')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Save' })).toBeDisabled();
 });

@@ -5,4 +5,6 @@ export const formatDate = (isoDate) => {
   return `${date}, ${hours}:${minutes}`
 }
 
-export const formatSum = (sum) => Number(sum).toFixed(2).toString()
+const usd = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'})
+
+export const formatSum = (sum) => usd.format(sum)

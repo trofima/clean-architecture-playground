@@ -37,6 +37,7 @@ suite('order facade', () => {
 
       await assertCoreErrorAsync(() => order.render('id'), disposedError)
       await assertCoreErrorAsync(() => order.close(), disposedError)
+      await assertCoreErrorAsync(() => order.confirmClose(), disposedError)
       assertCoreError(() => order.changeField('paymentStatus', 'paid'), disposedError)
       await assertCoreErrorAsync(() => order.save(), disposedError)
       assertCoreError(() => order.presentation.get(), disposedError)
