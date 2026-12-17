@@ -78,6 +78,13 @@ suite('order', () => {
     })
   })
 
+  suite('set close failed', () => {
+    test('make saved order not busy', () => {
+      const saved = OrderStub.make({data: {paymentStatus: 'paid'}, busy: true})
+      assert.deepEqual(Order.setCloseFailed(saved), OrderStub.make({data: {paymentStatus: 'paid'}}))
+    })
+  })
+
   suite('discard changes', () => {
     test('restore original data and drop field errors', () => {
       const order = Order.discardChanges(OrderStub.make({

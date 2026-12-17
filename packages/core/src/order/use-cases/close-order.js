@@ -1,3 +1,8 @@
-export const CloseOrder = ({confirmClose, navigator}) => async () => {
-  if (await confirmClose()) await navigator.close()
+export const CloseOrder = ({confirmClose, navigator, notifier}) => async () => {
+  if (!await confirmClose()) return
+  try {
+    await navigator.close()
+  } catch (error) {
+    await notifier.showNotification({type: 'error', message: error.message})
+  }
 }

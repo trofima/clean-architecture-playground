@@ -1,4 +1,5 @@
 import {assert} from 'chai'
+import {NavigatorError} from '../../dependencies/navigator/navigator.js'
 import {setupLoadedOrder} from '../test-fixtures.js'
 import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
 
@@ -20,5 +21,16 @@ suite('Close order', () => {
     await order.close()
 
     assert.isFalse(navigator.close.called)
+  })
+
+  ;['Oj vej', 'Oj vavoj'].forEach((message) => {
+    test('show error notification, when closing failed', async () => {
+      const {order, navigator, notifier} = await setupLoadedOrder()
+      navigator.close.fails(new NavigatorError(message, {code: '001'}))
+
+      await order.close()
+
+      assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
+    })
   })
 })

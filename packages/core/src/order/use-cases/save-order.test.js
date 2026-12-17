@@ -1,5 +1,6 @@
 import {assert} from 'chai'
 import {InputError} from '../../errors/input-error.js'
+import {NavigatorError} from '../../dependencies/navigator/navigator.js'
 import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
 import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
 import {UserRecordStub} from '../../dependencies/user-store/test-fixtures.js'
@@ -67,6 +68,20 @@ suite('Save order', () => {
     await order.save()
 
     assert.deepEqual(navigator.close.called, true)
+  })
+
+  ;['Oj vej', 'Oj vavoj'].forEach((message) => {
+    test('show error notification and keep saved order open, when closing it failed', async () => {
+      const {order, presentation, navigator, notifier} = await setupChangedOrder()
+      navigator.close.fails(new NavigatorError(message, {code: '001'}))
+
+      await order.save()
+
+      assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
+      assert.deepInclude(presentation.get(), {status: 'editing', canSave: false})
+      assert.isTrue(await order.confirmClose(), 'nothing is left to confirm: the order is saved')
+      assert.isFalse(notifier.confirm.called)
+    })
   })
 
   test('leave nothing to confirm when closing saved order', async () => {

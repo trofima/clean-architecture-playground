@@ -9,8 +9,12 @@ export const appConfig: ApplicationConfig = {
       routes,
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
-      // A back navigation the user did not confirm leaves the browser history as it was
-      withRouterConfig({ canceledNavigationResolution: 'computed' }),
+      withRouterConfig({
+        // A back navigation the user did not confirm leaves the browser history as it was
+        canceledNavigationResolution: 'computed',
+        // A failed navigation is not an uncaught error: the navigator tells core, which tells the user
+        resolveNavigationPromiseOnError: true,
+      }),
     ),
   ],
 };

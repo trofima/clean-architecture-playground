@@ -16,7 +16,7 @@ export const OrderFacade = ({orderStore, userStore, navigator, notifier, orderEv
   return makeDisposableFacade({
     presentation: order.view(OrderPresentation.fromOrder),
     render: RenderOrder({order, orderStore, userStore, lifetime: lifetime.signal}),
-    close: CloseOrder({confirmClose, navigator}),
+    close: CloseOrder({confirmClose, navigator, notifier}),
     confirmClose,
     changeField: ChangeOrderField({order}),
     save: SaveOrder({order, orderStore, navigator, notifier, orderEvents, lifetime: lifetime.signal}),

@@ -9,15 +9,22 @@ export const SaveOrder = ({order, orderStore, navigator, notifier, orderEvents, 
   if (order.get(Order.hasFieldErrors))
     throw new InputError('Order with field errors cannot be saved', {code: 'order-has-field-errors'})
   order.update(Order.setSaving)
+  const orderRecord = order.get(Order.toOrderRecord)
   try {
-    const orderRecord = order.get(Order.toOrderRecord)
     await orderStore.saveOrder(orderRecord)
-    order.update(Order.setSaved)
-    orderEvents.emit('orderSaved', orderRecord)
-    // The order may have been left while saving: there is nothing to close then
-    if (!lifetime.aborted) await navigator.close()
   } catch (error) {
     order.update(Order.setSaveFailed)
+    return notifier.showNotification({type: 'error', message: error.message})
+  }
+  order.update(Order.setSaved)
+  orderEvents.emit('orderSaved', orderRecord)
+  // The order may have been left while saving: there is nothing to close then
+  if (lifetime.aborted) return
+  try {
+    await navigator.close()
+  } catch (error) {
+    // Saved, but still open: it can be edited or closed again
+    order.update(Order.setCloseFailed)
     await notifier.showNotification({type: 'error', message: error.message})
   }
 }
