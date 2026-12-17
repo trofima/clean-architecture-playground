@@ -1,196 +1,259 @@
 /* eslint-disable no-unused-vars */
+import {InputError} from '../src/errors/input-error.js'
+
 /**
- * Here you can find more classical example with all common CA abstractions,
- * like UseCase, Entity, Presenter, Controller
+ * OOP showcase of src/order-list/use-cases/update-order-list.js
+ *
+ * The classic Clean Architecture cast, one class per role:
+ *   Controller -> UseCase (input boundary) -> Entities + Gateways -> Presenter (output boundary) -> ViewModel
+ *
+ * Where core keeps plain data in an atom and lets the facade expose a view of it,
+ * here the entities hide their data and the use case pushes a response model
+ * through an output boundary.
  */
 
 /**
- * UseCase OOP example
- * It implements pattern Command.
+ * UseCase (interactor). Implements the Command pattern, so the controller can cancel it.
  */
 export class UpdateOrderList {
-  constructor({params, state, presenter, dataStore, notifier}) {
-    this.#params = params
-    this.#state = state
+  constructor({request: {refresh = false} = {}, orderList, orderGateway, userGateway, presenter, notifier, lifetime}) {
+    this.#refresh = refresh
+    this.#orderList = orderList
+    this.#orderGateway = orderGateway
+    this.#userGateway = userGateway
     this.#presenter = presenter
-    this.#dataStore = dataStore
     this.#notifier = notifier
+    this.#signal = AbortSignal.any([lifetime, this.#abortController.signal])
+  }
+
+  get supersedesRunning() {
+    return this.#refresh
+  }
+
+  cancel() {
+    this.#abortController.abort()
   }
 
   async execute() {
-    this.#presenter.orderListLoadingStarted()
-    const {orderListPresentation} = this.#state.get()
+    const hadOrders = this.#orderList.hasOrders
+    this.#orderList.startLoading({force: this.#refresh})
+    this.#presenter.presentLoadingStarted()
+
     try {
-      const {refresh} = this.#params
-      orderListPresentation.setRefreshingMode(refresh)
-      const readOptions = orderListPresentation.readOptions()
-      const {list, total} = await this.#dataStore.get('orders', readOptions)
-      orderListPresentation.updateListing({list, total})
+      const query = this.#refresh ? this.#orderList.refreshQuery : this.#orderList.nextPageQuery
+      const page = await this.#orderGateway.listOrders(query, {signal: this.#signal})
+      this.#signal.throwIfAborted()
+      const users = page.isEmpty ? [] : await this.#userGateway.getUsers(page.uniqueUserIds, {signal: this.#signal})
+      this.#signal.throwIfAborted()
 
-      const users = list.length ? await this.#dataStore.get('users', orderListPresentation.userIds) : []
-      orderListPresentation.setUsers(users)
-
-      this.#presenter.orderListLoadingSucceeded(orderListPresentation.listing)
+      if (this.#refresh) this.#orderList.replaceWith(page, users)
+      else this.#orderList.append(page, users)
+      this.#presenter.presentOrderList(this.#orderList.toResponse())
     } catch (error) {
-      orderListPresentation.setError(error)
-      this.#presenter.orderListLoadingFailed(error)
-
-      if (orderListPresentation.orderCount) this.#notifier.showNotification({type: 'error', message: error.message})
+      if (this.#signal.aborted) return
+      this.#orderList.failLoading()
+      this.#presenter.presentLoadingFailed(error, {hadOrders})
+      if (hadOrders) this.#notifier.showNotification({type: 'error', message: error.message})
     }
   }
 
-  #params
-  #state
+  #refresh
+  #orderList
+  #orderGateway
+  #userGateway
   #presenter
-  #dataStore
   #notifier
+  #signal
+  #abortController = new AbortController()
 }
 
 /**
- * Entities OOP example
+ * Entities. They guard their own invariants; nobody touches their data directly.
  */
-class OrderListPresentation {
-  constructor({loading = false, error = undefined, list = [], offset = 0, limit = 0, total = 0} = {}) {
-    this.#orderListData = {loading, error, list, offset, limit, total}
+class OrderList {
+  static defaultLimit = 5
+
+  constructor({limit = OrderList.defaultLimit} = {}) {
+    if (!Number.isInteger(limit) || limit <= 0)
+      throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
+    this.#limit = limit
   }
 
-  get readOptions() {
-    const {offset, limit} = this.#orderListData
-    return this.#refresh ? {offset: 0, limit: offset} : {offset, limit}
+  get hasOrders() {
+    return this.#orders.length > 0
   }
 
-  get orderCount() {
-    return this.#orderListData.list.length
+  get nextPageQuery() {
+    return {offset: this.#offset, limit: this.#limit}
   }
 
-  get listing() {
-    let updatedList = []
+  get refreshQuery() {
+    return {offset: 0, limit: Math.max(this.#offset, this.#limit)}
+  }
 
-    for (const [orderData] of this.#orderListData.list) {
-      const userData = this.#users.find(({id: userId}) => userId === orderData.user)
-      const orderPresentation = new OrderPresentation(orderData, userData)
-      updatedList.push(orderPresentation.order)
-    }
+  startLoading({force = false} = {}) {
+    if (this.#loading && !force)
+      throw new InputError('Order list is already loading', {code: 'order-list-is-loading'})
+    this.#loading = true
+  }
 
+  failLoading() {
+    this.#loading = false
+  }
+
+  append(page, users) {
+    const orders = page.orders.map((record) => Order.fromRecord(record, users))
+    this.#orders = [...this.#orders, ...orders]
+    this.#offset += orders.length
+    this.#total = page.total
+    this.#loading = false
+  }
+
+  replaceWith(page, users) {
+    this.#orders = page.orders.map((record) => Order.fromRecord(record, users))
+    this.#offset = this.#orders.length
+    this.#total = page.total
+    this.#loading = false
+  }
+
+  toResponse() {
     return {
-      list: updatedList,
-      offset: this.#orderListData.offset,
-      limit: this.#orderListData.limit,
-      total: this.#orderListData.total,
+      orders: this.#orders.map((order) => order.toResponse()),
+      offset: this.#offset,
+      limit: this.#limit,
+      total: this.#total,
     }
   }
 
-  get userIds() {
-    const uniqueUserIds = new Set(this.#orderListData.list.map(({user}) => user))
-    return Array.from(uniqueUserIds)
-  }
-
-  setUsers(users) {
-    this.#users = users
-  }
-
-  setRefreshingMode(refresh) {
-    this.#refresh = refresh
-  }
-
-  updateListing({list, total}) {
-    this.#orderListData = {
-      ...this.#orderListData,
-      total,
-      loading: false,
-      offset: this.#refresh ? this.#orderListData.offset : this.#orderListData.offset + list.length,
-      list: this.#refresh ? list : [...this.#orderListData.list, ...list],
-    }
-
-    this.#refresh = false
-  }
-
-  setError() {
-    this.#refresh = false
-  }
-
-  #orderListData
-  #refresh = false
-  #users = []
+  #orders = []
+  #offset = 0
+  #limit
+  #total = 0
+  #loading = false
 }
 
-class OrderPresentation {
-  constructor({id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating = false} = {}, userData) {
-    this.#orderData = {id, createdDate, user, sum, paymentStatus, fulfillmentStatus, updating}
-    this.#userData = userData
+class Order {
+  static fromRecord({id, createdDate, user, sum, paymentStatus, fulfillmentStatus}, users) {
+    const userName = users.find(({id: userId}) => userId === user)?.name
+    return new Order({id, createdDate, sum, paymentStatus, fulfillmentStatus, userName})
   }
 
-  get order() {
-    return {
-      ...this.#orderData,
-      user: this.#userData.name,
-    }
+  constructor(data) {
+    this.#data = data
   }
 
-  #orderData
-  #userData
+  toResponse() {
+    return {...this.#data, updating: this.#updating}
+  }
+
+  #data
+  #updating = false
 }
 
 /**
- * Presenter
+ * Gateways. Adapt the injected stores to the entities' language
+ * (core does the same with OrderPage.make / UserRecord.makeList).
  */
-class Presenter {
+class OrderGateway {
+  constructor(orderStore) {
+    this.#orderStore = orderStore
+  }
+
+  async listOrders(query, options) {
+    return new OrderPage(await this.#orderStore.listOrders(query, options))
+  }
+
+  #orderStore
+}
+
+class OrderPage {
+  constructor({list, total}) {
+    this.#list = list
+    this.#total = total
+  }
+
+  get orders() {
+    return this.#list
+  }
+
+  get total() {
+    return this.#total
+  }
+
+  get isEmpty() {
+    return this.#list.length === 0
+  }
+
+  get uniqueUserIds() {
+    return [...new Set(this.#list.map(({user}) => user))]
+  }
+
+  #list
+  #total
+}
+
+class UserGateway {
+  constructor(userStore) {
+    this.#userStore = userStore
+  }
+
+  getUsers(ids, options) {
+    return this.#userStore.getUsers(ids, options)
+  }
+
+  #userStore
+}
+
+/**
+ * Presenter (output boundary implementation). Turns response models into a view model.
+ */
+class OrderListPresenter {
   constructor(viewModel) {
     this.#viewModel = viewModel
   }
 
-  orderListLoadingStarted() {
-    this.#viewModel.update((model) => ({...model, loading: true}))
+  presentLoadingStarted() {
+    this.#viewModel.update((model) => ({...model, loading: true, error: undefined}))
   }
 
-  orderListLoadingSucceeded({list, limit, offset, total}) {
+  presentOrderList({orders, offset, limit, total}) {
     this.#viewModel.update((model) => ({
       ...model,
-      list, total,
-      pageCount: Math.ceil(total / limit),
-      currentPage: offset ? Math.ceil(offset / limit) : 1,
+      orders, total,
+      page: Math.ceil(offset / limit),
+      pageSize: limit,
+      hasMore: orders.length < total,
+      loading: false,
     }))
   }
 
-  orderListLoadingFailed({message, code}) {
-    if (!this.#viewModel.get().list.length)
-      this.#viewModel.update((model) => ({
-        ...model,
-        error: {message, code},
-      }))
-
+  presentLoadingFailed({message, code}, {hadOrders}) {
+    this.#viewModel.update((model) => ({
+      ...model,
+      loading: false,
+      error: hadOrders ? undefined : {message, code},
+    }))
   }
 
   #viewModel
 }
 
 /**
- * Controller
+ * Controller. Translates UI intents into commands and keeps their history,
+ * so a refresh can cancel the load it supersedes.
  */
-class Controller {
-  constructor({state, presenter, dataStore, notifier}) {
-    this.#state = state
-    this.#presenter = presenter
-    this.#dataStore = dataStore
-    this.#notifier = notifier
+class OrderListController {
+  constructor({orderList, orderGateway, userGateway, presenter, notifier, lifetime}) {
+    this.#dependencies = {orderList, orderGateway, userGateway, presenter, notifier, lifetime}
   }
 
-  updateOrderList(refresh) {
-    const updateOrderList = new UpdateOrderList({
-      params: {refresh},
-      state: this.#state,
-      presenter: this.#presenter,
-      dataStore: this.#dataStore,
-      notifier: this.#notifier,
-    })
-
-    this.#history.push(updateOrderList)
-    updateOrderList.execute()
+  updateOrderList({refresh = false} = {}) {
+    const command = new UpdateOrderList({...this.#dependencies, request: {refresh}})
+    if (command.supersedesRunning) this.#history.at(-1)?.cancel()
+    this.#history.push(command)
+    return command.execute()
   }
 
-  #state
-  #presenter
-  #dataStore
-  #notifier
+  #dependencies
   #history = []
 }

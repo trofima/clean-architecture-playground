@@ -1,74 +1,103 @@
 import {Atom} from '@borshch/utilities'
-import {OrderListPresentation} from '../src/order-list/order-list-presentation.js'
+import {InputError} from '../src/errors/input-error.js'
+import {OrderList} from '../src/order-list/order-list.js'
+import {OrderPage} from '../src/dependencies/order-store/order-page.js'
+import {UserRecord} from '../src/dependencies/user-store/user-record.js'
 
 /**
- * fp example.
- * dependency functions expected to be curried.
+ * FP showcase of src/order-list/use-cases/update-order-list.js
  *
- * UseCase
+ * Same contract, same entities, different style:
+ * - the use case is one pipeline of small, data-last functions;
+ * - branching on `refresh` is data (a load mode), not if/else spread over the body;
+ * - effects (atoms, stores, notifier, abort) are pushed to named edges of the pipeline.
  */
-export const updateOrderList = (orderListPresentation, {refresh = false}, {getFromStore, showNotification}) => pipe(
-  () => orderListPresentation,
-  updatePresentation(OrderListPresentation.setLoading, true),
-  getFromPresentation(OrderListPresentation.getReadOptions, {refresh}),
-  getOrdersAndUsers(getFromStore),
-  then(updateOrderListPresentation(orderListPresentation, refresh)),
-  catchError(handleError(orderListPresentation, showNotification)),
-)()
+export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
+  const currentLoad = Atom.of(undefined)
 
-const handleError = (orderListPresentation, showNotification) => (error) => pipe(
-  () => swap(orderListPresentation, OrderListPresentation.setError, error),
-  ({list: {length: orderCount}}) => orderCount,
-  (orderCount) => orderCount ? showNotification({type: 'error', message: error.message}) : nothing(),
-)()
-const updatePresentation = (update, ...updates) => (orderListPresentation) => swap(orderListPresentation, update, ...updates)
-const getFromPresentation = (getter, ...args) => (presentationModel) => getter(presentationModel, ...args)
-const getUserIds = (list) => map(list, ({user}) => user)
-const setUsers = (list, users) => map(list, ({user, ...rest}) => OrderListPresentation.makeOrder({
-  user: users.find(({id: userId}) => userId === user)?.name,
-  ...rest,
-}))
-const getOrdersAndUsers = (getFromStore) => pipe(
-  getFromStore('orders'),
-  then(getUsersAndMix(getFromStore)),
-)
-const updateOrderListPresentation = (orderListPresentation, refresh) => pipe(
-  ({total, list, users}) => ({
-    refresh, total,
-    list: setUsers(list, users),
-  }),
-  (updates) => updatePresentation(OrderListPresentation.update, updates),
-  (update) => update(orderListPresentation),
-)
-const getUsersAndMix = (getFromStore) => ({list, total}) => pipe(
-  () => list,
-  getUserIds,
-  unique,
-  getFromStore('users'),
-  then((users) => ({total, list, users})),
-)
+  return async ({refresh = false} = {}) => pipe(
+    selectMode,
+    tap(assertCanStart(orderList)),
+    startLoad(currentLoad, lifetime),
+    markLoading(orderList),
+    runLoad({orderList, orderStore, userStore, notifier}),
+  )(refresh)
+}
 
 /**
- * fp utils
- * (don't want to add any fp lib just for this example)
+ * Load modes: everything that differs between "refresh" and "load next page".
+ */
+const LoadMode = {
+  refresh: {getQuery: OrderList.getRefreshQuery, apply: OrderList.refresh, supersedes: true},
+  nextPage: {getQuery: OrderList.getNextPageQuery, apply: OrderList.appendPage, supersedes: false},
+}
+
+const selectMode = (refresh) => refresh ? LoadMode.refresh : LoadMode.nextPage
+
+const assertCanStart = (orderList) => ({supersedes}) => {
+  if (!supersedes && deref(orderList, OrderList.isLoading))
+    throw new InputError('Order list is already loading', {code: 'order-list-is-loading'})
+}
+
+const startLoad = (currentLoad, lifetime) => (mode) => {
+  if (mode.supersedes) deref(currentLoad)?.abort()
+  const {signal} = reset(currentLoad, new AbortController())
+  return {mode, signal: AbortSignal.any([lifetime, signal])}
+}
+
+const markLoading = (orderList) => (load) => ({
+  ...load,
+  listBeforeLoading: swap(orderList, OrderList.setLoading, true),
+})
+
+const runLoad = ({orderList, orderStore, userStore, notifier}) => ({mode, signal, listBeforeLoading}) => pipeAsync(
+  mode.getQuery,
+  listOrders(orderStore, signal),
+  OrderPage.make,
+  tap(throwIfAborted(signal)),
+  withUsers(userStore, signal),
+  tap(throwIfAborted(signal)),
+  (loaded) => swap(orderList, mode.apply, loaded),
+)(listBeforeLoading)
+  .then(nothing, unless(isAborted(signal), reportFailure({orderList, notifier}, listBeforeLoading)))
+
+const listOrders = (orderStore, signal) => (query) => orderStore.listOrders(query, {signal})
+
+const getUsers = (userStore, signal) => (page) => OrderPage.isEmpty(page)
+  ? Promise.resolve([])
+  : userStore.getUsers(OrderPage.getUniqueUserIds(page), {signal}).then(UserRecord.makeList)
+
+const withUsers = (userStore, signal) => (page) => getUsers(userStore, signal)(page)
+  .then((users) => ({page, users}))
+
+const reportFailure = ({orderList, notifier}, listBeforeLoading) => juxt(
+  (error) => swap(orderList, OrderList.setError, error),
+  when(() => OrderList.hasOrders(listBeforeLoading), ({message}) => notifier.showNotification({type: 'error', message})),
+)
+
+const throwIfAborted = (signal) => () => signal.throwIfAborted()
+const isAborted = (signal) => () => signal.aborted
+
+/**
+ * FP utils
+ * (don't want to add an fp lib just for this example)
  */
 
-const swap = (ref, update, ...updates) => {
-  if (ref instanceof Atom) return ref.update(update, ...updates)
-  else throw new Error(`swap does not support ref of type '${ref.constructor.name}'`)
+const pipe = (...fns) => (x) => fns.reduce((y, f) => f(y), x)
+const pipeAsync = (...fns) => (x) => fns.reduce((promise, f) => promise.then(f), Promise.resolve(x))
+const tap = (f) => (x) => {
+  f(x)
+  return x
 }
-
-const unique = (items) => {
-  const uniqueItems = new Set(items)
-  return Array.from(uniqueItems)
-}
-
-const map = (mappable, mapper) => {
-  if (mappable instanceof Array) return mappable.map(mapper)
-  else throw new Error(`map does not support type '${mappable.constructor.name}'`)
-}
-
-const pipe = (...fns) => x => fns.reduce((y, f) => f(y), x)
-const then = (thenable, cb) => thenable.then(cb)
-const catchError = (catchable, cb) => catchable.catch(cb)
+const juxt = (...fns) => (x) => fns.map((f) => f(x))
+const when = (predicate, f) => (x) => predicate(x) ? f(x) : undefined
+const unless = (predicate, f) => when((x) => !predicate(x), f)
 const nothing = () => {}
+
+const deref = (ref, ...getter) => assertRef(ref).get(...getter)
+const swap = (ref, f, ...args) => assertRef(ref).update(f, ...args)
+const reset = (ref, value) => swap(ref, () => value)
+const assertRef = (ref) => {
+  if (ref instanceof Atom) return ref
+  throw new Error(`Ref of type '${ref?.constructor.name}' is not supported`)
+}
