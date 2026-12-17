@@ -118,10 +118,20 @@ suite('present order', () => {
     assert.equal(saving.disabled, true)
   })
 
-  test('expose field errors when editing', () => {
+  test('present validity and error message of every editable field', () => {
     const fieldErrors = {shippingAddress: {code: 'required', message: 'Shipping address is required'}}
     const viewModel = presentOrder(makeEditingPresentation({fieldErrors}))
 
-    assert.deepEqual(viewModel.fieldErrors, fieldErrors)
+    assert.deepEqual(viewModel.fields, {
+      paymentStatus: {error: '', invalid: false},
+      fulfillmentStatus: {error: '', invalid: false},
+      shippingAddress: {error: 'Shipping address is required', invalid: true},
+    })
+  })
+
+  test('present missing shipping address as empty', () => {
+    const viewModel = presentOrder(makeEditingPresentation({order: {shippingAddress: undefined}}))
+
+    assert.equal(viewModel.data.shippingAddress, '')
   })
 })

@@ -1,0 +1,53 @@
+import {assert} from 'chai'
+import {OrderController} from './controller.js'
+
+suite('order controller', () => {
+  test('render the order of the given id on initialize', () => {
+    const order = makeOrderStub()
+
+    OrderController(order, '7').initialize()
+
+    assert.deepEqual(order.calls, [['render', '7']])
+  })
+
+  test('change the field the input event comes from', () => {
+    const order = makeOrderStub()
+
+    OrderController(order, '7').change({target: {name: 'shippingAddress', value: 'Lit Street, 1'}})
+
+    assert.deepEqual(order.calls, [['changeField', 'shippingAddress', 'Lit Street, 1']])
+  })
+
+  test('save the order', () => {
+    const order = makeOrderStub()
+
+    OrderController(order, '7').save()
+
+    assert.deepEqual(order.calls, [['save']])
+  })
+
+  test('close the order', () => {
+    const order = makeOrderStub()
+
+    OrderController(order, '7').close()
+
+    assert.deepEqual(order.calls, [['close']])
+  })
+})
+
+// Records which use cases are run with which arguments
+const makeOrderStub = () => {
+  const calls = []
+  const record = (name) => (...args) => {
+    calls.push([name, ...args])
+    return Promise.resolve()
+  }
+
+  return {
+    calls,
+    render: record('render'),
+    changeField: record('changeField'),
+    save: record('save'),
+    close: record('close'),
+  }
+}

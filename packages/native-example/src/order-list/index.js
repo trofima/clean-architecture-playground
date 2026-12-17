@@ -1,11 +1,11 @@
 import {LitElement} from 'lit'
-import {SignalWatcher} from '@lit-labs/signals'
-import {IntegrationController} from '../common/integration-controller.js'
+import {FacadeController} from '../common/facade-controller.js'
 import {onVisible} from '../common/on-visible.js'
+import {OrderListController} from './controller.js'
 import {presentOrderList} from './presenter.js'
 import {orderListStyles, renderOrderList} from './view.js'
 
-export class OrderList extends SignalWatcher(LitElement) {
+export class OrderList extends LitElement {
   static properties = {
     orderManagement: {attribute: false},
   }
@@ -18,36 +18,19 @@ export class OrderList extends SignalWatcher(LitElement) {
   }
 
   render() {
-    const {controller} = this.#integration
-    return renderOrderList(this.#integration.viewModel, {
-      refresh: () => controller.refresh(),
-      open: (id) => controller.open(id),
-      remove: (id) => controller.remove(id),
-      observeLoadMore: this.#observeLoadMore,
-    })
+    return renderOrderList(this.#orderList.viewModel, this.#orderList.controller, this.#observeLoadMore)
   }
 
   // The trigger is re-created after every page load, so the next page loads as long as it stays in view
   #observeLoadMore = (trigger) => {
     this.#stopObservingLoadMore?.()
-    this.#stopObservingLoadMore = trigger && onVisible(trigger, () => this.#integration.controller.loadMore())
+    this.#stopObservingLoadMore = trigger && onVisible(trigger, () => this.#orderList.controller.loadMore())
   }
 
-  #integration = new IntegrationController(this, () => {
-    const orderList = this.orderManagement.makeOrderList()
-
-    return {
-      controller: {
-        initialize: () => orderList.render(),
-        refresh: () => orderList.update({refresh: true}),
-        loadMore: () => orderList.update(),
-        remove: (id) => orderList.removeOrder(id),
-        open: (id) => orderList.openOrder(id),
-      },
-      presentation: orderList.presentation,
-      present: presentOrderList,
-      dispose: () => orderList.dispose(),
-    }
+  #orderList = new FacadeController(this, {
+    make: () => this.orderManagement.makeOrderList(),
+    present: presentOrderList,
+    control: OrderListController,
   })
 
   #stopObservingLoadMore

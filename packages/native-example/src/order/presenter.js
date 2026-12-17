@@ -21,13 +21,22 @@ export const presentOrder = (presentation) => {
     },
     disabled: status === 'saving',
     data: hasContent ? formatData(presentation.order) : undefined,
-    fieldErrors: hasContent ? presentation.fieldErrors : {},
+    fields: presentFields(hasContent ? presentation.fieldErrors : {}),
     error: status === 'failed' ? presentError(presentation.error) : undefined,
   }
 }
 
-const formatData = ({user, createdDate, updatedDate, sum, ...rest}) => ({
+const editableFields = ['paymentStatus', 'fulfillmentStatus', 'shippingAddress']
+
+// Every editable field gets its validity and an error message to show, empty when it is valid
+const presentFields = (fieldErrors) => Object.fromEntries(editableFields.map((name) => [name, {
+  error: fieldErrors[name]?.message ?? '',
+  invalid: Boolean(fieldErrors[name]),
+}]))
+
+const formatData = ({user, createdDate, updatedDate, sum, shippingAddress, ...rest}) => ({
   ...rest,
+  shippingAddress: shippingAddress ?? '',
   user: user.name,
   billingAddress: user.billingAddress,
   createdDate: formatDate(createdDate),

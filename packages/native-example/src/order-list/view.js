@@ -1,4 +1,5 @@
 import {html, nothing, unsafeCSS} from 'lit'
+import {classMap} from 'lit/directives/class-map.js'
 import {repeat} from 'lit/directives/repeat.js'
 import {ref} from 'lit/directives/ref.js'
 import {pageStyles, renderPage} from '../common/page.js'
@@ -7,11 +8,11 @@ import deleteIcon from '../assets/delete.svg'
 
 export const orderListStyles = [pageStyles, unsafeCSS(styles)]
 
-export const renderOrderList = (viewModel, handlers) => renderPage({
+export const renderOrderList = (viewModel, controller, observeLoadMore) => renderPage({
   subtitle: 'Clean Architecture Playground',
   actions: html`
-    <wa-button variant="brand" ?disabled=${viewModel.loading} @click=${handlers.refresh}>
-      ${viewModel.loading ? 'Refreshing...' : 'Refresh orders'}
+    <wa-button variant="brand" ?disabled=${viewModel.refreshButton.disabled} @click=${controller.refresh}>
+      ${viewModel.refreshButton.label}
     </wa-button>
   `,
   content: html`
@@ -37,14 +38,14 @@ export const renderOrderList = (viewModel, handlers) => renderPage({
           ${repeat(
             viewModel.list,
             ({id}) => id,
-            (item) => viewModel.isSkeleton ? renderSkeletonItem() : renderOrderItem(item, handlers),
+            (item) => viewModel.isSkeleton ? renderSkeletonItem() : renderOrderItem(item, controller),
           )}
         </ul>
       `}
     </wa-card>
 
     ${viewModel.canLoadMore
-      ? html`<div class="load-more-trigger" aria-hidden="true" ${ref(handlers.observeLoadMore)}></div>`
+      ? html`<div class="load-more-trigger" aria-hidden="true" ${ref(observeLoadMore)}></div>`
       : nothing}
     <p class="loading-more" role="status">
       ${viewModel.isLoadingMore ? html`<wa-spinner></wa-spinner> Loading more orders...` : nothing}
@@ -52,40 +53,35 @@ export const renderOrderList = (viewModel, handlers) => renderPage({
   `,
 })
 
-const statusVariant = (status) =>
-  status === 'paid' || status === 'fulfilled' ? 'success' : 'warning'
-
 const renderOrderItem = (
-  {id, createdDate, userName, sum, paymentStatus, fulfillmentStatus, updating},
-  {open, remove},
+  {id, createdDate, userName, sum, paymentStatus, paymentTone, fulfillmentStatus, fulfillmentTone, updating},
+  controller,
 ) => html`
   <li
-    class="order-item ${updating ? 'updating' : ''}"
+    class=${classMap({'order-item': true, updating})}
     role="button"
     tabindex="0"
-    @click=${() => open(id)}
-    @keydown=${(event) => {
-      if (event.target !== event.currentTarget || (event.key !== 'Enter' && event.key !== ' ')) return
-      event.preventDefault()
-      open(id)
-    }}
+    data-order-id=${id}
+    @click=${controller.open}
+    @keydown=${controller.openByKey}
   >
     <span class="cell user-name">${userName}</span>
     <span class="cell muted tabular">${createdDate}</span>
     <span class="cell sum tabular">${sum}</span>
     <span class="cell">
-      <wa-badge variant=${statusVariant(paymentStatus)} appearance="filled-outlined" pill>${paymentStatus}</wa-badge>
+      <wa-badge variant=${paymentTone} appearance="filled-outlined" pill>${paymentStatus}</wa-badge>
     </span>
     <span class="cell">
-      <wa-badge variant=${statusVariant(fulfillmentStatus)} appearance="filled-outlined" pill>${fulfillmentStatus}</wa-badge>
+      <wa-badge variant=${fulfillmentTone} appearance="filled-outlined" pill>${fulfillmentStatus}</wa-badge>
     </span>
-    <span class="cell actions" @click=${(event) => event.stopPropagation()}>
+    <span class="cell actions">
       <wa-button
         appearance="plain"
         variant="danger"
         size="s"
         ?disabled=${updating}
-        @click=${() => remove(id)}
+        data-order-id=${id}
+        @click=${controller.remove}
       >
         <wa-icon src=${deleteIcon} label="Delete order"></wa-icon>
       </wa-button>
@@ -104,9 +100,9 @@ const renderSkeletonItem = () => html`
   </li>
 `
 
-const renderError = ({message, code}) => html`
+const renderError = ({title, description}) => html`
   <wa-callout variant="danger" role="alert">
-    <strong>Failed to load orders</strong><br />
-    ${message}${code ? ` (${code})` : ''}
+    <strong>${title}</strong><br />
+    ${description}
   </wa-callout>
 `

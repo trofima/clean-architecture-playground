@@ -85,6 +85,38 @@ suite('present order list', () => {
     })
   })
 
+  test('present done statuses as success and pending ones as warning', () => {
+    const {list: [pending, done]} = presentOrderList(makePresentation({
+      orders: [
+        makeOrder({id: '1', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'}),
+        makeOrder({id: '2', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
+      ],
+    }))
+
+    assert.deepInclude(pending, {paymentTone: 'warning', fulfillmentTone: 'warning'})
+    assert.deepInclude(done, {paymentTone: 'success', fulfillmentTone: 'success'})
+  })
+
+  test('present refresh button as busy while loading', () => {
+    assert.deepEqual(presentOrderList(makePresentation({loading: false})).refreshButton, {
+      label: 'Refresh orders',
+      disabled: false,
+    })
+    assert.deepEqual(presentOrderList(makePresentation({loading: true})).refreshButton, {
+      label: 'Refreshing...',
+      disabled: true,
+    })
+  })
+
+  test('present loading error with its code when there is one', () => {
+    assert.deepEqual(presentOrderList(makePresentation({error: {message: 'Failed', code: 'network'}})).error, {
+      title: 'Failed to load orders',
+      description: 'Failed (network)',
+    })
+    assert.equal(presentOrderList(makePresentation({error: {message: 'Failed'}})).error.description, 'Failed')
+    assert.isUndefined(presentOrderList(makePresentation()).error)
+  })
+
   test('present empty string when user name is missing', () => {
     const {list: [{userName}]} = presentOrderList(makePresentation({
       orders: [makeOrder({userName: undefined})],

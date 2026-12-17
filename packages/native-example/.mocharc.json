@@ -2,5 +2,7 @@
   "ui": "tdd",
   "timeout": 1000,
   "colors": true,
+  "node-option": ["conditions=browser"],
+  "require": ["./test-setup.js"],
   "spec": ["./src/**/*.test.js"]
 }
