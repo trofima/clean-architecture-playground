@@ -7,10 +7,22 @@ import {orderStyles, renderOrder} from './view.js'
 export class Order extends LitElement {
   static properties = {
     orderManagement: {attribute: false},
+    navigator: {attribute: false},
     orderId: {attribute: 'order-id'},
   }
 
   static styles = orderStyles
+
+  // Leaving the order any way (back button, browser back/forward, links) asks to confirm unsaved changes
+  connectedCallback() {
+    super.connectedCallback()
+    this.#releaseLeaving = this.navigator.guardLeaving(this.#order.controller.confirmLeaving)
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback()
+    this.#releaseLeaving()
+  }
 
   render() {
     return renderOrder(this.#order.viewModel, this.#order.controller)
@@ -21,6 +33,8 @@ export class Order extends LitElement {
     present: presentOrder,
     control: (order) => OrderController(order, this.orderId),
   })
+
+  #releaseLeaving
 }
 
 customElements.define('app-order', Order)

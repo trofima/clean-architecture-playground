@@ -33,6 +33,13 @@ suite('order controller', () => {
 
     assert.deepEqual(order.calls, [['close']])
   })
+
+  test('confirm leaving with the order\'s answer', async () => {
+    const order = makeOrderStub()
+
+    assert.isFalse(await OrderController(order, '7').confirmLeaving())
+    assert.deepEqual(order.calls, [['confirmClose']])
+  })
 })
 
 // Records which use cases are run with which arguments
@@ -49,5 +56,9 @@ const makeOrderStub = () => {
     changeField: record('changeField'),
     save: record('save'),
     close: record('close'),
+    confirmClose: (...args) => {
+      calls.push(['confirmClose', ...args])
+      return Promise.resolve(false)
+    },
   }
 }

@@ -42,7 +42,7 @@ export class App extends LitElement {
     return html`
       <app-order-list ?hidden=${this.#isOrderOpen} .orderManagement=${this.orderManagement}></app-order-list>
       ${this.#isOrderOpen ? keyed(orderId, html`
-        <app-order .orderManagement=${this.orderManagement} .orderId=${orderId}></app-order>
+        <app-order .orderManagement=${this.orderManagement} .navigator=${this.navigator} .orderId=${orderId}></app-order>
       `) : nothing}
     `
   }

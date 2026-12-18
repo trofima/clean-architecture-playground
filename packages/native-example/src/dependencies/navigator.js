@@ -13,6 +13,9 @@ export const matchRoute = (url) => {
 const decodeParams = (groups) =>
   Object.fromEntries(Object.entries(groups).map(([key, value]) => [key, decodeURIComponent(value)]))
 
+// Marks navigations core asked for: it has already confirmed leaving (see CloseOrder), so guards let them through
+const decided = Symbol('decided')
+
 // Implements the core Navigator on top of the native Navigation API:
 // every same-document navigation (ours, links, back/forward) goes through one `navigate` listener
 export class AppNavigator {
@@ -23,7 +26,13 @@ export class AppNavigator {
     this.#firstEntryIndex = navigation.currentEntry.index
 
     navigation.addEventListener('navigate', (event) => {
-      if (!event.canIntercept || event.hashChange || event.downloadRequest !== null) return
+      if (event.hashChange || event.downloadRequest !== null) return
+      // The browser doesn't let every navigation be cancelled (e.g. back without a user gesture): those just go
+      if (this.#guards.size && event.cancelable && event.info !== decided) {
+        event.preventDefault()
+        return this.#confirmLeaving(event)
+      }
+      if (!event.canIntercept) return
       const route = matchRoute(event.destination.url)
       // The browser restores scroll (or resets it for new entries) once the handler settles, i.e. after rendering
       event.intercept({handler: () => this.#setRoute(route)})
@@ -41,15 +50,37 @@ export class AppNavigator {
     return () => this.#subscribers.delete(subscriber)
   }
 
+  // A guard resolves whether the current page may be left; it holds while registered
+  guardLeaving(guard) {
+    this.#guards.add(guard)
+    return () => this.#guards.delete(guard)
+  }
+
   async openOrder(id) {
-    await this.#navigation.navigate(`/order/${encodeURIComponent(id)}`).finished
+    await this.#navigation.navigate(`/order/${encodeURIComponent(id)}`, {info: decided}).finished
   }
 
   async close() {
     if (this.#navigation.currentEntry.index > this.#firstEntryIndex)
-      await this.#navigation.back().finished
+      await this.#navigation.back({info: decided}).finished
     else
-      await this.#navigation.navigate('/').finished
+      await this.#navigation.navigate('/', {info: decided}).finished
+  }
+
+  // The navigation is cancelled while guards decide (navigations meanwhile are dropped), then repeated if all agree
+  async #confirmLeaving({navigationType, destination}) {
+    if (this.#confirming) return
+    this.#confirming = true
+    try {
+      for (const guard of this.#guards)
+        if (!await guard()) return
+    } finally {
+      this.#confirming = false
+    }
+    const options = {info: decided}
+    if (navigationType === 'traverse') this.#navigation.traverseTo(destination.key, options)
+    else if (navigationType === 'reload') this.#navigation.reload(options)
+    else this.#navigation.navigate(destination.url, {...options, state: destination.getState(), history: navigationType})
   }
 
   async #setRoute(route) {
@@ -61,4 +92,6 @@ export class AppNavigator {
   #route
   #firstEntryIndex
   #subscribers = new Set()
+  #guards = new Set()
+  #confirming = false
 }

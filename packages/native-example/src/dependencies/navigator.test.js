@@ -48,36 +48,135 @@ suite('AppNavigator', () => {
     assert.equal(navigation.currentEntry.url, 'http://localhost/')
     assert.equal(navigation.currentEntry.index, 2)
   })
+
+  suite('leaving guards', () => {
+    test('hold a navigation until they agree, then repeat it', async () => {
+      const navigation = makeFakeNavigation('/')
+      const navigator = new AppNavigator(navigation)
+      await navigator.openOrder('1')
+      let agree
+      navigator.guardLeaving(() => new Promise((resolve) => agree = resolve))
+
+      navigation.back().finished.catch(() => {})
+      await settle()
+      assert.equal(navigator.route.name, 'order', 'held while the guard decides')
+
+      agree(true)
+      await settle()
+      assert.equal(navigator.route.name, 'orderList')
+      assert.equal(navigation.currentEntry.index, 0)
+    })
+
+    test('cancel a navigation they refuse', async () => {
+      const navigation = makeFakeNavigation('/')
+      const navigator = new AppNavigator(navigation)
+      await navigator.openOrder('1')
+      navigator.guardLeaving(async () => false)
+
+      navigation.back().finished.catch(() => {})
+      await settle()
+      assert.equal(navigator.route.name, 'order')
+      assert.equal(navigation.currentEntry.url, 'http://localhost/order/1')
+    })
+
+    test('repeat a link navigation to its url', async () => {
+      const navigation = makeFakeNavigation('/order/1')
+      const navigator = new AppNavigator(navigation)
+      navigator.guardLeaving(async () => true)
+
+      navigation.navigate('/order/2').finished.catch(() => {})
+      await settle()
+      assert.deepEqual(navigator.route, {name: 'order', params: {id: '2'}})
+      assert.equal(navigation.currentEntry.index, 1)
+    })
+
+    test('ask once for navigations while deciding', async () => {
+      const navigation = makeFakeNavigation('/')
+      const navigator = new AppNavigator(navigation)
+      await navigator.openOrder('1')
+      let asked = 0
+      navigator.guardLeaving(() => new Promise(() => asked++))
+
+      navigation.back().finished.catch(() => {})
+      navigation.back().finished.catch(() => {})
+      await settle()
+      assert.equal(asked, 1)
+    })
+
+    test('let navigations of core through, as core has decided on them', async () => {
+      const navigation = makeFakeNavigation('/')
+      const navigator = new AppNavigator(navigation)
+      await navigator.openOrder('1')
+      let asked = 0
+      navigator.guardLeaving(async () => ++asked && false)
+
+      await navigator.close()
+      await navigator.openOrder('2')
+      assert.equal(asked, 0)
+      assert.deepEqual(navigator.route, {name: 'order', params: {id: '2'}})
+    })
+
+    test('stop guarding once released', async () => {
+      const navigation = makeFakeNavigation('/')
+      const navigator = new AppNavigator(navigation)
+      await navigator.openOrder('1')
+      const release = navigator.guardLeaving(async () => false)
+
+      release()
+      await navigation.back().finished
+      assert.equal(navigator.route.name, 'orderList')
+    })
+  })
 })
 
-// Mimics the Navigation API: navigate/back dispatch an interceptable `navigate` event
+// Mimics the Navigation API: navigations dispatch a `navigate` event that can be intercepted or cancelled
 const makeFakeNavigation = (initialUrl, {previousEntries = 0} = {}) => {
   const listeners = new Set()
-  const entries = [...Array(previousEntries).fill('http://localhost/elsewhere'), `http://localhost${initialUrl}`]
+  let lastKey = 0
+  const entry = (url) => ({url, key: String(lastKey++), getState: () => undefined})
+  const entries = [...Array(previousEntries).fill('http://localhost/elsewhere'), `http://localhost${initialUrl}`].map(entry)
   let index = entries.length - 1
 
-  const dispatch = (url, commit) => {
+  const dispatch = ({navigationType, destination, info}, commit) => {
     let handler
+    let cancelled = false
     listeners.forEach((listener) => listener({
+      navigationType,
+      destination,
+      info,
       canIntercept: true,
+      cancelable: true,
       hashChange: false,
       downloadRequest: null,
-      destination: {url},
       intercept: (options) => handler = options.handler,
+      preventDefault: () => cancelled = true,
     }))
+    if (cancelled) return {finished: Promise.reject(new DOMException('Navigation cancelled', 'AbortError'))}
     commit()
     return {finished: Promise.resolve(handler?.())}
   }
+  const traverseTo = (target, {info} = {}) => dispatch(
+    {navigationType: 'traverse', destination: entries[target], info},
+    () => index = target,
+  )
 
   return {
     get currentEntry() {
-      return {url: entries[index], index}
+      return {url: entries[index].url, index}
     },
     addEventListener: (type, listener) => listeners.add(listener),
-    navigate: (url) => dispatch(`http://localhost${url}`, () => {
-      entries.splice(index + 1, Infinity, `http://localhost${url}`)
-      index++
-    }),
-    back: () => dispatch(entries[index - 1], () => index--),
+    navigate: (url, {info} = {}) => {
+      const destination = entry(new URL(url, 'http://localhost').href)
+      return dispatch({navigationType: 'push', destination, info}, () => {
+        entries.splice(index + 1, Infinity, destination)
+        index++
+      })
+    },
+    back: (options) => traverseTo(index - 1, options),
+    forward: (options) => traverseTo(index + 1, options),
+    traverseTo: (key, options) => traverseTo(entries.findIndex((item) => item.key === key), options),
   }
 }
+
+// Lets guards answer and the navigation they held be repeated
+const settle = () => new Promise((resolve) => setTimeout(resolve))

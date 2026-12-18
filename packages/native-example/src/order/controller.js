@@ -4,4 +4,5 @@ export const OrderController = (order, id) => ({
   change: ({target: {name, value}}) => order.changeField(name, value),
   save: () => order.save(),
   close: () => order.close(),
+  confirmLeaving: () => order.confirmClose(),
 })
