@@ -1,0 +1,52 @@
+[
+  {
+    "id": "1",
+    "name": "Punjk Srenjk",
+    "billingAddress": "Ukraine, Sevastopol, Kvitucha St, 48"
+  },
+  {
+    "id": "2",
+    "name": "Chmykh Zhvykh",
+    "billingAddress": "Ukraine, Donetsk, Lisnyi blvd, 1"
+  },
+  {
+    "id": "3",
+    "name": "Chvjak Pjak",
+    "billingAddress": "Ukraine, Luhansk, Naberezhna Ave, 15"
+  },
+  {
+    "id": "4",
+    "name": "Bzdjukh Shmyrk",
+    "billingAddress": "Ukraine, Simferopol, Vyshneva St, 7"
+  },
+  {
+    "id": "5",
+    "name": "Hlypa Zhmykh",
+    "billingAddress": "Ukraine, Melitopol, Sonyachna St, 23"
+  },
+  {
+    "id": "6",
+    "name": "Krjak Pupyrchyk",
+    "billingAddress": "Ukraine, Mariupol, Morska Ave, 102"
+  },
+  {
+    "id": "7",
+    "name": "Shpundjyk Bulkin",
+    "billingAddress": "Ukraine, Kherson, Dniprovska St, 5"
+  },
+  {
+    "id": "8",
+    "name": "Zhuzha Tryndets",
+    "billingAddress": "Ukraine, Horlivka, Kashtanova St, 31"
+  },
+  {
+    "id": "9",
+    "name": "Pshyk Mymrenko",
+    "billingAddress": "Ukraine, Yalta, Prymorska St, 12"
+  },
+  {
+    "id": "10",
+    "name": "Hrjuk Kvachenko",
+    "billingAddress": "Ukraine, Berdiansk, Kurortna St, 66"
+  }
+]

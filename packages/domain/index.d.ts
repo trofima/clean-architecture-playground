@@ -38,7 +38,9 @@ export declare const UserRecord: {
 // Errors
 
 export declare class DomainError extends Error {
-  constructor(message: string, options?: {code?: string, cause?: unknown})
+  constructor(message: string, options?: {code?: string, cause?: unknown, invalidFields?: string[]})
   code?: string
-  static invalidRecord(name: string, reason: string): DomainError
+  // Set for invalid records: the fields breaking the rules, none when the record is not an object
+  invalidFields?: string[]
+  static invalidRecord(name: string, invalidFields: string[]): DomainError
 }

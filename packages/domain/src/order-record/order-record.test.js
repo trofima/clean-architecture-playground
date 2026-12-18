@@ -1,7 +1,7 @@
 import {assert} from 'chai'
 import {OrderRecord} from './order-record.js'
 import {OrderRecordStub} from './test-fixtures.js'
-import {assertInvalidRecord} from '../errors/test-fixtures.js'
+import {assertInvalidRecord, catchError} from '../errors/test-fixtures.js'
 
 suite('order record', () => {
   suite('make', () => {
@@ -39,6 +39,15 @@ suite('order record', () => {
             OrderRecordStub.makeCorrupted({[field]: value}),
             `Invalid order record: has invalid fields: ${field}`,
           )
+    })
+
+    test('tell which fields are invalid', () => {
+      const error = catchError(() => OrderRecord.make(OrderRecordStub.makeCorrupted({id: 1, sum: -1})))
+      assert.deepEqual(error.invalidFields, ['id', 'sum'])
+    })
+
+    test('tell no invalid fields, when not an object', () => {
+      assert.deepEqual(catchError(() => OrderRecord.make(null)).invalidFields, [])
     })
 
     test('list all invalid fields', () => {

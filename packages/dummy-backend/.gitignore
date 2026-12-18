@@ -1,0 +1,2 @@
+# The working copy of the data, made from data/ on first start: `npm run reset` brings it back to the seed
+.data/

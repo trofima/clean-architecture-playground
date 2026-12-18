@@ -16,6 +16,7 @@ void [isValidAddress, paymentStatuses, fulfillmentStatuses, userRecord, userReco
 
 // Errors
 
-const error: Error = DomainError.invalidRecord('record', 'reason')
+const error: Error = DomainError.invalidRecord('record', ['field'])
+const invalidFields: string[] | undefined = DomainError.invalidRecord('record', []).invalidFields
 const code: string | undefined = new DomainError('message', {code: 'code'}).code
-void [error, code]
+void [error, code, invalidFields]

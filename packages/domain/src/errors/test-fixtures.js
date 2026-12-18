@@ -9,7 +9,7 @@ export const assertInvalidRecord = (make, record, message) => {
   assert.equal(error.code, 'invalid-record', `${context}: code`)
 }
 
-const catchError = (fn) => {
+export const catchError = (fn) => {
   try {
     fn()
   } catch (error) {
