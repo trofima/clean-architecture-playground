@@ -2,11 +2,11 @@ import {html, nothing, unsafeCSS} from 'lit'
 import {classMap} from 'lit/directives/class-map.js'
 import {repeat} from 'lit/directives/repeat.js'
 import {ref} from 'lit/directives/ref.js'
-import {pageStyles, renderPage} from '../common/page.js'
+import {pageHostStyles, pageStyles, renderPage} from '../common/page.js'
 import styles from './view.css?inline'
 import deleteIcon from '../assets/delete.svg'
 
-export const orderListStyles = [pageStyles, unsafeCSS(styles)]
+export const orderListStyles = [pageHostStyles, pageStyles, unsafeCSS(styles)]
 
 export const renderOrderList = (viewModel, controller, observeLoadMore) => renderPage({
   subtitle: 'Clean Architecture Playground',

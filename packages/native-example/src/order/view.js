@@ -1,10 +1,10 @@
 import {html, unsafeCSS} from 'lit'
 import {classMap} from 'lit/directives/class-map.js'
 import {live} from 'lit/directives/live.js'
-import {pageStyles, renderPage} from '../common/page.js'
+import {pageHostStyles, pageStyles, renderPage} from '../common/page.js'
 import styles from './view.css?inline'
 
-export const orderStyles = [pageStyles, unsafeCSS(styles)]
+export const orderStyles = [pageHostStyles, pageStyles, unsafeCSS(styles)]
 
 export const renderOrder = (viewModel, controller) => renderPage({
   subtitle: 'Order Details',

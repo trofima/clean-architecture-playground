@@ -1,25 +1,23 @@
-import {LitElement, css, html} from 'lit'
+import {LitElement, html, nothing} from 'lit'
 import {keyed} from 'lit/directives/keyed.js'
 import './order-list/index.js'
 import './order/index.js'
-import {appNavigator} from './dependencies/navigator.js'
+import {pageHostStyles} from './common/page.js'
+import {routes} from './routes.js'
 
 export class App extends LitElement {
   static properties = {
     orderManagement: {attribute: false},
+    navigator: {attribute: false},
     route: {state: true},
   }
 
-  static styles = css`
-    :host {
-      display: block;
-    }
-  `
+  static styles = pageHostStyles
 
   connectedCallback() {
     super.connectedCallback()
     // Navigation resolves once the route is rendered, so the browser restores scroll against the final layout
-    this.#unsubscribe = appNavigator.subscribe((route) => {
+    this.#unsubscribe = this.navigator.subscribe((route) => {
       this.route = route
       return this.updateComplete
     })
@@ -31,23 +29,21 @@ export class App extends LitElement {
     this.#unsubscribe = undefined
   }
 
-  updated() {
-    document.title = this.#isOrderOpen
-      ? `Order #${this.route.query.id ?? ''} — Native Example`
-      : 'Order List — Native Example'
+  updated(changed) {
+    if (!changed.has('route')) return
+    const {name, params} = this.route
+    document.title = `${routes[name].title(params)} — Native Example`
   }
 
   render() {
-    const orderId = this.route.query.id ?? ''
+    const orderId = this.route.params.id
 
     // The list stays mounted while an order is open, so it keeps its state and receives order updates
     return html`
-      <div ?hidden=${this.#isOrderOpen}>
-        <app-order-list .orderManagement=${this.orderManagement}></app-order-list>
-      </div>
+      <app-order-list ?hidden=${this.#isOrderOpen} .orderManagement=${this.orderManagement}></app-order-list>
       ${this.#isOrderOpen ? keyed(orderId, html`
         <app-order .orderManagement=${this.orderManagement} .orderId=${orderId}></app-order>
-      `) : ''}
+      `) : nothing}
     `
   }
 

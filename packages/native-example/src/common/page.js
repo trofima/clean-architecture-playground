@@ -1,11 +1,18 @@
 import {css, html} from 'lit'
 import webComponentsLogo from '../assets/web-components-logo.svg'
 
-export const pageStyles = css`
+// Block hosts that still honor `hidden`, which a plain `display: block` would override
+export const pageHostStyles = css`
   :host {
     display: block;
   }
 
+  :host([hidden]) {
+    display: none;
+  }
+`
+
+export const pageStyles = css`
   .page {
     max-width: 800px;
     margin: 0 auto;

@@ -2,19 +2,21 @@ import {assert} from 'chai'
 import {AppNavigator, matchRoute} from './navigator.js'
 
 suite('AppNavigator', () => {
-  test('match routes with query', () => {
-    assert.deepEqual(matchRoute('/order?id=1'), {name: 'order', url: '/order?id=1', query: {id: '1'}})
-    assert.deepEqual(matchRoute('http://localhost/'), {name: 'orderList', url: '/', query: {}})
-    assert.equal(matchRoute('/unknown').name, 'notFound')
+  test('match routes with their params', () => {
+    assert.deepEqual(matchRoute('http://localhost/order/1'), {name: 'order', params: {id: '1'}})
+    assert.deepEqual(matchRoute('http://localhost/order/a%20b'), {name: 'order', params: {id: 'a b'}})
+    assert.deepEqual(matchRoute('http://localhost/'), {name: 'orderList', params: {}})
+    assert.deepEqual(matchRoute('http://localhost/order'), {name: 'orderList', params: {}}, 'unknown urls fall back to the list')
+    assert.deepEqual(matchRoute('http://localhost/unknown'), {name: 'orderList', params: {}}, 'unknown urls fall back to the list')
   })
 
   test('emit current route on subscribe and routes of further navigations', async () => {
     const navigator = new AppNavigator(makeFakeNavigation('/'))
     const routes = []
-    navigator.subscribe(({name, query}) => routes.push({name, query}))
+    navigator.subscribe(({name, params}) => routes.push({name, params}))
 
     await navigator.openOrder('a b')
-    assert.deepEqual(routes, [{name: 'orderList', query: {}}, {name: 'order', query: {id: 'a b'}}])
+    assert.deepEqual(routes, [{name: 'orderList', params: {}}, {name: 'order', params: {id: 'a b'}}])
   })
 
   test('wait for subscribers to render the route', async () => {
@@ -38,7 +40,7 @@ suite('AppNavigator', () => {
   })
 
   test('open the list on close when opened directly, without leaving the app', async () => {
-    const navigation = makeFakeNavigation('/order?id=1', {previousEntries: 1})
+    const navigation = makeFakeNavigation('/order/1', {previousEntries: 1})
     const navigator = new AppNavigator(navigation)
 
     await navigator.close()

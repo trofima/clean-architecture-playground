@@ -1,28 +1,28 @@
-const routePatterns = {
-  orderList: new URLPattern({pathname: '/'}),
-  order: new URLPattern({pathname: '/order'}),
+import {fallbackRoute, routes} from '../routes.js'
+
+// Takes an absolute URL, as the Navigation API reports it
+export const matchRoute = (url) => {
+  for (const [name, {pattern}] of Object.entries(routes)) {
+    const match = pattern.exec(url)
+    if (match) return {name, params: decodeParams(match.pathname.groups)}
+  }
+  return {name: fallbackRoute, params: {}}
 }
 
-export const matchRoute = (url) => {
-  const parsed = new URL(url, 'http://localhost')
-  const name = Object.keys(routePatterns).find((key) => routePatterns[key].test(parsed))
-  return {
-    name: name ?? 'notFound',
-    url: `${parsed.pathname}${parsed.search}`,
-    query: Object.fromEntries(parsed.searchParams.entries()),
-  }
-}
+// URLPattern keeps groups percent-encoded, as they are in the URL
+const decodeParams = (groups) =>
+  Object.fromEntries(Object.entries(groups).map(([key, value]) => [key, decodeURIComponent(value)]))
 
 // Implements the core Navigator on top of the native Navigation API:
 // every same-document navigation (ours, links, back/forward) goes through one `navigate` listener
 export class AppNavigator {
-  constructor(navigation = globalThis.navigation) {
+  constructor(navigation) {
     this.#navigation = navigation
-    this.#route = matchRoute(navigation?.currentEntry?.url ?? '/')
+    this.#route = matchRoute(navigation.currentEntry.url)
     // Entries before this one belong to previous documents: going back there would leave the app
-    this.#firstEntryIndex = navigation?.currentEntry?.index ?? 0
+    this.#firstEntryIndex = navigation.currentEntry.index
 
-    navigation?.addEventListener('navigate', (event) => {
+    navigation.addEventListener('navigate', (event) => {
       if (!event.canIntercept || event.hashChange || event.downloadRequest !== null) return
       const route = matchRoute(event.destination.url)
       // The browser restores scroll (or resets it for new entries) once the handler settles, i.e. after rendering
@@ -42,7 +42,7 @@ export class AppNavigator {
   }
 
   async openOrder(id) {
-    await this.#navigation.navigate(`/order?id=${encodeURIComponent(id)}`).finished
+    await this.#navigation.navigate(`/order/${encodeURIComponent(id)}`).finished
   }
 
   async close() {
@@ -62,5 +62,3 @@ export class AppNavigator {
   #firstEntryIndex
   #subscribers = new Set()
 }
-
-export const appNavigator = new AppNavigator()
