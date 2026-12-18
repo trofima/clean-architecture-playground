@@ -17,20 +17,24 @@ export const renderOrderList = (viewModel, controller, observeLoadMore) => rende
   `,
   content: html`
     <wa-card aria-label="Order list">
-      <div slot="header" class="toolbar">
-        <h2>Order List</h2>
-        <wa-badge variant="brand" appearance="filled-outlined" pill>
-          Total orders: <strong class="tabular">${viewModel.total}</strong>
-        </wa-badge>
-      </div>
+      <!-- Sticky, so paging stays in sight while the list scrolls infinitely -->
+      <div class="list-head">
+        <div class="toolbar">
+          <h2>Order List</h2>
+          <span class="paging">
+            Page <strong class="tabular">${viewModel.currentPage}/${viewModel.totalPages}</strong>
+            · <strong class="tabular">${viewModel.displayed}</strong> of <strong class="tabular">${viewModel.total}</strong>
+          </span>
+        </div>
 
-      <div class="table-head" aria-hidden="true">
-        <span>User Name</span>
-        <span>Created Date</span>
-        <span>Sum</span>
-        <span>Payment</span>
-        <span>Fulfillment</span>
-        <span></span>
+        <div class="table-head" aria-hidden="true">
+          <span>User Name</span>
+          <span>Created Date</span>
+          <span>Sum</span>
+          <span>Payment</span>
+          <span>Fulfillment</span>
+          <span></span>
+        </div>
       </div>
 
       ${viewModel.error ? renderError(viewModel.error) : html`

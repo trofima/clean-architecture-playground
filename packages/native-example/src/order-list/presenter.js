@@ -8,6 +8,9 @@ export const presentOrderList = (presentation) => {
     isSkeleton,
     canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
     isLoadingMore: presentation.loading && !isSkeleton,
+    displayed: presentation.orders.length,
+    currentPage: presentation.page,
+    totalPages: Math.ceil(presentation.total / presentation.pageSize),
     refreshButton: {
       label: presentation.loading ? 'Refreshing...' : 'Refresh orders',
       disabled: presentation.loading,

@@ -117,6 +117,21 @@ suite('present order list', () => {
     assert.isUndefined(presentOrderList(makePresentation()).error)
   })
 
+  test('present paging: current and total pages, displayed and total orders', () => {
+    const viewModel = presentOrderList(makePresentation({
+      orders: [makeOrder({id: '1'}), makeOrder({id: '2'}), makeOrder({id: '3'})],
+      total: 11,
+      page: 1,
+      pageSize: 5,
+    }))
+
+    assert.deepInclude(viewModel, {currentPage: 1, totalPages: 3, displayed: 3, total: 11})
+  })
+
+  test('present no pages for an empty list', () => {
+    assert.deepInclude(presentOrderList(makePresentation()), {currentPage: 0, totalPages: 0, displayed: 0})
+  })
+
   test('present empty string when user name is missing', () => {
     const {list: [{userName}]} = presentOrderList(makePresentation({
       orders: [makeOrder({userName: undefined})],

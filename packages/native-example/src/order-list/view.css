@@ -6,11 +6,32 @@ wa-card::part(body) {
   padding: 0;
 }
 
+.list-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--wa-color-surface-default);
+  /* Matches the card's inner corners, so the head fits the card at rest */
+  border-start-start-radius: calc(var(--wa-panel-border-radius) - var(--wa-panel-border-width));
+  border-start-end-radius: calc(var(--wa-panel-border-radius) - var(--wa-panel-border-width));
+}
+
 .toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: var(--wa-space-s);
+  padding: var(--wa-space-m) var(--wa-space-l);
+  border-bottom: var(--wa-border-width-s) solid var(--wa-color-surface-border);
+}
+
+.paging {
+  font-size: var(--wa-font-size-s);
+  color: var(--wa-color-text-quiet);
+}
+
+.paging strong {
+  color: var(--wa-color-text-normal);
 }
 
 .table-head,
