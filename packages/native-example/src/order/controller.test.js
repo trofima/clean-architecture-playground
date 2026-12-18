@@ -18,12 +18,14 @@ suite('order controller', () => {
     assert.deepEqual(order.calls, [['changeField', 'shippingAddress', 'Lit Street, 1']])
   })
 
-  test('save the order', () => {
+  test('save the order instead of posting the form', () => {
     const order = makeOrderStub()
+    const event = new Event('submit', {cancelable: true})
 
-    OrderController(order, '7').save()
+    OrderController(order, '7').submit(event)
 
     assert.deepEqual(order.calls, [['save']])
+    assert.isTrue(event.defaultPrevented)
   })
 
   test('close the order', () => {

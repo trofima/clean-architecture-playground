@@ -22,45 +22,34 @@ suite('AppNotifier', () => {
   suite('showNotification', () => {
     test('shows the message as a danger toast for an error', async () => {
       const calls = []
-      const toast = document.createElement('wa-toast')
-      toast.create = async (...args) => calls.push(args)
-      container.append(toast)
+      container.querySelector('wa-toast').create = async (...args) => calls.push(args)
 
       await notifier.showNotification({type: 'error', message: 'Oops'})
 
       assert.deepEqual(calls, [['Oops', {variant: 'danger'}]])
     })
-
-    test('mounts a single toast stack into the container', async () => {
-      const toast = document.createElement('wa-toast')
-      toast.create = async () => {}
-      container.append(toast)
-
-      await notifier.showNotification({type: 'error', message: 'One'})
-      await notifier.showNotification({type: 'error', message: 'Two'})
-
-      assert.lengthOf(container.querySelectorAll('wa-toast'), 1)
-    })
   })
 
   suite('confirm', () => {
-    test('opens a dialog with the message', () => {
+    test('opens the dialog with the message', () => {
       notifier.confirm('Sure?', {type: 'warning'})
 
-      assert.isTrue(dialog().hasAttribute('open'))
+      assert.isTrue(dialog().open)
       assert.include(dialog().textContent, 'Sure?')
     })
 
     test('lets both buttons close the dialog', () => {
-      notifier.confirm('Sure?', {type: 'warning'})
-
       assert.equal(button('Cancel').dataset.dialog, 'close')
       assert.equal(button('Confirm').dataset.dialog, 'close')
     })
 
+    test('focus the confirm button', () => {
+      assert.isTrue(button('Confirm').hasAttribute('autofocus'))
+    })
+
     test('styles the confirm button by type', () => {
       notifier.confirm('Remove?', {type: 'danger'})
-      assert.equal(button('Confirm').getAttribute('variant'), 'danger')
+      assert.equal(button('Confirm').variant, 'danger')
     })
 
     test('resolves true when closed by confirm', async () => {
@@ -81,13 +70,17 @@ suite('AppNotifier', () => {
       assert.isFalse(await answer)
     })
 
-    test('removes the dialog once hidden', () => {
-      notifier.confirm('Sure?', {type: 'warning'})
+    test('asks again with the next message', async () => {
+      const first = notifier.confirm('First?', {type: 'danger'})
+      hide(button('Cancel'))
+      await first
 
-      hide(dialog())
-      dialog().dispatchEvent(new CustomEvent('wa-after-hide'))
-
-      assert.isNull(dialog())
+      const second = notifier.confirm('Second?', {type: 'warning'})
+      assert.include(dialog().textContent, 'Second?')
+      assert.notInclude(dialog().textContent, 'First?')
+      assert.equal(button('Confirm').variant, 'warning')
+      hide(button('Confirm'))
+      assert.isTrue(await second)
     })
   })
 })

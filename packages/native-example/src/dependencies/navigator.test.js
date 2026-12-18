@@ -6,8 +6,30 @@ suite('AppNavigator', () => {
     assert.deepEqual(matchRoute('http://localhost/order/1'), {name: 'order', params: {id: '1'}})
     assert.deepEqual(matchRoute('http://localhost/order/a%20b'), {name: 'order', params: {id: 'a b'}})
     assert.deepEqual(matchRoute('http://localhost/'), {name: 'orderList', params: {}})
-    assert.deepEqual(matchRoute('http://localhost/order'), {name: 'orderList', params: {}}, 'unknown urls fall back to the list')
-    assert.deepEqual(matchRoute('http://localhost/unknown'), {name: 'orderList', params: {}}, 'unknown urls fall back to the list')
+    assert.isUndefined(matchRoute('http://localhost/order'))
+    assert.isUndefined(matchRoute('http://localhost/unknown'))
+  })
+
+  test('redirect an unknown url the app is loaded at to the list', async () => {
+    const navigation = makeFakeNavigation('/unknown', {previousEntries: 1})
+    const navigator = new AppNavigator(navigation)
+
+    assert.equal(navigator.route.name, 'orderList')
+    assert.equal(navigation.currentEntry.url, 'http://localhost/')
+    assert.equal(navigation.currentEntry.index, 1, 'replacing the unknown entry')
+  })
+
+  test('redirect navigations to unknown urls to the list', async () => {
+    const navigation = makeFakeNavigation('/order/1')
+    const navigator = new AppNavigator(navigation)
+    const routes = []
+    navigator.subscribe(({name}) => routes.push(name))
+
+    navigation.navigate('/unknown')
+    await settle()
+    assert.deepEqual(routes, ['order', 'orderList'])
+    assert.equal(navigation.currentEntry.url, 'http://localhost/')
+    assert.equal(navigation.currentEntry.index, 1, 'replacing the unknown entry')
   })
 
   test('emit current route on subscribe and routes of further navigations', async () => {
@@ -29,7 +51,7 @@ suite('AppNavigator', () => {
     assert.isTrue(rendered)
   })
 
-  test('go back on close when the previous entry belongs to the app', async () => {
+  test('go back on close to where the order was opened from', async () => {
     const navigation = makeFakeNavigation('/')
     const navigator = new AppNavigator(navigation)
 
@@ -39,14 +61,24 @@ suite('AppNavigator', () => {
     assert.equal(navigation.currentEntry.index, 0)
   })
 
-  test('open the list on close when opened directly, without leaving the app', async () => {
+  test('go back on close to where the order was opened from after a reload', async () => {
+    const navigation = makeFakeNavigation('/')
+    await new AppNavigator(navigation).openOrder('1')
+
+    const reloaded = new AppNavigator(navigation)
+    await reloaded.close()
+    assert.equal(reloaded.route.name, 'orderList')
+    assert.equal(navigation.currentEntry.index, 0)
+  })
+
+  test('replace an order opened directly with the list on close, without leaving the app', async () => {
     const navigation = makeFakeNavigation('/order/1', {previousEntries: 1})
     const navigator = new AppNavigator(navigation)
 
     await navigator.close()
     assert.equal(navigator.route.name, 'orderList')
     assert.equal(navigation.currentEntry.url, 'http://localhost/')
-    assert.equal(navigation.currentEntry.index, 2)
+    assert.equal(navigation.currentEntry.index, 1)
   })
 
   suite('leaving guards', () => {
@@ -133,7 +165,7 @@ suite('AppNavigator', () => {
 const makeFakeNavigation = (initialUrl, {previousEntries = 0} = {}) => {
   const listeners = new Set()
   let lastKey = 0
-  const entry = (url) => ({url, key: String(lastKey++), getState: () => undefined})
+  const entry = (url, state) => ({url, key: String(lastKey++), getState: () => state})
   const entries = [...Array(previousEntries).fill('http://localhost/elsewhere'), `http://localhost${initialUrl}`].map(entry)
   let index = entries.length - 1
 
@@ -162,12 +194,13 @@ const makeFakeNavigation = (initialUrl, {previousEntries = 0} = {}) => {
 
   return {
     get currentEntry() {
-      return {url: entries[index].url, index}
+      return {...entries[index], index}
     },
     addEventListener: (type, listener) => listeners.add(listener),
-    navigate: (url, {info} = {}) => {
-      const destination = entry(new URL(url, 'http://localhost').href)
-      return dispatch({navigationType: 'push', destination, info}, () => {
+    navigate: (url, {info, state, history = 'push'} = {}) => {
+      const destination = entry(new URL(url, 'http://localhost').href, state)
+      return dispatch({navigationType: history, destination, info}, () => {
+        if (history === 'replace') return entries[index] = destination
         entries.splice(index + 1, Infinity, destination)
         index++
       })
@@ -178,5 +211,5 @@ const makeFakeNavigation = (initialUrl, {previousEntries = 0} = {}) => {
   }
 }
 
-// Lets guards answer and the navigation they held be repeated
-const settle = () => new Promise((resolve) => setTimeout(resolve))
+// Lets guards answer and the navigation they held be repeated (a task later)
+const settle = () => new Promise((resolve) => setTimeout(resolve, 10))

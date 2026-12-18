@@ -6,13 +6,18 @@ import styles from './view.css?inline'
 
 export const orderStyles = [pageHostStyles, pageStyles, unsafeCSS(styles)]
 
-export const renderOrder = (viewModel, controller) => renderPage({
+// A form, so Enter in a field saves like the Save button does
+export const renderOrder = (viewModel, controller) => html`
+  <form @submit=${controller.submit}>${renderOrderPage(viewModel, controller)}</form>
+`
+
+const renderOrderPage = (viewModel, controller) => renderPage({
   subtitle: 'Order Details',
   actions: html`
     <wa-button appearance="outlined" ?disabled=${viewModel.backButton.disabled} @click=${controller.close}>
       ← ${viewModel.backButton.label}
     </wa-button>
-    <wa-button variant="brand" ?disabled=${viewModel.saveButton.disabled} @click=${controller.save}>
+    <wa-button type="submit" variant="brand" ?disabled=${viewModel.saveButton.disabled}>
       ${viewModel.saveButton.label}
     </wa-button>
   `,

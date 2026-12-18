@@ -10,5 +10,5 @@ export const routes = {
   },
 }
 
-// Where URLs matching no route go
-export const fallbackRoute = 'orderList'
+// Where URLs matching no route are redirected
+export const fallbackUrl = '/'
