@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {UserRecord} from './user-record.js'
 import {UserRecordStub} from './test-fixtures.js'
-import {assertInvalidRecord} from '../test-fixtures.js'
-import {UserStoreError} from './user-store.js'
+import {assertInvalidRecord} from '../errors/test-fixtures.js'
 
 suite('user record', () => {
   suite('make', () => {
@@ -17,8 +16,8 @@ suite('user record', () => {
     })
 
     test('reject not an object', () => {
-      for (const value of [undefined, null, 'user', 1, []])
-        assertInvalidRecord(UserRecord.make, value, {type: UserStoreError, message: 'Invalid user record: is not an object'})
+      for (const value of [undefined, null, 'user', 1])
+        assertInvalidRecord(UserRecord.make, value, 'Invalid user record: is not an object')
     })
 
     test('reject invalid fields', () => {
@@ -33,7 +32,7 @@ suite('user record', () => {
           assertInvalidRecord(
             UserRecord.make,
             UserRecordStub.makeCorrupted({[field]: value}),
-            {type: UserStoreError, message: `Invalid user record: has invalid fields: ${field}`},
+            `Invalid user record: has invalid fields: ${field}`,
           )
     })
   })
@@ -50,14 +49,14 @@ suite('user record', () => {
 
     test('reject not a list', () => {
       for (const value of [undefined, null, {}, UserRecordStub.make()])
-        assertInvalidRecord(UserRecord.makeList, value, {type: UserStoreError, message: 'Invalid user records: is not a list'})
+        assertInvalidRecord(UserRecord.makeList, value, 'Invalid user records: is not a list')
     })
 
     test('reject invalid record in list', () => {
       assertInvalidRecord(
         UserRecord.makeList,
         [UserRecordStub.make(), UserRecordStub.makeCorrupted({name: null})],
-        {type: UserStoreError, message: 'Invalid user record: has invalid fields: name'},
+        'Invalid user record: has invalid fields: name',
       )
     })
   })

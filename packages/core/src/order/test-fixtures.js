@@ -1,5 +1,4 @@
-import {OrderRecordStub} from '../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../dependencies/user-store/test-fixtures.js'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {setupOrderManagement} from '../test-fixtures.js'
 import {Order} from './order.js'
 

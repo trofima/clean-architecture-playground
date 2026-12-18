@@ -1,7 +1,7 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {NavigatorError} from '../../dependencies/navigator/navigator.js'
 import {setupLoadedOrder} from '../test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
 
 // Closing is confirmed by Confirm close (see its tests): here only what closing adds to it
 suite('Close order', () => {

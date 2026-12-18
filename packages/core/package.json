@@ -23,7 +23,9 @@
     "lint-staged"
   ],
   "dependencies": {
-    "@borshch/utilities": "^4.3.0"
+    "@borshch/utilities": "^4.3.0",
+    "@clean-architecture-playground/domain": "file:../domain",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
     "chai": "^6.3.0",

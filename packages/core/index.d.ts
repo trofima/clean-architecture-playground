@@ -1,3 +1,5 @@
+import type {IsoDate, PaymentStatus, FulfillmentStatus, OrderRecord, UserRecord} from '@clean-architecture-playground/domain'
+
 // Dependencies
 
 export type RequestOptions = {
@@ -48,30 +50,10 @@ export type Dependencies = {
   notifier: Notifier
 }
 
-// Records
+// Records: the enterprise ones come from domain, the order page is what core needs from its store
 
-export type IsoDate = string
-
-export type PaymentStatus = 'paid' | 'unpaid'
-
-export type FulfillmentStatus = 'pending' | 'fulfilled'
-
-export type OrderRecord = {
-  id: string
-  createdDate: IsoDate
-  updatedDate: IsoDate
-  user: string
-  sum: number
-  paymentStatus: PaymentStatus
-  fulfillmentStatus: FulfillmentStatus
-  shippingAddress: string
-}
-
-export declare const OrderRecord: {
-  paymentStatuses: PaymentStatus[]
-  fulfillmentStatuses: FulfillmentStatus[]
-  make(record: unknown): OrderRecord
-}
+export type {IsoDate, PaymentStatus, FulfillmentStatus} from '@clean-architecture-playground/domain'
+export {OrderRecord, UserRecord} from '@clean-architecture-playground/domain'
 
 export type OrderPage = {
   list: OrderRecord[]
@@ -84,17 +66,6 @@ export declare const OrderPage: {
   getTotal(page: OrderPage): number
   getUniqueUserIds(page: OrderPage): string[]
   isEmpty(page: OrderPage): boolean
-}
-
-export type UserRecord = {
-  id: string
-  name: string
-  billingAddress: string
-}
-
-export declare const UserRecord: {
-  make(record: unknown): UserRecord
-  makeList(records: unknown): UserRecord[]
 }
 
 // Presentations
@@ -187,8 +158,6 @@ export declare class OrderStoreError extends CoreError {
   static invalidRecord(name: string, reason: string): OrderStoreError
 }
 
-export declare class UserStoreError extends CoreError {
-  static invalidRecord(name: string, reason: string): UserStoreError
-}
+export declare class UserStoreError extends CoreError {}
 
 export declare class NavigatorError extends CoreError {}

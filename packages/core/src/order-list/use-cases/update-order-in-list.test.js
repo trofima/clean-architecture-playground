@@ -1,5 +1,5 @@
 import {assert} from 'chai'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {setupRenderedOrderList} from '../test-fixtures.js'
 
 suite('update order in list', () => {

@@ -1,7 +1,9 @@
+import {UserRecord} from '@clean-architecture-playground/domain'
 import {InputError} from '../../errors/input-error.js'
 import {OrderList} from '../order-list.js'
 import {OrderPage} from '../../dependencies/order-store/order-page.js'
-import {UserRecord} from '../../dependencies/user-store/user-record.js'
+import {readRecord} from '../../dependencies/read-record.js'
+import {UserStoreError} from '../../dependencies/user-store/user-store.js'
 
 export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
   let abortController
@@ -20,7 +22,7 @@ export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lif
       const page = OrderPage.make(await orderStore.listOrders(query, {signal}))
       signal.throwIfAborted()
       const users = !OrderPage.isEmpty(page)
-        ? UserRecord.makeList(await userStore.getUsers(OrderPage.getUniqueUserIds(page), {signal}))
+        ? readRecord(UserRecord.makeList, await userStore.getUsers(OrderPage.getUniqueUserIds(page), {signal}), UserStoreError)
         : []
       signal.throwIfAborted()
 

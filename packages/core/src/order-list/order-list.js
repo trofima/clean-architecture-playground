@@ -1,11 +1,11 @@
+import * as v from 'valibot'
+import {OrderRecord} from '@clean-architecture-playground/domain'
 import {InputError} from '../errors/input-error.js'
-import {OrderRecord} from '../dependencies/order-store/order-record.js'
 import {OrderPage} from '../dependencies/order-store/order-page.js'
-import {findInvalidFields, isObject, isPositiveInteger, oneOf, pickFields} from '../validation/validation.js'
 
 export const OrderList = {
   make: ({limit = defaultLimit} = {}) => {
-    if (!isPositiveInteger(limit)) throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
+    if (!v.is(pageSizeSchema, limit)) throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
     return {loading: false, error: undefined, list: [], offset: 0, limit, total: 0}
   },
 
@@ -48,15 +48,15 @@ export const OrderList = {
     if (!OrderList.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
     if (OrderList.isOrderUpdating(orderList, id))
       throw new InputError(`Order "${id}" is being updated`, {code: 'order-is-updating'})
-    if (!isObject(updates)) throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
+    if (!v.is(updatesSchema, updates)) throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
 
-    const notUpdatableFields = Object.keys(updates).filter((name) => !updatableFields[name])
+    const notUpdatableFields = Object.keys(updates).filter((name) => !updatableFields.includes(name))
     if (notUpdatableFields.length) throw new InputError(
       `Order list fields are not updatable: ${notUpdatableFields.join(', ')}`,
       {code: 'field-not-updatable'},
     )
 
-    const invalidFields = findInvalidFields(updates, pickFields(updatableFields, updates))
+    const invalidFields = Object.keys(updates).filter((name) => !OrderRecord.isValidField(name, updates[name]))
     if (invalidFields.length) throw new InputError(
       `Order list fields have invalid values: ${invalidFields.join(', ')}`,
       {code: 'invalid-field-value'},
@@ -104,7 +104,9 @@ const makeOrder = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus
   updating: false,
 })
 
-const updatableFields = {
-  paymentStatus: oneOf(...OrderRecord.paymentStatuses),
-  fulfillmentStatus: oneOf(...OrderRecord.fulfillmentStatuses),
-}
+const pageSizeSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+
+const updatesSchema = v.looseObject({})
+
+// Their values follow the order record's rules
+const updatableFields = ['paymentStatus', 'fulfillmentStatus']

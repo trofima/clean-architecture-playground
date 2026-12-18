@@ -1,15 +1,15 @@
-import {findInvalidFields, isNonNegativeInteger, isObject} from '../../validation/validation.js'
+import * as v from 'valibot'
+import {OrderRecord} from '@clean-architecture-playground/domain'
 import {OrderStoreError} from './order-store.js'
-import {OrderRecord} from './order-record.js'
+import {readRecord} from '../read-record.js'
 
 export const OrderPage = {
   make: (page) => {
-    if (!isObject(page)) throw OrderStoreError.invalidRecord('order page', 'is not an object')
-    const invalidFields = findInvalidFields(page, shape)
-    if (invalidFields.length) throw OrderStoreError.invalidRecord('order page', `has invalid fields: ${invalidFields.join(', ')}`)
-    const {list, total} = page
+    const result = v.safeParse(schema, page)
+    if (!result.success) throw OrderStoreError.invalidRecord('order page', describeIssues(result.issues))
+    const {list, total} = result.output
     if (total < list.length) throw OrderStoreError.invalidRecord('order page', 'total is less than list length')
-    return {list: list.map(OrderRecord.make), total}
+    return {list: list.map((order) => readRecord(OrderRecord.make, order, OrderStoreError)), total}
   },
 
   getList: ({list}) => list,
@@ -25,7 +25,12 @@ export const OrderPage = {
   isEmpty: ({list}) => list.length === 0,
 }
 
-const shape = {
-  list: Array.isArray,
-  total: isNonNegativeInteger,
+const schema = v.object({
+  list: v.array(v.unknown()),
+  total: v.pipe(v.number(), v.integer(), v.minValue(0)),
+})
+
+const describeIssues = (issues) => {
+  const invalidFields = [...new Set(issues.flatMap(({path}) => path?.[0]?.key ?? []))]
+  return invalidFields.length ? `has invalid fields: ${invalidFields.join(', ')}` : 'is not an object'
 }

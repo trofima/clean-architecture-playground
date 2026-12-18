@@ -1,6 +1,5 @@
 export {OrderManagement} from './src/app.js'
-export {OrderRecord} from './src/dependencies/order-store/order-record.js'
-export {UserRecord} from './src/dependencies/user-store/user-record.js'
+export {OrderRecord, UserRecord} from '@clean-architecture-playground/domain'
 export {OrderPage} from './src/dependencies/order-store/order-page.js'
 export {CoreError} from './src/errors/core-error.js'
 export {InputError} from './src/errors/input-error.js'

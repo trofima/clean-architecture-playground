@@ -1,7 +1,7 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../errors/input-error.js'
 import {assertCoreError, assertCoreErrorAsync} from '../errors/test-fixtures.js'
-import {OrderRecordStub} from '../dependencies/order-store/test-fixtures.js'
 import {setupOrder} from './test-fixtures.js'
 
 suite('order facade', () => {

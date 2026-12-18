@@ -1,10 +1,10 @@
 import {assert} from 'chai'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
 import {InputError} from '../../errors/input-error.js'
 import {OrderStoreError} from '../../dependencies/order-store/order-store.js'
 import {setupOrderList, setupRenderedOrderList} from '../test-fixtures.js'
-import {OrderRecordStub, OrderPageStub} from '../../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../../dependencies/user-store/test-fixtures.js'
+import {OrderPageStub} from '../../dependencies/order-store/test-fixtures.js'
 
 suite('update order list', () => {
   test('present empty list', async () => {

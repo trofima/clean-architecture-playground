@@ -1,6 +1,5 @@
+import {OrderRecord} from '@clean-architecture-playground/domain'
 import {InputError} from '../errors/input-error.js'
-import {OrderRecord} from '../dependencies/order-store/order-record.js'
-import {isNonBlankString, isObject, oneOf} from '../validation/validation.js'
 
 export const Order = {
   make: ({
@@ -49,38 +48,38 @@ export const Order = {
   updateField: (order, {name, value}) => {
     if (!Order.isEditable(order)) throw new InputError('Order is not editable', {code: 'order-not-editable'})
     const {data, fieldErrors, ...rest} = order
-    const rule = fieldRules[name]
-    if (!rule) throw new InputError(`Order field "${name}" is not editable`, {code: 'field-not-editable'})
+    const field = editableFields[name]
+    if (!field) throw new InputError(`Order field "${name}" is not editable`, {code: 'field-not-editable'})
     const updatedData = {...data, [name]: value}
     const {[name]: _, ...otherFieldErrors} = fieldErrors
     return ({
       ...rest,
       data: updatedData,
-      fieldErrors: rule.isValid(value) ? otherFieldErrors : {...otherFieldErrors, [name]: rule.error},
+      fieldErrors: OrderRecord.isValidField(name, value) ? otherFieldErrors : {...otherFieldErrors, [name]: field.error},
     })
   },
 }
 
-const fieldRules = {
+// The rules come from the order record; the order decides which fields users edit, and how a broken rule reads
+const editableFields = {
   paymentStatus: {
-    isValid: oneOf(...OrderRecord.paymentStatuses),
     error: {
       code: 'not-allowed-value',
       message: `Payment status must be one of: ${OrderRecord.paymentStatuses.join(', ')}`,
     },
   },
   fulfillmentStatus: {
-    isValid: oneOf(...OrderRecord.fulfillmentStatuses),
     error: {
       code: 'not-allowed-value',
       message: `Fulfillment status must be one of: ${OrderRecord.fulfillmentStatuses.join(', ')}`,
     },
   },
   shippingAddress: {
-    isValid: isNonBlankString,
     error: {code: 'required', message: 'Shipping address is required'},
   },
 }
 
 const hasDifferences = (data, originalData) => Object.entries(data).some(([key, value]) =>
   isObject(value) && isObject(originalData[key]) ? hasDifferences(value, originalData[key]) : value !== originalData[key])
+
+const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)

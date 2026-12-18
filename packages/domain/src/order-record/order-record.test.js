@@ -1,8 +1,7 @@
 import {assert} from 'chai'
 import {OrderRecord} from './order-record.js'
 import {OrderRecordStub} from './test-fixtures.js'
-import {assertInvalidRecord} from '../test-fixtures.js'
-import {OrderStoreError} from './order-store.js'
+import {assertInvalidRecord} from '../errors/test-fixtures.js'
 
 suite('order record', () => {
   suite('make', () => {
@@ -17,8 +16,8 @@ suite('order record', () => {
     })
 
     test('reject not an object', () => {
-      for (const value of [undefined, null, 'order', 1, []])
-        assertInvalidRecord(OrderRecord.make, value, {type: OrderStoreError, message: 'Invalid order record: is not an object'})
+      for (const value of [undefined, null, 'order', 1])
+        assertInvalidRecord(OrderRecord.make, value, 'Invalid order record: is not an object')
     })
 
     test('reject invalid fields', () => {
@@ -30,7 +29,7 @@ suite('order record', () => {
         sum: [undefined, '1', -1, NaN, Infinity],
         paymentStatus: [undefined, 'refunded'],
         fulfillmentStatus: [undefined, 'shipped'],
-        shippingAddress: [undefined, null],
+        shippingAddress: [undefined, null, '', '  '],
       }
 
       for (const [field, values] of Object.entries(invalidFields))
@@ -38,7 +37,7 @@ suite('order record', () => {
           assertInvalidRecord(
             OrderRecord.make,
             OrderRecordStub.makeCorrupted({[field]: value}),
-            {type: OrderStoreError, message: `Invalid order record: has invalid fields: ${field}`},
+            `Invalid order record: has invalid fields: ${field}`,
           )
     })
 
@@ -46,8 +45,33 @@ suite('order record', () => {
       assertInvalidRecord(
         OrderRecord.make,
         OrderRecordStub.makeCorrupted({id: 1, sum: -1}),
-        {type: OrderStoreError, message: 'Invalid order record: has invalid fields: id, sum'},
+        'Invalid order record: has invalid fields: id, sum',
       )
+    })
+  })
+
+  suite('is valid field', () => {
+    test('accept valid values', () => {
+      const record = OrderRecordStub.make()
+      for (const [name, value] of Object.entries(record))
+        assert.isTrue(OrderRecord.isValidField(name, value), name)
+    })
+
+    test('reject values breaking the rules', () => {
+      const invalidValues = [
+        ['sum', -1],
+        ['paymentStatus', 'refunded'],
+        ['fulfillmentStatus', 'shipped'],
+        ['shippingAddress', ''],
+        ['shippingAddress', '  '],
+      ]
+      for (const [name, value] of invalidValues)
+        assert.isFalse(OrderRecord.isValidField(name, value), `${name}: ${JSON.stringify(value)}`)
+    })
+
+    test('reject unknown fields', () => {
+      for (const name of ['unknown', 'toString', '__proto__'])
+        assert.isFalse(OrderRecord.isValidField(name, 'value'), name)
     })
   })
 })

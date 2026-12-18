@@ -1,0 +1,33 @@
+{
+  "name": "domain",
+  "version": "0.0.1",
+  "description": "Enterprise entities shared by the Clean Architecture Playground applications",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./test-fixtures": "./test-fixtures.js"
+  },
+  "author": "trofima",
+  "license": "ISC",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com:trofima/clean-architecture-playground.git"
+  },
+  "scripts": {
+    "test": "mocha && npm run test:types",
+    "test:types": "tsc -p tsconfig.json",
+    "lint": "eslint --fix",
+    "lint-staged": "lint-staged"
+  },
+  "pre-commit": [
+    "lint-staged"
+  ],
+  "devDependencies": {
+    "chai": "^6.3.0",
+    "mocha": "^12.0.3",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "valibot": "^1.6.0"
+  }
+}

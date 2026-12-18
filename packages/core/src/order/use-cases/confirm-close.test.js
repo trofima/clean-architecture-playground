@@ -1,6 +1,6 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
 
 suite('Confirm close', () => {
   test('allow closing unchanged order without asking', async () => {

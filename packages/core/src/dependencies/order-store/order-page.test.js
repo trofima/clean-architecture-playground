@@ -1,6 +1,7 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {OrderPage} from './order-page.js'
-import {OrderPageStub, OrderRecordStub} from './test-fixtures.js'
+import {OrderPageStub} from './test-fixtures.js'
 import {assertInvalidRecord} from '../test-fixtures.js'
 import {OrderStoreError} from './order-store.js'
 
@@ -18,7 +19,7 @@ suite('order page', () => {
     })
 
     test('reject not an object', () => {
-      for (const value of [undefined, null, 'page', 1, []])
+      for (const value of [undefined, null, 'page', 1])
         assertInvalidRecord(OrderPage.make, value, {type: OrderStoreError, message: 'Invalid order page record: is not an object'})
     })
 

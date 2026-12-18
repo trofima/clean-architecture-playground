@@ -1,5 +1,6 @@
-import {OrderStoreMock, OrderPageStub, OrderRecordStub} from './dependencies/order-store/test-fixtures.js'
-import {UserStoreMock, UserRecordStub} from './dependencies/user-store/test-fixtures.js'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
+import {OrderStoreMock, OrderPageStub} from './dependencies/order-store/test-fixtures.js'
+import {UserStoreMock} from './dependencies/user-store/test-fixtures.js'
 import {NavigatorMock} from './dependencies/navigator/test-fixtures.js'
 import {NotifierMock} from './dependencies/notifier/test-fixtures.js'
 import {OrderManagement} from './app.js'

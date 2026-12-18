@@ -1,8 +1,7 @@
 import {assert} from 'chai'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../../errors/input-error.js'
 import {assertCoreError} from '../../errors/test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../../dependencies/user-store/test-fixtures.js'
 import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
 
 suite('change order field', () => {

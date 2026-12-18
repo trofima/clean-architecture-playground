@@ -1,10 +1,9 @@
 import {assert} from 'chai'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../errors/input-error.js'
 import {assertCoreError} from '../errors/test-fixtures.js'
 import {Order} from './order.js'
 import {OrderStub} from './test-fixtures.js'
-import {OrderRecordStub} from '../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../dependencies/user-store/test-fixtures.js'
 
 suite('order', () => {
   suite('make', () => {

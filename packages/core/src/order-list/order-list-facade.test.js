@@ -1,8 +1,9 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../errors/input-error.js'
 import {assertCoreErrorAsync, assertCoreError} from '../errors/test-fixtures.js'
 import {setupOrderList, setupRenderedOrderList} from './test-fixtures.js'
-import {OrderPageStub, OrderRecordStub} from '../dependencies/order-store/test-fixtures.js'
+import {OrderPageStub} from '../dependencies/order-store/test-fixtures.js'
 
 suite('order list facade', () => {
   test('notify presentation subscribers about order list changes', async () => {

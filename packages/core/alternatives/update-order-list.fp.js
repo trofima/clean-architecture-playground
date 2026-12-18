@@ -1,8 +1,10 @@
 import {Atom} from '@borshch/utilities'
+import {UserRecord} from '@clean-architecture-playground/domain'
 import {InputError} from '../src/errors/input-error.js'
 import {OrderList} from '../src/order-list/order-list.js'
 import {OrderPage} from '../src/dependencies/order-store/order-page.js'
-import {UserRecord} from '../src/dependencies/user-store/user-record.js'
+import {readRecord} from '../src/dependencies/read-record.js'
+import {UserStoreError} from '../src/dependencies/user-store/user-store.js'
 
 /**
  * FP showcase of src/order-list/use-cases/update-order-list.js
@@ -65,7 +67,7 @@ const listOrders = (orderStore, signal) => (query) => orderStore.listOrders(quer
 
 const getUsers = (userStore, signal) => (page) => OrderPage.isEmpty(page)
   ? Promise.resolve([])
-  : userStore.getUsers(OrderPage.getUniqueUserIds(page), {signal}).then(UserRecord.makeList)
+  : userStore.getUsers(OrderPage.getUniqueUserIds(page), {signal}).then((users) => readRecord(UserRecord.makeList, users, UserStoreError))
 
 const withUsers = (userStore, signal) => (page) => getUsers(userStore, signal)(page)
   .then((users) => ({page, users}))

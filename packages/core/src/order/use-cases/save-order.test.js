@@ -1,9 +1,8 @@
 import {assert} from 'chai'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../../errors/input-error.js'
 import {NavigatorError} from '../../dependencies/navigator/navigator.js'
 import {setupLoadedOrder, setupOrder} from '../test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../../dependencies/user-store/test-fixtures.js'
 
 suite('Save order', () => {
   const setupChangedOrder = async ({order: orderRecord = OrderRecordStub.make({paymentStatus: 'unpaid'}), user} = {}) => {

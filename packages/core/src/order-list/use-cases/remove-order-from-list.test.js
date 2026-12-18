@@ -1,8 +1,8 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
 import {InputError} from '../../errors/input-error.js'
 import {setupRenderedOrderList} from '../test-fixtures.js'
-import {OrderRecordStub} from '../../dependencies/order-store/test-fixtures.js'
 import {OrderStoreError} from '../../dependencies/order-store/order-store.js'
 
 suite('Remove order from list', () => {

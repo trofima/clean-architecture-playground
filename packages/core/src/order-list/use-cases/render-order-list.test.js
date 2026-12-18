@@ -1,8 +1,9 @@
 import {assert} from 'chai'
+import {OrderRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {assertCoreErrorAsync} from '../../errors/test-fixtures.js'
 import {InputError} from '../../errors/input-error.js'
 import {setupOrderList, setupRenderedOrderList} from '../test-fixtures.js'
-import {OrderRecordStub, OrderPageStub} from '../../dependencies/order-store/test-fixtures.js'
+import {OrderPageStub} from '../../dependencies/order-store/test-fixtures.js'
 
 suite('Render order list', () => {
   test('present empty order list before rendering', () => {

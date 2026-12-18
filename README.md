@@ -30,9 +30,10 @@ The project contains the [core](./packages/core) module and its integrations wit
 <br><b>It showcases how you can split business logic not only from view, but also from framework(!) and even platform</b> (yes there is [react-native](./packages/react-native-example) integration).
 
 * Usecases and Entities can be found in [core (order, order-list)](./packages/core/src).
+* Enterprise entities, the business rules every application must agree on (`OrderRecord`, `UserRecord`), live in [domain](./packages/domain/src). Core builds its application entities on them, and core's store contracts are expressed in them.
 * Each feature is exposed through a facade: a read-only `presentation` plus its use cases. Facades are made by the app root [`OrderManagement`](./packages/core/src/app.js), the single entry point of core. Call `dispose()` on a facade when its screen goes away.
 * Features don't know each other. When an order is saved, the order feature emits `orderSaved` on an internal event bus, and the order list updates its row. The app root creates the bus and wires it.
-* All public types live in one hand-written [index.d.ts](./packages/core/index.d.ts).
+* All public types of core live in one hand-written [index.d.ts](./packages/core/index.d.ts); it re-exports the records from [domain](./packages/domain/index.d.ts).
 * Simple inverted dependency examples are in [dummy-dependencies](./packages/dummy-dependencies/src/index.js).
 * A more complex presenter example is [here](./packages/react-example/src/order/presenter.js).
 * Since the system is very simple, controllers are quite degenerate and so not extracted, but there is some examples like [here](./packages/react-example/src/order-list/controller.js).

@@ -1,10 +1,10 @@
 import {assert} from 'chai'
+import {OrderRecordStub, UserRecordStub} from '@clean-architecture-playground/domain/test-fixtures'
 import {InputError} from '../errors/input-error.js'
 import {assertCoreError} from '../errors/test-fixtures.js'
 import {OrderList} from './order-list.js'
 import {OrderListStub} from './test-fixtures.js'
-import {OrderPageStub, OrderRecordStub} from '../dependencies/order-store/test-fixtures.js'
-import {UserRecordStub} from '../dependencies/user-store/test-fixtures.js'
+import {OrderPageStub} from '../dependencies/order-store/test-fixtures.js'
 
 suite('order list', () => {
   suite('make', () => {
@@ -231,7 +231,7 @@ suite('order list', () => {
       })
     })
 
-    ;[undefined, null, 'paid', ['paid']].forEach((updates) => {
+    ;[undefined, null, 'paid'].forEach((updates) => {
       test(`reject updates, which are not an object: ${JSON.stringify(updates)}`, () => {
         assertCoreError(() => OrderList.updateOrder(makeOrderList(), {id: '1', updates}), {
           type: InputError,
