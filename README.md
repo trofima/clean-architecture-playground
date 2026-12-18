@@ -31,7 +31,7 @@ The project contains the [core](./packages/core) module and its integrations wit
 
 * Usecases and Entities can be found in [core (order, order-list)](./packages/core/src).
 * Enterprise entities, the business rules every application must agree on (`OrderRecord`, `UserRecord`), live in [domain](./packages/domain/src). Core builds its application entities on them, and core's store contracts are expressed in them.
-* Each feature is exposed through a facade: a read-only `presentation` plus its use cases. Facades are made by the app root [`OrderManagement`](./packages/core/src/app.js), the single entry point of core. Call `dispose()` on a facade when its screen goes away.
+* Each feature is exposed through a facade: a read-only `presentation` plus its use cases. Facades are made by the app root [`makeOrderManagement`](./packages/core/src/app.js), the single entry point of core. Call `dispose()` on a facade when its screen goes away.
 * Features don't know each other. When an order is saved, the order feature emits `orderSaved` on an internal event bus, and the order list updates its row. The app root creates the bus and wires it.
 * All public types of core live in one hand-written [index.d.ts](./packages/core/index.d.ts); it re-exports the records from [domain](./packages/domain/index.d.ts).
 * Simple inverted dependency examples are in [dummy-dependencies](./packages/dummy-dependencies/src/index.js).

@@ -5,7 +5,7 @@ import {readRecord} from '../../dependencies/read-record.js'
 import {OrderStoreError} from '../../dependencies/order-store/order-store.js'
 import {UserStoreError} from '../../dependencies/user-store/user-store.js'
 
-export const RenderOrder = ({order, orderStore, userStore, lifetime}) => {
+export const makeRenderOrder = ({order, orderStore, userStore, lifetime}) => {
   let abortController
 
   return async (id) => {

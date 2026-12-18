@@ -1,5 +1,5 @@
 // Adapts the order view's input to the order facade
-export const OrderController = (order, id) => ({
+export const makeOrderController = (order, id) => ({
   initialize: () => order.render(id),
   change: ({target: {name, value}}) => order.changeField(name, value),
   submit: (event) => {

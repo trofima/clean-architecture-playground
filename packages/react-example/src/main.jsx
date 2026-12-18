@@ -1,12 +1,12 @@
 import './app.css'
 import {StrictMode} from 'react'
 import {createRoot} from 'react-dom/client'
-import {OrderManagement} from '@clean-architecture-playground/core'
+import {makeOrderManagement} from '@clean-architecture-playground/core'
 import {orderStore, userStore, notifier} from '@clean-architecture-playground/dummy-dependencies'
 import {appNavigator} from './dependencies/navigator.js'
 import {App} from './App.jsx'
 
-const orderManagement = OrderManagement({
+const orderManagement = makeOrderManagement({
   orderStore,
   userStore,
   notifier,

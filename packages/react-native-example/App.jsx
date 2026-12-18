@@ -3,7 +3,7 @@ import {Pressable, StatusBar, StyleSheet, Text, View} from 'react-native'
 import {SafeAreaProvider} from 'react-native-safe-area-context'
 import {NavigationContainer} from '@react-navigation/native'
 import {createNativeStackNavigator} from '@react-navigation/native-stack'
-import {OrderManagement} from '@clean-architecture-playground/core'
+import {makeOrderManagement} from '@clean-architecture-playground/core'
 import {orderStore, userStore} from '@clean-architecture-playground/dummy-dependencies'
 import {OrderManagementContext} from './src/common/order-management-context.js'
 import {cardShadow, colors, radii} from './src/common/theme.js'
@@ -39,7 +39,7 @@ const App = () => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
   }, [])
 
-  const orderManagement = useMemo(() => OrderManagement({
+  const orderManagement = useMemo(() => makeOrderManagement({
     orderStore,
     userStore,
     notifier: new Notifier({onNotify: showToast}),

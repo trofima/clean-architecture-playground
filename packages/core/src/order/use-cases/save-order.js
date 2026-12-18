@@ -1,7 +1,7 @@
 import {InputError} from '../../errors/input-error.js'
 import {Order} from '../order.js'
 
-export const SaveOrder = ({order, orderStore, navigator, notifier, orderEvents, lifetime}) => async () => {
+export const makeSaveOrder = ({order, orderStore, navigator, notifier, orderEvents, lifetime}) => async () => {
   if (!order.get(Order.isEditable))
     throw new InputError('Order is not editable', {code: 'order-not-editable'})
   if (!order.get(Order.hasChanges))

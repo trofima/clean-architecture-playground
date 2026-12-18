@@ -140,7 +140,7 @@ export type OrderListFacade = {
   dispose(): void
 }
 
-export declare function OrderManagement(dependencies: Dependencies): {
+export declare function makeOrderManagement(dependencies: Dependencies): {
   makeOrder(): OrderFacade
   makeOrderList(): OrderListFacade
 }

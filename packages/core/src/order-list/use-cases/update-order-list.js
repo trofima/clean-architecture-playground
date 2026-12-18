@@ -5,7 +5,7 @@ import {OrderPage} from '../../dependencies/order-store/order-page.js'
 import {readRecord} from '../../dependencies/read-record.js'
 import {UserStoreError} from '../../dependencies/user-store/user-store.js'
 
-export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
+export const makeUpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
   let abortController
 
   return async ({refresh = false} = {}) => {

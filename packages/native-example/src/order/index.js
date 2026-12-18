@@ -1,6 +1,6 @@
 import {LitElement} from 'lit'
 import {FacadeController} from '../common/facade-controller.js'
-import {OrderController} from './controller.js'
+import {makeOrderController} from './controller.js'
 import {presentOrder} from './presenter.js'
 import {orderStyles, renderOrder} from './view.js'
 
@@ -31,7 +31,7 @@ export class Order extends LitElement {
   #order = new FacadeController(this, {
     make: () => this.orderManagement.makeOrder(),
     present: presentOrder,
-    control: (order) => OrderController(order, this.orderId),
+    control: (order) => makeOrderController(order, this.orderId),
   })
 
   #releaseLeaving

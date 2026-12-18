@@ -110,7 +110,7 @@ zoom: 0.75
 **Use Case:** application rules over the entity
 
 ```js {all|2|4|5|6|8|all}
-export const SaveOrder = ({order, orderStore, orderEvents, ...}) => async () => {
+export const makeSaveOrder = ({order, orderStore, orderEvents, ...}) => async () => {
   if (!order.get(Order.canSave)) throw new InputError(/* ... */)
   order.update(Order.setSaving)
   const orderRecord = order.get(Order.toOrderRecord)
@@ -123,11 +123,11 @@ export const SaveOrder = ({order, orderStore, orderEvents, ...}) => async () => 
 **App:** the composition root (Main)
 
 ```js
-export const OrderManagement = (dependencies) => {
+export const makeOrderManagement = (dependencies) => {
   const orderEvents = new EventEmitter()
   return {
-    makeOrder: () => OrderFacade({...dependencies, orderEvents}),
-    makeOrderList: () => OrderListFacade({...dependencies, orderEvents}),
+    makeOrder: () => makeOrderFacade({...dependencies, orderEvents}),
+    makeOrderList: () => makeOrderListFacade({...dependencies, orderEvents}),
   }
 }
 ```
@@ -138,14 +138,14 @@ export const OrderManagement = (dependencies) => {
 **Facade:** the boundary of a feature
 
 ```js
-export const OrderFacade = ({orderEvents, ...dependencies}) => {
+export const makeOrderFacade = ({orderEvents, ...dependencies}) => {
   const order = Atom.of(Order.make())
   const lifetime = new AbortController()
   return makeDisposableFacade({
     presentation: order.view(OrderPresentation.fromOrder),
-    render: RenderOrder({order, lifetime, ...}),
-    changeField: ChangeOrderField({order}),
-    save: SaveOrder({order, orderEvents, ...}),
+    render: makeRenderOrder({order, lifetime, ...}),
+    changeField: makeChangeOrderField({order}),
+    save: makeSaveOrder({order, orderEvents, ...}),
   }, () => lifetime.abort())
 }
 ```
@@ -197,7 +197,7 @@ zoom: 0.85
 
 - [core](https://github.com/trofima/clean-architecture-playground/tree/main/packages/core): use cases and entities for `order` and `order-list`
 - Integrations: React, Angular, Vue, Svelte, native web, **React Native**
-- Features are exposed as facades made by `OrderManagement`, the single entry of core
+- Features are exposed as facades made by `makeOrderManagement`, the single entry of core
 - Features don't know each other: they talk through an internal event bus
 - All public types in one hand-written `index.d.ts`
 - Inverted dependencies in `dummy-dependencies`
@@ -210,7 +210,7 @@ zoom: 0.85
 <v-click>
 
 ```js
-const orderManagement = OrderManagement({orderStore, userStore, navigator, notifier})
+const orderManagement = makeOrderManagement({orderStore, userStore, navigator, notifier})
 
 const orderList = orderManagement.makeOrderList()
 orderList.presentation.subscribe(render)

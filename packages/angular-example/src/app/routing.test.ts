@@ -4,7 +4,7 @@ import { Location } from '@angular/common';
 import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
 import { By, Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { OrderManagement, type OrderQuery } from '@clean-architecture-playground/core';
+import { makeOrderManagement, type OrderQuery } from '@clean-architecture-playground/core';
 import { dummyData } from '@clean-architecture-playground/dummy-dependencies';
 import { App } from './app';
 import { appConfig } from './app.config';
@@ -111,7 +111,7 @@ const setUp = async (initialUrl = '/') => {
       { provide: SpyLocation, useExisting: Location },
       {
         provide: ORDER_MANAGEMENT,
-        useFactory: () => OrderManagement({
+        useFactory: () => makeOrderManagement({
           orderStore,
           userStore: instantUserStore,
           notifier: TestBed.inject(AngularNotifier),

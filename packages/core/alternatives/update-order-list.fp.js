@@ -14,7 +14,7 @@ import {UserStoreError} from '../src/dependencies/user-store/user-store.js'
  * - branching on `refresh` is data (a load mode), not if/else spread over the body;
  * - effects (atoms, stores, notifier, abort) are pushed to named edges of the pipeline.
  */
-export const UpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
+export const makeUpdateOrderList = ({orderList, orderStore, userStore, notifier, lifetime}) => {
   const currentLoad = Atom.of(undefined)
 
   return async ({refresh = false} = {}) => pipe(

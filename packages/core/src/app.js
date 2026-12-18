@@ -1,12 +1,12 @@
 import {EventEmitter} from '@borshch/utilities'
-import {OrderFacade} from './order/order-facade.js'
-import {OrderListFacade} from './order-list/order-list-facade.js'
+import {makeOrderFacade} from './order/order-facade.js'
+import {makeOrderListFacade} from './order-list/order-list-facade.js'
 
-export const OrderManagement = (dependencies) => {
+export const makeOrderManagement = (dependencies) => {
   const orderEvents = new EventEmitter()
 
   return {
-    makeOrder: () => OrderFacade({...dependencies, orderEvents}),
-    makeOrderList: () => OrderListFacade({...dependencies, orderEvents}),
+    makeOrder: () => makeOrderFacade({...dependencies, orderEvents}),
+    makeOrderList: () => makeOrderListFacade({...dependencies, orderEvents}),
   }
 }

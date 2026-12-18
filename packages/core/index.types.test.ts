@@ -1,5 +1,5 @@
 import {
-  OrderManagement, OrderRecord, OrderPage, UserRecord, CoreError, OrderStoreError,
+  makeOrderManagement, OrderRecord, OrderPage, UserRecord, CoreError, OrderStoreError,
   type OrderFacade, type OrderListFacade, type OrderPresentation, type OrderListPresentation,
   type OrderStore, type UserStore, type Navigator, type Notifier,
 } from 'core'
@@ -20,18 +20,18 @@ const navigator: Navigator = {openOrder: async () => {}, close: async () => {}}
 const notifier: Notifier = {showNotification: async () => {}, confirm: async () => true}
 
 // @ts-expect-error dependencies must implement their contracts
-OrderManagement({orderStore: {}, userStore, navigator, notifier})
+makeOrderManagement({orderStore: {}, userStore, navigator, notifier})
 
 // App
 
-const orderManagement = OrderManagement({orderStore, userStore, navigator, notifier})
+const orderManagement = makeOrderManagement({orderStore, userStore, navigator, notifier})
 const order: OrderFacade = orderManagement.makeOrder()
 const orderList: OrderListFacade = orderManagement.makeOrderList()
 
 // @ts-expect-error the event bus is internal to core
 void orderManagement.orderEvents
-// @ts-expect-error facades are made by OrderManagement only
-void import('core').then(({OrderFacade: facade}) => facade)
+// @ts-expect-error facades are made by makeOrderManagement only
+void import('core').then(({makeOrderFacade: facade}) => facade)
 
 // Order
 

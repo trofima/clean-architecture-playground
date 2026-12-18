@@ -1,7 +1,7 @@
 import {LitElement} from 'lit'
 import {FacadeController} from '../common/facade-controller.js'
 import {onVisible} from '../common/on-visible.js'
-import {OrderListController} from './controller.js'
+import {makeOrderListController} from './controller.js'
 import {presentOrderList} from './presenter.js'
 import {orderListStyles, renderOrderList} from './view.js'
 
@@ -30,7 +30,7 @@ export class OrderList extends LitElement {
   #orderList = new FacadeController(this, {
     make: () => this.orderManagement.makeOrderList(),
     present: presentOrderList,
-    control: OrderListController,
+    control: makeOrderListController,
   })
 
   #stopObservingLoadMore

@@ -1,11 +1,11 @@
 import {assert} from 'chai'
-import {OrderListController} from './controller.js'
+import {makeOrderListController} from './controller.js'
 
 suite('order list controller', () => {
   test('render the list on initialize', () => {
     const orderList = makeOrderListStub()
 
-    OrderListController(orderList).initialize()
+    makeOrderListController(orderList).initialize()
 
     assert.deepEqual(orderList.calls, [['render']])
   })
@@ -13,7 +13,7 @@ suite('order list controller', () => {
   test('refresh the list', () => {
     const orderList = makeOrderListStub()
 
-    OrderListController(orderList).refresh()
+    makeOrderListController(orderList).refresh()
 
     assert.deepEqual(orderList.calls, [['update', {refresh: true}]])
   })
@@ -21,7 +21,7 @@ suite('order list controller', () => {
   test('load more orders', () => {
     const orderList = makeOrderListStub()
 
-    OrderListController(orderList).loadMore()
+    makeOrderListController(orderList).loadMore()
 
     assert.deepEqual(orderList.calls, [['update']])
   })
@@ -29,14 +29,14 @@ suite('order list controller', () => {
   test('open the order of the clicked element', () => {
     const orderList = makeOrderListStub()
 
-    OrderListController(orderList).open(makeEvent({orderId: '2'}))
+    makeOrderListController(orderList).open(makeEvent({orderId: '2'}))
 
     assert.deepEqual(orderList.calls, [['openOrder', '2']])
   })
 
   test('open the order of the element on Enter or Space, preventing the default action', () => {
     const orderList = makeOrderListStub()
-    const controller = OrderListController(orderList)
+    const controller = makeOrderListController(orderList)
     const enter = makeEvent({orderId: '1', key: 'Enter'})
     const space = makeEvent({orderId: '2', key: ' '})
 
@@ -50,7 +50,7 @@ suite('order list controller', () => {
 
   test('ignore other keys and keys pressed on controls nested in the element', () => {
     const orderList = makeOrderListStub()
-    const controller = OrderListController(orderList)
+    const controller = makeOrderListController(orderList)
     const otherKey = makeEvent({orderId: '1', key: 'a'})
     const nested = makeEvent({orderId: '1', key: 'Enter', nested: true})
 
@@ -66,7 +66,7 @@ suite('order list controller', () => {
     const orderList = makeOrderListStub()
     const click = makeEvent({orderId: '1'})
 
-    OrderListController(orderList).remove(click)
+    makeOrderListController(orderList).remove(click)
 
     assert.deepEqual(orderList.calls, [['removeOrder', '1']])
     assert.isTrue(click.propagationStopped)

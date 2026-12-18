@@ -16,7 +16,7 @@ const decodeParams = (groups) =>
 // No event marks it: `navigateerror` comes too early, and only the navigation's starter gets its `finished` promise
 const cancellationSettled = () => new Promise((resolve) => setTimeout(resolve))
 
-// Marks navigations core asked for: it has already confirmed leaving (see CloseOrder), so guards let them through
+// Marks navigations core asked for: it has already confirmed leaving (see makeCloseOrder), so guards let them through
 const decided = Symbol('decided')
 
 // Implements the core Navigator on top of the native Navigation API:

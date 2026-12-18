@@ -1,4 +1,4 @@
-export const CloseOrder = ({confirmClose, navigator, notifier}) => async () => {
+export const makeCloseOrder = ({confirmClose, navigator, notifier}) => async () => {
   if (!await confirmClose()) return
   try {
     await navigator.close()

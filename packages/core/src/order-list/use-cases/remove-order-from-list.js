@@ -1,7 +1,7 @@
 import {OrderList} from '../order-list.js'
 import {assertOrderAvailable} from '../assert-order-available.js'
 
-export const RemoveOrderFromList = ({orderList, orderStore, notifier}) => async (id) => {
+export const makeRemoveOrderFromList = ({orderList, orderStore, notifier}) => async (id) => {
   assertOrderAvailable(orderList, id)
   const isStillListed = () => orderList.get(OrderList.hasOrder, id)
   try {

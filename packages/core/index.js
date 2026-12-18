@@ -1,4 +1,4 @@
-export {OrderManagement} from './src/app.js'
+export {makeOrderManagement} from './src/app.js'
 export {OrderRecord, UserRecord} from '@clean-architecture-playground/domain'
 export {OrderPage} from './src/dependencies/order-store/order-page.js'
 export {CoreError} from './src/errors/core-error.js'

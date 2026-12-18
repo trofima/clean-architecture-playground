@@ -111,9 +111,9 @@ A use case describes application-specific rules as opposed to
 the critical business rules within the Entities.
 
 ```javascript
-// UpdateOrderList is a factory for `updateOrderList` use case. it's just closuring dependencies upon the use case creation
+// makeUpdateOrderList is a factory for `updateOrderList` use case. it's just closuring dependencies upon the use case creation
 // `orderList` is an atom holding the entity; `orderStore` and `userStore` are inverted dependencies
-export const UpdateOrderList = ({orderList, orderStore, userStore, notifier}) => async ({refresh = false} = {}) => {
+export const makeUpdateOrderList = ({orderList, orderStore, userStore, notifier}) => async ({refresh = false} = {}) => {
   const listBeforeLoading = orderList.update(OrderList.setLoading, true)
   try {
     const query = refresh ? OrderList.getRefreshQuery(listBeforeLoading) : OrderList.getNextPageQuery(listBeforeLoading)
@@ -211,14 +211,14 @@ a read-only `presentation` to render and subscribe to, the use cases to call, an
 The entity, its atom and the wiring stay hidden behind it.
 
 ```javascript
-export const OrderListFacade = ({orderStore, userStore, navigator, notifier, orderEvents}) => {
+export const makeOrderListFacade = ({orderStore, userStore, navigator, notifier, orderEvents}) => {
   const orderList = Atom.of(OrderList.make())
-  const updateOrderList = UpdateOrderList({orderList, orderStore, userStore, notifier})
-  const unsubscribeFromOrderSaved = orderEvents.on('orderSaved', UpdateOrderInList({orderList}))
+  const updateOrderList = makeUpdateOrderList({orderList, orderStore, userStore, notifier})
+  const unsubscribeFromOrderSaved = orderEvents.on('orderSaved', makeUpdateOrderInList({orderList}))
 
   return makeDisposableFacade({
     presentation: orderList.view(OrderListPresentation.fromOrderList),
-    render: RenderOrderList({orderList, updateOrderList}),
+    render: makeRenderOrderList({orderList, updateOrderList}),
     update: updateOrderList,
     // ...
   }, () => unsubscribeFromOrderSaved())
@@ -231,11 +231,11 @@ It creates shared internal facilities (like the event bus) and makes facades on 
 so a caller that needs one screen builds only that screen.
 
 ```javascript
-export const OrderManagement = (dependencies) => {
+export const makeOrderManagement = (dependencies) => {
   const orderEvents = new EventEmitter()
   return {
-    makeOrder: () => OrderFacade({...dependencies, orderEvents}),
-    makeOrderList: () => OrderListFacade({...dependencies, orderEvents}),
+    makeOrder: () => makeOrderFacade({...dependencies, orderEvents}),
+    makeOrderList: () => makeOrderListFacade({...dependencies, orderEvents}),
   }
 }
 ```
@@ -255,7 +255,7 @@ It is "dirty" because it has a lot of dependencies and is almost impossible to t
   }
   
   const makeOrderListIntegration = () => {
-    const orderList = orderManagement.makeOrderList() // one OrderManagement per app
+    const orderList = orderManagement.makeOrderList() // one makeOrderManagement per app
   
     return {
       presentation: orderList.presentation,

@@ -1,6 +1,6 @@
 import {Order} from '../order.js'
 
-export const ConfirmClose = ({order, notifier}) => async () => {
+export const makeConfirmClose = ({order, notifier}) => async () => {
   if (!order.get(Order.hasChanges)) return true
   const confirmed = await notifier.confirm(
     'Changes will be lost. Are you sure you want to close this order?',

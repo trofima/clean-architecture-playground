@@ -1,6 +1,6 @@
 // Adapts the order list view's input to the order list facade.
 // Order-specific handlers read the order id from the `data-order-id` of the element they are bound to
-export const OrderListController = (orderList) => {
+export const makeOrderListController = (orderList) => {
   const orderIdOf = ({currentTarget}) => currentTarget.dataset.orderId
 
   return {

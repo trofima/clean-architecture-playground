@@ -1,6 +1,6 @@
 import {assertOrderAvailable} from '../assert-order-available.js'
 
-export const OpenOrder = ({orderList, navigator, notifier}) => async (id) => {
+export const makeOpenOrder = ({orderList, navigator, notifier}) => async (id) => {
   assertOrderAvailable(orderList, id)
   try {
     await navigator.openOrder(id)

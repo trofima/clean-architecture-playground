@@ -1,11 +1,11 @@
 import {assert} from 'chai'
-import {OrderController} from './controller.js'
+import {makeOrderController} from './controller.js'
 
 suite('order controller', () => {
   test('render the order of the given id on initialize', () => {
     const order = makeOrderStub()
 
-    OrderController(order, '7').initialize()
+    makeOrderController(order, '7').initialize()
 
     assert.deepEqual(order.calls, [['render', '7']])
   })
@@ -13,7 +13,7 @@ suite('order controller', () => {
   test('change the field the input event comes from', () => {
     const order = makeOrderStub()
 
-    OrderController(order, '7').change({target: {name: 'shippingAddress', value: 'Lit Street, 1'}})
+    makeOrderController(order, '7').change({target: {name: 'shippingAddress', value: 'Lit Street, 1'}})
 
     assert.deepEqual(order.calls, [['changeField', 'shippingAddress', 'Lit Street, 1']])
   })
@@ -22,7 +22,7 @@ suite('order controller', () => {
     const order = makeOrderStub()
     const event = new Event('submit', {cancelable: true})
 
-    OrderController(order, '7').submit(event)
+    makeOrderController(order, '7').submit(event)
 
     assert.deepEqual(order.calls, [['save']])
     assert.isTrue(event.defaultPrevented)
@@ -31,7 +31,7 @@ suite('order controller', () => {
   test('close the order', () => {
     const order = makeOrderStub()
 
-    OrderController(order, '7').close()
+    makeOrderController(order, '7').close()
 
     assert.deepEqual(order.calls, [['close']])
   })
@@ -39,7 +39,7 @@ suite('order controller', () => {
   test('confirm leaving with the order\'s answer', async () => {
     const order = makeOrderStub()
 
-    assert.isFalse(await OrderController(order, '7').confirmLeaving())
+    assert.isFalse(await makeOrderController(order, '7').confirmLeaving())
     assert.deepEqual(order.calls, [['confirmClose']])
   })
 })
