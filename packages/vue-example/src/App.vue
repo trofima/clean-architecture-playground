@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import {provide} from 'vue'
 import {RouterView} from 'vue-router'
-import {Toaster} from 'vue-sonner'
+import Toast from 'primevue/toast'
 import {APP_DEPENDENCIES, type AppDependencies} from '@/common/app-dependencies'
 import ConfirmationHost from '@/common/ConfirmationHost.vue'
 
@@ -13,5 +13,5 @@ provide(APP_DEPENDENCIES, props.dependencies)
 <template>
   <RouterView />
   <ConfirmationHost :notifier="props.dependencies.notifier" />
-  <Toaster position="bottom-right" rich-colors close-button />
+  <Toast position="bottom-right" />
 </template>

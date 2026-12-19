@@ -9,43 +9,169 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="min-h-screen lg:grid lg:grid-cols-[248px_1fr]">
-    <aside class="flex flex-col justify-between bg-[#0f241d] px-5 py-5 text-emerald-50 lg:sticky lg:top-0 lg:h-screen lg:py-7">
+  <div class="vue-shell">
+    <aside class="vue-shell__sidebar">
       <div>
-        <div class="flex items-center gap-3">
-          <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-400/15 ring-1 ring-emerald-400/30">
-            <img :src="vueLogo" alt="Vue logo" class="size-6" />
+        <div class="vue-shell__brand">
+          <div class="vue-shell__logo-box">
+            <img :src="vueLogo" alt="Vue logo" width="24" height="24" />
           </div>
           <div>
-            <p class="text-sm font-bold tracking-tight text-white">Vue Studio</p>
-            <p class="text-xs text-emerald-300/80">Order Workspace</p>
+            <p class="vue-shell__brand-title">Vue Studio</p>
+            <p class="vue-shell__brand-sub">Order Workspace</p>
           </div>
         </div>
 
-        <nav class="mt-6 hidden flex-col gap-1 lg:flex" aria-label="Workspace">
-          <div class="flex items-center justify-between rounded-xl bg-emerald-400/15 px-3.5 py-2.5 text-sm font-medium text-white ring-1 ring-emerald-400/20">
-            <span class="flex items-center gap-2.5">
-              <Package class="size-4 text-emerald-300" />
+        <nav class="vue-shell__nav" aria-label="Workspace">
+          <div class="vue-shell__nav-item">
+            <span class="vue-shell__nav-label">
+              <Package :size="16" color="#6ee7b7" />
               Orders
             </span>
-            <span
-              v-if="props.totalCount !== undefined"
-              class="rounded-full bg-emerald-400/20 px-2 py-0.5 text-xs tabular-nums text-emerald-200"
-            >
+            <span v-if="props.totalCount !== undefined" class="vue-shell__count tabular-nums">
               {{ props.totalCount }}
             </span>
           </div>
         </nav>
       </div>
 
-      <div class="mt-4 hidden rounded-xl border border-emerald-400/15 bg-white/5 p-3.5 lg:block">
-        <p class="text-[11px] font-semibold uppercase tracking-wider text-emerald-300/80">Architecture</p>
-        <p class="mt-1 text-xs font-medium text-emerald-50">{{ props.badge }}</p>
+      <div class="vue-shell__arch">
+        <p class="vue-shell__arch-label">Architecture</p>
+        <p class="vue-shell__arch-value">{{ props.badge }}</p>
       </div>
     </aside>
 
-    <div class="min-w-0">
+    <div class="vue-shell__content">
       <slot />
     </div>
   </div>
 </template>
+
+<style scoped>
+.vue-shell {
+  min-height: 100vh;
+}
+
+.vue-shell__sidebar {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #0f241d;
+  color: #ecfdf5;
+  padding: 1.25rem;
+}
+
+.vue-shell__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vue-shell__logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 0.75rem;
+  background: rgba(52, 211, 153, 0.15);
+  border: 1px solid rgba(52, 211, 153, 0.3);
+}
+
+.vue-shell__brand-title {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.vue-shell__brand-sub {
+  margin: 0;
+  font-size: 0.75rem;
+  color: rgba(110, 231, 183, 0.8);
+}
+
+.vue-shell__nav {
+  display: none;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+.vue-shell__nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-radius: 0.75rem;
+  background: rgba(52, 211, 153, 0.15);
+  border: 1px solid rgba(52, 211, 153, 0.2);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.vue-shell__nav-label {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.vue-shell__count {
+  border-radius: 9999px;
+  background: rgba(52, 211, 153, 0.2);
+  color: #a7f3d0;
+  padding: 0.125rem 0.5rem;
+  font-size: 0.75rem;
+}
+
+.vue-shell__arch {
+  display: none;
+  margin-top: 1rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(52, 211, 153, 0.15);
+  background: rgba(255, 255, 255, 0.05);
+  padding: 0.875rem;
+}
+
+.vue-shell__arch-label {
+  margin: 0;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: rgba(110, 231, 183, 0.8);
+}
+
+.vue-shell__arch-value {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.vue-shell__content {
+  min-width: 0;
+}
+
+@media (min-width: 1024px) {
+  .vue-shell {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+  }
+
+  .vue-shell__sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 1.75rem 1.25rem;
+  }
+
+  .vue-shell__nav {
+    display: flex;
+  }
+
+  .vue-shell__arch {
+    display: block;
+  }
+}
+</style>

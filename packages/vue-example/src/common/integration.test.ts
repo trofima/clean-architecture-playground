@@ -70,4 +70,30 @@ describe('useIntegration', () => {
     presentation.emit({count: 3})
     assert.deepEqual(result.viewModel.value, {label: 'Count: 2'})
   })
+
+  it('uses identity presentation and no-op dispose when omitted', () => {
+    const presentation = makeStubPresentation({count: 5})
+    let initialized = false
+
+    const makeIntegration = () => ({
+      presentation,
+      controller: {
+        initialize: () => {
+          initialized = true
+        },
+      },
+    })
+
+    const scope = effectScope()
+    const result = scope.run(() => useIntegration(makeIntegration))!
+
+    assert.isTrue(initialized)
+    assert.deepEqual(result.viewModel.value, {count: 5})
+
+    presentation.emit({count: 6})
+    assert.deepEqual(result.viewModel.value, {count: 6})
+
+    scope.stop()
+    assert.equal(presentation.subscriberCount(), 0)
+  })
 })
