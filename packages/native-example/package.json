@@ -25,7 +25,6 @@
   "dependencies": {
     "@awesome.me/webawesome": "^3.15.0",
     "@clean-architecture-playground/core": "file:../core",
-    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "lit": "^3.3.3"
   },
   "devDependencies": {

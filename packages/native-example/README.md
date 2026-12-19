@@ -10,6 +10,8 @@ npm install
 
 ### Compile and Hot-Reload for Development
 
+The orders come from the [dummy backend](../dummy-backend): start it first with `npm start` in its package. The Vite dev server proxies `/api` to it on `http://localhost:3001` (see [vite.config.js](./vite.config.js)).
+
 ```sh
 npm start
 ```
