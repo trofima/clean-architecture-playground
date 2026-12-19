@@ -101,4 +101,23 @@ describe('presentOrderList', () => {
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
     assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
   })
+
+  it('presents empty list paging, loading error, and updating status', () => {
+    const empty = presentOrderList(makePresentation())
+    assert.equal(empty.displayed, 0)
+    assert.equal(empty.currentPage, 0)
+    assert.equal(empty.totalPages, 0)
+    assert.isUndefined(empty.error)
+
+    const failed = presentOrderList(makePresentation({error: {message: 'Failed', code: 'network'}}))
+    assert.deepEqual(failed.error, {message: 'Failed', code: 'network'})
+
+    const updating = presentOrderList(makePresentation({
+      loading: true,
+      orders: [makeOrder({createdDate: '', updating: true})],
+    }))
+    assert.equal(updating.isFirstLoad, false)
+    assert.equal(updating.list[0]?.createdDate, '')
+    assert.equal(updating.list[0]?.updating, true)
+  })
 })

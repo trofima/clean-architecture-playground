@@ -1,5 +1,5 @@
 import type {ConfirmationOptions, Notification, Notifier} from '@clean-architecture-playground/core'
-import {toast} from 'sonner'
+import {notifications} from '@mantine/notifications'
 
 export interface PendingConfirmation {
   message: string
@@ -12,13 +12,13 @@ type Subscriber = () => void
 export type ToastError = (message: string) => unknown
 
 // Core decides when to notify or ask the user, and what to say: this decides how it looks.
-// Errors show as non-blocking Sonner toasts; confirmations drive a lazy-loaded AlertDialog host.
+// Errors show as Mantine notifications; confirmations drive a Mantine Modal host.
 export class ReactNotifier implements Notifier {
   readonly #toastError: ToastError
   #pending: PendingConfirmation | undefined
   readonly #subscribers = new Set<Subscriber>()
 
-  constructor(toastError: ToastError = (message) => toast.error(message, {duration: 5000})) {
+  constructor(toastError: ToastError = (message) => notifications.show({color: 'red', message, autoClose: 5000})) {
     this.#toastError = toastError
   }
 

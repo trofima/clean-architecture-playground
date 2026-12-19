@@ -88,4 +88,34 @@ describe('useIntegration', () => {
     assert.equal(presentation.subscriberCount(), 0)
     assert.equal(disposedWithSubscribers, 0)
   })
+
+  it('falls back to identity presentation and no-op dispose when omitted', () => {
+    const presentation = makeStubPresentation({count: 10})
+    let initialized = false
+
+    const makeIntegration = () => ({
+      presentation,
+      controller: {
+        initialize: () => {
+          initialized = true
+        },
+      },
+    })
+
+    const TestComponent = () => {
+      const {viewModel} = useIntegration(makeIntegration)
+      if (!viewModel) return null
+      return <span data-testid="count">{(viewModel as {count: number}).count}</span>
+    }
+
+    const {getByTestId, unmount} = render(<TestComponent />)
+    assert.isTrue(initialized)
+    assert.equal(getByTestId('count').textContent, '10')
+
+    act(() => presentation.emit({count: 20}))
+    assert.equal(getByTestId('count').textContent, '20')
+
+    unmount()
+    assert.equal(presentation.subscriberCount(), 0)
+  })
 })
