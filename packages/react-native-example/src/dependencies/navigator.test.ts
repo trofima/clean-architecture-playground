@@ -1,4 +1,4 @@
-import {assert, describe, it, vi} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 import {NavigatorError} from '@clean-architecture-playground/core'
 import {ExpoNavigator, type ExpoRouterLike} from './navigator'
 
@@ -13,11 +13,11 @@ const makeRouter = (overrides: Partial<ExpoRouterLike> = {}): ExpoRouterLike => 
 describe('ExpoNavigator', () => {
   it('pushes to /orders/[id] when opening an order', async () => {
     const router = makeRouter()
-    const navigator = new ExpoNavigator(() => router)
+    const navigator = new ExpoNavigator(router)
 
     await navigator.openOrder('42')
 
-    assert.deepEqual((router.push as ReturnType<typeof vi.fn>).mock.calls[0]?.[0], {
+    expect(router.push).toHaveBeenCalledWith({
       pathname: '/orders/[id]',
       params: {id: '42'},
     })
@@ -25,13 +25,13 @@ describe('ExpoNavigator', () => {
 
   it('goes back when router can go back, otherwise replaces to root', async () => {
     const withHistory = makeRouter({canGoBack: vi.fn(() => true)})
-    await new ExpoNavigator(() => withHistory).close()
-    assert.equal((withHistory.back as ReturnType<typeof vi.fn>).mock.calls.length, 1)
-    assert.equal((withHistory.replace as ReturnType<typeof vi.fn>).mock.calls.length, 0)
+    await new ExpoNavigator(withHistory).close()
+    expect(withHistory.back).toHaveBeenCalledOnce()
+    expect(withHistory.replace).not.toHaveBeenCalled()
 
     const directLink = makeRouter({canGoBack: vi.fn(() => false)})
-    await new ExpoNavigator(() => directLink).close()
-    assert.equal((directLink.replace as ReturnType<typeof vi.fn>).mock.calls[0]?.[0], '/')
+    await new ExpoNavigator(directLink).close()
+    expect(directLink.replace).toHaveBeenCalledWith('/')
   })
 
   it('wraps router errors in NavigatorError', async () => {
@@ -40,11 +40,7 @@ describe('ExpoNavigator', () => {
         throw new Error('boom')
       }),
     })
-    try {
-      await new ExpoNavigator(() => failing).openOrder('1')
-      assert.fail('Expected openOrder to reject')
-    } catch (error) {
-      assert.instanceOf(error, NavigatorError)
-    }
+    const failure = new ExpoNavigator(failing).openOrder('1')
+    await expect(failure).rejects.toBeInstanceOf(NavigatorError)
   })
 })

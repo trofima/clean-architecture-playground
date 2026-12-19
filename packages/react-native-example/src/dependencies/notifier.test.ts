@@ -1,34 +1,41 @@
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {PaperNotifier} from './notifier'
 
 describe('PaperNotifier', () => {
   it('publishes and dismisses snackbar notifications', async () => {
     const notifier = new PaperNotifier()
     let updates = 0
-    const unsubscribe = notifier.subscribeNotification(() => {
+    const unsubscribe = notifier.subscribe(() => {
       updates += 1
     })
 
     await notifier.showNotification({type: 'error', message: 'Save failed'})
-    assert.equal(notifier.getNotificationSnapshot()?.message, 'Save failed')
-    assert.equal(updates, 1)
+    expect(notifier.getNotificationSnapshot()?.message).toBe('Save failed')
+    expect(updates).toBe(1)
 
     notifier.dismissNotification()
-    assert.isUndefined(notifier.getNotificationSnapshot())
-    assert.equal(updates, 2)
+    expect(notifier.getNotificationSnapshot()).toBeUndefined()
+    expect(updates).toBe(2)
     unsubscribe()
   })
 
   it('resolves confirmations and clears the pending dialog state', async () => {
     const notifier = new PaperNotifier()
+    let updates = 0
+    const unsubscribe = notifier.subscribe(() => {
+      updates += 1
+    })
 
     const decision = notifier.confirm('Remove order?', {type: 'danger'})
     const pending = notifier.getConfirmationSnapshot()
-    assert.equal(pending?.message, 'Remove order?')
-    assert.equal(pending?.type, 'danger')
+    expect(pending?.message).toBe('Remove order?')
+    expect(pending?.type).toBe('danger')
+    expect(updates).toBe(1)
 
     pending?.resolve(true)
-    assert.isTrue(await decision)
-    assert.isUndefined(notifier.getConfirmationSnapshot())
+    await expect(decision).resolves.toBe(true)
+    expect(notifier.getConfirmationSnapshot()).toBeUndefined()
+    expect(updates).toBe(2)
+    unsubscribe()
   })
 })

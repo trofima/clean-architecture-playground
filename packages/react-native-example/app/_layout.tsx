@@ -20,7 +20,7 @@ const createAppComposition = () => {
     orderStore: new HttpOrderStore(),
     userStore: new HttpUserStore(),
     notifier,
-    navigator: new ExpoNavigator(() => router),
+    navigator: new ExpoNavigator(router),
   })
   const {orderList, disposeAppOrderList} = makeAppOrderList(orderManagement)
   const dependencies: AppDependencies = {orderManagement, orderList, notifier}

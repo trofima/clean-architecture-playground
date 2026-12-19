@@ -1,13 +1,13 @@
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import type {OrderPresentation} from '@clean-architecture-playground/core'
 import {presentOrder} from './presenter'
 
 describe('presentOrder', () => {
   it('presents loading state with both buttons disabled', () => {
     const vm = presentOrder({status: 'loading'})
-    assert.equal(vm.state, 'loading')
-    assert.isTrue(vm.backButton.disabled)
-    assert.isTrue(vm.saveButton.disabled)
+    expect(vm.state).toBe('loading')
+    expect(vm.backButton.disabled).toBe(true)
+    expect(vm.saveButton.disabled).toBe(true)
   })
 
   it('presents editing state with formatted data and field errors', () => {
@@ -28,11 +28,11 @@ describe('presentOrder', () => {
     }
 
     const vm = presentOrder(presentation)
-    assert.equal(vm.state, 'content')
-    assert.isFalse(vm.backButton.disabled)
-    assert.isFalse(vm.saveButton.disabled)
-    assert.equal(vm.data?.sum, '$1,234.50')
-    assert.equal(vm.data?.user, 'Alice')
+    expect(vm.state).toBe('content')
+    expect(vm.backButton.disabled).toBe(false)
+    expect(vm.saveButton.disabled).toBe(false)
+    expect(vm.data?.sum).toBe('$1,234.50')
+    expect(vm.data?.user).toBe('Alice')
   })
 
   it('presents error state with code suffix', () => {
@@ -40,8 +40,8 @@ describe('presentOrder', () => {
       status: 'failed',
       error: {message: 'Order "999" is not found', code: 'not-found'},
     })
-    assert.equal(vm.state, 'error')
-    assert.equal(vm.error?.title, 'Order loading failed with error')
-    assert.equal(vm.error?.description, 'Order "999" is not found (not-found)')
+    expect(vm.state).toBe('error')
+    expect(vm.error?.title).toBe('Order loading failed with error')
+    expect(vm.error?.description).toBe('Order "999" is not found (not-found)')
   })
 })

@@ -16,28 +16,24 @@ export class HttpOrderStore implements OrderStore {
   }
 
   getOrder(id: string, {signal}: RequestOptions = {}) {
-    return send<OrderRecord>(this.#orderUrl(id), {method: 'GET'}, OrderStoreError, signal)
+    return send<OrderRecord>(this.#orderUrl(id), {signal}, OrderStoreError)
   }
 
   listOrders({offset, limit}: OrderQuery, {signal}: RequestOptions = {}) {
     const params = new URLSearchParams({offset: String(offset), limit: String(limit)})
-    return send<OrderPage>(`${this.#url}?${params}`, {method: 'GET'}, OrderStoreError, signal)
+    return send<OrderPage>(`${this.#url}?${params}`, {signal}, OrderStoreError)
   }
 
   async saveOrder(order: OrderRecord) {
-    await send<unknown>(
-      this.#orderUrl(order.id),
-      {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(order),
-      },
-      OrderStoreError,
-    )
+    await send(this.#orderUrl(order.id), {
+      method: 'PUT',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(order),
+    }, OrderStoreError)
   }
 
   async removeOrder(id: string) {
-    await send<unknown>(this.#orderUrl(id), {method: 'DELETE'}, OrderStoreError)
+    await send(this.#orderUrl(id), {method: 'DELETE'}, OrderStoreError)
   }
 
   #orderUrl(id: string) {

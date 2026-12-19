@@ -26,10 +26,8 @@ export const useIntegration = <
     viewModel: undefined,
     controller: undefined,
   })
-  const makeRef = useRef(makeIntegration)
-  const optionsRef = useRef(options)
-  makeRef.current = makeIntegration
-  optionsRef.current = options
+  // Created once on mount and kept until unmount; later arguments are ignored
+  const createRef = useRef(() => makeIntegration(...options))
 
   useEffect(() => {
     const {
@@ -37,7 +35,7 @@ export const useIntegration = <
       presentation,
       present = (model: TPresentation) => model as unknown as TViewModel,
       dispose = () => {},
-    } = makeRef.current(...optionsRef.current)
+    } = createRef.current()
 
     setState({viewModel: present(presentation.get()), controller})
     const unsubscribe = presentation.subscribe((model) => {

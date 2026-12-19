@@ -5,7 +5,7 @@ import type {PaperNotifier} from '@/dependencies/notifier'
 export const ConfirmationHost = ({notifier}: {notifier: PaperNotifier}) => {
   const theme = useTheme()
   const pending = useSyncExternalStore(
-    notifier.subscribeConfirmation,
+    notifier.subscribe,
     notifier.getConfirmationSnapshot,
   )
 
