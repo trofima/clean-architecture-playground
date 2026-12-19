@@ -1,29 +1,15 @@
-# vue-example
+# Vue Example
 
-This template should help get you started developing with Vue 3 in Vite.
+Clean Architecture Playground integration for Vue 3 with Vite, TypeScript, Tailwind CSS v4, shadcn-vue (Reka UI), Vue Router, VueUse, and Vitest.
 
-## Recommended IDE Setup
+All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the Vue 3 view layer, presenters, Vue Router navigator, vue-sonner/AlertDialog notifier, and HTTP stores talking to [`dummy-backend`](../dummy-backend).
 
-[VSCode](https://code.visualstudio.com/) + [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Scripts
 
-## Customize configuration
-
-See [Vite Configuration Reference](https://vite.dev/config/).
-
-## Project Setup
-
-```sh
-npm install
-```
-
-### Compile and Hot-Reload for Development
-
-```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
-```
+- `npm start` / `npm run dev` — Start the Vite dev server (proxies `/api` to `http://localhost:3001`; start `dummy-backend` first)
+- `npm run build` — Type-check (`vue-tsc`) and build for production
+- `npm run preview` — Preview the production build
+- `npm test` — Run Vitest unit/integration tests and TypeScript checks
+- `npm run test:watch` — Run Vitest in watch mode
+- `npm run typecheck` — Run `vue-tsc --noEmit`
+- `npm run lint` — Lint with ESLint

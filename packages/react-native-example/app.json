@@ -1,4 +1,20 @@
 {
-  "name": "ReactNativeExample",
-  "displayName": "ReactNativeExample"
+  "expo": {
+    "name": "React Native Example",
+    "slug": "react-native-example",
+    "scheme": "react-native-example",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
 }

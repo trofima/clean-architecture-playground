@@ -1,0 +1,14 @@
+import type {ComponentProps} from 'react'
+import {cn} from '@/lib/utils'
+
+export const Input = ({className, type, ...props}: ComponentProps<'input'>) => (
+  <input
+    type={type}
+    data-slot="input"
+    className={cn(
+      'flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm shadow-xs transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default disabled:bg-muted disabled:text-muted-foreground aria-invalid:border-destructive aria-invalid:ring-destructive/20',
+      className,
+    )}
+    {...props}
+  />
+)

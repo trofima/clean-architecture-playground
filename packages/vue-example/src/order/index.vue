@@ -1,25 +1,26 @@
-<script setup>
-import {inject} from 'vue'
-import {useIntegration} from '../common/integration.js'
-import {presentOrder} from './presenter.js'
+<script setup lang="ts">
+import {computed, effectScope, onScopeDispose, shallowRef, watch, type EffectScope} from 'vue'
+import {onBeforeRouteLeave, onBeforeRouteUpdate} from 'vue-router'
+import {useTitle} from '@vueuse/core'
+import {useAppDependencies} from '@/common/app-dependencies'
+import {useIntegration} from '@/common/integration'
+import {presentOrder, type OrderController, type OrderViewModel} from './presenter'
 import OrderView from './view.vue'
 
-const {orderId} = defineProps({
-  orderId: {
-    type: String,
-    default: '',
-  },
-})
+const props = defineProps<{id: string}>()
 
-const orderManagement = inject('orderManagement')
+useTitle(computed(() => `Order #${props.id} — Vue Example`))
 
-const makeOrderIntegration = (id) => {
+const {orderManagement} = useAppDependencies()
+
+const makeOrderIntegration = (orderId: string) => {
   const order = orderManagement.makeOrder()
 
-  const controller = {
-    initialize: () => order.render(id),
-    change: ({currentTarget: {name, value}}) => order.changeField(name, value),
+  const controller: OrderController = {
+    initialize: () => order.render(orderId),
+    change: (field, value) => order.changeField(field, value),
     close: () => order.close(),
+    confirmClose: () => order.confirmClose(),
     save: () => order.save(),
   }
 
@@ -31,9 +32,26 @@ const makeOrderIntegration = (id) => {
   }
 }
 
-const {viewModel, controller} = useIntegration(makeOrderIntegration, orderId)
+const current = shallowRef<{viewModel: {value: OrderViewModel}, controller: OrderController}>()
+let activeScope: EffectScope | undefined
+
+const mountOrder = (orderId: string) => {
+  activeScope?.stop()
+  activeScope = effectScope()
+  current.value = activeScope.run(() => useIntegration(makeOrderIntegration, orderId))
+}
+
+watch(() => props.id, mountOrder, {immediate: true})
+onScopeDispose(() => activeScope?.stop())
+
+onBeforeRouteLeave(() => current.value?.controller.confirmClose() ?? true)
+onBeforeRouteUpdate(() => current.value?.controller.confirmClose() ?? true)
 </script>
 
 <template>
-  <OrderView :view-model="viewModel" :controller="controller" />
+  <OrderView
+    v-if="current"
+    :view-model="current.viewModel.value"
+    :controller="current.controller"
+  />
 </template>

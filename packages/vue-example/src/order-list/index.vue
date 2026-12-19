@@ -1,16 +1,17 @@
-<script setup>
-import {inject} from 'vue'
-import {useIntegration} from '../common/integration.js'
-import {presentOrderList} from './presenter.js'
+<script setup lang="ts">
+import {useTitle} from '@vueuse/core'
+import {useAppDependencies} from '@/common/app-dependencies'
+import {useIntegration} from '@/common/integration'
+import {presentOrderList, type OrderListController} from './presenter'
 import OrderListView from './view.vue'
 
-const orderManagement = inject('orderManagement')
+useTitle('Order List — Vue Example')
+
+const {orderList} = useAppDependencies()
 
 const makeOrderListIntegration = () => {
-  const orderList = orderManagement.makeOrderList()
-
-  const controller = {
-    initialize: () => orderList.render(),
+  const controller: OrderListController = {
+    initialize: () => orderList.renderOnce(),
     refresh: () => orderList.update({refresh: true}),
     loadMore: () => orderList.update(),
     remove: (id) => orderList.removeOrder(id),

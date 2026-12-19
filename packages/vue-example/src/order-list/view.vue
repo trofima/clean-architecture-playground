@@ -1,259 +1,135 @@
-<script setup>
-import vueLogo from '../assets/vue-logo.svg'
+<script setup lang="ts">
+import {AlertCircle, ChevronDown, RefreshCw} from 'lucide-vue-next'
+import VueShell from '@/components/VueShell.vue'
+import Alert from '@/components/ui/Alert.vue'
+import Button from '@/components/ui/Button.vue'
+import Card from '@/components/ui/Card.vue'
+import Skeleton from '@/components/ui/Skeleton.vue'
 import OrderListItem from './OrderListItem.vue'
+import type {OrderListController, OrderListViewModel} from './presenter'
 
-defineProps({
-  viewModel: {
-    type: Object,
-    required: true,
-  },
-  controller: {
-    type: Object,
-    required: true,
-  },
-})
+const props = defineProps<{
+  viewModel: OrderListViewModel
+  controller: OrderListController
+}>()
+
+const skeletonRows = [0, 1, 2, 3, 4]
 </script>
 
 <template>
-  <main class="page">
-    <header class="brand-header">
-      <div class="brand-title">
-        <img :src="vueLogo" alt="Vue logo" class="brand-logo" />
+  <VueShell badge="Clean Architecture" :total-count="props.viewModel.total">
+    <main class="mx-auto max-w-5xl px-6 py-8 lg:px-10 lg:py-10">
+      <header class="mb-7 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1>Vue Example</h1>
-          <p class="subtitle">Clean Architecture Playground</p>
+          <span class="inline-block rounded-full bg-emerald-100 px-3 py-0.5 text-xs font-semibold text-emerald-800">
+            Store Back Office
+          </span>
+          <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#12211b]">Orders</h1>
+          <p class="mt-1 text-sm text-muted-foreground">
+            Manage orders and their payment and fulfillment status
+          </p>
         </div>
-      </div>
 
-      <button
-        type="button"
-        class="btn-primary"
-        :disabled="viewModel.loading"
-        @click="controller.refresh"
+        <Button variant="default" :disabled="props.viewModel.loading" @click="props.controller.refresh()">
+          <RefreshCw :class="props.viewModel.loading ? 'animate-spin' : undefined" />
+          {{ props.viewModel.loading ? 'Refreshing...' : 'Refresh' }}
+        </Button>
+      </header>
+
+      <Card
+        role="region"
+        aria-label="Order list"
+        class="overflow-hidden rounded-2xl border-emerald-950/10 shadow-[0_10px_30px_-14px_rgba(6,78,59,0.16)]"
       >
-        {{ viewModel.loading ? 'Refreshing...' : 'Refresh orders' }}
-      </button>
-    </header>
+        <div v-if="props.viewModel.loading" class="h-1 w-full overflow-hidden bg-emerald-100">
+          <div class="h-full w-1/3 animate-pulse bg-emerald-600" />
+        </div>
 
-    <section class="orders-card" aria-label="Order list">
-      <div class="toolbar">
-        <h2>Order List</h2>
-        <span class="count-pill">
-          Total orders: <strong>{{ viewModel.total }}</strong>
-        </span>
-      </div>
+        <div v-if="props.viewModel.error" class="p-6">
+          <Alert variant="destructive">
+            <AlertCircle />
+            <div>
+              <h5 class="font-semibold leading-none tracking-tight">Failed to load orders</h5>
+              <div class="mt-1 text-sm opacity-90">
+                {{ props.viewModel.error.message }}{{ props.viewModel.error.code ? ` (${props.viewModel.error.code})` : '' }}
+              </div>
+            </div>
+          </Alert>
+        </div>
 
-      <div class="table-head" aria-hidden="true">
-        <span>User Name</span>
-        <span>Created Date</span>
-        <span>Sum</span>
-        <span>Payment</span>
-        <span>Fulfillment</span>
-        <span></span>
-      </div>
+        <div v-else class="relative w-full overflow-x-auto">
+          <table class="w-full caption-bottom text-sm">
+            <thead class="bg-emerald-50/70 [&_tr]:border-b [&_tr]:border-emerald-950/10">
+              <tr>
+                <th class="h-11 px-5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-emerald-900/70">
+                  User
+                </th>
+                <th class="h-11 px-5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-emerald-900/70">
+                  Created
+                </th>
+                <th class="h-11 px-5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-emerald-900/70">
+                  Sum
+                </th>
+                <th class="h-11 px-5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-emerald-900/70">
+                  Payment
+                </th>
+                <th class="h-11 px-5 text-left align-middle text-xs font-semibold uppercase tracking-wider text-emerald-900/70">
+                  Fulfillment
+                </th>
+                <th class="h-11 w-16 px-5 text-right align-middle">
+                  <span class="sr-only">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="[&_tr:last-child]:border-0">
+              <template v-if="props.viewModel.isFirstLoad">
+                <tr v-for="index in skeletonRows" :key="index" aria-hidden="true" class="border-b border-emerald-950/5">
+                  <td class="px-5 py-4">
+                    <div class="flex items-center gap-3">
+                      <Skeleton class="size-9 rounded-full" />
+                      <div class="space-y-1.5">
+                        <Skeleton class="h-4 w-32" />
+                        <Skeleton class="h-3 w-16" />
+                      </div>
+                    </div>
+                  </td>
+                  <td class="px-5 py-4"><Skeleton class="h-4 w-28" /></td>
+                  <td class="px-5 py-4"><Skeleton class="h-4 w-16" /></td>
+                  <td class="px-5 py-4"><Skeleton class="h-6 w-20 rounded-full" /></td>
+                  <td class="px-5 py-4"><Skeleton class="h-6 w-24 rounded-full" /></td>
+                  <td class="px-5 py-4" />
+                </tr>
+              </template>
+              <template v-else>
+                <OrderListItem
+                  v-for="order in props.viewModel.list"
+                  :key="order.id"
+                  :item-data="order"
+                  :controller="props.controller"
+                />
+              </template>
+            </tbody>
+          </table>
+        </div>
 
-      <div v-if="viewModel.error" class="error-banner" role="alert">
-        <strong>Failed to load orders</strong>
-        <p>
-          {{ viewModel.error.message }}{{ viewModel.error.code ? ` (${viewModel.error.code})` : '' }}
-        </p>
-      </div>
-      <ul v-else class="order-list">
-        <OrderListItem
-          v-for="order in viewModel.list"
-          :key="order.id"
-          :item-data="order"
-          :is-skeleton="viewModel.isSkeleton"
-          :controller="controller"
-        />
-      </ul>
-    </section>
-
-    <div v-if="viewModel.canLoadMore" class="load-more">
-      <button
-        type="button"
-        class="btn-secondary"
-        @click="controller.loadMore"
-      >
-        Load more
-      </button>
-    </div>
-
-    <p v-if="viewModel.isLoadingMore" class="loading-more" role="status">Loading more orders...</p>
-  </main>
+        <footer class="flex items-center justify-between gap-4 border-t border-emerald-950/8 bg-emerald-50/40 px-6 py-4 text-sm text-muted-foreground">
+          <span class="rounded-full bg-white px-3 py-1 text-xs font-medium tabular-nums shadow-2xs ring-1 ring-emerald-950/8">
+            Page {{ props.viewModel.currentPage }}/{{ props.viewModel.totalPages }}
+          </span>
+          <div class="flex items-center gap-3">
+            <span class="text-xs font-medium tabular-nums">
+              {{ props.viewModel.displayed }} of {{ props.viewModel.total }}
+            </span>
+            <Button v-if="props.viewModel.canLoadMore" variant="secondary" size="sm" @click="props.controller.loadMore()">
+              Load more
+              <ChevronDown />
+            </Button>
+            <span v-if="props.viewModel.isLoadingMore" role="status" class="text-xs font-medium text-emerald-700">
+              Loading more...
+            </span>
+          </div>
+        </footer>
+      </Card>
+    </main>
+  </VueShell>
 </template>
-
-<style scoped>
-.page {
-  max-width: 1040px;
-  margin: 0 auto;
-  padding: 2.25rem 1.5rem 3.5rem;
-  animation: fadeIn 0.16s ease;
-}
-
-.brand-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-}
-
-.brand-title {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-}
-
-.brand-logo {
-  width: 44px;
-  height: 38px;
-  flex-shrink: 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.75rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  line-height: 1.15;
-}
-
-.subtitle {
-  margin: 0.2rem 0 0;
-  font-size: 0.875rem;
-  color: var(--vue-slate);
-}
-
-.orders-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.15rem 1.25rem;
-  border-bottom: 1px solid var(--border-subtle);
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.count-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--vue-green-soft);
-  border: 1px solid var(--vue-green-border);
-  color: var(--vue-green-dark);
-  font-size: 0.85rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.table-head {
-  display: grid;
-  grid-template-columns: 2.2fr 1.8fr 1.1fr 1.3fr 1.3fr 52px;
-  gap: 1rem;
-  padding: 0.7rem 1.25rem;
-  background: var(--bg-subtle);
-  font-size: 0.75rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--vue-slate);
-}
-
-.order-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.error-banner {
-  margin: 1.25rem;
-  padding: 1rem 1.15rem;
-  border-radius: var(--radius-md);
-  background: var(--status-error-bg);
-  border: 1px solid var(--status-error-border);
-  color: var(--status-error-text);
-  animation: fadeIn 0.15s ease;
-}
-
-.error-banner p {
-  margin: 0.35rem 0 0;
-  font-size: 0.9rem;
-}
-
-.load-more {
-  display: flex;
-  justify-content: center;
-  margin-top: 1.5rem;
-  animation: fadeIn 0.15s ease;
-}
-
-.loading-more {
-  margin: 1.5rem 0 0;
-  text-align: center;
-  font-size: 0.9rem;
-  color: var(--vue-slate);
-  animation: fadeIn 0.15s ease;
-}
-
-.btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.65rem 1.2rem;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.btn-primary {
-  border: 1px solid var(--vue-green-dark);
-  background: var(--vue-green-dark);
-  color: #ffffff;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--vue-green-hover);
-  border-color: var(--vue-green-hover);
-}
-
-.btn-secondary {
-  border: 1px solid var(--vue-green-border);
-  background: var(--bg-surface);
-  color: var(--vue-green-dark);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  background: var(--vue-green-soft);
-  border-color: var(--vue-green);
-}
-
-.btn-primary:active:not(:disabled),
-.btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn-primary:disabled,
-.btn-secondary:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-</style>
