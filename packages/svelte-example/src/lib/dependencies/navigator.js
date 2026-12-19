@@ -11,20 +11,20 @@ const orderUrl = (id) => `/orders/${encodeURIComponent(id)}`
 export class KitNavigator {
   constructor({goto, preloadCode, page, window}) {
     this.#goto = goto
-    this.#preloadCode = preloadCode
+    this.#preloadPageSourceCode = preloadCode
     this.#page = page
     this.#window = window
   }
 
   // The entry remembers it was opened from within the app, across reloads too, so closing can go back to it
   async openOrder(id) {
-    await this.#preloadCode(orderRoute)
+    await this.#preloadPageSourceCode(orderRoute)
     await this.#navigate(orderUrl(id), {state: {openedInApp: true}, persistState: true})
   }
 
   // An order opened directly (a link, a bookmark) is replaced by the list: going back would leave the app
   async close() {
-    await this.#preloadCode(orderListRoute)
+    await this.#preloadPageSourceCode(orderListRoute)
     if (this.#page.state.openedInApp) await this.#traverse(-1)
     else await this.#navigate(orderListUrl, {replace: true})
   }
@@ -44,10 +44,10 @@ export class KitNavigator {
   beforeNavigate = (navigation) => {
     const letThrough = this.#letThrough
     this.#letThrough = undefined
-    if (letThrough) return letThrough(navigation)
+    if (letThrough) return letThrough(navigation.complete)
     if (!this.#guard || navigation.type === 'goto' || navigation.willUnload) return
     navigation.cancel()
-    this.#confirmLeaving(navigation, navigation.type === 'popstate' ? this.#traversedBack() : undefined)
+    this.#confirmLeaving(navigation)
   }
 
   // goto resolves once SvelteKit has rendered the page navigated to, or its error page when loading the page fails
@@ -56,10 +56,11 @@ export class KitNavigator {
   }
 
   // The browser traverses history without telling when it is done: SvelteKit's navigation does
-  async #traverse(delta) {
-    const navigation = new Promise((resolve) => this.#letThrough = resolve)
-    this.#window.history.go(delta)
-    await (await navigation).complete
+  #traverse(delta) {
+    return new Promise((resolve) => {
+      this.#letThrough = resolve
+      this.#window.history.go(delta)
+    })
   }
 
   // SvelteKit undoes a cancelled back/forward navigation by traversing back. The browser drops traversals
@@ -68,9 +69,11 @@ export class KitNavigator {
     return new Promise((resolve) => this.#window.addEventListener('popstate', resolve, {once: true}))
   }
 
-  async #confirmLeaving({type, delta, to}, undone) {
+  async #confirmLeaving({type, delta, to}) {
     if (this.#confirming) return
     this.#confirming = true
+    // Before the first await, so still synchronous with the cancel: SvelteKit's undo cannot be missed
+    const undone = type === 'popstate' ? this.#traversedBack() : undefined
     const confirmed = await this.#guard().finally(() => this.#confirming = false)
     if (!confirmed) return
     await undone
@@ -80,7 +83,7 @@ export class KitNavigator {
   }
 
   #goto
-  #preloadCode
+  #preloadPageSourceCode
   #page
   #window
   #guard
