@@ -1,7 +1,7 @@
 import {useCallback} from 'react'
 import {FlatList, RefreshControl, StyleSheet, View} from 'react-native'
 import {router} from 'expo-router'
-import {ActivityIndicator, Appbar, Button, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
+import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
 import {notifyError, useUiStore} from '@/shared/confirmation-store'
 import {ReactNativeLogo} from '@/shared/ReactNativeLogo'
 import type {OrderSummary} from '../data-access/order'
@@ -35,6 +35,10 @@ export const OrderListScreen = () => {
   const handleLoadMore = async () => {
     const result = await query.fetchNextPage()
     if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
+  }
+
+  const handleEndReached = () => {
+    if (canLoadMore) void handleLoadMore()
   }
 
   const openOrder = useCallback((order: OrderSummary) => {
@@ -118,16 +122,13 @@ export const OrderListScreen = () => {
         Page {currentPage}/{totalPages} · {orders.length} of {total}
       </Text>
 
-      {canLoadMore && (
-        <Button mode="outlined" icon="chevron-down" onPress={() => void handleLoadMore()}>
-          Load more
-        </Button>
-      )}
-
       {isLoadingMore && (
-        <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
-          Loading more...
-        </Text>
+        <View style={styles.loadingMore}>
+          <ActivityIndicator size="small" />
+          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
+            Loading more...
+          </Text>
+        </View>
       )}
     </View>
   )
@@ -165,9 +166,11 @@ export const OrderListScreen = () => {
         ListEmptyComponent={listEmpty}
         ListFooterComponent={listFooter}
         contentContainerStyle={styles.listContent}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
         refreshControl={
           <RefreshControl
-            refreshing={isLoading && !isFirstLoad}
+            refreshing={isLoading && !isFirstLoad && !isLoadingMore}
             onRefresh={() => void handleRefresh()}
           />
         }
@@ -225,5 +228,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     gap: 10,
+  },
+  loadingMore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
 })
