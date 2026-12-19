@@ -1,410 +1,182 @@
-<script setup>
-import vueLogo from '../assets/vue-logo.svg'
+<script setup lang="ts">
+import {AlertCircle, ArrowLeft, Loader2} from 'lucide-vue-next'
+import VueShell from '@/components/VueShell.vue'
+import Alert from '@/components/ui/Alert.vue'
+import Button from '@/components/ui/Button.vue'
+import Card from '@/components/ui/Card.vue'
+import Input from '@/components/ui/Input.vue'
+import Label from '@/components/ui/Label.vue'
+import Select from '@/components/ui/Select.vue'
+import type {OrderController, OrderViewModel} from './presenter'
 
-defineProps({
-  viewModel: {
-    type: Object,
-    required: true,
-  },
-  controller: {
-    type: Object,
-    required: true,
-  },
-})
+const props = defineProps<{
+  viewModel: OrderViewModel
+  controller: OrderController
+}>()
+
+const paymentOptions = ['unpaid', 'paid'] as const
+const fulfillmentOptions = ['pending', 'fulfilled'] as const
+
+const handleSubmit = () => {
+  void props.controller.save()
+}
 </script>
 
 <template>
-  <main class="page">
-    <header class="brand-header">
-      <div class="brand-title">
-        <img :src="vueLogo" alt="Vue logo" class="brand-logo" />
-        <div>
-          <h1>Vue Example</h1>
-          <p class="subtitle">Order Details</p>
+  <VueShell badge="Clean Architecture">
+    <form class="mx-auto max-w-4xl px-6 py-8 lg:px-10 lg:py-10" @submit.prevent="handleSubmit">
+      <header class="mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-[#0f241d] via-[#13382c] to-[#0f766e] p-6 text-white shadow-[0_14px_34px_-16px_rgba(6,78,59,0.55)]">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <template v-if="props.viewModel.data">
+              <span class="inline-block rounded-full bg-white/15 px-3 py-0.5 text-xs font-medium text-emerald-100">
+                Order Record
+              </span>
+              <h1 class="mt-2 text-2xl font-bold tracking-tight">
+                Order <span id="order-id">#{{ props.viewModel.data.id }}</span>
+              </h1>
+              <p class="mt-1 text-sm text-emerald-100/85">
+                {{ props.viewModel.data.user }} · <span class="font-semibold tabular-nums text-white">{{ props.viewModel.data.sum }}</span>
+              </p>
+            </template>
+            <template v-else>
+              <h1 class="text-2xl font-bold tracking-tight">Order</h1>
+              <p class="mt-1 text-sm text-emerald-100/85">Order details</p>
+            </template>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <Button
+              id="back"
+              variant="outline"
+              class="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+              :disabled="props.viewModel.backButton.disabled"
+              @click="props.controller.close()"
+            >
+              <ArrowLeft />
+              {{ props.viewModel.backButton.label }}
+            </Button>
+            <Button
+              id="save"
+              type="submit"
+              class="bg-emerald-400 text-[#0b1f18] hover:bg-emerald-300"
+              :disabled="props.viewModel.saveButton.disabled"
+            >
+              {{ props.viewModel.saveButton.label }}
+            </Button>
+          </div>
         </div>
+      </header>
+
+      <div v-if="props.viewModel.saving" class="mb-5 h-1 w-full overflow-hidden rounded-full bg-emerald-100">
+        <div class="h-full w-1/3 animate-pulse bg-emerald-600" />
       </div>
 
-      <div class="header-actions">
-        <button
-          id="back"
-          type="button"
-          class="btn-secondary"
-          :disabled="viewModel.backButton.disabled"
-          @click="controller.close"
-        >
-          ← {{ viewModel.backButton.label }}
-        </button>
-        <button
-          id="save"
-          type="button"
-          class="btn-primary"
-          :disabled="viewModel.saveButton.disabled"
-          @click="controller.save"
-        >
-          {{ viewModel.saveButton.label }}
-        </button>
-      </div>
-    </header>
-
-    <section class="order-card">
-      <div v-if="viewModel.state === 'content'" id="order-data" class="fade-in">
-        <div class="card-header">
-          <h2>
-            Order <span id="order-id" class="order-number">#{{ viewModel.data.id }}</span>
+      <div v-if="props.viewModel.state === 'content' && props.viewModel.data" id="order-data" class="space-y-6">
+        <Card class="overflow-hidden rounded-2xl border-emerald-950/10 p-6 shadow-[0_8px_24px_-14px_rgba(6,78,59,0.14)]">
+          <h2 class="mb-5 text-sm font-semibold uppercase tracking-wider text-emerald-800">
+            Update Order
           </h2>
-          <span class="sum-pill">${{ viewModel.data.sum }}</span>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <Label for="payment-status">Payment Status</Label>
+              <Select
+                id="payment-status"
+                :model-value="props.viewModel.data.paymentStatus"
+                :options="paymentOptions"
+                :disabled="props.viewModel.disabled"
+                :invalid="Boolean(props.viewModel.fieldErrors.paymentStatus)"
+                @update:model-value="(value) => props.controller.change('paymentStatus', value)"
+              />
+              <p v-if="props.viewModel.fieldErrors.paymentStatus" class="text-xs font-medium text-destructive">
+                {{ props.viewModel.fieldErrors.paymentStatus.message }}
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <Label for="fulfillment-status">Fulfillment Status</Label>
+              <Select
+                id="fulfillment-status"
+                :model-value="props.viewModel.data.fulfillmentStatus"
+                :options="fulfillmentOptions"
+                :disabled="props.viewModel.disabled"
+                :invalid="Boolean(props.viewModel.fieldErrors.fulfillmentStatus)"
+                @update:model-value="(value) => props.controller.change('fulfillmentStatus', value)"
+              />
+              <p v-if="props.viewModel.fieldErrors.fulfillmentStatus" class="text-xs font-medium text-destructive">
+                {{ props.viewModel.fieldErrors.fulfillmentStatus.message }}
+              </p>
+            </div>
+
+            <div class="flex flex-col gap-1.5 sm:col-span-2">
+              <Label for="shipping-address">Shipping Address</Label>
+              <Input
+                id="shipping-address"
+                name="shippingAddress"
+                type="text"
+                :model-value="props.viewModel.data.shippingAddress"
+                :disabled="props.viewModel.disabled"
+                :aria-invalid="Boolean(props.viewModel.fieldErrors.shippingAddress) || undefined"
+                @update:model-value="(value) => props.controller.change('shippingAddress', value)"
+              />
+              <p v-if="props.viewModel.fieldErrors.shippingAddress" class="text-xs font-medium text-destructive">
+                {{ props.viewModel.fieldErrors.shippingAddress.message }}
+              </p>
+            </div>
+          </div>
+        </Card>
+
+        <Card class="overflow-hidden rounded-2xl border-emerald-950/10 bg-[#f9fbf8] p-6 shadow-none">
+          <h2 class="mb-5 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+            Customer &amp; Timestamps
+          </h2>
+
+          <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+            <div class="flex flex-col gap-1.5">
+              <Label for="user-name">User Name</Label>
+              <Input id="user-name" :model-value="props.viewModel.data.user" disabled />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <Label for="sum">Sum</Label>
+              <Input id="sum" :model-value="props.viewModel.data.sum" class="tabular-nums" disabled />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <Label for="created-date">Created Date</Label>
+              <Input id="created-date" :model-value="props.viewModel.data.createdDate" class="tabular-nums" disabled />
+            </div>
+
+            <div class="flex flex-col gap-1.5">
+              <Label for="updated-date">Updated Date</Label>
+              <Input id="updated-date" :model-value="props.viewModel.data.updatedDate" class="tabular-nums" disabled />
+            </div>
+
+            <div class="flex flex-col gap-1.5 sm:col-span-2">
+              <Label for="billing-address">Billing Address</Label>
+              <Input id="billing-address" type="text" :model-value="props.viewModel.data.billingAddress" disabled />
+            </div>
+          </div>
+        </Card>
+      </div>
+
+      <Card v-else-if="props.viewModel.state === 'error' && props.viewModel.error" class="rounded-2xl p-6">
+        <Alert variant="destructive">
+          <AlertCircle />
+          <div>
+            <h5 class="font-semibold leading-none tracking-tight">{{ props.viewModel.error.title }}</h5>
+            <div class="mt-1 text-sm opacity-90">{{ props.viewModel.error.description }}</div>
+          </div>
+        </Alert>
+      </Card>
+
+      <Card v-else class="rounded-2xl">
+        <div class="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground" role="status">
+          <Loader2 class="size-8 animate-spin text-emerald-600" aria-label="Loading order" />
+          <p class="text-sm font-medium">Loading order...</p>
         </div>
-
-        <div class="order-parameters">
-          <div class="field">
-            <label for="user-name">User Name</label>
-            <input id="user-name" :value="viewModel.data.user" disabled />
-          </div>
-
-          <div class="field">
-            <label for="sum">Sum</label>
-            <input id="sum" :value="`$${viewModel.data.sum}`" class="tabular" disabled />
-          </div>
-
-          <div class="field">
-            <label for="created-date">Created Date</label>
-            <input id="created-date" :value="viewModel.data.createdDate" class="tabular" disabled />
-          </div>
-
-          <div class="field">
-            <label for="updated-date">Updated Date</label>
-            <input id="updated-date" :value="viewModel.data.updatedDate" class="tabular" disabled />
-          </div>
-
-          <div class="field">
-            <label for="payment-status">Payment Status</label>
-            <select
-              id="payment-status"
-              name="paymentStatus"
-              :value="viewModel.data.paymentStatus"
-              :disabled="viewModel.disabled"
-              :class="{invalid: Boolean(viewModel.fieldErrors.paymentStatus)}"
-              @change="controller.change"
-            >
-              <option value="unpaid">Unpaid</option>
-              <option value="paid">Paid</option>
-            </select>
-            <p v-if="viewModel.fieldErrors.paymentStatus" class="field-error">
-              {{ viewModel.fieldErrors.paymentStatus.message }}
-            </p>
-          </div>
-
-          <div class="field">
-            <label for="fulfillment-status">Fulfillment Status</label>
-            <select
-              id="fulfillment-status"
-              name="fulfillmentStatus"
-              :value="viewModel.data.fulfillmentStatus"
-              :disabled="viewModel.disabled"
-              :class="{invalid: Boolean(viewModel.fieldErrors.fulfillmentStatus)}"
-              @change="controller.change"
-            >
-              <option value="pending">Pending</option>
-              <option value="fulfilled">Fulfilled</option>
-            </select>
-            <p v-if="viewModel.fieldErrors.fulfillmentStatus" class="field-error">
-              {{ viewModel.fieldErrors.fulfillmentStatus.message }}
-            </p>
-          </div>
-
-          <div class="field span-full">
-            <label for="shipping-address">Shipping Address</label>
-            <input
-              id="shipping-address"
-              name="shippingAddress"
-              type="text"
-              :value="viewModel.data.shippingAddress"
-              :disabled="viewModel.disabled"
-              :class="{invalid: Boolean(viewModel.fieldErrors.shippingAddress)}"
-              @input="controller.change"
-            />
-            <p v-if="viewModel.fieldErrors.shippingAddress" class="field-error">
-              {{ viewModel.fieldErrors.shippingAddress.message }}
-            </p>
-          </div>
-
-          <div class="field span-full">
-            <label for="billing-address">Billing Address</label>
-            <input id="billing-address" type="text" :value="viewModel.data.billingAddress" disabled />
-          </div>
-        </div>
-      </div>
-
-      <div v-else-if="viewModel.state === 'error'" class="error-state" role="alert">
-        <strong>{{ viewModel.error.title }}</strong>
-        <p>{{ viewModel.error.description }}</p>
-      </div>
-
-      <div v-else class="loading-state" role="status">
-        <span class="spinner" aria-hidden="true"></span>
-        <p>Loading order...</p>
-      </div>
-    </section>
-  </main>
+      </Card>
+    </form>
+  </VueShell>
 </template>
-
-<style scoped>
-.page {
-  max-width: 760px;
-  margin: 0 auto;
-  padding: 2.25rem 1.5rem 3.5rem;
-  animation: fadeIn 0.16s ease;
-}
-
-.fade-in {
-  animation: fadeIn 0.16s ease;
-}
-
-.brand-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.75rem;
-}
-
-.brand-title {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-}
-
-.brand-logo {
-  width: 40px;
-  height: 35px;
-  flex-shrink: 0;
-}
-
-h1 {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--text-primary);
-  line-height: 1.15;
-}
-
-.subtitle {
-  margin: 0.2rem 0 0;
-  font-size: 0.85rem;
-  color: var(--vue-slate);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 0.65rem;
-}
-
-.order-card {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  overflow: hidden;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1.2rem 1.5rem;
-  border-bottom: 1px solid var(--border-subtle);
-  background: var(--bg-subtle);
-}
-
-h2 {
-  margin: 0;
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--text-primary);
-}
-
-.order-number {
-  color: var(--vue-green-dark);
-  font-variant-numeric: tabular-nums;
-}
-
-.sum-pill {
-  padding: 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--vue-green-soft);
-  border: 1px solid var(--vue-green-border);
-  color: var(--vue-green-dark);
-  font-size: 0.9rem;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.order-parameters {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.15rem 1.25rem;
-  padding: 1.5rem;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-}
-
-.span-full {
-  grid-column: 1 / -1;
-}
-
-label {
-  font-size: 0.8rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--vue-slate);
-}
-
-input,
-select {
-  width: 100%;
-  padding: 0.6rem 0.8rem;
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  font-size: 0.9375rem;
-  color: var(--text-primary);
-  background: var(--bg-surface);
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-input:hover:not(:disabled),
-select:hover:not(:disabled) {
-  border-color: var(--vue-green);
-}
-
-input:disabled,
-select:disabled {
-  background: var(--bg-subtle);
-  border-color: var(--border-subtle);
-  color: var(--text-secondary);
-  cursor: default;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-.invalid {
-  border-color: var(--status-error-text);
-  background: var(--status-error-bg);
-}
-
-.field-error {
-  margin: 0;
-  font-size: 0.82rem;
-  font-weight: 500;
-  color: var(--status-error-text);
-  animation: slideDown 0.14s ease;
-}
-
-.loading-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.9rem;
-  padding: 4.5rem 1.5rem;
-  color: var(--vue-slate);
-  animation: fadeIn 0.12s ease;
-}
-
-.loading-state p {
-  margin: 0;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
-.spinner {
-  width: 34px;
-  height: 34px;
-  border: 3px solid var(--vue-green-soft);
-  border-top-color: var(--vue-green);
-  border-radius: 50%;
-  animation: spin 0.75s linear infinite;
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.error-state {
-  margin: 1.5rem;
-  padding: 1.25rem;
-  border-radius: var(--radius-md);
-  background: var(--status-error-bg);
-  border: 1px solid var(--status-error-border);
-  color: var(--status-error-text);
-  animation: fadeIn 0.15s ease;
-}
-
-.error-state p {
-  margin: 0.4rem 0 0;
-  font-size: 0.92rem;
-}
-
-.btn-primary,
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.6rem 1.15rem;
-  border-radius: var(--radius-md);
-  font-size: 0.9rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.btn-primary {
-  border: 1px solid var(--vue-green-dark);
-  background: var(--vue-green-dark);
-  color: #ffffff;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background: var(--vue-green-hover);
-  border-color: var(--vue-green-hover);
-}
-
-.btn-secondary {
-  border: 1px solid var(--border-strong);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-}
-
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--vue-green);
-  color: var(--vue-green-dark);
-  background: var(--vue-green-soft);
-}
-
-.btn-primary:active:not(:disabled),
-.btn-secondary:active:not(:disabled) {
-  transform: translateY(1px);
-}
-
-.btn-primary:disabled,
-.btn-secondary:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-@media (max-width: 600px) {
-  .order-parameters {
-    grid-template-columns: 1fr;
-  }
-}
-</style>
