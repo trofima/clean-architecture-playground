@@ -1,5 +1,8 @@
 import {flushPromises, mount} from '@vue/test-utils'
 import {createPinia} from 'pinia'
+import Aura from '@primeuix/themes/aura'
+import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
 import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {assert, describe, it, vi} from 'vitest'
 import App from '@/App.vue'
@@ -40,7 +43,7 @@ const mountApp = async (api: OrdersApiClient, initialUrl = '/') => {
 
   const wrapper = mount(App, {
     global: {
-      plugins: [pinia, [VueQueryPlugin, {queryClient}], router],
+      plugins: [[PrimeVue, {theme: {preset: Aura}}], ToastService, pinia, [VueQueryPlugin, {queryClient}], router],
       provide: {[ORDERS_API as symbol]: api},
     },
   })
@@ -111,5 +114,61 @@ describe('Vue Example BP app flows', () => {
     await secondNavigation
     assert.equal(router.currentRoute.value.fullPath, '/')
     wrapper.unmount()
+  })
+
+  it('loads the next page automatically when the infinite scroll sentinel enters view', async () => {
+    let triggerIntersect: (() => void) | undefined
+    const originalIntersectionObserver = globalThis.IntersectionObserver
+    class MockIntersectionObserver {
+      readonly root = null
+      readonly rootMargin = ''
+      readonly thresholds: readonly number[] = []
+      readonly #callback: IntersectionObserverCallback
+
+      constructor(callback: IntersectionObserverCallback) {
+        this.#callback = callback
+      }
+
+      observe(target: Element) {
+        triggerIntersect = () => {
+          this.#callback(
+            [{isIntersecting: true, target} as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          )
+        }
+      }
+
+      disconnect() {}
+      unobserve() {}
+      takeRecords() {
+        return []
+      }
+    }
+    globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
+
+    try {
+      const secondSummary: OrderSummary = {...sampleSummary, id: '2', userName: 'Bob'}
+      const api: OrdersApiClient = {
+        listOrders: vi.fn()
+          .mockResolvedValueOnce({total: 2, list: [sampleSummary]})
+          .mockResolvedValueOnce({total: 2, list: [secondSummary]}),
+        getOrder: vi.fn(),
+        saveOrder: vi.fn(),
+        removeOrder: vi.fn(),
+      }
+
+      const {wrapper} = await mountApp(api, '/')
+      assert.include(wrapper.text(), 'Alice')
+      assert.isDefined(triggerIntersect)
+      triggerIntersect!()
+
+      await vi.waitFor(() => {
+        assert.include(wrapper.text(), 'Bob')
+      })
+      assert.equal((api.listOrders as ReturnType<typeof vi.fn>).mock.calls.length, 2)
+      wrapper.unmount()
+    } finally {
+      globalThis.IntersectionObserver = originalIntersectionObserver
+    }
   })
 })
