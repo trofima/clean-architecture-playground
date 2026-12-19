@@ -4,24 +4,38 @@
   "description": "Clean Architecture Playground integration for Svelte",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib": "./src/lib",
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
-    "start": "vite",
-    "dev": "vite",
+    "start": "vite dev",
+    "dev": "vite dev",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "mocha",
+    "prepare": "svelte-kit sync || echo \"\"",
+    "test": "vitest run && playwright test",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
   },
   "dependencies": {
     "@clean-architecture-playground/core": "file:../core",
-    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
+    "@sveltejs/kit": "^3.5.0",
+    "flowbite": "^3.1.2",
+    "flowbite-svelte": "^1.33.1",
+    "flowbite-svelte-icons": "^3.1.0",
     "svelte": "^5.60.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
-    "chai": "^6.3.0",
-    "mocha": "^12.0.3",
-    "vite": "^8.4.1"
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitest/browser-playwright": "^5.1.2",
+    "playwright": "^1.65.2",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2",
+    "vitest-browser-svelte": "^3.1.0"
   }
 }

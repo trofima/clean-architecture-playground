@@ -25,3 +25,14 @@ coverage
 *.sw?
 
 *.tsbuildinfo
+
+# SvelteKit
+.svelte-kit
+build
+
+# Vitest browser mode failure screenshots
+.vitest
+
+# Playwright Test results
+test-results
+playwright-report
