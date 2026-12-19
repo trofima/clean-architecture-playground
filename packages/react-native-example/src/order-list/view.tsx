@@ -1,5 +1,6 @@
+import {useCallback, useState} from 'react'
 import {FlatList, RefreshControl, StyleSheet, View} from 'react-native'
-import {ActivityIndicator, Appbar, Button, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
+import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
 import {ReactNativeLogo} from '@/common/ReactNativeLogo'
 import {OrderListItemCard, type OrderListController} from './OrderListItem'
 import type {OrderListViewModel} from './presenter'
@@ -11,6 +12,20 @@ interface OrderListViewProps {
 
 export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
   const theme = useTheme()
+  const [refreshing, setRefreshing] = useState(false)
+
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true)
+    try {
+      await controller.refresh()
+    } finally {
+      setRefreshing(false)
+    }
+  }, [controller])
+
+  const handleEndReached = useCallback(() => {
+    if (viewModel.canLoadMore) void controller.loadMore()
+  }, [controller, viewModel.canLoadMore])
 
   const listHeader = (
     <View style={styles.headerContent}>
@@ -76,16 +91,13 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
         Page {viewModel.currentPage}/{viewModel.totalPages} · {viewModel.displayed} of {viewModel.total}
       </Text>
 
-      {viewModel.canLoadMore && (
-        <Button mode="outlined" icon="chevron-down" onPress={() => void controller.loadMore()}>
-          Load more
-        </Button>
-      )}
-
       {viewModel.isLoadingMore && (
-        <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
-          Loading more...
-        </Text>
+        <View style={styles.loadingMore}>
+          <ActivityIndicator size="small" />
+          <Text variant="bodySmall" style={{color: theme.colors.onSurfaceVariant}}>
+            Loading more...
+          </Text>
+        </View>
       )}
     </View>
   )
@@ -116,10 +128,12 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
         ListEmptyComponent={listEmpty}
         ListFooterComponent={listFooter}
         contentContainerStyle={styles.listContent}
+        onEndReached={handleEndReached}
+        onEndReachedThreshold={0.2}
         refreshControl={
           <RefreshControl
-            refreshing={viewModel.loading && !viewModel.isFirstLoad}
-            onRefresh={() => void controller.refresh()}
+            refreshing={refreshing}
+            onRefresh={() => void handleRefresh()}
           />
         }
       />
@@ -176,5 +190,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     alignItems: 'center',
     gap: 10,
+  },
+  loadingMore: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
   },
 })
