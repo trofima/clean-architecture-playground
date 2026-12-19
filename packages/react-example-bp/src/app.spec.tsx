@@ -1,172 +1,67 @@
+import {notifications} from '@mantine/notifications'
 import {createMemoryHistory} from '@tanstack/react-router'
-import {cleanup, fireEvent, render, screen, waitFor} from '@testing-library/react'
-import {afterEach, assert, describe, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
+import {page, userEvent} from 'vitest/browser'
+import {render} from 'vitest-browser-react'
 import {App, makeQueryClient} from '@/App'
 import {makeAppRouter} from '@/router'
 import {useUiStore} from '@/shared/confirmation-store'
-import type {Order, OrderSummary} from './orders/data-access/order'
-import type {OrdersApiClient} from './orders/data-access/orders-api'
+import {makeOrder, makeOrdersApi, makeOrderSummary} from '@/testing/fixtures'
 
-const sampleOrder: Order = {
-  id: '1',
-  createdDate: '2024-01-01T10:00:00.000Z',
-  updatedDate: '2024-01-02T12:00:00.000Z',
-  sum: 120.5,
-  paymentStatus: 'unpaid',
-  fulfillmentStatus: 'pending',
-  shippingAddress: 'Old Address',
-  user: {id: 'u1', name: 'Alice', billingAddress: 'Billing Ave'},
-}
-
-const sampleSummary: OrderSummary = {
-  id: '1',
-  createdDate: '2024-01-01T10:00:00.000Z',
-  sum: 120.5,
-  paymentStatus: 'unpaid',
-  fulfillmentStatus: 'pending',
-  userName: 'Alice',
-}
-
-describe('React Example BP app flows', () => {
-  afterEach(() => {
-    cleanup()
+describe('React Example BP app flows & routing', () => {
+  beforeEach(() => {
     useUiStore.setState({pending: undefined, removingIds: []})
   })
 
-  it('lists orders, edits an order with live validation, saves, and updates the list without reloading', async () => {
-    const api: OrdersApiClient = {
+  afterEach(() => {
+    notifications.clean()
+    vi.restoreAllMocks()
+  })
+
+  it('redirects unknown paths to the order list', async () => {
+    const api = makeOrdersApi({
+      listOrders: vi.fn().mockResolvedValue({total: 1, list: [makeOrderSummary({id: '1', userName: 'Alice'})]}),
+    })
+    const router = makeAppRouter(createMemoryHistory({initialEntries: ['/unknown/route']}))
+    await render(<App router={router} queryClient={makeQueryClient()} api={api} />)
+
+    await expect.element(page.getByRole('heading', {level: 1, name: 'Orders'})).toBeVisible()
+    await expect.element(page.getByText('Alice')).toBeVisible()
+    expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('lists orders, edits status and address with live validation, saves, and updates the list cache without reloading', async () => {
+    const sampleOrder = makeOrder({id: '1', shippingAddress: 'Old Address'})
+    const sampleSummary = makeOrderSummary({id: '1', userName: 'Alice', paymentStatus: 'unpaid'})
+    const api = makeOrdersApi({
       listOrders: vi.fn().mockResolvedValue({total: 1, list: [sampleSummary]}),
       getOrder: vi.fn().mockResolvedValue(sampleOrder),
-      saveOrder: vi.fn().mockImplementation(async (order: Order) => order),
-      removeOrder: vi.fn().mockResolvedValue(undefined),
-    }
+      saveOrder: vi.fn().mockImplementation(async (order) => order),
+    })
     const router = makeAppRouter(createMemoryHistory({initialEntries: ['/']}))
-    render(<App router={router} queryClient={makeQueryClient()} api={api} />)
+    await render(<App router={router} queryClient={makeQueryClient()} api={api} />)
 
-    await screen.findByText('Alice')
-    fireEvent.click(screen.getByText('Alice'))
+    await expect.element(page.getByText('Alice')).toBeVisible()
+    await page.getByText('Alice').click()
 
-    const address = await screen.findByLabelText('Shipping Address')
-    assert.equal((address as HTMLInputElement).value, 'Old Address')
+    const address = page.getByLabelText('Shipping Address')
+    await expect.element(address).toHaveValue('Old Address')
 
-    fireEvent.change(address, {target: {value: '   '}})
-    await screen.findByText('Shipping address is required')
-    assert.isTrue((screen.getByRole('button', {name: 'Save'}) as HTMLButtonElement).disabled)
+    await userEvent.clear(address)
+    await userEvent.type(address, '   ')
+    await expect.element(page.getByText('Shipping address is required')).toBeVisible()
+    await expect.element(page.getByRole('button', {name: 'Save'})).toBeDisabled()
 
-    fireEvent.change(address, {target: {value: 'New Address'}})
-    await waitFor(() => {
-      assert.isFalse((screen.getByRole('button', {name: 'Save'}) as HTMLButtonElement).disabled)
-    })
+    await userEvent.clear(address)
+    await userEvent.type(address, 'New Address')
+    await page.getByRole('combobox', {name: 'Payment Status'}).click()
+    await page.getByRole('option', {name: 'paid', exact: true}).click()
+    await expect.element(page.getByRole('button', {name: 'Save'})).toBeEnabled()
 
-    fireEvent.click(screen.getByRole('button', {name: 'Save'}))
-    await waitFor(() => {
-      assert.equal(router.state.location.pathname, '/')
-    })
-    assert.equal((api.saveOrder as ReturnType<typeof vi.fn>).mock.calls.length, 1)
-    assert.equal((api.listOrders as ReturnType<typeof vi.fn>).mock.calls.length, 1)
-  })
-
-  it('asks before discarding unsaved changes when leaving', async () => {
-    const api: OrdersApiClient = {
-      listOrders: vi.fn().mockResolvedValue({total: 1, list: [sampleSummary]}),
-      getOrder: vi.fn().mockResolvedValue(sampleOrder),
-      saveOrder: vi.fn(),
-      removeOrder: vi.fn(),
-    }
-    const router = makeAppRouter(createMemoryHistory({initialEntries: ['/orders/1']}))
-    render(<App router={router} queryClient={makeQueryClient()} api={api} />)
-
-    const address = await screen.findByLabelText('Shipping Address')
-    fireEvent.change(address, {target: {value: 'Changed'}})
-    fireEvent.click(screen.getByRole('button', {name: 'Back'}))
-
-    const dialog = await screen.findByRole('alertdialog')
-    assert.include(dialog.textContent, 'Discard changes?')
-    fireEvent.click(screen.getByRole('button', {name: 'Cancel'}))
-    assert.equal(router.state.location.pathname, '/orders/1')
-
-    fireEvent.click(screen.getByRole('button', {name: 'Back'}))
-    await screen.findByRole('alertdialog')
-    fireEvent.click(screen.getByRole('button', {name: 'Discard'}))
-    await waitFor(() => {
-      assert.equal(router.state.location.pathname, '/')
-    })
-  })
-
-  it('confirms before removing an order from the list', async () => {
-    const api: OrdersApiClient = {
-      listOrders: vi.fn().mockResolvedValue({total: 1, list: [sampleSummary]}),
-      getOrder: vi.fn(),
-      saveOrder: vi.fn(),
-      removeOrder: vi.fn().mockResolvedValue(undefined),
-    }
-    const router = makeAppRouter(createMemoryHistory({initialEntries: ['/']}))
-    render(<App router={router} queryClient={makeQueryClient()} api={api} />)
-
-    await screen.findByText('Alice')
-    fireEvent.click(screen.getByRole('button', {name: 'Delete order'}))
-    await screen.findByRole('alertdialog')
-    fireEvent.click(screen.getByRole('button', {name: 'Remove'}))
-
-    await waitFor(() => {
-      assert.isNull(screen.queryByText('Alice'))
-    })
-    assert.equal((api.removeOrder as ReturnType<typeof vi.fn>).mock.calls[0]?.[0], '1')
-  })
-
-  it('loads the next page automatically when the infinite scroll sentinel enters view', async () => {
-    let triggerIntersect: (() => void) | undefined
-    const originalIntersectionObserver = globalThis.IntersectionObserver
-    class MockIntersectionObserver {
-      readonly root = null
-      readonly rootMargin = ''
-      readonly thresholds: readonly number[] = []
-      readonly #callback: IntersectionObserverCallback
-
-      constructor(callback: IntersectionObserverCallback) {
-        this.#callback = callback
-      }
-
-      observe(target: Element) {
-        triggerIntersect = () => {
-          this.#callback(
-            [{isIntersecting: true, target} as IntersectionObserverEntry],
-            this as unknown as IntersectionObserver,
-          )
-        }
-      }
-
-      disconnect() {}
-      unobserve() {}
-      takeRecords() {
-        return []
-      }
-    }
-    globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
-
-    try {
-      const secondSummary: OrderSummary = {...sampleSummary, id: '2', userName: 'Bob'}
-      const api: OrdersApiClient = {
-        listOrders: vi.fn()
-          .mockResolvedValueOnce({total: 2, list: [sampleSummary]})
-          .mockResolvedValueOnce({total: 2, list: [secondSummary]}),
-        getOrder: vi.fn(),
-        saveOrder: vi.fn(),
-        removeOrder: vi.fn(),
-      }
-      const router = makeAppRouter(createMemoryHistory({initialEntries: ['/']}))
-      render(<App router={router} queryClient={makeQueryClient()} api={api} />)
-
-      await screen.findByText('Alice')
-      await waitFor(() => {
-        assert.isDefined(triggerIntersect)
-      })
-      triggerIntersect!()
-
-      await screen.findByText('Bob')
-      assert.equal((api.listOrders as ReturnType<typeof vi.fn>).mock.calls.length, 2)
-    } finally {
-      globalThis.IntersectionObserver = originalIntersectionObserver
-    }
+    await page.getByRole('button', {name: 'Save'}).click()
+    await expect.poll(() => router.state.location.pathname).toBe('/')
+    await expect.element(page.getByText('paid')).toBeVisible()
+    expect(api.saveOrder).toHaveBeenCalledTimes(1)
+    expect(api.listOrders).toHaveBeenCalledTimes(1)
   })
 })

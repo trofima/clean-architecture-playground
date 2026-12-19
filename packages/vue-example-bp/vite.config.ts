@@ -1,5 +1,6 @@
 import {fileURLToPath, URL} from 'node:url'
 import {defineConfig} from 'vitest/config'
+import {playwright} from '@vitest/browser-playwright'
 import vue from '@vitejs/plugin-vue'
 
 export default defineConfig({
@@ -17,9 +18,27 @@ export default defineConfig({
     },
   },
   test: {
-    environment: 'jsdom',
-    globals: true,
+    browser: {
+      enabled: true,
+      headless: true,
+      provider: playwright({
+        contextOptions: {locale: 'en-US', timezoneId: 'UTC'},
+      }),
+      instances: [{browser: 'chromium'}],
+      screenshotFailures: false,
+    },
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.spec.ts'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,vue}'],
+      exclude: [
+        'src/**/*.spec.ts',
+        'src/main.ts',
+        'src/test-setup.ts',
+        'src/vite-env.d.ts',
+        'src/testing/**',
+      ],
+    },
   },
 })
