@@ -27,6 +27,7 @@ export interface OrderViewModel {
   backButton: {label: string, disabled: boolean}
   saveButton: {label: string, disabled: boolean}
   disabled: boolean
+  closeNeedsConfirmation: boolean
   data: OrderDataViewModel | undefined
   fieldErrors: Partial<Record<EditableOrderField, FieldError>>
   error: {title: string, description: string} | undefined
@@ -53,6 +54,7 @@ export const presentOrder = (presentation: OrderPresentation): OrderViewModel =>
       disabled: hasContent ? !presentation.canSave : true,
     },
     disabled: status === 'saving',
+    closeNeedsConfirmation: hasContent ? presentation.closeNeedsConfirmation : false,
     data: hasContent ? formatData(presentation.order) : undefined,
     fieldErrors: hasContent ? presentation.fieldErrors : {},
     error: status === 'failed' ? presentError(presentation.error) : undefined,

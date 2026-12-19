@@ -27,7 +27,7 @@ export const OrderScreen = ({orderId}: {orderId: string}) => {
   }
 
   const {viewModel, controller} = useIntegration(makeOrderIntegration, orderId)
-  useConfirmLeaving(controller?.confirmClose)
+  useConfirmLeaving(viewModel?.closeNeedsConfirmation ?? false, controller?.confirmClose)
 
   return viewModel && controller ? <OrderView viewModel={viewModel} controller={controller} /> : null
 }

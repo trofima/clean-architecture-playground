@@ -29,19 +29,19 @@ const Stack = createNavigatorFactory(StackNavigator)()
 
 type Confirm = (() => Promise<boolean>) | undefined
 
-const OrderScreen = ({confirm}: {confirm: Confirm}) => {
-  useConfirmLeaving(confirm)
+const OrderScreen = ({needsConfirmation, confirm}: {needsConfirmation: boolean, confirm: Confirm}) => {
+  useConfirmLeaving(needsConfirmation, confirm)
   return null
 }
 
 // Opens the order screen over a home screen, like the app does
-const renderLeaving = (confirm: Confirm) => {
+const renderLeaving = (confirm: Confirm, needsConfirmation = true) => {
   const navigation = createNavigationContainerRef<ParamListBase>()
   const app = (confirm: Confirm): ReactNode => (
     <BaseNavigationContainer ref={navigation}>
       <Stack.Navigator initialRouteName="home">
         <Stack.Screen name="home">{() => null}</Stack.Screen>
-        <Stack.Screen name="order">{() => <OrderScreen confirm={confirm} />}</Stack.Screen>
+        <Stack.Screen name="order">{() => <OrderScreen needsConfirmation={needsConfirmation} confirm={confirm} />}</Stack.Screen>
       </Stack.Navigator>
     </BaseNavigationContainer>
   )
@@ -70,6 +70,16 @@ describe('useConfirmLeaving', () => {
 
     await waitFor(() => expect(currentScreen()).toBe('home'))
     expect(confirm).toHaveBeenCalledOnce()
+  })
+
+  it('leaves without asking when confirmation is not needed', async () => {
+    const confirm = vi.fn(async () => false)
+    const {tryLeaving, currentScreen} = renderLeaving(confirm, false)
+
+    tryLeaving()
+
+    await waitFor(() => expect(currentScreen()).toBe('home'))
+    expect(confirm).not.toHaveBeenCalled()
   })
 
   it('stays when not confirmed', async () => {

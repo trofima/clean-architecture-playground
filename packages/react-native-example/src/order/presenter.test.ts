@@ -8,12 +8,14 @@ describe('presentOrder', () => {
     expect(vm.state).toBe('loading')
     expect(vm.backButton.disabled).toBe(true)
     expect(vm.saveButton.disabled).toBe(true)
+    expect(vm.closeNeedsConfirmation).toBe(false)
   })
 
   it('presents editing state with formatted data and field errors', () => {
     const presentation: OrderPresentation = {
       status: 'editing',
       canSave: true,
+      closeNeedsConfirmation: true,
       fieldErrors: {},
       order: {
         id: '7',
@@ -31,6 +33,7 @@ describe('presentOrder', () => {
     expect(vm.state).toBe('content')
     expect(vm.backButton.disabled).toBe(false)
     expect(vm.saveButton.disabled).toBe(false)
+    expect(vm.closeNeedsConfirmation).toBe(true)
     expect(vm.data?.sum).toBe('$1,234.50')
     expect(vm.data?.user).toBe('Alice')
   })
