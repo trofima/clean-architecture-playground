@@ -1,4 +1,4 @@
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
 import {
   TitleStrategy,
@@ -9,7 +9,6 @@ import {
 } from '@angular/router';
 import { AppTitleStrategy } from './app-title-strategy';
 import { routes } from './app.routes';
-import { fakeBackendInterceptor } from './backend/fake-backend.interceptor';
 import { withNavigationErrorNotifications } from './shared/navigation-errors';
 
 export const appConfig: ApplicationConfig = {
@@ -29,6 +28,7 @@ export const appConfig: ApplicationConfig = {
       withNavigationErrorNotifications(),
     ),
     { provide: TitleStrategy, useClass: AppTitleStrategy },
-    provideHttpClient(withFetch(), withInterceptors([fakeBackendInterceptor])),
+    // Fetch is the default backend of HttpClient. In development, ng serve proxies /api to the dummy backend
+    provideHttpClient(),
   ],
 };

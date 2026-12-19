@@ -12,7 +12,7 @@ It exists to compare the two approaches on the same features: the order list (pa
 | List state | [NgRx SignalStore](https://ngrx.io/guide/signals) (`withState`, `withComputed`, `withMethods`, `rxMethod`) |
 | Order loading | `rxResource` keyed by the `:id` route param (bound with `withComponentInputBinding`) |
 | Editing | [Signal Forms](https://angular.dev/guide/forms/signals) (`form`, `validate`, `disabled`, `[formField]`, `[formRoot]` submission) over a `linkedSignal` copy of the order |
-| Data | `HttpClient` (`withFetch`) against a REST API served in memory by an [interceptor](src/app/backend/fake-backend.interceptor.ts) |
+| Data | `HttpClient` against the REST API of [dummy-backend](../dummy-backend), proxied by `ng serve` ([proxy.conf.json](proxy.conf.json)) |
 | UI | Angular Material: table, form fields, select, dialog (confirmations), snack bar (errors) |
 | Navigation | Lazy routes, a `CanDeactivate` guard for unsaved changes, a custom `TitleStrategy` |
 | Unit tests | Vitest through `ng test`, TestBed, Material component harnesses, `HttpTestingController`, `RouterTestingHarness` |
@@ -23,7 +23,6 @@ It exists to compare the two approaches on the same features: the order list (pa
 
 ```
 src/app/
-  backend/            fake REST backend: in-memory database + HTTP interceptor
   orders/
     data-access/      API models and the OrdersApi service
     order-list/       list page + OrderListStore (root SignalStore)
@@ -33,7 +32,7 @@ src/app/
   shared/             confirmation dialog, notifications, navigation
 ```
 
-The `FakeDatabase` serves the orders and users of [dummy-dependencies](../dummy-dependencies), imported from its `./data` entry point, which is free of core (the main entry imports core for its error classes). Both apps show the same data. Remove `fakeBackendInterceptor` from [app.config.ts](src/app/app.config.ts) to talk to a real `/api`.
+The orders and users come from [dummy-backend](../dummy-backend), the same backend angular-example uses, so both apps show the same data. In development `ng serve` proxies `/api` to it on `http://localhost:3001`: start it first with `npm start` in its package.
 
 ## Differences from angular-example
 
@@ -48,10 +47,10 @@ The behavior is the same, with these changes:
 ## Scripts
 
 ```bash
-npm start          # ng serve on http://localhost:4200
+npm start          # ng serve on http://localhost:4200 (start dummy-backend first)
 npm test           # unit tests, once
 npm run test:watch # unit tests, in watch mode
-npm run e2e        # Playwright tests against ng serve on port 4300
+npm run e2e        # Playwright tests against dummy-backend and ng serve on port 4300
 npm run lint
 ```
 
@@ -59,9 +58,9 @@ Before the first `npm run e2e`, install the browser with `npx playwright install
 
 ## Testing approach
 
-- Services and the fake backend are tested through `HttpClient`. `OrdersApi` asserts its requests with `HttpTestingController`.
+- `OrdersApi` is tested through `HttpClient`, asserting its requests with `HttpTestingController`.
 - `OrderListStore` is tested against a stubbed `OrdersApi`, using Subjects to control when responses arrive.
 - Components are tested with real collaborators and a stubbed `OrdersApi`. Material harnesses drive the UI: tables, selects, inputs, dialogs and snack bars. The order page is mounted through `RouterTestingHarness`, so the route param binding and the guard run as wired.
 - In-progress states (loading, a guard waiting on its dialog) are asserted inside `manualChangeDetection`. Harnesses otherwise wait for the app to become stable, which it does not do while a resource or a navigation is pending.
-- `app.spec.ts` runs the real app config against the fake backend with no latency, including a list → edit → save → list flow.
-- Playwright covers the same user journeys in a real browser, with the 1 second latency.
+- `app.spec.ts` runs the real app config, answering its requests with `HttpTestingController`, including a list → edit → save → list flow.
+- Playwright covers the same user journeys in a real browser against dummy-backend, with its latency. It starts the backend if it is not running, and restores the backend's seed data before each test, so the tests run one at a time.

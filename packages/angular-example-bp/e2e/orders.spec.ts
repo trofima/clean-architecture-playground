@@ -1,6 +1,8 @@
 import { type Page, expect, test } from '@playwright/test';
+import { restoreBackendData } from './backend';
 
-// Every test loads the app anew, so it starts with the fake backend's data as generated
+// Every test starts with the dummy backend's seed data
+test.beforeEach(() => restoreBackendData());
 
 const orderRows = (page: Page) => page.getByRole('row').filter({ has: page.getByRole('cell') });
 // A footer inside a section is no landmark, so it is found within the order list region
@@ -99,7 +101,7 @@ test('shows why an order failed to load, and goes back to the list from it', asy
   await page.goto('/orders/999');
 
   await expect(page.getByRole('alert')).toContainText('Order loading failed with error');
-  await expect(page.getByRole('alert')).toContainText('Order "999" not found (not-found)');
+  await expect(page.getByRole('alert')).toContainText('Order "999" is not found (not-found)');
 
   await page.getByRole('button', { name: 'Back' }).click();
   await expect(page).toHaveURL('/');
