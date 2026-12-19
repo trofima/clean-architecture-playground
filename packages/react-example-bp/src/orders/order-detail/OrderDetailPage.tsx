@@ -1,16 +1,27 @@
 import {useEffect, useRef} from 'react'
 import {Controller, useForm, type Resolver} from 'react-hook-form'
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Grid,
+  Group,
+  Loader,
+  Progress,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  TextInput,
+  Title,
+} from '@mantine/core'
 import {useBlocker, useNavigate, useParams, useRouter} from '@tanstack/react-router'
-import {AlertCircle, ArrowLeft, Loader2} from 'lucide-react'
+import {AlertCircle, ArrowLeft} from 'lucide-react'
 import * as z from 'zod/mini'
 import reactLogo from '@/assets/react-logo.svg'
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
-import {Badge} from '@/components/ui/badge'
-import {Button} from '@/components/ui/button'
-import {Card, CardContent, CardHeader, CardTitle} from '@/components/ui/card'
-import {Input} from '@/components/ui/input'
-import {Label} from '@/components/ui/label'
-import {Select, SelectContent, SelectItem, SelectTrigger, SelectValue} from '@/components/ui/select'
 import {useUiStore} from '@/shared/confirmation-store'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {fulfillmentStatuses, paymentStatuses, type Order, type OrderChanges} from '../data-access/order'
@@ -47,10 +58,13 @@ const InspectorField = ({id, label, value, mono = false}: {
   value: string
   mono?: boolean
 }) => (
-  <div className="flex flex-col gap-1.5">
-    <Label htmlFor={id} className="font-mono text-[11px]">{label}</Label>
-    <Input id={id} value={value} className={mono ? 'font-mono text-xs tabular-nums' : 'text-sm'} disabled />
-  </div>
+  <TextInput
+    id={id}
+    label={label}
+    value={value}
+    disabled
+    styles={mono ? {input: {fontFamily: 'monospace', fontVariantNumeric: 'tabular-nums'}} : undefined}
+  />
 )
 
 const OrderDetailScreen = ({id}: {id: string}) => {
@@ -132,172 +146,195 @@ const OrderDetailScreen = ({id}: {id: string}) => {
   const loadError = orderQuery.isError ? toApiError(orderQuery.error) : undefined
 
   return (
-    <div className="min-h-screen">
-      <nav className="sticky top-0 z-20 border-b bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
-          <div className="flex items-center gap-2.5 text-sm">
-            <img src={reactLogo} alt="React logo" className="size-5 shrink-0" />
-            <span className="font-semibold tracking-tight">React Console</span>
-            <span className="text-zinc-300">/</span>
-            <span className="text-muted-foreground">Orders</span>
-            {order && (
-              <>
-                <span className="text-zinc-300">/</span>
-                <span className="font-mono text-xs font-medium text-cyan-700">#{order.id}</span>
-              </>
-            )}
-          </div>
-          <Badge variant="default" className="font-mono text-[11px]">
-            Best Practices
-          </Badge>
-        </div>
-      </nav>
+    <Box mih="100vh">
+      <Box
+        component="nav"
+        pos="sticky"
+        top={0}
+        style={{
+          zIndex: 20,
+          borderBottom: '1px solid var(--mantine-color-gray-3)',
+          background: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(10px)',
+        }}
+      >
+        <Container size="md" h={56}>
+          <Group h="100%" justify="space-between">
+            <Group gap="xs">
+              <img src={reactLogo} alt="React logo" width={20} height={20} />
+              <Text size="sm" fw={600}>React Console</Text>
+              <Text size="sm" c="dimmed">/</Text>
+              <Text size="sm" c="dimmed">Orders</Text>
+              {order && (
+                <>
+                  <Text size="sm" c="dimmed">/</Text>
+                  <Text size="xs" fw={600} ff="monospace" c="cyan.7">#{order.id}</Text>
+                </>
+              )}
+            </Group>
+            <Badge color="dark" variant="filled" radius="sm" ff="monospace">
+              Best Practices
+            </Badge>
+          </Group>
+        </Container>
+      </Box>
 
-      <form className="mx-auto max-w-5xl px-6 py-8" onSubmit={onSubmit}>
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4 border-b pb-5">
-          <div>
-            {order ? (
-              <>
-                <h1 className="text-2xl font-semibold tracking-tight">Order #{order.id}</h1>
-                <p className="mt-1 font-mono text-xs text-muted-foreground">
-                  {order.user.name} · {formatCurrency(order.sum)}
-                </p>
-              </>
-            ) : (
-              <>
-                <h1 className="text-2xl font-semibold tracking-tight">Order</h1>
-                <p className="mt-1 text-sm text-muted-foreground">Order details</p>
-              </>
-            )}
-          </div>
+      <Container size="md" py="xl">
+        <form onSubmit={onSubmit}>
+          <Group
+            component="header"
+            justify="space-between"
+            align="center"
+            mb="lg"
+            pb="md"
+            wrap="wrap"
+            gap="md"
+            style={{borderBottom: '1px solid var(--mantine-color-gray-3)'}}
+          >
+            <Box>
+              {order ? (
+                <>
+                  <Title order={1} size="h2">Order #{order.id}</Title>
+                  <Text size="xs" c="dimmed" ff="monospace" mt={4}>
+                    {order.user.name} · {formatCurrency(order.sum)}
+                  </Text>
+                </>
+              ) : (
+                <>
+                  <Title order={1} size="h2">Order</Title>
+                  <Text size="sm" c="dimmed" mt={4}>Order details</Text>
+                </>
+              )}
+            </Box>
 
-          <div className="flex items-center gap-2.5">
-            <Button variant="outline" size="sm" disabled={orderQuery.isPending || saving} onClick={goBack}>
-              <ArrowLeft />
-              Back
-            </Button>
-            <Button type="submit" size="sm" disabled={!canSave}>
-              {saving ? 'Saving...' : 'Save'}
-            </Button>
-          </div>
-        </header>
+            <Group gap="xs">
+              <Button
+                variant="default"
+                size="sm"
+                disabled={orderQuery.isPending || saving}
+                leftSection={<ArrowLeft size={15} />}
+                onClick={goBack}
+              >
+                Back
+              </Button>
+              <Button type="submit" size="sm" color="dark" disabled={!canSave}>
+                {saving ? 'Saving...' : 'Save'}
+              </Button>
+            </Group>
+          </Group>
 
-        {saving && (
-          <div className="mb-4 h-0.5 w-full overflow-hidden rounded-full bg-cyan-100">
-            <div className="h-full w-1/3 animate-pulse bg-cyan-500" />
-          </div>
-        )}
+          {saving && <Progress value={100} animated size={3} color="cyan" mb="md" />}
 
-        {order ? (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_320px]">
-            <Card className="overflow-hidden rounded-lg border-zinc-200/90 shadow-none">
-              <CardHeader className="bg-zinc-50/70">
-                <CardTitle className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Editable Parameters
-                </CardTitle>
-                <Badge variant="default" className="font-mono text-xs font-semibold tabular-nums">
-                  {formatCurrency(order.sum)}
-                </Badge>
-              </CardHeader>
+          {order ? (
+            <Grid gap="lg">
+              <Grid.Col span={{base: 12, md: 8}}>
+                <Card withBorder padding={0} radius="md">
+                  <Group
+                    justify="space-between"
+                    px="lg"
+                    py="sm"
+                    bg="gray.0"
+                    style={{borderBottom: '1px solid var(--mantine-color-gray-2)'}}
+                  >
+                    <Text size="xs" fw={600} tt="uppercase" ff="monospace" c="dimmed">
+                      Editable Parameters
+                    </Text>
+                    <Badge color="dark" variant="filled" radius="sm" ff="monospace" className="tabular-nums">
+                      {formatCurrency(order.sum)}
+                    </Badge>
+                  </Group>
 
-              <CardContent className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="payment-status" className="font-mono text-[11px]">Payment Status</Label>
-                  <Controller
-                    control={control}
-                    name="paymentStatus"
-                    render={({field}) => (
-                      <Select value={field.value} disabled={saving} onValueChange={field.onChange}>
-                        <SelectTrigger id="payment-status" aria-label="Payment Status">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {paymentStatuses.map((status) => (
-                            <SelectItem key={status} value={status}>{status}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
+                  <Stack p="lg" gap="md">
+                    <SimpleGrid cols={{base: 1, sm: 2}} spacing="md">
+                      <Controller
+                        control={control}
+                        name="paymentStatus"
+                        render={({field}) => (
+                          <Select
+                            id="payment-status"
+                            label="Payment Status"
+                            data={[...paymentStatuses]}
+                            value={field.value}
+                            disabled={saving}
+                            allowDeselect={false}
+                            onChange={(value) => {
+                              if (value) field.onChange(value)
+                            }}
+                          />
+                        )}
+                      />
 
-                <div className="flex flex-col gap-1.5">
-                  <Label htmlFor="fulfillment-status" className="font-mono text-[11px]">Fulfillment Status</Label>
-                  <Controller
-                    control={control}
-                    name="fulfillmentStatus"
-                    render={({field}) => (
-                      <Select value={field.value} disabled={saving} onValueChange={field.onChange}>
-                        <SelectTrigger id="fulfillment-status" aria-label="Fulfillment Status">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {fulfillmentStatuses.map((status) => (
-                            <SelectItem key={status} value={status}>{status}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    )}
-                  />
-                </div>
+                      <Controller
+                        control={control}
+                        name="fulfillmentStatus"
+                        render={({field}) => (
+                          <Select
+                            id="fulfillment-status"
+                            label="Fulfillment Status"
+                            data={[...fulfillmentStatuses]}
+                            value={field.value}
+                            disabled={saving}
+                            allowDeselect={false}
+                            onChange={(value) => {
+                              if (value) field.onChange(value)
+                            }}
+                          />
+                        )}
+                      />
+                    </SimpleGrid>
 
-                <div className="flex flex-col gap-1.5 sm:col-span-2">
-                  <Label htmlFor="shipping-address" className="font-mono text-[11px]">Shipping Address</Label>
-                  <Input
-                    id="shipping-address"
-                    type="text"
-                    disabled={saving}
-                    aria-invalid={Boolean(errors.shippingAddress) || undefined}
-                    {...register('shippingAddress')}
-                  />
-                  {errors.shippingAddress && (
-                    <p className="text-xs font-medium text-destructive">{errors.shippingAddress.message}</p>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
+                    <TextInput
+                      id="shipping-address"
+                      label="Shipping Address"
+                      disabled={saving}
+                      error={errors.shippingAddress?.message}
+                      {...register('shippingAddress')}
+                    />
+                  </Stack>
+                </Card>
+              </Grid.Col>
 
-            <Card className="overflow-hidden rounded-lg border-zinc-200/90 bg-zinc-50/50 shadow-none">
-              <CardHeader className="bg-zinc-50/80">
-                <CardTitle className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
-                  Order Inspector
-                </CardTitle>
-                <span className="font-mono text-xs font-semibold text-cyan-700">#{order.id}</span>
-              </CardHeader>
+              <Grid.Col span={{base: 12, md: 4}}>
+                <Card withBorder padding={0} radius="md" bg="gray.0">
+                  <Group
+                    justify="space-between"
+                    px="lg"
+                    py="sm"
+                    style={{borderBottom: '1px solid var(--mantine-color-gray-2)'}}
+                  >
+                    <Text size="xs" fw={600} tt="uppercase" ff="monospace" c="dimmed">
+                      Order Inspector
+                    </Text>
+                    <Text size="xs" fw={600} ff="monospace" c="cyan.7">#{order.id}</Text>
+                  </Group>
 
-              <CardContent className="flex flex-col gap-4">
-                <InspectorField id="user-name" label="User Name" value={order.user.name} />
-                <InspectorField id="sum" label="Sum" value={formatCurrency(order.sum)} mono />
-                <InspectorField id="created-date" label="Created Date" value={formatDate(order.createdDate)} mono />
-                <InspectorField id="updated-date" label="Updated Date" value={formatDate(order.updatedDate)} mono />
-                <InspectorField id="billing-address" label="Billing Address" value={order.user.billingAddress} />
-              </CardContent>
-            </Card>
-          </div>
-        ) : loadError ? (
-          <Card className="rounded-lg border-zinc-200/90 shadow-none">
-            <CardContent>
-              <Alert variant="destructive">
-                <AlertCircle />
-                <div>
-                  <AlertTitle>Order loading failed with error</AlertTitle>
-                  <AlertDescription>
-                    {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
-                  </AlertDescription>
-                </div>
+                  <Stack p="lg" gap="sm">
+                    <InspectorField id="user-name" label="User Name" value={order.user.name} />
+                    <InspectorField id="sum" label="Sum" value={formatCurrency(order.sum)} mono />
+                    <InspectorField id="created-date" label="Created Date" value={formatDate(order.createdDate)} mono />
+                    <InspectorField id="updated-date" label="Updated Date" value={formatDate(order.updatedDate)} mono />
+                    <InspectorField id="billing-address" label="Billing Address" value={order.user.billingAddress} />
+                  </Stack>
+                </Card>
+              </Grid.Col>
+            </Grid>
+          ) : loadError ? (
+            <Card withBorder padding="lg" radius="md">
+              <Alert color="red" variant="light" title="Order loading failed with error" icon={<AlertCircle size={18} />}>
+                {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
               </Alert>
-            </CardContent>
-          </Card>
-        ) : (
-          <Card className="rounded-lg border-zinc-200/90 shadow-none">
-            <div className="flex flex-col items-center justify-center gap-3 py-16 text-muted-foreground" role="status">
-              <Loader2 className="size-7 animate-spin text-cyan-600" aria-label="Loading order" />
-              <p className="font-mono text-xs">Loading order...</p>
-            </div>
-          </Card>
-        )}
-      </form>
-    </div>
+            </Card>
+          ) : (
+            <Card withBorder padding="xl" radius="md">
+              <Stack align="center" justify="center" py="xl" gap="sm" role="status">
+                <Loader color="cyan" aria-label="Loading order" />
+                <Text size="xs" ff="monospace" c="dimmed">Loading order...</Text>
+              </Stack>
+            </Card>
+          )}
+        </form>
+      </Container>
+    </Box>
   )
 }
 

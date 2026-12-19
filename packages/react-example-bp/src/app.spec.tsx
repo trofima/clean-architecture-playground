@@ -113,4 +113,60 @@ describe('React Example BP app flows', () => {
     })
     assert.equal((api.removeOrder as ReturnType<typeof vi.fn>).mock.calls[0]?.[0], '1')
   })
+
+  it('loads the next page automatically when the infinite scroll sentinel enters view', async () => {
+    let triggerIntersect: (() => void) | undefined
+    const originalIntersectionObserver = globalThis.IntersectionObserver
+    class MockIntersectionObserver {
+      readonly root = null
+      readonly rootMargin = ''
+      readonly thresholds: readonly number[] = []
+      readonly #callback: IntersectionObserverCallback
+
+      constructor(callback: IntersectionObserverCallback) {
+        this.#callback = callback
+      }
+
+      observe(target: Element) {
+        triggerIntersect = () => {
+          this.#callback(
+            [{isIntersecting: true, target} as IntersectionObserverEntry],
+            this as unknown as IntersectionObserver,
+          )
+        }
+      }
+
+      disconnect() {}
+      unobserve() {}
+      takeRecords() {
+        return []
+      }
+    }
+    globalThis.IntersectionObserver = MockIntersectionObserver as unknown as typeof IntersectionObserver
+
+    try {
+      const secondSummary: OrderSummary = {...sampleSummary, id: '2', userName: 'Bob'}
+      const api: OrdersApiClient = {
+        listOrders: vi.fn()
+          .mockResolvedValueOnce({total: 2, list: [sampleSummary]})
+          .mockResolvedValueOnce({total: 2, list: [secondSummary]}),
+        getOrder: vi.fn(),
+        saveOrder: vi.fn(),
+        removeOrder: vi.fn(),
+      }
+      const router = makeAppRouter(createMemoryHistory({initialEntries: ['/']}))
+      render(<App router={router} queryClient={makeQueryClient()} api={api} />)
+
+      await screen.findByText('Alice')
+      await waitFor(() => {
+        assert.isDefined(triggerIntersect)
+      })
+      triggerIntersect!()
+
+      await screen.findByText('Bob')
+      assert.equal((api.listOrders as ReturnType<typeof vi.fn>).mock.calls.length, 2)
+    } finally {
+      globalThis.IntersectionObserver = originalIntersectionObserver
+    }
+  })
 })
