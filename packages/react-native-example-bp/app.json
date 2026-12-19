@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "React Native Example BP",
+    "slug": "react-native-example-bp",
+    "scheme": "react-native-example-bp",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "web": {
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
