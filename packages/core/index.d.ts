@@ -96,6 +96,7 @@ export type OrderPresentation =
     status: 'editing' | 'saving'
     order: OrderDetails
     canSave: boolean
+    closeNeedsConfirmation: boolean
     fieldErrors: Partial<Record<EditableOrderField, FieldError>>
   }
 

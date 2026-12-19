@@ -57,6 +57,7 @@ suite('Render order', () => {
         status: 'editing',
         order: {...orderData, user: userData},
         canSave: false,
+        closeNeedsConfirmation: false,
         fieldErrors: {},
       })
     })

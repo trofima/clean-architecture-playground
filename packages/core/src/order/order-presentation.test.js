@@ -23,6 +23,7 @@ suite('order presentation', () => {
         status: 'editing',
         order: data,
         canSave: false,
+        closeNeedsConfirmation: false,
         fieldErrors: {},
       })
     })
@@ -35,7 +36,7 @@ suite('order presentation', () => {
     test('present field errors of changed order', () => {
       const fieldErrors = {shippingAddress: {code: 'required', message: 'Shipping address is required'}}
       const order = OrderStub.make({data: {shippingAddress: ''}, originalData: {shippingAddress: 'address'}, fieldErrors})
-      assert.deepInclude(OrderPresentation.fromOrder(order), {canSave: false, fieldErrors})
+      assert.deepInclude(OrderPresentation.fromOrder(order), {canSave: false, closeNeedsConfirmation: true, fieldErrors})
     })
 
     test('present saving order', () => {
@@ -44,6 +45,7 @@ suite('order presentation', () => {
         status: 'saving',
         order: {paymentStatus: 'paid'},
         canSave: false,
+        closeNeedsConfirmation: true,
         fieldErrors: {},
       })
     })

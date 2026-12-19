@@ -44,7 +44,8 @@ const orderPresentation: OrderPresentation = order.presentation.get()
 if (orderPresentation.status === 'editing') {
   const id: string = orderPresentation.order.id
   const canSave: boolean = orderPresentation.canSave
-  void [id, canSave]
+  const closeNeedsConfirmation: boolean = orderPresentation.closeNeedsConfirmation
+  void [id, canSave, closeNeedsConfirmation]
 }
 if (orderPresentation.status === 'failed') {
   const message: string = orderPresentation.error.message

@@ -7,6 +7,7 @@ export const OrderPresentation = {
       status,
       order: order.data,
       canSave: Order.canSave(order),
+      closeNeedsConfirmation: Order.hasChanges(order),
       fieldErrors: order.fieldErrors,
     }
     if (status === 'failed') return {status, error: order.error}

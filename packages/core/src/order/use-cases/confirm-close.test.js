@@ -31,7 +31,7 @@ suite('Confirm close', () => {
     notifier.confirm.for(...confirmation).returns(true)
 
     assert.isTrue(await order.confirmClose())
-    assert.deepInclude(presentation.get(), {status: 'editing', canSave: false, fieldErrors: {}})
+    assert.deepInclude(presentation.get(), {status: 'editing', canSave: false, closeNeedsConfirmation: false, fieldErrors: {}})
     assert.deepInclude(presentation.get().order, {paymentStatus: 'unpaid', shippingAddress: orderRecord.shippingAddress})
   })
 
