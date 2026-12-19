@@ -1,23 +1,19 @@
+import type {Router} from 'expo-router'
 import {NavigatorError, type Navigator} from '@clean-architecture-playground/core'
 
-export interface ExpoRouterLike {
-  push: (href: {pathname: '/orders/[id]', params: {id: string}}) => void
-  replace: (href: '/') => void
-  back: () => void
-  canGoBack: () => boolean
-}
+export type ExpoRouterLike = Pick<Router, 'push' | 'replace' | 'back' | 'canGoBack'>
 
 // Core is told when navigating fails, to tell the user: navigation rejects with NavigatorError.
 export class ExpoNavigator implements Navigator {
-  readonly #getRouter: () => ExpoRouterLike
+  readonly #router: ExpoRouterLike
 
-  constructor(getRouter: () => ExpoRouterLike) {
-    this.#getRouter = getRouter
+  constructor(router: ExpoRouterLike) {
+    this.#router = router
   }
 
   async openOrder(id: string) {
     try {
-      this.#getRouter().push({pathname: '/orders/[id]', params: {id}})
+      this.#router.push({pathname: '/orders/[id]', params: {id}})
     } catch (error) {
       throw new NavigatorError('Navigation failed', {cause: error})
     }
@@ -25,12 +21,11 @@ export class ExpoNavigator implements Navigator {
 
   async close() {
     try {
-      const router = this.#getRouter()
-      if (router.canGoBack()) {
-        router.back()
+      if (this.#router.canGoBack()) {
+        this.#router.back()
         return
       }
-      router.replace('/')
+      this.#router.replace('/')
     } catch (error) {
       throw new NavigatorError('Navigation failed', {cause: error})
     }

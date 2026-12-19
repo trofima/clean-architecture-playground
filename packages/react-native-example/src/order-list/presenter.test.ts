@@ -1,4 +1,4 @@
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import type {OrderListItem, OrderListPresentation} from '@clean-architecture-playground/core'
 import {presentOrderList} from './presenter'
 
@@ -29,12 +29,12 @@ describe('presentOrderList', () => {
     const first = presentOrderList(base)
     const second = presentOrderList({...base, orders: [item]})
 
-    assert.equal(first.totalPages, 3)
-    assert.isTrue(first.canLoadMore)
-    assert.equal(first.list[0]?.sum, '$99.50')
-    assert.equal(first.list[0]?.paymentTone, 'success')
-    assert.equal(first.list[0]?.fulfillmentTone, 'pending')
-    assert.strictEqual(first.list[0], second.list[0])
+    expect(first.totalPages).toBe(3)
+    expect(first.canLoadMore).toBe(true)
+    expect(first.list[0]?.sum).toBe('$99.50')
+    expect(first.list[0]?.paymentTone).toBe('success')
+    expect(first.list[0]?.fulfillmentTone).toBe('pending')
+    expect(first.list[0]).toBe(second.list[0])
   })
 
   it('identifies first load vs loading more', () => {
@@ -47,8 +47,8 @@ describe('presentOrderList', () => {
       hasMore: false,
       error: undefined,
     })
-    assert.isTrue(firstLoad.isFirstLoad)
-    assert.isFalse(firstLoad.isLoadingMore)
+    expect(firstLoad.isFirstLoad).toBe(true)
+    expect(firstLoad.isLoadingMore).toBe(false)
 
     const loadingMore = presentOrderList({
       orders: [makeItem()],
@@ -59,7 +59,7 @@ describe('presentOrderList', () => {
       hasMore: true,
       error: undefined,
     })
-    assert.isFalse(loadingMore.isFirstLoad)
-    assert.isTrue(loadingMore.isLoadingMore)
+    expect(loadingMore.isFirstLoad).toBe(false)
+    expect(loadingMore.isLoadingMore).toBe(true)
   })
 })

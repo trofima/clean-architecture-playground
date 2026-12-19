@@ -14,11 +14,11 @@ export class HttpUserStore implements UserStore {
   }
 
   getUser(id: string, {signal}: RequestOptions = {}) {
-    return send<UserRecord>(`${this.#url}/${encodeURIComponent(id)}`, {method: 'GET'}, UserStoreError, signal)
+    return send<UserRecord>(`${this.#url}/${encodeURIComponent(id)}`, {signal}, UserStoreError)
   }
 
   getUsers(ids: string[], {signal}: RequestOptions = {}) {
     const params = new URLSearchParams({ids: ids.join(',')})
-    return send<UserRecord[]>(`${this.#url}?${params}`, {method: 'GET'}, UserStoreError, signal)
+    return send<UserRecord[]>(`${this.#url}?${params}`, {signal}, UserStoreError)
   }
 }

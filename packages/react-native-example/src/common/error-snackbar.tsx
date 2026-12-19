@@ -5,7 +5,7 @@ import type {PaperNotifier} from '@/dependencies/notifier'
 export const ErrorSnackbar = ({notifier}: {notifier: PaperNotifier}) => {
   const theme = useTheme()
   const notification = useSyncExternalStore(
-    notifier.subscribeNotification,
+    notifier.subscribe,
     notifier.getNotificationSnapshot,
   )
 
