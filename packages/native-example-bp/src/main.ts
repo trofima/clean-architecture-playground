@@ -3,7 +3,7 @@ import './app.css'
 import './shared/web-awesome.js'
 import './services/notifier.js'
 import './app-root.js'
-import {MockBackend} from './api/mock-backend.js'
+import {HttpBackend} from './api/http-backend.js'
 import {ShopApi} from './api/shop-api.js'
 import {OrderEvents} from './services/order-events.js'
 import {Router} from './services/router.js'
@@ -13,7 +13,7 @@ document.body.append(notifier)
 
 const app = document.createElement('app-root')
 app.services = {
-  api: new ShopApi(new MockBackend()),
+  api: new ShopApi(new HttpBackend()),
   router: new Router(window.navigation),
   notifier,
   orderEvents: new OrderEvents(),

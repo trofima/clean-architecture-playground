@@ -2,18 +2,17 @@ import {afterEach, describe, expect, it, vi} from 'vitest'
 import {page} from 'vitest/browser'
 import {html} from 'lit'
 import {ApiError} from './api/api-error.js'
-import {MockBackend} from './api/mock-backend.js'
 import {ShopApi} from './api/shop-api.js'
 import {OrderEvents} from './services/order-events.js'
 import {Router} from './services/router.js'
 import type {AppNotifier} from './services/notifier.js'
 import {FakeNavigation} from '../test/fake-navigation.js'
-import {makeOrderRecord, makeUser} from '../test/fixtures.js'
+import {makeFakeBackend, makeOrderRecord, makeUser} from '../test/fixtures.js'
 import type {AppRoot} from './app-root.js'
 import './services/notifier.js'
 import './app-root.js'
 
-// The whole app, as main.ts wires it, over an in-memory server and history
+// The whole app, as main.ts wires it, over a fake server and history
 describe('<app-root>', () => {
   const orders = [
     makeOrderRecord({id: '1001', user: 'ada', paymentStatus: 'unpaid', fulfillmentStatus: 'pending', sum: 10}),
@@ -27,7 +26,7 @@ describe('<app-root>', () => {
 
   const mountApp = async (path = '/', {entriesBefore = 0} = {}) => {
     const navigation = new FakeNavigation(path, {entriesBefore})
-    const backend = new MockBackend({orders, users, latency: 0})
+    const backend = makeShopBackend()
     const {container} = page.render(html`<app-notifier></app-notifier>`)
     const notifier = container.querySelector<AppNotifier>('app-notifier')!
     const app = document.createElement('app-root') as AppRoot
@@ -40,6 +39,16 @@ describe('<app-root>', () => {
     container.append(app)
     await app.updateComplete
     return {navigation, backend}
+  }
+
+  // Answers at once from the orders and users above. The list shows what is saved or removed without asking again
+  const makeShopBackend = () => {
+    const backend = makeFakeBackend()
+    backend.listOrders.mockImplementation(async ({offset, limit}) => ({list: orders.slice(offset, offset + limit), total: orders.length}))
+    backend.getOrder.mockImplementation(async (id) => orders.find((order) => order.id === id))
+    backend.getUser.mockImplementation(async (id) => users.find((user) => user.id === id))
+    backend.getUsers.mockImplementation(async (ids) => users.filter(({id}) => ids.includes(id)))
+    return backend
   }
 
   const row = (id: string) => page.getByRole('button', {name: `Order ${id}`, exact: true})

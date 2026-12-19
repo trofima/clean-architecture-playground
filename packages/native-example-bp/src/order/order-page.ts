@@ -3,11 +3,13 @@ import {customElement, property} from 'lit/decorators.js'
 import {classMap} from 'lit/directives/class-map.js'
 import {live} from 'lit/directives/live.js'
 import {consume} from '@lit/context'
+import {TaskStatus} from '@lit/task'
+import {toErrorInfo} from '../api/api-error.js'
 import {servicesContext, type Services} from '../context.js'
 import {formatDate, formatSum} from '../shared/formatters.js'
 import {pageHostStyles, sharedStyles} from '../shared/styles.js'
 import '../shared/app-page.js'
-import {OrderController, isEditableField, type FieldErrors, type OrderDetails} from './order-controller.js'
+import {OrderController, isEditableField, type Editing} from './order-controller.js'
 
 @customElement('order-page')
 export class OrderPage extends LitElement {
@@ -90,8 +92,8 @@ export class OrderPage extends LitElement {
 
   // A form, so Enter in a field saves like Save does
   override render() {
-    const {state, canSave} = this.#order
-    const busy = state.status === 'loading' || state.status === 'saving'
+    const {loading, editing, canSave} = this.#order
+    const busy = loading.status === TaskStatus.PENDING || editing?.saving
 
     return html`
       <form @submit=${this.#submit}>
@@ -100,28 +102,35 @@ export class OrderPage extends LitElement {
             ← Back
           </wa-button>
           <wa-button slot="actions" type="submit" variant="brand" ?disabled=${!canSave}>
-            ${state.status === 'saving' ? 'Saving...' : 'Save'}
+            ${editing?.saving ? 'Saving...' : 'Save'}
           </wa-button>
 
           <wa-card>
-            ${state.status === 'loading' ? html`
-              <div class="loading" role="status">
-                <wa-spinner></wa-spinner>
-                <p>Loading order...</p>
-              </div>
-            ` : state.status === 'failed' ? html`
-              <wa-callout variant="danger" role="alert">
-                <strong>Order loading failed with error</strong><br />
-                ${state.error.code ? `${state.error.message} (${state.error.code})` : state.error.message}
-              </wa-callout>
-            ` : this.#renderOrder(state.order, state.fieldErrors, state.status === 'saving')}
+            ${loading.render({
+              pending: () => html`
+                <div class="loading" role="status">
+                  <wa-spinner></wa-spinner>
+                  <p>Loading order...</p>
+                </div>
+              `,
+              error: (error) => {
+                const {message, code} = toErrorInfo(error)
+                return html`
+                  <wa-callout variant="danger" role="alert">
+                    <strong>Order loading failed with error</strong><br />
+                    ${code ? `${message} (${code})` : message}
+                  </wa-callout>
+                `
+              },
+              complete: () => this.#renderOrder(editing!),
+            })}
           </wa-card>
         </app-page>
       </form>
     `
   }
 
-  #renderOrder(order: OrderDetails, errors: FieldErrors, disabled: boolean) {
+  #renderOrder({order, fieldErrors: errors, saving: disabled}: Editing) {
     const sum = formatSum(order.sum)
     return html`
       <div class="card-header">

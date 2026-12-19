@@ -1,5 +1,6 @@
 import type {ReactiveController, ReactiveControllerHost} from 'lit'
-import {toErrorInfo, type ErrorInfo} from '../api/api-error.js'
+import {Task, TaskStatus} from '@lit/task'
+import {toErrorInfo} from '../api/api-error.js'
 import {fulfillmentStatuses, paymentStatuses, type OrderRecord, type User} from '../api/types.js'
 import type {Services} from '../context.js'
 
@@ -7,10 +8,13 @@ export type OrderDetails = Omit<OrderRecord, 'user'> & {user: User}
 export type EditableField = 'paymentStatus' | 'fulfillmentStatus' | 'shippingAddress'
 export type FieldErrors = Partial<Record<EditableField, {code: string, message: string}>>
 
-export type OrderState =
-  | {status: 'loading'}
-  | {status: 'failed', error: ErrorInfo}
-  | {status: 'editing' | 'saving', order: OrderDetails, original: OrderDetails, fieldErrors: FieldErrors}
+// The loaded order, as it is being edited
+export interface Editing {
+  order: OrderDetails
+  original: OrderDetails
+  fieldErrors: FieldErrors
+  saving: boolean
+}
 
 const fieldRules: Record<EditableField, {isValid: (value: string) => boolean, error: {code: string, message: string}}> = {
   paymentStatus: {
@@ -42,103 +46,96 @@ const leaveQuestion = 'Changes will be lost. Are you sure you want to close this
 export class OrderController implements ReactiveController {
   readonly #host: ReactiveControllerHost
   readonly #services: () => Services
-  readonly #orderId: () => string
-  #state: OrderState = {status: 'loading'}
-  #lifetime = new AbortController()
-  #loading?: AbortController
-  #loadedId?: string
+  #editing?: Editing
+  #connected = false
+
+  // Loads the order of the host's id, again whenever the id changes, aborting the load in progress.
+  // While saving, the saved order stays: its id is kept as the argument
+  readonly loading: Task<[string], OrderDetails>
 
   constructor(host: ReactiveControllerHost, services: () => Services, orderId: () => string) {
     this.#host = host
     this.#services = services
-    this.#orderId = orderId
+    this.loading = new Task(host, {
+      args: () => [this.#editing?.saving ? this.#editing.order.id : orderId()],
+      task: async ([id], {signal}) => {
+        const {api} = this.#services()
+        const {user: userId, ...record} = await api.getOrder(id, {signal})
+        signal.throwIfAborted()
+        const user = await api.getUser(userId, {signal})
+        signal.throwIfAborted()
+        return {...record, user}
+      },
+      onComplete: (order) => {
+        this.#editing = {order, original: structuredClone(order), fieldErrors: {}, saving: false}
+      },
+    })
     host.addController(this)
   }
 
-  get state(): OrderState {
-    return this.#state
+  // Only the order loaded last is edited: none while loading another or after a failure
+  get editing(): Editing | undefined {
+    return this.loading.status === TaskStatus.COMPLETE ? this.#editing : undefined
   }
 
   get hasChanges() {
-    return 'order' in this.#state && differs(this.#state.order, this.#state.original)
+    const editing = this.editing
+    return Boolean(editing) && differs(editing!.order, editing!.original)
   }
 
   get canSave() {
-    return this.#state.status === 'editing' && this.hasChanges && !Object.keys(this.#state.fieldErrors).length
+    const editing = this.editing
+    return Boolean(editing) && !editing!.saving && this.hasChanges && !Object.keys(editing!.fieldErrors).length
   }
 
+  // Reconnected: loads the order anew, as the load was aborted on disconnecting
   hostConnected() {
-    this.#lifetime = new AbortController()
-    this.#loadedId = undefined
+    this.#connected = true
+    if (this.loading.status !== TaskStatus.INITIAL) void this.loading.run()
   }
 
-  // Loads the host's order on first render and whenever its id changes
-  hostUpdate() {
-    if (this.#orderId() !== this.#loadedId) void this.load(this.#orderId())
-  }
-
+  // A task outlives its host's connection: its requests are aborted here
   hostDisconnected() {
-    this.#lifetime.abort()
-  }
-
-  // A later load wins over an earlier one still in progress; ignored while saving
-  async load(id: string) {
-    if (this.#state.status === 'saving') return
-    this.#loadedId = id
-    this.#loading?.abort()
-    const loading = this.#loading = new AbortController()
-    const signal = AbortSignal.any([this.#lifetime.signal, loading.signal])
-    const {api} = this.#services()
-    this.#set({status: 'loading'})
-    try {
-      const {user: userId, ...record} = await api.getOrder(id, {signal})
-      signal.throwIfAborted()
-      const user = await api.getUser(userId, {signal})
-      signal.throwIfAborted()
-      const order = {...record, user}
-      this.#set({status: 'editing', order, original: structuredClone(order), fieldErrors: {}})
-    } catch (error) {
-      if (signal.aborted) return
-      this.#set({status: 'failed', error: toErrorInfo(error)})
-    }
+    this.#connected = false
+    this.loading.abort()
   }
 
   // Invalid values are kept, so the user sees what they typed next to its error
   change(name: EditableField, value: string) {
-    const state = this.#state
-    if (state.status !== 'editing') return
+    const editing = this.editing
+    if (!editing || editing.saving) return
     const rule = fieldRules[name]
-    const {[name]: _, ...otherErrors} = state.fieldErrors
+    const {[name]: _, ...otherErrors} = editing.fieldErrors
     this.#set({
-      ...state,
-      order: {...state.order, [name]: value},
+      ...editing,
+      order: {...editing.order, [name]: value},
       fieldErrors: rule.isValid(value) ? otherErrors : {...otherErrors, [name]: rule.error},
     })
   }
 
   async save() {
-    const state = this.#state
-    if (state.status !== 'editing' || !this.canSave) return
+    const editing = this.editing
+    if (!editing || !this.canSave) return
     const {api, navigation, notifier, orderEvents} = this.#services()
-    const record = toRecord(state.order)
-    this.#set({...state, status: 'saving'})
+    const record = toRecord(editing.order)
+    this.#set({...editing, saving: true})
     try {
       await api.saveOrder(record)
     } catch (error) {
-      this.#set({...state, status: 'editing'})
+      this.#set({...editing, saving: false})
       void notifier.showError(toErrorInfo(error).message)
       return
     }
     // Saved: nothing is left to confirm on leaving. Still busy until the order is closed
-    this.#set({...state, status: 'saving', original: structuredClone(state.order)})
+    this.#set({...editing, saving: true, original: structuredClone(editing.order)})
     orderEvents.orderSaved(record)
     // Left while saving: there is nothing to close
-    if (this.#lifetime.signal.aborted) return
+    if (!this.#connected) return
     try {
       await navigation.close()
     } catch (error) {
       // Saved but still open: it can be edited or closed again
-      this.#set({...this.#state, status: 'editing'} as OrderState)
+      this.#set({...this.#editing!, saving: false})
       await notifier.showError(toErrorInfo(error).message)
     }
   }
@@ -147,9 +144,8 @@ export class OrderController implements ReactiveController {
   async confirmLeave() {
     if (!this.hasChanges) return true
     const confirmed = await this.#services().notifier.confirm(leaveQuestion, {variant: 'warning'})
-    const state = this.#state
-    if (confirmed && 'original' in state)
-      this.#set({...state, order: structuredClone(state.original), fieldErrors: {}})
+    const editing = this.editing
+    if (confirmed && editing) this.#set({...editing, order: structuredClone(editing.original), fieldErrors: {}})
     return confirmed
   }
 
@@ -162,8 +158,8 @@ export class OrderController implements ReactiveController {
     }
   }
 
-  #set(state: OrderState) {
-    this.#state = state
+  #set(editing: Editing) {
+    this.#editing = editing
     this.#host.requestUpdate()
   }
 }

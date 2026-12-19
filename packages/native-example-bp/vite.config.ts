@@ -3,6 +3,10 @@ import {playwright} from '@vitest/browser-playwright'
 
 // https://vite.dev/config/ · https://vitest.dev/guide/browser/
 export default defineConfig({
+  server: {
+    // The server is the dummy backend (../dummy-backend), started on its own
+    proxy: {'/api': 'http://localhost:3001'},
+  },
   test: {
     // Components are tested in a real browser, as users run them
     browser: {
@@ -20,7 +24,7 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       include: ['src/**/*.ts'],
-      exclude: ['src/**/*.test.ts', 'src/main.ts', 'src/api/mock-backend.ts', 'src/api/mock-data.ts'],
+      exclude: ['src/**/*.test.ts', 'src/main.ts'],
     },
   },
 })

@@ -611,5 +611,17 @@ describe('<order-page>', () => {
       expect(services.backend.getOrder.mock.calls[0][1]!.signal!.aborted).toBe(true)
       expect(services.backend.getUser).not.toHaveBeenCalled()
     })
+
+    it('loads the order anew, once put back', async () => {
+      hold(services.backend.getOrder)
+      await mount()
+      const container = element.parentElement!
+
+      element.remove()
+      container.append(element)
+
+      await expect.element(heading()).toHaveTextContent('Order #1')
+      expect(services.backend.getOrder).toHaveBeenCalledTimes(2)
+    })
   })
 })
