@@ -4,8 +4,7 @@ import { Location } from '@angular/common';
 import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
 import { By, Title } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { makeOrderManagement, type OrderQuery } from '@clean-architecture-playground/core';
-import { dummyData } from '@clean-architecture-playground/dummy-dependencies';
+import { makeOrderManagement, type OrderQuery, type OrderRecord, type UserRecord } from '@clean-architecture-playground/core';
 import { App } from './app';
 import { appConfig } from './app.config';
 import { AngularNavigator } from './dependencies/navigator';
@@ -149,18 +148,30 @@ const setUp = async (initialUrl = '/') => {
   };
 };
 
-// The dummy stores answer after a second: these answer at once, from the same data
+// The app's stores ask the backend: these answer at once
+const users: UserRecord[] = [{ id: '1', name: 'Punjk Srenjk', billingAddress: 'Ukraine, Sevastopol, Kvitucha St, 48' }];
+const orders: OrderRecord[] = Array.from({ length: 25 }, (_, index) => ({
+  id: String(index + 1),
+  createdDate: '2023-01-01T00:00:00.000Z',
+  updatedDate: '2023-01-02T00:00:00.000Z',
+  user: '1',
+  sum: 79.19,
+  paymentStatus: 'unpaid',
+  fulfillmentStatus: 'pending',
+  shippingAddress: 'Ukraine, Sevastopol, Kvitucha St, 48',
+}));
+
 const makeInstantOrderStore = () => ({
   listOrders: vi.fn(async ({ offset, limit }: OrderQuery) => ({
-    total: dummyData.orders.length,
-    list: dummyData.orders.slice(offset, offset + limit),
+    total: orders.length,
+    list: orders.slice(offset, offset + limit),
   })),
-  getOrder: async (id: string) => dummyData.orders.find((order: { id: string }) => order.id === id),
+  getOrder: async (id: string) => orders.find((order) => order.id === id)!,
   saveOrder: async () => {},
   removeOrder: async () => {},
 });
 
 const instantUserStore = {
-  getUser: async (id: string) => dummyData.users.find((user: { id: string }) => user.id === id),
-  getUsers: async (ids: string[]) => dummyData.users.filter((user: { id: string }) => ids.includes(user.id)),
+  getUser: async (id: string) => users.find((user) => user.id === id)!,
+  getUsers: async (ids: string[]) => users.filter((user) => ids.includes(user.id)),
 };

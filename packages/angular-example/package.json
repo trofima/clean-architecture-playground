@@ -31,7 +31,6 @@
     "@angular/platform-browser": "^22.3.2",
     "@angular/router": "^22.3.2",
     "@clean-architecture-playground/core": "file:../core",
-    "@clean-architecture-playground/dummy-dependencies": "file:../dummy-dependencies",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
