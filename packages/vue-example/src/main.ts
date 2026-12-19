@@ -1,6 +1,8 @@
 import './app.css'
-import 'vue-sonner/style.css'
 import {createApp} from 'vue'
+import Aura from '@primeuix/themes/aura'
+import PrimeVue from 'primevue/config'
+import ToastService from 'primevue/toastservice'
 import {makeOrderManagement} from '@clean-architecture-playground/core'
 import {makeAppOrderList} from '@/common/app-dependencies'
 import {HttpOrderStore} from '@/dependencies/http-order-store'
@@ -24,5 +26,7 @@ const orderManagement = makeOrderManagement({
 const {orderList} = makeAppOrderList(orderManagement)
 
 createApp(App, {dependencies: {orderManagement, orderList, notifier}})
+  .use(PrimeVue, {theme: {preset: Aura}})
+  .use(ToastService)
   .use(router)
   .mount('#app')

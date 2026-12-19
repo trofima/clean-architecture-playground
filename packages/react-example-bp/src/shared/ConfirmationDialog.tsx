@@ -1,14 +1,4 @@
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
-import {Button} from '@/components/ui/button'
+import {Box, Button, Group, Modal, Stack, Text} from '@mantine/core'
 import {useUiStore} from './confirmation-store'
 
 export const ConfirmationDialogHost = () => {
@@ -18,29 +8,29 @@ export const ConfirmationDialogHost = () => {
   if (!pending) return null
 
   return (
-    <AlertDialog open onOpenChange={(nextOpen) => {
-      if (!nextOpen) answer(false)
-    }}>
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{pending.title}</AlertDialogTitle>
-          <AlertDialogDescription>{pending.message}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel asChild>
-            <Button variant="outline" onClick={() => answer(false)}>Cancel</Button>
-          </AlertDialogCancel>
-          <AlertDialogAction asChild>
+    <Modal
+      opened
+      centered
+      size="sm"
+      withCloseButton={false}
+      onClose={() => answer(false)}
+    >
+      <Box role="alertdialog" aria-label={pending.title}>
+        <Stack gap="sm">
+          <Text fw={600} size="md">{pending.title}</Text>
+          <Text size="sm" c="dimmed">{pending.message}</Text>
+          <Group justify="flex-end" gap="xs" mt="xs">
+            <Button variant="default" onClick={() => answer(false)}>Cancel</Button>
             <Button
-              variant={pending.tone === 'danger' ? 'destructive' : 'default'}
+              color={pending.tone === 'danger' ? 'red' : 'dark'}
               autoFocus
               onClick={() => answer(true)}
             >
               {pending.confirmLabel}
             </Button>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+          </Group>
+        </Stack>
+      </Box>
+    </Modal>
   )
 }

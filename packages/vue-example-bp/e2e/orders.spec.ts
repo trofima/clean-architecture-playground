@@ -13,7 +13,7 @@ test('lists the orders page by page', async ({page}) => {
   await expect(footer(page)).toContainText('Page 1/11')
   await expect(footer(page)).toContainText('10 of 103')
 
-  await page.getByRole('button', {name: 'Load more'}).click()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
   await expect(footer(page)).toContainText('Loading more...')
 
   await expect(orderRows(page)).toHaveCount(20)

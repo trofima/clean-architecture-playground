@@ -1,5 +1,5 @@
-import {toast} from 'vue-sonner'
+import ToastEventBus from 'primevue/toasteventbus'
 
 export const notifyError = (message: string) => {
-  toast.error(message, {duration: 5000})
+  ToastEventBus.emit('add', {severity: 'error', summary: 'Error', detail: message, life: 5000})
 }

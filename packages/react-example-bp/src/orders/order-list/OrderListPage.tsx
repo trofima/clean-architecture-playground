@@ -1,22 +1,36 @@
-import {useEffect, type KeyboardEvent, type MouseEvent} from 'react'
+import {useEffect, useRef, type KeyboardEvent, type MouseEvent} from 'react'
+import {
+  ActionIcon,
+  Alert,
+  Avatar,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Group,
+  Loader,
+  Paper,
+  Progress,
+  SimpleGrid,
+  Skeleton,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core'
 import {useNavigate} from '@tanstack/react-router'
-import {AlertCircle, ChevronDown, Loader2, RefreshCw, Trash2} from 'lucide-react'
+import {AlertCircle, RefreshCw, Trash2} from 'lucide-react'
 import reactLogo from '@/assets/react-logo.svg'
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
-import {Badge} from '@/components/ui/badge'
-import {Button} from '@/components/ui/button'
-import {Card, CardFooter} from '@/components/ui/card'
-import {Skeleton} from '@/components/ui/skeleton'
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table'
 import {useUiStore} from '@/shared/confirmation-store'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {notifyError} from '@/shared/notifications'
 import type {OrderSummary} from '../data-access/order'
 import {toApiError} from '../data-access/orders-api'
 import {PAGE_SIZE, useOrdersListQuery, useRemoveOrderMutation} from '../data-access/queries'
-import {StatusBadge} from '../ui/StatusBadge'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
+
+const isPositiveStatus = (status: string) => status === 'paid' || status === 'fulfilled'
 
 export const OrderListPage = () => {
   const navigate = useNavigate()
@@ -50,6 +64,28 @@ export const OrderListPage = () => {
     if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
   }
 
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const loadMoreRef = useRef(handleLoadMore)
+
+  useEffect(() => {
+    loadMoreRef.current = handleLoadMore
+  })
+
+  useEffect(() => {
+    const node = sentinelRef.current
+    if (!canLoadMore || !node || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        void loadMoreRef.current()
+      },
+      {rootMargin: '50px'},
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [canLoadMore])
+
   const openOrder = (order: OrderSummary) => {
     if (removingIds.includes(order.id)) return
     void navigate({
@@ -80,184 +116,215 @@ export const OrderListPage = () => {
   }
 
   return (
-    <div className="min-h-screen">
-      <nav className="sticky top-0 z-20 border-b bg-white/85 backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <div className="flex items-center gap-2.5 text-sm">
-            <img src={reactLogo} alt="React logo" className="size-5 shrink-0" />
-            <span className="font-semibold tracking-tight">React Console</span>
-            <span className="text-zinc-300">/</span>
-            <span className="text-muted-foreground">Orders</span>
-          </div>
-          <Badge variant="default" className="font-mono text-[11px]">
-            Best Practices
-          </Badge>
-        </div>
-      </nav>
+    <Box mih="100vh">
+      <Box
+        component="nav"
+        pos="sticky"
+        top={0}
+        style={{
+          zIndex: 20,
+          borderBottom: '1px solid var(--mantine-color-gray-3)',
+          background: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(10px)',
+        }}
+      >
+        <Container size="lg" h={56}>
+          <Group h="100%" justify="space-between">
+            <Group gap="xs">
+              <img src={reactLogo} alt="React logo" width={20} height={20} />
+              <Text size="sm" fw={600}>React Console</Text>
+              <Text size="sm" c="dimmed">/</Text>
+              <Text size="sm" c="dimmed">Orders</Text>
+            </Group>
+            <Badge color="dark" variant="filled" radius="sm" ff="monospace">
+              Best Practices
+            </Badge>
+          </Group>
+        </Container>
+      </Box>
 
-      <main className="mx-auto max-w-6xl px-6 py-8">
-        <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
+      <Container component="main" size="lg" py="xl">
+        <Group component="header" justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="md">
+          <Box>
+            <Title order={1} size="h2">Orders</Title>
+            <Text size="sm" c="dimmed" mt={4}>
               Manage orders and their payment and fulfillment status
-            </p>
-          </div>
+            </Text>
+          </Box>
 
-          <Button variant="default" size="sm" disabled={isLoading} onClick={() => void handleRefresh()}>
-            <RefreshCw className={isLoading ? 'animate-spin' : undefined} />
+          <Button
+            size="sm"
+            color="dark"
+            disabled={isLoading}
+            leftSection={<RefreshCw size={15} className={isLoading ? 'spin' : undefined} />}
+            onClick={() => void handleRefresh()}
+          >
             {isLoading ? 'Refreshing...' : 'Refresh'}
           </Button>
-        </header>
+        </Group>
 
-        <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-          <div className="rounded-lg border bg-card px-4 py-3">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Total Orders</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{total}</p>
-          </div>
-          <div className="rounded-lg border bg-card px-4 py-3">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Loaded Rows</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{orders.length}</p>
-          </div>
-          <div className="rounded-lg border bg-card px-4 py-3">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Page Progress</p>
-            <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-cyan-700">
+        <SimpleGrid cols={{base: 1, sm: 3}} spacing="sm" mb="lg">
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Total Orders</Text>
+            <Text size="xl" fw={700} ff="monospace" className="tabular-nums" mt={4}>{total}</Text>
+          </Paper>
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Loaded Rows</Text>
+            <Text size="xl" fw={700} ff="monospace" className="tabular-nums" mt={4}>{orders.length}</Text>
+          </Paper>
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Page Progress</Text>
+            <Text size="xl" fw={700} ff="monospace" c="cyan.7" className="tabular-nums" mt={4}>
               {currentPage}/{totalPages}
-            </p>
-          </div>
-        </div>
+            </Text>
+          </Paper>
+        </SimpleGrid>
 
-        <Card role="region" aria-label="Order list" className="overflow-hidden rounded-lg border-zinc-200/90 shadow-none">
-          {isLoading && (
-            <div className="h-0.5 w-full overflow-hidden bg-cyan-100">
-              <div className="h-full w-1/3 animate-pulse bg-cyan-500" />
-            </div>
-          )}
+        <Card withBorder padding={0} radius="md" role="region" aria-label="Order list">
+          {isLoading && <Progress value={100} animated size={3} radius={0} color="cyan" />}
 
           {loadError ? (
-            <div className="p-6">
-              <Alert variant="destructive">
-                <AlertCircle />
-                <div>
-                  <AlertTitle>Failed to load orders</AlertTitle>
-                  <AlertDescription>
-                    {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
-                  </AlertDescription>
-                </div>
+            <Box p="lg">
+              <Alert color="red" variant="light" title="Failed to load orders" icon={<AlertCircle size={18} />}>
+                {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
               </Alert>
-            </div>
+            </Box>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
-                  <TableHead className="font-mono text-[11px]">User</TableHead>
-                  <TableHead className="font-mono text-[11px]">Created</TableHead>
-                  <TableHead className="font-mono text-[11px]">Sum</TableHead>
-                  <TableHead className="font-mono text-[11px]">Payment</TableHead>
-                  <TableHead className="font-mono text-[11px]">Fulfillment</TableHead>
-                  <TableHead className="w-14 text-right">
-                    <span className="sr-only">Actions</span>
-                  </TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isFirstLoad
-                  ? SKELETON_ROWS.map((index) => (
-                    <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-                      <TableCell>
-                        <div className="flex items-center gap-3">
-                          <Skeleton className="size-7 rounded-md" />
-                          <Skeleton className="h-4 w-36" />
-                        </div>
-                      </TableCell>
-                      <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                      <TableCell><Skeleton className="h-5 w-16 rounded-md" /></TableCell>
-                      <TableCell><Skeleton className="h-5 w-20 rounded-md" /></TableCell>
-                      <TableCell />
-                    </TableRow>
-                  ))
-                  : orders.map((order) => {
-                    const isRemoving = removingIds.includes(order.id)
-                    const initial = order.userName?.charAt(0).toUpperCase() ?? '?'
-                    return (
-                      <TableRow
-                        key={order.id}
-                        tabIndex={0}
-                        aria-busy={isRemoving || undefined}
-                        className={isRemoving ? 'cursor-default opacity-60' : 'cursor-pointer hover:bg-cyan-50/40'}
-                        onClick={() => openOrder(order)}
-                        onKeyDown={(event) => handleRowKeyDown(order, event)}
-                      >
-                        <TableCell>
-                          <div className="flex items-center gap-3">
-                            <span
-                              aria-hidden="true"
-                              className="flex size-7 shrink-0 items-center justify-center rounded-md bg-zinc-900 font-mono text-xs font-semibold text-white"
+            <Table.ScrollContainer minWidth={640}>
+              <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
+                <Table.Thead bg="gray.0">
+                  <Table.Tr>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">User</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Created</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Sum</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Payment</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Fulfillment</Text></Table.Th>
+                    <Table.Th w={56} ta="right">
+                      <span className="sr-only">Actions</span>
+                    </Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {isFirstLoad
+                    ? SKELETON_ROWS.map((index) => (
+                      <Table.Tr key={index} aria-hidden="true">
+                        <Table.Td>
+                          <Group gap="sm">
+                            <Skeleton height={28} width={28} radius="sm" />
+                            <Skeleton height={16} width={144} />
+                          </Group>
+                        </Table.Td>
+                        <Table.Td><Skeleton height={16} width={112} /></Table.Td>
+                        <Table.Td><Skeleton height={16} width={64} /></Table.Td>
+                        <Table.Td><Skeleton height={20} width={68} radius="sm" /></Table.Td>
+                        <Table.Td><Skeleton height={20} width={84} radius="sm" /></Table.Td>
+                        <Table.Td />
+                      </Table.Tr>
+                    ))
+                    : orders.map((order) => {
+                      const isRemoving = removingIds.includes(order.id)
+                      const initial = order.userName?.charAt(0).toUpperCase() ?? '?'
+                      return (
+                        <Table.Tr
+                          key={order.id}
+                          tabIndex={0}
+                          aria-busy={isRemoving || undefined}
+                          style={{cursor: isRemoving ? 'default' : 'pointer', opacity: isRemoving ? 0.6 : 1}}
+                          onClick={() => openOrder(order)}
+                          onKeyDown={(event) => handleRowKeyDown(order, event)}
+                        >
+                          <Table.Td>
+                            <Group gap="sm" wrap="nowrap">
+                              <Avatar size={28} radius="sm" color="dark" variant="filled" aria-hidden="true">
+                                {initial}
+                              </Avatar>
+                              <Group gap={6} wrap="nowrap">
+                                <Text size="sm" fw={500}>{order.userName ?? ''}</Text>
+                                <Badge size="xs" variant="light" color="gray" ff="monospace">
+                                  #{order.id}
+                                </Badge>
+                              </Group>
+                            </Group>
+                          </Table.Td>
+                          <Table.Td>
+                            <Text size="xs" c="dimmed" ff="monospace" className="tabular-nums">
+                              {formatDate(order.createdDate)}
+                            </Text>
+                          </Table.Td>
+                          <Table.Td>
+                            <Text size="sm" fw={600} ff="monospace" className="tabular-nums">
+                              {formatCurrency(order.sum)}
+                            </Text>
+                          </Table.Td>
+                          <Table.Td>
+                            <Badge
+                              variant="dot"
+                              color={isPositiveStatus(order.paymentStatus) ? 'cyan' : 'yellow'}
+                              tt="capitalize"
+                              radius="sm"
                             >
-                              {initial}
-                            </span>
-                            <div className="flex items-center gap-2">
-                              <span className="font-medium text-foreground">{order.userName ?? ''}</span>
-                              <span className="rounded bg-zinc-100 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                                #{order.id}
-                              </span>
-                            </div>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs tabular-nums text-muted-foreground">
-                          {formatDate(order.createdDate)}
-                        </TableCell>
-                        <TableCell className="font-mono text-sm font-semibold tabular-nums">
-                          {formatCurrency(order.sum)}
-                        </TableCell>
-                        <TableCell><StatusBadge status={order.paymentStatus} /></TableCell>
-                        <TableCell><StatusBadge status={order.fulfillmentStatus} /></TableCell>
-                        <TableCell className="text-right">
-                          {isRemoving ? (
-                            <Loader2
-                              role="progressbar"
-                              aria-label="Removing order"
-                              className="ml-auto size-4 animate-spin text-muted-foreground"
-                            />
-                          ) : (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              aria-label="Delete order"
-                              className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-                              onClick={(event) => void handleRemove(order, event)}
+                              {order.paymentStatus}
+                            </Badge>
+                          </Table.Td>
+                          <Table.Td>
+                            <Badge
+                              variant="dot"
+                              color={isPositiveStatus(order.fulfillmentStatus) ? 'cyan' : 'yellow'}
+                              tt="capitalize"
+                              radius="sm"
                             >
-                              <Trash2 className="size-4" />
-                            </Button>
-                          )}
-                        </TableCell>
-                      </TableRow>
-                    )
-                  })}
-              </TableBody>
-            </Table>
+                              {order.fulfillmentStatus}
+                            </Badge>
+                          </Table.Td>
+                          <Table.Td ta="right">
+                            {isRemoving ? (
+                              <Loader size={16} role="progressbar" aria-label="Removing order" />
+                            ) : (
+                              <ActionIcon
+                                variant="subtle"
+                                color="red"
+                                aria-label="Delete order"
+                                onClick={(event) => void handleRemove(order, event)}
+                              >
+                                <Trash2 size={16} />
+                              </ActionIcon>
+                            )}
+                          </Table.Td>
+                        </Table.Tr>
+                      )
+                    })}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
           )}
 
-          <CardFooter className="bg-zinc-50/60 font-mono text-xs">
-            <span className="tabular-nums">Page {currentPage}/{totalPages}</span>
-            <div className="flex items-center gap-3">
-              <span className="tabular-nums">{orders.length} of {total}</span>
-              {canLoadMore && (
-                <Button variant="outline" size="sm" onClick={() => void handleLoadMore()}>
-                  Load more
-                  <ChevronDown />
-                </Button>
-              )}
-              {isLoadingMore && (
-                <span role="status" className="text-xs font-medium text-muted-foreground">
-                  Loading more...
-                </span>
-              )}
-            </div>
-          </CardFooter>
+          <Box
+            component="footer"
+            px="md"
+            py="sm"
+            bg="gray.0"
+            style={{borderTop: '1px solid var(--mantine-color-gray-2)'}}
+          >
+            <Group justify="space-between">
+              <Text size="xs" c="dimmed" ff="monospace" className="tabular-nums">
+                Page {currentPage}/{totalPages}
+              </Text>
+              <Group gap="sm">
+                <Text size="xs" c="dimmed" ff="monospace" className="tabular-nums">
+                  {orders.length} of {total}
+                </Text>
+                {isLoadingMore && (
+                  <Group gap={6} role="status">
+                    <Loader size={14} />
+                    <Text size="xs" fw={500} c="dimmed">Loading more...</Text>
+                  </Group>
+                )}
+              </Group>
+            </Group>
+          </Box>
         </Card>
-      </main>
-    </div>
+        {canLoadMore && <div ref={sentinelRef} aria-hidden="true" style={{height: 1}} />}
+      </Container>
+    </Box>
   )
 }

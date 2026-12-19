@@ -1,11 +1,23 @@
-import {AlertCircle, ChevronDown, RefreshCw} from 'lucide-react'
+import {useEffect, useRef} from 'react'
+import {
+  Alert,
+  Badge,
+  Box,
+  Button,
+  Card,
+  Container,
+  Group,
+  Loader,
+  Paper,
+  Progress,
+  SimpleGrid,
+  Skeleton,
+  Table,
+  Text,
+  Title,
+} from '@mantine/core'
+import {AlertCircle, RefreshCw} from 'lucide-react'
 import reactLogo from '@/assets/react-logo.svg'
-import {Alert, AlertDescription, AlertTitle} from '@/components/ui/alert'
-import {Badge} from '@/components/ui/badge'
-import {Button} from '@/components/ui/button'
-import {Card, CardFooter} from '@/components/ui/card'
-import {Skeleton} from '@/components/ui/skeleton'
-import {Table, TableBody, TableCell, TableHead, TableHeader, TableRow} from '@/components/ui/table'
 import {OrderListItem, type OrderListController} from './OrderListItem'
 import type {OrderListViewModel} from './presenter'
 
@@ -16,133 +28,170 @@ interface OrderListViewProps {
   controller: OrderListController
 }
 
-export const OrderListView = ({viewModel, controller}: OrderListViewProps) => (
-  <div className="min-h-screen">
-    <nav className="sticky top-0 z-20 border-b bg-white/85 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-        <div className="flex items-center gap-2.5 text-sm">
-          <img src={reactLogo} alt="React logo" className="size-5 shrink-0" />
-          <span className="font-semibold tracking-tight">React Console</span>
-          <span className="text-zinc-300">/</span>
-          <span className="text-muted-foreground">Orders</span>
-        </div>
-        <Badge variant="default" className="font-mono text-[11px]">
-          Clean Architecture
-        </Badge>
-      </div>
-    </nav>
+export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
+  const sentinelRef = useRef<HTMLDivElement | null>(null)
+  const loadMoreRef = useRef(controller.loadMore)
 
-    <main className="mx-auto max-w-6xl px-6 py-8">
-      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Orders</h1>
-          <p className="mt-1 text-sm text-muted-foreground">
-            Manage orders and their payment and fulfillment status
-          </p>
-        </div>
+  useEffect(() => {
+    loadMoreRef.current = controller.loadMore
+  }, [controller.loadMore])
 
-        <Button variant="default" size="sm" disabled={viewModel.loading} onClick={() => void controller.refresh()}>
-          <RefreshCw className={viewModel.loading ? 'animate-spin' : undefined} />
-          {viewModel.loading ? 'Refreshing...' : 'Refresh'}
-        </Button>
-      </header>
+  useEffect(() => {
+    const node = sentinelRef.current
+    if (!viewModel.canLoadMore || !node || typeof IntersectionObserver === 'undefined') return
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return
+        observer.disconnect()
+        void loadMoreRef.current()
+      },
+      {rootMargin: '50px'},
+    )
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [viewModel.canLoadMore])
 
-      <div className="mb-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-        <div className="rounded-lg border bg-card px-4 py-3">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Total Orders</p>
-          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{viewModel.total}</p>
-        </div>
-        <div className="rounded-lg border bg-card px-4 py-3">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Loaded Rows</p>
-          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums">{viewModel.displayed}</p>
-        </div>
-        <div className="rounded-lg border bg-card px-4 py-3">
-          <p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">Page Progress</p>
-          <p className="mt-1 font-mono text-2xl font-semibold tabular-nums text-cyan-700">
-            {viewModel.currentPage}/{viewModel.totalPages}
-          </p>
-        </div>
-      </div>
+  return (
+    <Box mih="100vh">
+      <Box
+        component="nav"
+        pos="sticky"
+        top={0}
+        style={{
+          zIndex: 20,
+          borderBottom: '1px solid var(--mantine-color-gray-3)',
+          background: 'rgba(255, 255, 255, 0.85)',
+          backdropFilter: 'blur(10px)',
+        }}
+      >
+        <Container size="lg" h={56}>
+          <Group h="100%" justify="space-between">
+            <Group gap="xs">
+              <img src={reactLogo} alt="React logo" width={20} height={20} />
+              <Text size="sm" fw={600}>React Console</Text>
+              <Text size="sm" c="dimmed">/</Text>
+              <Text size="sm" c="dimmed">Orders</Text>
+            </Group>
+            <Badge color="dark" variant="filled" radius="sm" ff="monospace">
+              Clean Architecture
+            </Badge>
+          </Group>
+        </Container>
+      </Box>
 
-      <Card aria-label="Order list" role="region" className="overflow-hidden rounded-lg border-zinc-200/90 shadow-none">
-        {viewModel.loading && (
-          <div className="h-0.5 w-full overflow-hidden bg-cyan-100">
-            <div className="h-full w-1/3 animate-pulse bg-cyan-500" />
-          </div>
-        )}
+      <Container component="main" size="lg" py="xl">
+        <Group component="header" justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="md">
+          <Box>
+            <Title order={1} size="h2">Orders</Title>
+            <Text size="sm" c="dimmed" mt={4}>
+              Manage orders and their payment and fulfillment status
+            </Text>
+          </Box>
 
-        {viewModel.error ? (
-          <div className="p-6">
-            <Alert variant="destructive">
-              <AlertCircle />
-              <div>
-                <AlertTitle>Failed to load orders</AlertTitle>
-                <AlertDescription>
-                  {viewModel.error.message}{viewModel.error.code ? ` (${viewModel.error.code})` : ''}
-                </AlertDescription>
-              </div>
-            </Alert>
-          </div>
-        ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="bg-zinc-50/80 hover:bg-zinc-50/80">
-                <TableHead className="font-mono text-[11px]">User</TableHead>
-                <TableHead className="font-mono text-[11px]">Created</TableHead>
-                <TableHead className="font-mono text-[11px]">Sum</TableHead>
-                <TableHead className="font-mono text-[11px]">Payment</TableHead>
-                <TableHead className="font-mono text-[11px]">Fulfillment</TableHead>
-                <TableHead className="w-14 text-right">
-                  <span className="sr-only">Actions</span>
-                </TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {viewModel.isFirstLoad
-                ? SKELETON_ROWS.map((index) => (
-                  <TableRow key={index} aria-hidden="true" className="hover:bg-transparent">
-                    <TableCell>
-                      <div className="flex items-center gap-3">
-                        <Skeleton className="size-7 rounded-md" />
-                        <Skeleton className="h-4 w-36" />
-                      </div>
-                    </TableCell>
-                    <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-16 rounded-md" /></TableCell>
-                    <TableCell><Skeleton className="h-5 w-20 rounded-md" /></TableCell>
-                    <TableCell />
-                  </TableRow>
-                ))
-                : viewModel.list.map((order) => (
-                  <OrderListItem key={order.id} itemData={order} controller={controller} />
-                ))}
-            </TableBody>
-          </Table>
-        )}
+          <Button
+            size="sm"
+            color="dark"
+            disabled={viewModel.loading}
+            leftSection={<RefreshCw size={15} className={viewModel.loading ? 'spin' : undefined} />}
+            onClick={() => void controller.refresh()}
+          >
+            {viewModel.loading ? 'Refreshing...' : 'Refresh'}
+          </Button>
+        </Group>
 
-        <CardFooter className="bg-zinc-50/60 font-mono text-xs">
-          <span className="tabular-nums">
-            Page {viewModel.currentPage}/{viewModel.totalPages}
-          </span>
-          <div className="flex items-center gap-3">
-            <span className="tabular-nums">
-              {viewModel.displayed} of {viewModel.total}
-            </span>
-            {viewModel.canLoadMore && (
-              <Button variant="outline" size="sm" onClick={() => void controller.loadMore()}>
-                Load more
-                <ChevronDown />
-              </Button>
-            )}
-            {viewModel.isLoadingMore && (
-              <span role="status" className="text-xs font-medium text-muted-foreground">
-                Loading more...
-              </span>
-            )}
-          </div>
-        </CardFooter>
-      </Card>
-    </main>
-  </div>
-)
+        <SimpleGrid cols={{base: 1, sm: 3}} spacing="sm" mb="lg">
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Total Orders</Text>
+            <Text size="xl" fw={700} ff="monospace" className="tabular-nums" mt={4}>{viewModel.total}</Text>
+          </Paper>
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Loaded Rows</Text>
+            <Text size="xl" fw={700} ff="monospace" className="tabular-nums" mt={4}>{viewModel.displayed}</Text>
+          </Paper>
+          <Paper withBorder p="md" radius="md">
+            <Text size="xs" tt="uppercase" c="dimmed" ff="monospace">Page Progress</Text>
+            <Text size="xl" fw={700} ff="monospace" c="cyan.7" className="tabular-nums" mt={4}>
+              {viewModel.currentPage}/{viewModel.totalPages}
+            </Text>
+          </Paper>
+        </SimpleGrid>
+
+        <Card withBorder padding={0} radius="md" role="region" aria-label="Order list">
+          {viewModel.loading && <Progress value={100} animated size={3} radius={0} color="cyan" />}
+
+          {viewModel.error ? (
+            <Box p="lg">
+              <Alert color="red" variant="light" title="Failed to load orders" icon={<AlertCircle size={18} />}>
+                {viewModel.error.message}{viewModel.error.code ? ` (${viewModel.error.code})` : ''}
+              </Alert>
+            </Box>
+          ) : (
+            <Table.ScrollContainer minWidth={640}>
+              <Table highlightOnHover verticalSpacing="sm" horizontalSpacing="md">
+                <Table.Thead bg="gray.0">
+                  <Table.Tr>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">User</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Created</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Sum</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Payment</Text></Table.Th>
+                    <Table.Th><Text size="xs" fw={600} ff="monospace" c="dimmed">Fulfillment</Text></Table.Th>
+                    <Table.Th w={56} ta="right">
+                      <span className="sr-only">Actions</span>
+                    </Table.Th>
+                  </Table.Tr>
+                </Table.Thead>
+                <Table.Tbody>
+                  {viewModel.isFirstLoad
+                    ? SKELETON_ROWS.map((index) => (
+                      <Table.Tr key={index} aria-hidden="true">
+                        <Table.Td>
+                          <Group gap="sm">
+                            <Skeleton height={28} width={28} radius="sm" />
+                            <Skeleton height={16} width={144} />
+                          </Group>
+                        </Table.Td>
+                        <Table.Td><Skeleton height={16} width={112} /></Table.Td>
+                        <Table.Td><Skeleton height={16} width={64} /></Table.Td>
+                        <Table.Td><Skeleton height={20} width={68} radius="sm" /></Table.Td>
+                        <Table.Td><Skeleton height={20} width={84} radius="sm" /></Table.Td>
+                        <Table.Td />
+                      </Table.Tr>
+                    ))
+                    : viewModel.list.map((order) => (
+                      <OrderListItem key={order.id} itemData={order} controller={controller} />
+                    ))}
+                </Table.Tbody>
+              </Table>
+            </Table.ScrollContainer>
+          )}
+
+          <Box
+            component="footer"
+            px="md"
+            py="sm"
+            bg="gray.0"
+            style={{borderTop: '1px solid var(--mantine-color-gray-2)'}}
+          >
+            <Group justify="space-between">
+              <Text size="xs" c="dimmed" ff="monospace" className="tabular-nums">
+                Page {viewModel.currentPage}/{viewModel.totalPages}
+              </Text>
+              <Group gap="sm">
+                <Text size="xs" c="dimmed" ff="monospace" className="tabular-nums">
+                  {viewModel.displayed} of {viewModel.total}
+                </Text>
+                {viewModel.isLoadingMore && (
+                  <Group gap={6} role="status">
+                    <Loader size={14} />
+                    <Text size="xs" fw={500} c="dimmed">Loading more...</Text>
+                  </Group>
+                )}
+              </Group>
+            </Group>
+          </Box>
+        </Card>
+        {viewModel.canLoadMore && <div ref={sentinelRef} aria-hidden="true" style={{height: 1}} />}
+      </Container>
+    </Box>
+  )
+}

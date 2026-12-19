@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import {CheckCircle2, Clock, Loader2, Trash2} from 'lucide-vue-next'
-import Badge from '@/components/ui/Badge.vue'
-import Button from '@/components/ui/Button.vue'
+import Avatar from 'primevue/avatar'
+import Button from 'primevue/button'
+import ProgressSpinner from 'primevue/progressspinner'
+import Tag from 'primevue/tag'
+import {CheckCircle2, Clock, Trash2} from 'lucide-vue-next'
 import type {OrderListController, PresentedOrderListItem} from './presenter'
 
 const props = defineProps<{
@@ -30,59 +32,71 @@ const handleRemove = (event: MouseEvent) => {
   <tr
     tabindex="0"
     :aria-busy="props.itemData.updating || undefined"
-    :class="[
-      'border-b border-emerald-950/6 transition-colors hover:bg-emerald-50/55 focus-visible:bg-emerald-50/80 focus-visible:outline-none',
-      props.itemData.updating ? 'cursor-default opacity-60' : 'cursor-pointer',
-    ]"
+    :class="['order-row', {'order-row--updating': props.itemData.updating}]"
     @click="handleOpen"
     @keydown="handleKeyDown"
   >
-    <td class="px-5 py-4 align-middle">
-      <div class="flex items-center gap-3">
-        <span
+    <td>
+      <div class="user-cell">
+        <Avatar
+          :label="props.itemData.userInitial || '?'"
+          shape="circle"
           aria-hidden="true"
-          class="flex size-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500 to-teal-600 text-xs font-bold text-white shadow-xs"
-        >
-          {{ props.itemData.userInitial || '?' }}
-        </span>
+          style="background: linear-gradient(135deg, #10b981, #0d9488); color: #ffffff; font-weight: 700;"
+        />
         <div>
-          <p class="font-semibold text-foreground">{{ props.itemData.userName }}</p>
-          <p class="text-xs text-muted-foreground">Order #{{ props.itemData.id }}</p>
+          <p class="user-name">{{ props.itemData.userName }}</p>
+          <p class="user-order-id">Order #{{ props.itemData.id }}</p>
         </div>
       </div>
     </td>
-    <td class="px-5 py-4 align-middle tabular-nums text-muted-foreground">{{ props.itemData.createdDate }}</td>
-    <td class="px-5 py-4 align-middle font-semibold tabular-nums text-emerald-950">{{ props.itemData.sum }}</td>
-    <td class="px-5 py-4 align-middle">
-      <Badge :variant="props.itemData.paymentTone === 'success' ? 'success' : 'warning'" class="gap-1 px-2.5 py-1">
-        <CheckCircle2 v-if="props.itemData.paymentTone === 'success'" class="size-3.5" aria-hidden="true" />
-        <Clock v-else class="size-3.5" aria-hidden="true" />
+    <td class="muted-cell tabular-nums">{{ props.itemData.createdDate }}</td>
+    <td class="sum-cell tabular-nums">{{ props.itemData.sum }}</td>
+    <td>
+      <Tag
+        :severity="props.itemData.paymentTone === 'success' ? 'success' : 'warn'"
+        rounded
+        class="status-tag"
+      >
+        <template #icon>
+          <CheckCircle2 v-if="props.itemData.paymentTone === 'success'" :size="14" aria-hidden="true" />
+          <Clock v-else :size="14" aria-hidden="true" />
+        </template>
         {{ props.itemData.paymentStatus }}
-      </Badge>
+      </Tag>
     </td>
-    <td class="px-5 py-4 align-middle">
-      <Badge :variant="props.itemData.fulfillmentTone === 'success' ? 'success' : 'warning'" class="gap-1 px-2.5 py-1">
-        <CheckCircle2 v-if="props.itemData.fulfillmentTone === 'success'" class="size-3.5" aria-hidden="true" />
-        <Clock v-else class="size-3.5" aria-hidden="true" />
+    <td>
+      <Tag
+        :severity="props.itemData.fulfillmentTone === 'success' ? 'success' : 'warn'"
+        rounded
+        class="status-tag"
+      >
+        <template #icon>
+          <CheckCircle2 v-if="props.itemData.fulfillmentTone === 'success'" :size="14" aria-hidden="true" />
+          <Clock v-else :size="14" aria-hidden="true" />
+        </template>
         {{ props.itemData.fulfillmentStatus }}
-      </Badge>
+      </Tag>
     </td>
-    <td class="px-5 py-4 text-right align-middle">
-      <Loader2
+    <td class="actions-cell">
+      <ProgressSpinner
         v-if="props.itemData.updating"
         role="progressbar"
         aria-label="Removing order"
-        class="ml-auto size-4 animate-spin text-emerald-600"
+        style="width: 18px; height: 18px;"
+        stroke-width="6"
       />
       <Button
         v-else
-        variant="ghost"
-        size="icon"
+        text
+        rounded
+        severity="danger"
         aria-label="Delete order"
-        class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
         @click="handleRemove"
       >
-        <Trash2 class="size-4" />
+        <template #icon>
+          <Trash2 :size="16" />
+        </template>
       </Button>
     </td>
   </tr>
