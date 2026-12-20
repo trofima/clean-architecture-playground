@@ -1,5 +1,6 @@
+import {act, renderHook} from '@testing-library/react'
 import {describe, expect, it} from 'vitest'
-import {ExternalStore} from './external-store'
+import {ExternalStore, useSnapshot} from './external-store'
 
 class Counter extends ExternalStore<number> {
   increment() {
@@ -27,5 +28,15 @@ describe('ExternalStore', () => {
     counter.increment()
     expect(counter.getSnapshot()).toBe(2)
     expect(updates).toBe(1)
+  })
+
+  it('gives a component the current snapshot, and the new one after every change', () => {
+    const counter = new Counter(0)
+    const {result} = renderHook(() => useSnapshot(counter))
+    expect(result.current).toBe(0)
+
+    act(() => counter.increment())
+
+    expect(result.current).toBe(1)
   })
 })

@@ -33,6 +33,7 @@ const makeEditingPresentation = ({
   status,
   order: makeOrderDetails(order),
   canSave,
+  closeNeedsConfirmation: false,
   fieldErrors,
 })
 

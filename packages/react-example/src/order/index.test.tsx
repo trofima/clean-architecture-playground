@@ -56,6 +56,7 @@ describe('OrderPage', () => {
         shippingAddress: 'Old Address',
       },
       canSave: true,
+      closeNeedsConfirmation: true,
       fieldErrors: {},
     })
 

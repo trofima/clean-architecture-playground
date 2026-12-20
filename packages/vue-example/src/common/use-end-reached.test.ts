@@ -23,7 +23,12 @@ const scrollTo = (scrollY: number) => {
 }
 
 // Scrolls to `before` pixels short of the end of the page, which is never shorter than the window
-const scrollToEnd = ({before = 0} = {}) => scrollTo(Math.max(page.contentHeight, windowHeight) - windowHeight - before)
+const scrollToEnd = ({before = 0} = {}) => scrollTo(Math.max(page.contentHeight, window.innerHeight) - window.innerHeight - before)
+
+const resizeWindow = (height: number) => {
+  vi.stubGlobal('innerHeight', height)
+  window.dispatchEvent(new Event('resize'))
+}
 
 const resizeContent = (height: number) => {
   page.contentHeight = height
@@ -32,13 +37,32 @@ const resizeContent = (height: number) => {
 
 enableAutoUnmount(afterEach)
 
+const press = (key: string, {repeat = false} = {}) => window.dispatchEvent(new KeyboardEvent('keydown', {key, repeat}))
+
+const turnWheel = (deltaY = 100) => window.dispatchEvent(new WheelEvent('wheel', {deltaY}))
+
+const moveMouse = () => window.dispatchEvent(new Event('pointermove'))
+
+const touch = (type: string, clientY: number) => {
+  const event = new Event(type)
+  Object.defineProperty(event, 'touches', {value: [{clientY}]})
+  window.dispatchEvent(event)
+}
+
+const swipe = ({up}: {up: boolean}) => {
+  const step = up ? -50 : 50
+  touch('touchstart', 500)
+  touch('touchmove', 500 + step)
+  touch('touchmove', 500 + 2 * step)
+}
+
 describe('useEndReached', () => {
   beforeEach(() => {
     page.contentHeight = 3000
     loads.count = 0
     loads.possible = true
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(() => page.contentHeight)
-    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() => Math.max(page.contentHeight, windowHeight))
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() => Math.max(page.contentHeight, window.innerHeight))
     vi.stubGlobal('innerHeight', windowHeight)
     vi.stubGlobal('scrollY', 0)
     vi.stubGlobal('ResizeObserver', vi.fn(function () {
@@ -65,6 +89,16 @@ describe('useEndReached', () => {
     mount(Content)
 
     resizeContent(300)
+
+    assert.equal(loads.count, 1)
+  })
+
+  it('loads, when the window grows to show the end', () => {
+    mount(Content)
+    resizeWindow(page.contentHeight - threshold - 1)
+    assert.equal(loads.count, 0)
+
+    resizeWindow(page.contentHeight - threshold)
 
     assert.equal(loads.count, 1)
   })
@@ -108,6 +142,61 @@ describe('useEndReached', () => {
     scrollToEnd({before: threshold - 10})
 
     assert.equal(loads.count, 1)
+  })
+
+  it('loads again, once for each press of a key that scrolls down at the end, but not a held one', () => {
+    mount(Content)
+    scrollToEnd()
+
+    press('ArrowDown')
+    press('PageDown')
+    press('End')
+    press(' ')
+    press('ArrowDown', {repeat: true})
+    press('ArrowUp')
+    press('a')
+
+    assert.equal(loads.count, 5)
+  })
+
+  it('loads again, once for a wheel turn down at the end, until the mouse moves', () => {
+    mount(Content)
+    scrollToEnd()
+
+    turnWheel()
+    turnWheel()
+    turnWheel(-100)
+    moveMouse()
+    turnWheel(-100)
+    turnWheel()
+
+    assert.equal(loads.count, 3)
+  })
+
+  it('loads again, once for each upward swipe at the end', () => {
+    mount(Content)
+    scrollToEnd()
+
+    swipe({up: true})
+    swipe({up: false})
+    swipe({up: true})
+
+    assert.equal(loads.count, 3)
+  })
+
+  it('does not load on a try to scroll further down, away from the end or while it cannot load', () => {
+    mount(Content)
+    press('End')
+    scrollToEnd()
+    scrollTo(0)
+    scrollToEnd()
+    loads.possible = false
+
+    press('End')
+    turnWheel()
+    swipe({up: true})
+
+    assert.equal(loads.count, 2)
   })
 
   it('stops loading, once unmounted', () => {

@@ -1,13 +1,10 @@
-import {useSyncExternalStore} from 'react'
 import {Portal, Snackbar, useTheme} from 'react-native-paper'
+import {useSnapshot} from '@/dependencies/external-store'
 import type {PaperNotifier} from '@/dependencies/notifier'
 
 export const ErrorSnackbar = ({notifier}: {notifier: PaperNotifier}) => {
   const theme = useTheme()
-  const notification = useSyncExternalStore(
-    notifier.subscribe,
-    notifier.getSnapshot,
-  )
+  const notification = useSnapshot(notifier)
 
   if (!notification) return null
 

@@ -31,6 +31,7 @@ describe('OrderPage', () => {
           shippingAddress: 'Old Address',
         },
         canSave: true,
+        closeNeedsConfirmation: true,
         fieldErrors: {},
       }),
       render: vi.fn().mockResolvedValue(undefined),

@@ -38,8 +38,7 @@ describe('ReactPrompter', () => {
     act(() => {
       dismissPromise = prompter.confirm('Leave page?', {type: 'warning'})
     })
-    await screen.findByRole('alertdialog')
-    fireEvent.keyDown(document, {key: 'Escape'})
+    fireEvent.keyDown(await screen.findByRole('alertdialog'), {key: 'Escape'})
     assert.isFalse(await dismissPromise)
   })
 
