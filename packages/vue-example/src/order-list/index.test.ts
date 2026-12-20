@@ -1,10 +1,13 @@
 import {mount} from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
-import {afterEach, assert, describe, it, vi} from 'vitest'
+import {assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {APP_DEPENDENCIES, type AppDependencies, type OrderManagementInstance} from '@/common/app-dependencies'
+import {useEndReached} from '@/common/use-end-reached'
 import {VuePrompter} from '@/dependencies/prompter'
 import OrderListPage from './index.vue'
+
+vi.mock('@/common/use-end-reached', () => ({useEndReached: vi.fn()}))
 
 const makeStubPresentation = (initial: OrderListPresentation): PresentationContainer<OrderListPresentation> => ({
   get: ((selector?: (p: OrderListPresentation) => unknown) => (selector ? selector(initial) : initial)) as PresentationContainer<OrderListPresentation>['get'],
@@ -13,28 +16,7 @@ const makeStubPresentation = (initial: OrderListPresentation): PresentationConta
 })
 
 describe('OrderListPage', () => {
-  const originalIO = globalThis.IntersectionObserver
-
-  afterEach(() => {
-    globalThis.IntersectionObserver = originalIO
-  })
-
   it('sets document title and wires controller actions to orderList facade', async () => {
-    let ioCallback!: IntersectionObserverCallback
-    globalThis.IntersectionObserver = class {
-      constructor(cb: IntersectionObserverCallback) {
-        ioCallback = cb
-      }
-
-      observe = vi.fn()
-      disconnect = vi.fn()
-      unobserve = vi.fn()
-      takeRecords = vi.fn(() => [])
-      root = null
-      rootMargin = ''
-      thresholds = []
-    } as unknown as typeof IntersectionObserver
-
     const orderList = {
       presentation: makeStubPresentation({
         orders: [{
@@ -51,6 +33,7 @@ describe('OrderListPage', () => {
         pageSize: 10,
         loading: false,
         hasMore: true,
+        canLoadMore: true,
         error: undefined,
       }),
       renderOnce: vi.fn().mockResolvedValue(undefined),
@@ -79,7 +62,7 @@ describe('OrderListPage', () => {
     await wrapper.find('header button').trigger('click')
     assert.deepEqual(orderList.update.mock.calls[0], [{refresh: true}])
 
-    ioCallback([{isIntersecting: true} as IntersectionObserverEntry], {} as IntersectionObserver)
+    vi.mocked(useEndReached).mock.lastCall![1].load()
     assert.equal(orderList.update.mock.calls.length, 2)
     assert.deepEqual(orderList.update.mock.calls[1], [])
 

@@ -44,6 +44,11 @@ export class OrderList {
     return this.orders.length < this.total
   }
 
+  // Whether more orders can be loaded now. Still true after loading more failed, so loading again retries.
+  get canLoadMore() {
+    return this.hasMore && !this.loading && !this.error
+  }
+
   // Loads the first page on the first call only: later calls resolve to that loading
   renderOnce() {
     return this.#rendering ??= this.refresh()

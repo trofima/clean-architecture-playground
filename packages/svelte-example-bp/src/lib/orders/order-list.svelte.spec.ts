@@ -31,7 +31,7 @@ describe('order list', () => {
   describe('before rendering', () => {
     it('is empty, and not loading', () => {
       const {orderList} = makeOrderList()
-      expect(orderList).toMatchObject({orders: [], total: 0, page: 0, totalPages: 0, hasMore: false, loading: false})
+      expect(orderList).toMatchObject({orders: [], total: 0, page: 0, totalPages: 0, hasMore: false, canLoadMore: false, loading: false})
       expect(orderList.error).toBeUndefined()
     })
 
@@ -153,6 +153,40 @@ describe('order list', () => {
       expect(orderList.error).toBeUndefined()
       expect(orderList.orders).toHaveLength(5)
       expect(orderList.loading).toBe(false)
+    })
+
+    describe('being possible', () => {
+      it('is possible, when there are more orders', async () => {
+        const {orderList} = await renderedOrderList()
+        expect(orderList.canLoadMore).toBe(true)
+      })
+
+      it('is not possible, once all orders are loaded', async () => {
+        const {orderList} = await renderedOrderList()
+        await orderList.loadMore()
+        await orderList.loadMore()
+        expect(orderList.canLoadMore).toBe(false)
+      })
+
+      it('is not possible while the list is loading', async () => {
+        const {orderList} = makeOrderList()
+        const rendering = orderList.renderOnce()
+        expect(orderList.canLoadMore).toBe(false)
+        await rendering
+      })
+
+      it('is not possible, when the first page failed to load', async () => {
+        failOrders()
+        const {orderList} = await renderedOrderList()
+        expect(orderList.canLoadMore).toBe(false)
+      })
+
+      it('is possible again after it failed, so that loading again retries', async () => {
+        const {orderList} = await renderedOrderList()
+        failOrders()
+        await orderList.loadMore()
+        expect(orderList.canLoadMore).toBe(true)
+      })
     })
 
     it('continues after the refreshed orders', async () => {

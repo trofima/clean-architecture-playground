@@ -1,6 +1,6 @@
 import {LitElement} from 'lit'
 import {FacadeController} from '../common/facade-controller.js'
-import {onVisible} from '../common/on-visible.js'
+import {onEndReached} from '../common/on-end-reached.js'
 import {makeOrderListController} from './controller.js'
 import {presentOrderList} from './presenter.js'
 import {orderListStyles, renderOrderList} from './view.js'
@@ -12,19 +12,24 @@ export class OrderList extends LitElement {
 
   static styles = orderListStyles
 
+  connectedCallback() {
+    super.connectedCallback()
+    this.#stopLoadingMoreOnEndReached = onEndReached(this, this.#loadingMore)
+  }
+
   disconnectedCallback() {
     super.disconnectedCallback()
-    this.#observeLoadMore(undefined)
+    this.#stopLoadingMoreOnEndReached()
   }
 
   render() {
-    return renderOrderList(this.#orderList.viewModel, this.#orderList.controller, this.#observeLoadMore)
+    return renderOrderList(this.#orderList.viewModel, this.#orderList.controller)
   }
 
-  // The trigger is re-created after every page load, so the next page loads as long as it stays in view
-  #observeLoadMore = (trigger) => {
-    this.#stopObservingLoadMore?.()
-    this.#stopObservingLoadMore = trigger && onVisible(trigger, () => this.#orderList.controller.loadMore())
+  // Scrolling to the end loads more orders, when more can be loaded
+  #loadingMore = {
+    canLoad: () => this.#orderList.viewModel.canLoadMore,
+    load: () => this.#orderList.controller.loadMore(),
   }
 
   #orderList = new FacadeController(this, {
@@ -33,7 +38,7 @@ export class OrderList extends LitElement {
     control: makeOrderListController,
   })
 
-  #stopObservingLoadMore
+  #stopLoadingMoreOnEndReached
 }
 
 customElements.define('app-order-list', OrderList)

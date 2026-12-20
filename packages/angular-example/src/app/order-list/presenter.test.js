@@ -8,6 +8,7 @@ const makePresentation = (overrides = {}) => ({
   pageSize: 5,
   loading: false,
   hasMore: false,
+  canLoadMore: false,
   error: undefined,
   ...overrides,
 })
@@ -99,13 +100,9 @@ suite('present order list', () => {
     assert.equal(thousands, '$1,234.50')
   })
 
-  test('allow loading more only when there are more orders, nothing is loading and there is no error', () => {
-    assert.isTrue(presentOrderList(makePresentation({hasMore: true})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({hasMore: false})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({hasMore: true, loading: true})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({
-      hasMore: true, error: {message: 'Failed'},
-    })).canLoadMore)
+  test('allow loading more, when core does', () => {
+    assert.isTrue(presentOrderList(makePresentation({canLoadMore: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
   })
 
   test('show loading more only when loading with orders already listed', () => {

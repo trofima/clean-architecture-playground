@@ -1,14 +1,13 @@
 import {html, nothing, unsafeCSS} from 'lit'
 import {classMap} from 'lit/directives/class-map.js'
 import {repeat} from 'lit/directives/repeat.js'
-import {ref} from 'lit/directives/ref.js'
 import {pageHostStyles, pageStyles, renderPage} from '../common/page.js'
 import styles from './view.css?inline'
 import deleteIcon from '../assets/delete.svg'
 
 export const orderListStyles = [pageHostStyles, pageStyles, unsafeCSS(styles)]
 
-export const renderOrderList = (viewModel, controller, observeLoadMore) => renderPage({
+export const renderOrderList = (viewModel, controller) => renderPage({
   subtitle: 'Clean Architecture Playground',
   actions: html`
     <wa-button variant="brand" ?disabled=${viewModel.refreshButton.disabled} @click=${controller.refresh}>
@@ -48,9 +47,6 @@ export const renderOrderList = (viewModel, controller, observeLoadMore) => rende
       `}
     </wa-card>
 
-    ${viewModel.canLoadMore
-      ? html`<div class="load-more-trigger" aria-hidden="true" ${ref(observeLoadMore)}></div>`
-      : nothing}
     <p class="loading-more" role="status">
       ${viewModel.isLoadingMore ? html`<wa-spinner></wa-spinner> Loading more orders...` : nothing}
     </p>

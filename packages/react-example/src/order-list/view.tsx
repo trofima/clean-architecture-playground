@@ -1,4 +1,4 @@
-import {useEffect, useRef} from 'react'
+import {useRef} from 'react'
 import {
   Alert,
   Badge,
@@ -18,6 +18,7 @@ import {
 } from '@mantine/core'
 import {AlertCircle, RefreshCw} from 'lucide-react'
 import reactLogo from '@/assets/react-logo.svg'
+import {useEndReached} from '@/common/use-end-reached'
 import {OrderListItem, type OrderListController} from './OrderListItem'
 import type {OrderListViewModel} from './presenter'
 
@@ -29,27 +30,10 @@ interface OrderListViewProps {
 }
 
 export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
-  const loadMoreRef = useRef(controller.loadMore)
-
-  useEffect(() => {
-    loadMoreRef.current = controller.loadMore
-  }, [controller.loadMore])
-
-  useEffect(() => {
-    const node = sentinelRef.current
-    if (!viewModel.canLoadMore || !node || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
-        observer.disconnect()
-        void loadMoreRef.current()
-      },
-      {rootMargin: '50px'},
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [viewModel.canLoadMore])
+  // The content, not the page: the page is never shorter than the window, so only the content tells that it grew
+  const contentRef = useRef<HTMLDivElement | null>(null)
+  // Scrolling to the end loads more orders, when more can be loaded
+  useEndReached(contentRef, {canLoad: () => viewModel.canLoadMore, load: () => controller.loadMore()})
 
   return (
     <Box mih="100vh">
@@ -79,7 +63,7 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
         </Container>
       </Box>
 
-      <Container component="main" size="lg" py="xl">
+      <Container ref={contentRef} component="main" size="lg" py="xl">
         <Group component="header" justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="md">
           <Box>
             <Title order={1} size="h2">Orders</Title>
@@ -190,7 +174,6 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
             </Group>
           </Box>
         </Card>
-        {viewModel.canLoadMore && <div ref={sentinelRef} aria-hidden="true" style={{height: 1}} />}
       </Container>
     </Box>
   )

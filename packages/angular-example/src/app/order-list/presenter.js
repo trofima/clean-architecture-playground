@@ -8,7 +8,7 @@ export const presentOrderList = (presentation) => {
     displayed: presentation.orders.length,
     currentPage: presentation.page,
     totalPages: Math.ceil(presentation.total / presentation.pageSize),
-    canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
+    canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading && !isFirstLoad,
     list: presentation.orders.map(presentOrder),
   }

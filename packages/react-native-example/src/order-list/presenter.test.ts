@@ -23,6 +23,7 @@ describe('presentOrderList', () => {
       pageSize: 10,
       loading: false,
       hasMore: true,
+      canLoadMore: true,
       error: undefined,
     }
 
@@ -31,6 +32,7 @@ describe('presentOrderList', () => {
 
     expect(first.totalPages).toBe(3)
     expect(first.canLoadMore).toBe(true)
+    expect(presentOrderList({...base, canLoadMore: false}).canLoadMore).toBe(false)
     expect(first.list[0]?.sum).toBe('$99.50')
     expect(first.list[0]?.paymentTone).toBe('success')
     expect(first.list[0]?.fulfillmentTone).toBe('pending')
@@ -45,6 +47,7 @@ describe('presentOrderList', () => {
       pageSize: 10,
       loading: true,
       hasMore: false,
+      canLoadMore: false,
       error: undefined,
     })
     expect(firstLoad.isFirstLoad).toBe(true)
@@ -57,6 +60,7 @@ describe('presentOrderList', () => {
       pageSize: 10,
       loading: true,
       hasMore: true,
+      canLoadMore: false,
       error: undefined,
     })
     expect(loadingMore.isFirstLoad).toBe(false)

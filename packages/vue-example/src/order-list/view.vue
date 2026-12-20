@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watchEffect} from 'vue'
+import {ref} from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressBar from 'primevue/progressbar'
@@ -7,6 +7,7 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Skeleton from 'primevue/skeleton'
 import {RefreshCw} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
+import {useEndReached} from '@/common/use-end-reached'
 import OrderListItem from './OrderListItem.vue'
 import type {OrderListController, OrderListViewModel} from './presenter'
 
@@ -16,27 +17,15 @@ const props = defineProps<{
 }>()
 
 const skeletonRows = [0, 1, 2, 3, 4]
-const loadMoreTrigger = ref<HTMLElement | null>(null)
+const content = ref<HTMLElement | null>(null)
 
-watchEffect((onCleanup) => {
-  const node = loadMoreTrigger.value
-  if (!node || typeof IntersectionObserver === 'undefined') return
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return
-      observer.disconnect()
-      void props.controller.loadMore()
-    },
-    {rootMargin: '50px'},
-  )
-  observer.observe(node)
-  onCleanup(() => observer.disconnect())
-})
+// Scrolling to the end loads more orders, when more can be loaded
+useEndReached(content, {canLoad: () => props.viewModel.canLoadMore, load: () => props.controller.loadMore()})
 </script>
 
 <template>
   <VueShell badge="Clean Architecture" :total-count="props.viewModel.total">
-    <main class="page-container">
+    <main ref="content" class="page-container">
       <header class="page-header">
         <div>
           <span class="eyebrow">Store Back Office</span>
@@ -130,7 +119,6 @@ watchEffect((onCleanup) => {
           </div>
         </footer>
       </section>
-      <div v-if="props.viewModel.canLoadMore" ref="loadMoreTrigger" aria-hidden="true" style="height: 1px;" />
     </main>
   </VueShell>
 </template>

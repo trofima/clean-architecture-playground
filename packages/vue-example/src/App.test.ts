@@ -38,6 +38,7 @@ const makeDependencies = (): AppDependencies => {
         pageSize: 10,
         loading: false,
         hasMore: false,
+        canLoadMore: false,
         error: undefined,
       }),
       renderOnce: vi.fn().mockResolvedValue(undefined),

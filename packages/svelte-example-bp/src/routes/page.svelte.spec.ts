@@ -7,7 +7,7 @@ import {network} from '../mocks/browser.ts'
 import {makeOrderRecord, makeOrderRecords} from '../mocks/data.ts'
 import {kit, resetKit} from '../test/kit-mocks.ts'
 import {deferred} from '../test/deferred.ts'
-import {holdResponse} from '../test/network.ts'
+import {holdResponse, recordRequests} from '../test/network.ts'
 import WithLayout from '../test/WithLayout.svelte'
 import OrderListPage from './+page.svelte'
 
@@ -84,7 +84,7 @@ describe('order list page', () => {
 
   describe('loading more', () => {
     // The first page of a small screen
-    beforeEach(() => page.viewport(414, 500))
+    beforeEach(() => page.viewport(414, 400))
 
     const scrollToEnd = () => orderRows().last().element().scrollIntoView()
     // Pages after the first: from offset 5
@@ -133,6 +133,30 @@ describe('order list page', () => {
       await expect.element(page.getByRole('alert').getByText('Oj vej')).toBeVisible()
       await expect.element(orderList().getByRole('alert')).not.toBeInTheDocument()
       expect(orderRows().elements().length).toBeGreaterThanOrEqual(5)
+    })
+
+    it('does not retry loading more while the end of the list stays in view, but once it is scrolled to again', async () => {
+      const requests = recordRequests(network)
+      let failing = true
+      nextPages(() => {
+        if (failing) return HttpResponse.json({message: 'Oj vej'}, {status: 500})
+      })
+      await renderPage()
+      await expect.element(paging()).toMatchTextContent('Page 1/3')
+      const loadingMore = () => requests.filter((request) => request.startsWith('GET /api/orders?offset=5')).length
+
+      scrollToEnd()
+      await expect.element(page.getByRole('alert').getByText('Oj vej')).toBeVisible()
+      failing = false
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(loadingMore()).toBe(1)
+
+      window.scrollTo(0, 0)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      scrollToEnd()
+
+      await expect.element(paging()).toMatchTextContent('Page 2/3')
+      expect(loadingMore()).toBe(2)
     })
   })
 

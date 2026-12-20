@@ -133,10 +133,6 @@ wa-callout {
   margin: var(--wa-space-l);
 }
 
-.load-more-trigger {
-  height: 1px;
-}
-
 .loading-more {
   display: flex;
   justify-content: center;

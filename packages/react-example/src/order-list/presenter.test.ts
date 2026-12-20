@@ -9,6 +9,7 @@ const makePresentation = (overrides: Partial<OrderListPresentation> = {}): Order
   pageSize: 10,
   loading: false,
   hasMore: false,
+  canLoadMore: false,
   error: undefined,
   ...overrides,
 })
@@ -91,11 +92,9 @@ describe('presentOrderList', () => {
     assert.strictEqual(secondPass.list[0], viewModel.list[0])
   })
 
-  it('computes canLoadMore and isLoadingMore accurately', () => {
-    assert.isTrue(presentOrderList(makePresentation({hasMore: true})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({hasMore: false})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({hasMore: true, loading: true})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({hasMore: true, error: {message: 'Failed'}})).canLoadMore)
+  it('passes canLoadMore through and computes isLoadingMore accurately', () => {
+    assert.isTrue(presentOrderList(makePresentation({canLoadMore: true})).canLoadMore)
+    assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
 
     assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)

@@ -6,7 +6,7 @@ export const presentOrderList = (presentation) => {
   return {
     ...presentation,
     isSkeleton,
-    canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
+    canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading && !isSkeleton,
     displayed: presentation.orders.length,
     currentPage: presentation.page,

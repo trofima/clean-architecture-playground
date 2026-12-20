@@ -18,7 +18,7 @@
   import {formatDate, formatSum} from '#lib/format.ts'
   import {openOrder} from '#lib/orders/navigation.ts'
   import StatusBadge from '#lib/orders/StatusBadge.svelte'
-  import {onVisible} from '#lib/ui/on-visible.ts'
+  import {onEndReached} from '#lib/ui/on-end-reached.ts'
   import PageHeader from '#lib/ui/PageHeader.svelte'
 
   // The list lives as long as the app (see the root layout): this page only shows it, loading it the first time
@@ -29,11 +29,13 @@
   })
 
   const isSkeleton = $derived(orderList.loading && !orderList.orders.length)
-  const canLoadMore = $derived(orderList.hasMore && !orderList.loading && !orderList.error)
   const isLoadingMore = $derived(orderList.loading && !isSkeleton)
 
   // The column heads stick right under the toolbar, whose height changes as it wraps
   let toolbarHeight = $state(0)
+
+  // Scrolling to the end loads more orders, when more can be loaded
+  const loadingMore = {canLoad: () => orderList.canLoadMore, load: () => orderList.loadMore()}
 
   const open = async (id: string) => {
     if (orderList.updating.has(id)) return
@@ -63,7 +65,7 @@
   <div class="h-2.5 {width} animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
 {/snippet}
 
-<main class="mx-auto max-w-5xl px-4 py-8">
+<main class="mx-auto max-w-5xl px-4 py-8" {@attach onEndReached(loadingMore)}>
   <PageHeader subtitle="Clean Architecture Playground">
     {#snippet actions()}
       <Button color="alternative" disabled={orderList.loading} onclick={() => orderList.refresh()}>
@@ -154,10 +156,6 @@
     {/if}
   </Card>
 
-  <!-- Made again after every page load, so it loads the next page as long as it stays in view -->
-  {#if canLoadMore}
-    <div class="h-px" aria-hidden="true" {@attach onVisible(() => orderList.loadMore())}></div>
-  {/if}
   <p class="mt-6 flex min-h-5 items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400" role="status">
     {#if isLoadingMore}
       <Spinner size="4" aria-hidden="true" /> Loading more orders...

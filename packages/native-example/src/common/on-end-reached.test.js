@@ -1,0 +1,119 @@
+import {assert} from 'chai'
+import {onEndReached} from './on-end-reached.js'
+
+// happy-dom lays nothing out: the page's measures are made up, the window is 800px tall
+suite('onEndReached', () => {
+  const windowHeight = 800
+  const threshold = 50
+  const page = {contentHeight: 3000}
+  const OriginalResizeObserver = globalThis.ResizeObserver
+  let reportResize
+  let disconnected
+  let node
+  let loads
+  let stop
+
+  const scrollTo = (scrollY) => {
+    window.scrollTo(0, scrollY)
+    window.dispatchEvent(new Event('scroll'))
+  }
+  // Scrolls to `before` pixels short of the end of the page, which is never shorter than the window
+  const scrollToEnd = ({before = 0} = {}) => scrollTo(Math.max(page.contentHeight, windowHeight) - windowHeight - before)
+
+  const resize = (contentHeight) => {
+    page.contentHeight = contentHeight
+    reportResize([])
+  }
+
+  setup(() => {
+    page.contentHeight = 3000
+    disconnected = false
+    globalThis.ResizeObserver = class {
+      constructor(callback) { reportResize = callback }
+      observe() {}
+      disconnect() { disconnected = true }
+    }
+    window.innerHeight = windowHeight
+    window.scrollTo(0, 0)
+    Object.defineProperty(document.documentElement, 'scrollHeight', {
+      configurable: true, get: () => Math.max(page.contentHeight, windowHeight),
+    })
+    node = document.createElement('div')
+    Object.defineProperty(node, 'offsetHeight', {get: () => page.contentHeight})
+    loads = {count: 0, possible: true}
+    stop = onEndReached(node, {canLoad: () => loads.possible, load: () => loads.count++, threshold})
+  })
+
+  teardown(() => {
+    stop()
+    delete document.documentElement.scrollHeight
+    globalThis.ResizeObserver = OriginalResizeObserver
+  })
+
+  test('loads, when the page is scrolled near its end', () => {
+    scrollToEnd({before: threshold + 1})
+    assert.equal(loads.count, 0)
+
+    scrollToEnd({before: threshold})
+
+    assert.equal(loads.count, 1)
+  })
+
+  test('loads, when the content does not fill the window', () => {
+    resize(300)
+
+    assert.equal(loads.count, 1)
+  })
+
+  test('loads again, when the content grows and its end is still near', () => {
+    resize(300)
+
+    resize(600)
+
+    assert.equal(loads.count, 2)
+  })
+
+  test('does not load again, while the page stays at its end without growing', () => {
+    scrollToEnd()
+
+    scrollToEnd({before: threshold - 10})
+    resize(3000)
+
+    assert.equal(loads.count, 1)
+  })
+
+  test('loads again, once the page is scrolled away from its end and back', () => {
+    scrollToEnd()
+
+    scrollToEnd({before: threshold + 1})
+    scrollToEnd()
+
+    assert.equal(loads.count, 2)
+  })
+
+  test('does not take the end as reached, while it cannot load', () => {
+    loads.possible = false
+    scrollToEnd()
+    assert.equal(loads.count, 0)
+    loads.possible = true
+
+    scrollToEnd({before: threshold - 10})
+
+    assert.equal(loads.count, 1)
+  })
+
+  test('does not load while the content is hidden', () => {
+    resize(0)
+
+    assert.equal(loads.count, 0)
+  })
+
+  test('stops loading, once stopped', () => {
+    stop()
+
+    scrollToEnd()
+
+    assert.equal(loads.count, 0)
+    assert.isTrue(disconnected)
+  })
+})

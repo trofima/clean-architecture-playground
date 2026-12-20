@@ -1,9 +1,12 @@
 import {MantineProvider} from '@mantine/core'
-import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
+import {cleanup, fireEvent, render, screen} from '@testing-library/react'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderListController} from './OrderListItem'
 import type {OrderListViewModel, PresentedOrderListItem} from './presenter'
 import {OrderListView} from './view'
+import {useEndReached} from '@/common/use-end-reached'
+
+vi.mock('@/common/use-end-reached', () => ({useEndReached: vi.fn()}))
 
 const makeController = (): OrderListController => ({
   initialize: vi.fn().mockResolvedValue(undefined),
@@ -51,11 +54,9 @@ const renderView = (viewModel: OrderListViewModel, controller = makeController()
 })
 
 describe('OrderListView', () => {
-  const originalIO = globalThis.IntersectionObserver
-
   afterEach(() => {
     cleanup()
-    globalThis.IntersectionObserver = originalIO
+    vi.clearAllMocks()
   })
 
   it('renders skeleton rows and busy refresh button during first load', () => {
@@ -145,42 +146,24 @@ describe('OrderListView', () => {
     assert.equal(vi.mocked(controller.refresh).mock.calls.length, 1)
   })
 
-  it('triggers loadMore when the sentinel intersects and cleans up observer', () => {
-    let callback!: IntersectionObserverCallback
-    const observe = vi.fn()
-    const disconnect = vi.fn()
+  it('loads more when the end of the list is reached', () => {
+    const {controller} = renderView(makeViewModel())
 
-    globalThis.IntersectionObserver = class {
-      constructor(cb: IntersectionObserverCallback) {
-        callback = cb
-      }
+    vi.mocked(useEndReached).mock.lastCall![1].load()
 
-      observe = observe
-      disconnect = disconnect
-      unobserve = vi.fn()
-      takeRecords = vi.fn(() => [])
-      root = null
-      rootMargin = ''
-      thresholds = []
-    } as unknown as typeof IntersectionObserver
-
-    const {controller, unmount} = renderView(makeViewModel({canLoadMore: true}))
-    assert.equal(observe.mock.calls.length, 1)
-
-    // Non-intersecting entry does not trigger loadMore
-    act(() => {
-      callback([{isIntersecting: false} as IntersectionObserverEntry], {} as IntersectionObserver)
-    })
-    assert.equal(vi.mocked(controller.loadMore).mock.calls.length, 0)
-
-    // Intersecting entry triggers loadMore and disconnects
-    act(() => {
-      callback([{isIntersecting: true} as IntersectionObserverEntry], {} as IntersectionObserver)
-    })
     assert.equal(vi.mocked(controller.loadMore).mock.calls.length, 1)
-    assert.equal(disconnect.mock.calls.length, 1)
+  })
 
-    unmount()
-    assert.isAtLeast(disconnect.mock.calls.length, 2)
+  it('lets the end of the list be reached, only while more can be loaded', () => {
+    const {rerender, controller} = renderView(makeViewModel({canLoadMore: true}))
+    assert.isTrue(vi.mocked(useEndReached).mock.lastCall![1].canLoad())
+
+    rerender(
+      <MantineProvider>
+        <OrderListView viewModel={makeViewModel({canLoadMore: false})} controller={controller} />
+      </MantineProvider>,
+    )
+
+    assert.isFalse(vi.mocked(useEndReached).mock.lastCall![1].canLoad())
   })
 })

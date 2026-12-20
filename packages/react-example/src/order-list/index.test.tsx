@@ -3,8 +3,11 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {AppContext, type AppDependencies, type OrderManagementInstance} from '@/common/app-context'
+import {useEndReached} from '@/common/use-end-reached'
 import {ReactPrompter} from '@/dependencies/prompter'
 import {OrderListPage} from './index'
+
+vi.mock('@/common/use-end-reached', () => ({useEndReached: vi.fn()}))
 
 const makeStubPresentation = (initial: OrderListPresentation): PresentationContainer<OrderListPresentation> => ({
   get: ((selector?: (p: OrderListPresentation) => unknown) => (selector ? selector(initial) : initial)) as PresentationContainer<OrderListPresentation>['get'],
@@ -13,29 +16,9 @@ const makeStubPresentation = (initial: OrderListPresentation): PresentationConta
 })
 
 describe('OrderListPage', () => {
-  const originalIO = globalThis.IntersectionObserver
-
-  afterEach(() => {
-    cleanup()
-    globalThis.IntersectionObserver = originalIO
-  })
+  afterEach(() => cleanup())
 
   it('sets document title and wires controller actions to orderList facade', () => {
-    let ioCallback!: IntersectionObserverCallback
-    globalThis.IntersectionObserver = class {
-      constructor(cb: IntersectionObserverCallback) {
-        ioCallback = cb
-      }
-
-      observe = vi.fn()
-      disconnect = vi.fn()
-      unobserve = vi.fn()
-      takeRecords = vi.fn(() => [])
-      root = null
-      rootMargin = ''
-      thresholds = []
-    } as unknown as typeof IntersectionObserver
-
     const orderList = {
       presentation: makeStubPresentation({
         orders: [{
@@ -52,6 +35,7 @@ describe('OrderListPage', () => {
         pageSize: 10,
         loading: false,
         hasMore: true,
+        canLoadMore: true,
         error: undefined,
       }),
       renderOnce: vi.fn().mockResolvedValue(undefined),
@@ -81,9 +65,7 @@ describe('OrderListPage', () => {
     fireEvent.click(screen.getByRole('button', {name: 'Refresh'}))
     assert.deepEqual(orderList.update.mock.calls[0], [{refresh: true}])
 
-    act(() => {
-      ioCallback([{isIntersecting: true} as IntersectionObserverEntry], {} as IntersectionObserver)
-    })
+    act(() => vi.mocked(useEndReached).mock.lastCall![1].load())
     assert.equal(orderList.update.mock.calls.length, 2)
     assert.deepEqual(orderList.update.mock.calls[1], [])
 

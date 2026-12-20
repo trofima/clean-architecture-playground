@@ -45,7 +45,7 @@ export const presentOrderList = (presentation: OrderListPresentation): OrderList
     totalPages: Math.ceil(presentation.total / presentation.pageSize),
     loading: presentation.loading,
     isFirstLoad,
-    canLoadMore: presentation.hasMore && !presentation.loading && !presentation.error,
+    canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading && !isFirstLoad,
     error: presentation.error,
     list: presentation.orders.map(presentOrder),

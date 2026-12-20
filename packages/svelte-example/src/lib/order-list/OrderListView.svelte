@@ -14,12 +14,15 @@
   } from 'flowbite-svelte'
   import {CheckCircleSolid, ClockSolid, ExclamationCircleSolid, RefreshOutline, TrashBinOutline} from 'flowbite-svelte-icons'
   import PageHeader from '../common/PageHeader.svelte'
-  import {onVisible} from '../common/on-visible.js'
+  import {onEndReached} from '../common/on-end-reached.js'
 
   let {viewModel, controller} = $props()
 
   // The column heads stick right under the toolbar, whose height changes as it wraps
   let toolbarHeight = $state(0)
+
+  // Scrolling to the end loads more orders, when more can be loaded
+  const loadingMore = {canLoad: () => viewModel.canLoadMore, load: () => controller.loadMore()}
 </script>
 
 {#snippet status(label, tone)}
@@ -37,7 +40,7 @@
   <div class="h-2.5 {width} animate-pulse rounded-full bg-gray-200 dark:bg-gray-700"></div>
 {/snippet}
 
-<main class="mx-auto max-w-5xl px-4 py-8">
+<main class="mx-auto max-w-5xl px-4 py-8" {@attach onEndReached(loadingMore)}>
   <PageHeader subtitle="Clean Architecture Playground">
     {#snippet actions()}
       <Button color="alternative" disabled={viewModel.refreshButton.disabled} onclick={controller.refresh}>
@@ -125,11 +128,6 @@
       </Table>
     {/if}
   </Card>
-
-  <!-- Re-created after every page load, so it loads the next page as long as it stays in view -->
-  {#if viewModel.canLoadMore}
-    <div class="h-px" aria-hidden="true" {@attach onVisible(controller.loadMore)}></div>
-  {/if}
 
   <p class="mt-6 flex min-h-5 items-center justify-center gap-2 text-sm text-gray-500 dark:text-gray-400" role="status">
     {#if viewModel.isLoadingMore}
