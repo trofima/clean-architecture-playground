@@ -34,9 +34,9 @@ The project contains the [core](./packages/core) module and its integrations wit
 * Each feature is exposed through a facade: a read-only `presentation` plus its use cases. Facades are made by the app root [`makeOrderManagement`](./packages/core/src/app.js), the single entry point of core. Call `dispose()` on a facade when its screen goes away.
 * Features don't know each other. When an order is saved, the order feature emits `orderSaved` on an internal event bus, and the order list updates its row. The app root creates the bus and wires it.
 * All public types of core live in one hand-written [index.d.ts](./packages/core/index.d.ts); it re-exports the records from [domain](./packages/domain/index.d.ts).
-* Simple inverted dependency examples are in [dummy-dependencies](./packages/dummy-dependencies/src/index.js).
-* A more complex presenter example is [here](./packages/react-example/src/order/presenter.js).
-* Since the system is very simple, controllers are quite degenerate and so not extracted, but there is some examples like [here](./packages/react-example/src/order-list/controller.js).
+* Inverted dependency examples (stores, navigator, notifier, prompter) are in [svelte-example dependencies](./packages/svelte-example/src/lib/dependencies); every example has its own.
+* A more complex presenter example is [here](./packages/react-example/src/order/presenter.ts).
+* Since the system is very simple, controllers are quite degenerate and so not extracted, but there is some examples like [here](./packages/svelte-example/src/lib/order-list/controller.js).
 * Usecases and entities are written in procedural style: plain data plus namespaces of functions (`OrderList.appendPage(orderList, ...)`). Style doesn't really matter.
 
 <br>

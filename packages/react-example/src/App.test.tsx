@@ -4,7 +4,7 @@ import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, OrderPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {App} from './App'
 import type {AppDependencies, OrderManagementInstance} from './common/app-context'
-import {ReactNotifier} from './dependencies/notifier'
+import {ReactPrompter} from './dependencies/prompter'
 import {makeAppRouter} from './router'
 
 const makeStubPresentation = <T, >(value: T): PresentationContainer<T> => ({
@@ -44,7 +44,7 @@ const makeDependencies = (): AppDependencies => {
       openOrder: vi.fn().mockResolvedValue(undefined),
       dispose: vi.fn(),
     },
-    notifier: new ReactNotifier(vi.fn()),
+    prompter: new ReactPrompter(),
   }
 }
 

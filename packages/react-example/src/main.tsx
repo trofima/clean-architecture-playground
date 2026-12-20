@@ -9,17 +9,20 @@ import {HttpOrderStore} from '@/dependencies/http-order-store'
 import {HttpUserStore} from '@/dependencies/http-user-store'
 import {ReactNavigator} from '@/dependencies/navigator'
 import {ReactNotifier} from '@/dependencies/notifier'
+import {ReactPrompter} from '@/dependencies/prompter'
 import {makeAppRouter} from '@/router'
 import {App} from './App'
 
 const router = makeAppRouter()
 const notifier = new ReactNotifier()
+const prompter = new ReactPrompter()
 const navigator = new ReactNavigator(() => router)
 
 const orderManagement = makeOrderManagement({
   orderStore: new HttpOrderStore(),
   userStore: new HttpUserStore(),
   notifier,
+  prompter,
   navigator,
 })
 
@@ -27,6 +30,6 @@ const {orderList} = makeAppOrderList(orderManagement)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <App dependencies={{orderManagement, orderList, notifier}} router={router} />
+    <App dependencies={{orderManagement, orderList, prompter}} router={router} />
   </StrictMode>,
 )

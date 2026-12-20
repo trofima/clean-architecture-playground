@@ -2,7 +2,7 @@
 
 Clean Architecture Playground integration for Vue 3 with Vite, TypeScript, Tailwind CSS v4, shadcn-vue (Reka UI), Vue Router, VueUse, and Vitest.
 
-All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the Vue 3 view layer, presenters, Vue Router navigator, vue-sonner/AlertDialog notifier, and HTTP stores talking to [`dummy-backend`](../dummy-backend).
+All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the Vue 3 view layer, presenters, Vue Router navigator, PrimeVue notifier (toasts) and prompter (confirmation dialog), and HTTP stores talking to [`dummy-backend`](../dummy-backend).
 
 ## Scripts
 

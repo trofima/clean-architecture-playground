@@ -3,7 +3,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {AppContext, type AppDependencies, type OrderManagementInstance} from '@/common/app-context'
-import {ReactNotifier} from '@/dependencies/notifier'
+import {ReactPrompter} from '@/dependencies/prompter'
 import {OrderListPage} from './index'
 
 const makeStubPresentation = (initial: OrderListPresentation): PresentationContainer<OrderListPresentation> => ({
@@ -64,7 +64,7 @@ describe('OrderListPage', () => {
     const dependencies: AppDependencies = {
       orderManagement: {} as OrderManagementInstance,
       orderList,
-      notifier: new ReactNotifier(vi.fn()),
+      prompter: new ReactPrompter(),
     }
 
     const {container, unmount} = render(

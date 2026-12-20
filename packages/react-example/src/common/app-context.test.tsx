@@ -7,7 +7,7 @@ import {
   type AppDependencies,
   type OrderManagementInstance,
 } from './app-context'
-import {ReactNotifier} from '@/dependencies/notifier'
+import {ReactPrompter} from '@/dependencies/prompter'
 
 describe('makeAppOrderList', () => {
   it('renders once with pageSize 10 and keeps disposing under app control', async () => {
@@ -58,7 +58,7 @@ describe('useAppDependencies', () => {
     const dependencies = {
       orderManagement: {} as OrderManagementInstance,
       orderList: {} as AppDependencies['orderList'],
-      notifier: new ReactNotifier(vi.fn()),
+      prompter: new ReactPrompter(),
     }
     let received: AppDependencies | undefined
 

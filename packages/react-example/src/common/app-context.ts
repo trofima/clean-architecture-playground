@@ -1,6 +1,6 @@
 import {createContext, useContext} from 'react'
 import type {OrderListFacade, makeOrderManagement} from '@clean-architecture-playground/core'
-import type {ReactNotifier} from '@/dependencies/notifier'
+import type {ReactPrompter} from '@/dependencies/prompter'
 
 export type OrderManagementInstance = ReturnType<typeof makeOrderManagement>
 
@@ -30,7 +30,7 @@ export const makeAppOrderList = (orderManagement: OrderManagementInstance): {
 export interface AppDependencies {
   orderManagement: OrderManagementInstance
   orderList: AppOrderList
-  notifier: ReactNotifier
+  prompter: ReactPrompter
 }
 
 export const AppContext = createContext<AppDependencies | null>(null)

@@ -9,6 +9,7 @@ import { App } from './app';
 import { appConfig } from './app.config';
 import { AngularNavigator } from './dependencies/navigator';
 import { AngularNotifier } from './dependencies/notifier';
+import { AngularPrompter } from './dependencies/prompter';
 import { ORDER_MANAGEMENT } from './dependencies/order-management';
 import { OrderListPage } from './order-list/order-list-page';
 import { ORDER_LIST } from './order-list/order-list';
@@ -114,6 +115,7 @@ const setUp = async (initialUrl = '/') => {
           orderStore,
           userStore: instantUserStore,
           notifier: TestBed.inject(AngularNotifier),
+          prompter: TestBed.inject(AngularPrompter),
           navigator: TestBed.inject(AngularNavigator),
         }),
       },

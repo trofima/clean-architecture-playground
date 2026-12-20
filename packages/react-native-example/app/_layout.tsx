@@ -13,17 +13,20 @@ import {HttpOrderStore} from '@/dependencies/http-order-store'
 import {HttpUserStore} from '@/dependencies/http-user-store'
 import {ExpoNavigator} from '@/dependencies/navigator'
 import {PaperNotifier} from '@/dependencies/notifier'
+import {PaperPrompter} from '@/dependencies/prompter'
 
 const createAppComposition = () => {
   const notifier = new PaperNotifier()
+  const prompter = new PaperPrompter()
   const orderManagement = makeOrderManagement({
     orderStore: new HttpOrderStore(),
     userStore: new HttpUserStore(),
     notifier,
+    prompter,
     navigator: new ExpoNavigator(router),
   })
   const {orderList, disposeAppOrderList} = makeAppOrderList(orderManagement)
-  const dependencies: AppDependencies = {orderManagement, orderList, notifier}
+  const dependencies: AppDependencies = {orderManagement, orderList, notifier, prompter}
   return {dependencies, disposeAppOrderList}
 }
 
@@ -53,7 +56,7 @@ export default function RootLayout() {
             <Stack.Screen name="index" />
             <Stack.Screen name="orders/[id]" />
           </Stack>
-          <ConfirmationHost notifier={dependencies.notifier} />
+          <ConfirmationHost prompter={dependencies.prompter} />
           <ErrorSnackbar notifier={dependencies.notifier} />
         </AppContext.Provider>
       </PaperProvider>

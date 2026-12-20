@@ -7,6 +7,7 @@
   import {setApp} from '#lib/app.js'
   import {KitNavigator} from '#lib/dependencies/navigator.js'
   import {AppNotifier} from '#lib/dependencies/notifier.svelte.js'
+  import {AppPrompter} from '#lib/dependencies/prompter.svelte.js'
   import {HttpOrderStore} from '#lib/dependencies/order-store.js'
   import {HttpUserStore} from '#lib/dependencies/user-store.js'
   import ConfirmationDialog from '#lib/notifications/ConfirmationDialog.svelte'
@@ -20,11 +21,13 @@
   const fetch = window.fetch.bind(window)
   const navigator = new KitNavigator({goto, preloadCode, page, window})
   const notifier = new AppNotifier()
+  const prompter = new AppPrompter()
   const orderManagement = makeOrderManagement({
     orderStore: new HttpOrderStore(fetch),
     userStore: new HttpUserStore(fetch),
     navigator,
     notifier,
+    prompter,
   })
   const orderList = makeAppOrderList(orderManagement)
   setApp({orderManagement, orderList, navigator})
@@ -36,4 +39,4 @@
 {@render children()}
 
 <Notifications {notifier} />
-<ConfirmationDialog {notifier} />
+<ConfirmationDialog {prompter} />

@@ -111,12 +111,12 @@ describe('VueNotifier', () => {
   it('forwards error notifications to custom handler and default ToastEventBus', async () => {
     const toastError = vi.fn()
     const customNotifier = new VueNotifier(toastError)
-    await customNotifier.showNotification({type: 'error', message: 'Save failed'})
+    await customNotifier.notify({type: 'error', message: 'Save failed'})
     assert.equal(toastError.mock.calls[0]?.[0], 'Save failed')
 
     const emitSpy = vi.spyOn(ToastEventBus, 'emit')
     const defaultNotifier = new VueNotifier()
-    await defaultNotifier.showNotification({type: 'error', message: 'Default toast'})
+    await defaultNotifier.notify({type: 'error', message: 'Default toast'})
     assert.equal(emitSpy.mock.calls.length, 1)
     assert.deepEqual(emitSpy.mock.calls[0], ['add', {
       severity: 'error',
@@ -126,18 +126,4 @@ describe('VueNotifier', () => {
     }])
   })
 
-  it('resolves confirmation promises and cancels superseded pending confirmations', async () => {
-    const notifier = new VueNotifier(vi.fn())
-
-    const first = notifier.confirm('Delete?', {type: 'danger'})
-    assert.equal(notifier.pending.value?.message, 'Delete?')
-
-    const second = notifier.confirm('Discard?', {type: 'warning'})
-    assert.isFalse(await first)
-    assert.equal(notifier.pending.value?.message, 'Discard?')
-
-    notifier.pending.value?.resolve(true)
-    assert.isTrue(await second)
-    assert.isUndefined(notifier.pending.value)
-  })
 })

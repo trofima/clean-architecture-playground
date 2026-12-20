@@ -1,12 +1,12 @@
 import {useSyncExternalStore} from 'react'
 import {Button, Dialog, Portal, Text, useTheme} from 'react-native-paper'
-import type {PaperNotifier} from '@/dependencies/notifier'
+import type {PaperPrompter} from '@/dependencies/prompter'
 
-export const ConfirmationHost = ({notifier}: {notifier: PaperNotifier}) => {
+export const ConfirmationHost = ({prompter}: {prompter: PaperPrompter}) => {
   const theme = useTheme()
   const pending = useSyncExternalStore(
-    notifier.subscribe,
-    notifier.getConfirmationSnapshot,
+    prompter.subscribe,
+    prompter.getSnapshot,
   )
 
   if (!pending) return null

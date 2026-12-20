@@ -6,7 +6,7 @@ import {assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, OrderPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import App from './App.vue'
 import type {AppDependencies, OrderManagementInstance} from './common/app-dependencies'
-import {VueNotifier} from './dependencies/notifier'
+import {VuePrompter} from './dependencies/prompter'
 import {createMemoryHistory, makeAppRouter} from './router'
 
 const makeStubPresentation = <T, >(value: T): PresentationContainer<T> => ({
@@ -46,7 +46,7 @@ const makeDependencies = (): AppDependencies => {
       openOrder: vi.fn().mockResolvedValue(undefined),
       dispose: vi.fn(),
     },
-    notifier: new VueNotifier(vi.fn()),
+    prompter: new VuePrompter(),
   }
 }
 

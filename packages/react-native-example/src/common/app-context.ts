@@ -1,6 +1,7 @@
 import {createContext, useContext} from 'react'
 import type {OrderListFacade, makeOrderManagement} from '@clean-architecture-playground/core'
 import type {PaperNotifier} from '@/dependencies/notifier'
+import type {PaperPrompter} from '@/dependencies/prompter'
 
 export type OrderManagementInstance = ReturnType<typeof makeOrderManagement>
 
@@ -31,6 +32,7 @@ export interface AppDependencies {
   orderManagement: OrderManagementInstance
   orderList: AppOrderList
   notifier: PaperNotifier
+  prompter: PaperPrompter
 }
 
 export const AppContext = createContext<AppDependencies | null>(null)

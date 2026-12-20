@@ -5,7 +5,7 @@ import {createMemoryHistory, createRouter} from 'vue-router'
 import {assert, describe, it, vi} from 'vitest'
 import type {OrderPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {APP_DEPENDENCIES, type AppDependencies, type OrderManagementInstance} from '@/common/app-dependencies'
-import {VueNotifier} from '@/dependencies/notifier'
+import {VuePrompter} from '@/dependencies/prompter'
 import OrderPage from './index.vue'
 
 const makeStubPresentation = (initial: OrderPresentation): PresentationContainer<OrderPresentation> => ({
@@ -50,7 +50,7 @@ describe('OrderPage', () => {
         makeOrderList: vi.fn(),
       } as unknown as OrderManagementInstance,
       orderList: {} as AppDependencies['orderList'],
-      notifier: new VueNotifier(vi.fn()),
+      prompter: new VuePrompter(),
     }
 
     const router = createRouter({

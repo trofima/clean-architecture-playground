@@ -2,7 +2,7 @@
 
 Clean Architecture Playground integration for React 19 with Vite, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Router, and Vitest.
 
-All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the React view layer, presenters, TanStack Router navigator, Sonner/AlertDialog notifier, and HTTP stores talking to [`dummy-backend`](../dummy-backend).
+All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the React view layer, presenters, TanStack Router navigator, Mantine notifier (notifications) and prompter (confirmation modal), and HTTP stores talking to [`dummy-backend`](../dummy-backend).
 
 ## Scripts
 

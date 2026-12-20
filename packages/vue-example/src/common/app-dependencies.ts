@@ -1,6 +1,6 @@
 import {inject, type InjectionKey} from 'vue'
 import type {OrderListFacade, makeOrderManagement} from '@clean-architecture-playground/core'
-import type {VueNotifier} from '@/dependencies/notifier'
+import type {VuePrompter} from '@/dependencies/prompter'
 
 export type OrderManagementInstance = ReturnType<typeof makeOrderManagement>
 
@@ -28,7 +28,7 @@ export const makeAppOrderList = (orderManagement: OrderManagementInstance): {
 export interface AppDependencies {
   orderManagement: OrderManagementInstance
   orderList: AppOrderList
-  notifier: VueNotifier
+  prompter: VuePrompter
 }
 
 export const APP_DEPENDENCIES: InjectionKey<AppDependencies> = Symbol('APP_DEPENDENCIES')

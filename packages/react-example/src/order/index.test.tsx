@@ -11,7 +11,7 @@ import {act, cleanup, fireEvent, render, screen} from '@testing-library/react'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {AppContext, type AppDependencies, type OrderManagementInstance} from '@/common/app-context'
-import {ReactNotifier} from '@/dependencies/notifier'
+import {ReactPrompter} from '@/dependencies/prompter'
 import {OrderPage} from './index'
 
 const makeStubPresentation = (initial: OrderPresentation) => {
@@ -76,7 +76,7 @@ describe('OrderPage', () => {
         makeOrderList: vi.fn(),
       } as unknown as OrderManagementInstance,
       orderList: {} as AppDependencies['orderList'],
-      notifier: new ReactNotifier(vi.fn()),
+      prompter: new ReactPrompter(),
     }
 
     const rootRoute = createRootRoute({component: Outlet})

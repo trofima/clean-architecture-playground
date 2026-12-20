@@ -20,7 +20,7 @@ export const App = ({dependencies, router}: AppProps) => (
   <MantineProvider theme={theme}>
     <AppContext.Provider value={dependencies}>
       <RouterProvider router={router} />
-      <ConfirmationHost notifier={dependencies.notifier} />
+      <ConfirmationHost prompter={dependencies.prompter} />
       <Notifications position="bottom-right" />
     </AppContext.Provider>
   </MantineProvider>

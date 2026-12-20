@@ -1,9 +1,9 @@
 import {useSyncExternalStore} from 'react'
 import {Box, Button, Group, Modal, Stack, Text} from '@mantine/core'
-import type {ReactNotifier} from '@/dependencies/notifier'
+import type {ReactPrompter} from '@/dependencies/prompter'
 
-export const ConfirmationHost = ({notifier}: {notifier: ReactNotifier}) => {
-  const pending = useSyncExternalStore(notifier.subscribe, notifier.getSnapshot)
+export const ConfirmationHost = ({prompter}: {prompter: ReactPrompter}) => {
+  const pending = useSyncExternalStore(prompter.subscribe, prompter.getSnapshot)
   if (!pending) return null
 
   return (

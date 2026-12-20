@@ -12,6 +12,6 @@ provide(APP_DEPENDENCIES, props.dependencies)
 
 <template>
   <RouterView />
-  <ConfirmationHost :notifier="props.dependencies.notifier" />
+  <ConfirmationHost :prompter="props.dependencies.prompter" />
   <Toast position="bottom-right" />
 </template>

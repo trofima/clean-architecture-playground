@@ -8,7 +8,7 @@ import {
   type AppDependencies,
   type OrderManagementInstance,
 } from './app-dependencies'
-import {VueNotifier} from '@/dependencies/notifier'
+import {VuePrompter} from '@/dependencies/prompter'
 
 describe('makeAppOrderList', () => {
   it('renders once with pageSize 10 and keeps disposing under app control', async () => {
@@ -65,7 +65,7 @@ describe('useAppDependencies', () => {
     const dependencies: AppDependencies = {
       orderManagement: {} as OrderManagementInstance,
       orderList: {} as AppDependencies['orderList'],
-      notifier: new VueNotifier(vi.fn()),
+      prompter: new VuePrompter(),
     }
 
     const wrapper = mount(Consumer, {

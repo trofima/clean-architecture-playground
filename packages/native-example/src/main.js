@@ -4,6 +4,7 @@ import './common/web-awesome.js'
 import {makeOrderManagement} from '@clean-architecture-playground/core'
 import {AppNavigator} from './dependencies/navigator.js'
 import {AppNotifier} from './dependencies/notifier.js'
+import {AppPrompter} from './dependencies/prompter.js'
 import {HttpOrderStore} from './dependencies/order-store.js'
 import {HttpUserStore} from './dependencies/user-store.js'
 import './app.js'
@@ -14,11 +15,13 @@ const orderStore = new HttpOrderStore(fetch)
 const userStore = new HttpUserStore(fetch)
 const navigator = new AppNavigator(window.navigation)
 const notifier = new AppNotifier(document.body)
+const prompter = new AppPrompter(document.body)
 
 const orderManagement = makeOrderManagement({
   orderStore,
   userStore,
   notifier,
+  prompter,
   navigator,
 })
 

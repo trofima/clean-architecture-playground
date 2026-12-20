@@ -2,15 +2,15 @@ import {nextTick} from 'vue'
 import {mount} from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import Dialog from 'primevue/dialog'
-import {assert, describe, it, vi} from 'vitest'
-import {VueNotifier} from '@/dependencies/notifier'
+import {assert, describe, it} from 'vitest'
+import {VuePrompter} from '@/dependencies/prompter'
 import ConfirmationHost from './ConfirmationHost.vue'
 
 describe('ConfirmationHost', () => {
   it('renders dialog for pending confirmations and resolves on Confirm, Cancel, and dismiss', async () => {
-    const notifier = new VueNotifier(vi.fn())
+    const prompter = new VuePrompter()
     const wrapper = mount(ConfirmationHost, {
-      props: {notifier},
+      props: {prompter},
       global: {
         plugins: [PrimeVue],
         stubs: {Teleport: true},
@@ -19,7 +19,7 @@ describe('ConfirmationHost', () => {
 
     assert.isFalse(wrapper.find('[role="alertdialog"]').exists())
 
-    const confirmPromise = notifier.confirm('Remove this order?', {type: 'danger'})
+    const confirmPromise = prompter.confirm('Remove this order?', {type: 'danger'})
     await nextTick()
 
     const dialog = wrapper.find('[role="alertdialog"]')
@@ -31,16 +31,16 @@ describe('ConfirmationHost', () => {
     await nextTick()
     assert.isFalse(wrapper.find('[role="alertdialog"]').exists())
 
-    const cancelPromise = notifier.confirm('Discard changes?', {type: 'warning'})
+    const cancelPromise = prompter.confirm('Discard changes?', {type: 'warning'})
     await nextTick()
     const cancelBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Cancel')!
     await cancelBtn.trigger('click')
     assert.isFalse(await cancelPromise)
 
-    const dismissPromise = notifier.confirm('Leave page?', {type: 'warning'})
+    const dismissPromise = prompter.confirm('Leave page?', {type: 'warning'})
     await nextTick()
     wrapper.findComponent(Dialog).vm.$emit('update:visible', true)
-    assert.isDefined(notifier.pending.value)
+    assert.isDefined(prompter.pending.value)
     wrapper.findComponent(Dialog).vm.$emit('update:visible', false)
     assert.isFalse(await dismissPromise)
 

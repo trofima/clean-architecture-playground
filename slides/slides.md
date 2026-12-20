@@ -200,7 +200,7 @@ zoom: 0.85
 - Features are exposed as facades made by `makeOrderManagement`, the single entry of core
 - Features don't know each other: they talk through an internal event bus
 - All public types in one hand-written `index.d.ts`
-- Inverted dependencies in `dummy-dependencies`
+- Inverted dependencies: each example implements core's stores, navigator, notifier and prompter
 
 </v-clicks>
 

@@ -6,7 +6,7 @@ export const ErrorSnackbar = ({notifier}: {notifier: PaperNotifier}) => {
   const theme = useTheme()
   const notification = useSyncExternalStore(
     notifier.subscribe,
-    notifier.getNotificationSnapshot,
+    notifier.getSnapshot,
   )
 
   if (!notification) return null
@@ -17,12 +17,12 @@ export const ErrorSnackbar = ({notifier}: {notifier: PaperNotifier}) => {
         key={notification.id}
         visible
         duration={5000}
-        onDismiss={notifier.dismissNotification}
+        onDismiss={notifier.dismiss}
         style={{backgroundColor: theme.colors.error}}
         action={{
           label: 'Dismiss',
           textColor: theme.colors.onError,
-          onPress: notifier.dismissNotification,
+          onPress: notifier.dismiss,
         }}
       >
         {notification.message}

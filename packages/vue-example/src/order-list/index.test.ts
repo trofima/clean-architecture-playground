@@ -3,7 +3,7 @@ import PrimeVue from 'primevue/config'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {OrderListPresentation, PresentationContainer} from '@clean-architecture-playground/core'
 import {APP_DEPENDENCIES, type AppDependencies, type OrderManagementInstance} from '@/common/app-dependencies'
-import {VueNotifier} from '@/dependencies/notifier'
+import {VuePrompter} from '@/dependencies/prompter'
 import OrderListPage from './index.vue'
 
 const makeStubPresentation = (initial: OrderListPresentation): PresentationContainer<OrderListPresentation> => ({
@@ -63,7 +63,7 @@ describe('OrderListPage', () => {
     const dependencies: AppDependencies = {
       orderManagement: {} as OrderManagementInstance,
       orderList,
-      notifier: new VueNotifier(vi.fn()),
+      prompter: new VuePrompter(),
     }
 
     const wrapper = mount(OrderListPage, {
