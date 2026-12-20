@@ -5,6 +5,6 @@ export const makeOpenOrder = ({orderList, navigator, notifier}) => async (id) =>
   try {
     await navigator.openOrder(id)
   } catch (error) {
-    notifier.showNotification({type: 'error', message: error.message})
+    notifier.notify({type: 'error', message: error.message})
   }
 }

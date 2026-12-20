@@ -40,23 +40,23 @@ suite('update order in list', () => {
     await saveOrder(setup, OrderRecordStub.make({id: 'notListed', paymentStatus: 'unpaid'}), {paymentStatus: 'paid'})
 
     assert.deepEqual(setup.presentation.get(), renderedPresentation)
-    assert.isFalse(setup.notifier.showNotification.called)
+    assert.isFalse(setup.notifier.notify.called)
   })
 
   test('ignore order, which is being removed', async () => {
     const listed = OrderRecordStub.make({id: '1', paymentStatus: 'unpaid'})
     const setup = await setupRenderedOrderList({orders: [listed]})
-    const {orderList, presentation, notifier, orderStore} = setup
-    notifier.confirm.defer()
+    const {orderList, presentation, notifier, prompter, orderStore} = setup
+    prompter.confirm.defer()
     orderStore.removeOrder.defer()
     const removing = orderList.removeOrder('1')
-    await notifier.confirm.resolve(0, true)
+    await prompter.confirm.resolve(0, true)
     const removingPresentation = presentation.get()
 
     await saveOrder(setup, listed, {paymentStatus: 'paid'})
 
     assert.deepEqual(presentation.get(), removingPresentation)
-    assert.isFalse(notifier.showNotification.called)
+    assert.isFalse(notifier.notify.called)
     await orderStore.removeOrder.resolve(0)
     await removing
   })

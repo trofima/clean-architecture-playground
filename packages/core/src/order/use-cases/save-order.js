@@ -14,7 +14,7 @@ export const makeSaveOrder = ({order, orderStore, navigator, notifier, orderEven
     await orderStore.saveOrder(orderRecord)
   } catch (error) {
     order.update(Order.setSaveFailed)
-    return notifier.showNotification({type: 'error', message: error.message})
+    return notifier.notify({type: 'error', message: error.message})
   }
   order.update(Order.setSaved)
   orderEvents.emit('orderSaved', orderRecord)
@@ -25,6 +25,6 @@ export const makeSaveOrder = ({order, orderStore, navigator, notifier, orderEven
   } catch (error) {
     // Saved, but still open: it can be edited or closed again
     order.update(Order.setCloseFailed)
-    await notifier.showNotification({type: 'error', message: error.message})
+    await notifier.notify({type: 'error', message: error.message})
   }
 }

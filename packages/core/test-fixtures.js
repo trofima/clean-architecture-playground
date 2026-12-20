@@ -3,3 +3,4 @@ export {OrderStoreMock, OrderPageStub} from './src/dependencies/order-store/test
 export {UserStoreMock} from './src/dependencies/user-store/test-fixtures.js'
 export {NavigatorMock} from './src/dependencies/navigator/test-fixtures.js'
 export {NotifierMock} from './src/dependencies/notifier/test-fixtures.js'
+export {PrompterMock} from './src/dependencies/prompter/test-fixtures.js'

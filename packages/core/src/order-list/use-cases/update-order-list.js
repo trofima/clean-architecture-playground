@@ -31,7 +31,7 @@ export const makeUpdateOrderList = ({orderList, orderStore, userStore, notifier,
       if (signal.aborted) return
       orderList.update(OrderList.setError, error)
       if (OrderList.hasOrders(listBeforeLoading))
-        notifier.showNotification({type: 'error', message: error.message})
+        notifier.notify({type: 'error', message: error.message})
     }
   }
 }

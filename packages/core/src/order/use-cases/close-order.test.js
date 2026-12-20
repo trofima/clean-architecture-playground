@@ -14,9 +14,9 @@ suite('Close order', () => {
   })
 
   test('do not close, when closing is not confirmed', async () => {
-    const {order, notifier, navigator} = await setupLoadedOrder({order: OrderRecordStub.make({paymentStatus: 'unpaid'})})
+    const {order, prompter, navigator} = await setupLoadedOrder({order: OrderRecordStub.make({paymentStatus: 'unpaid'})})
     order.changeField('paymentStatus', 'paid')
-    notifier.confirm.returns(false)
+    prompter.confirm.returns(false)
 
     await order.close()
 
@@ -30,7 +30,7 @@ suite('Close order', () => {
 
       await order.close()
 
-      assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
+      assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message}])
     })
   })
 })

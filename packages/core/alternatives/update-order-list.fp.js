@@ -74,7 +74,7 @@ const withUsers = (userStore, signal) => (page) => getUsers(userStore, signal)(p
 
 const reportFailure = ({orderList, notifier}, listBeforeLoading) => juxt(
   (error) => swap(orderList, OrderList.setError, error),
-  when(() => OrderList.hasOrders(listBeforeLoading), ({message}) => notifier.showNotification({type: 'error', message})),
+  when(() => OrderList.hasOrders(listBeforeLoading), ({message}) => notifier.notify({type: 'error', message})),
 )
 
 const throwIfAborted = (signal) => () => signal.throwIfAborted()

@@ -110,7 +110,7 @@ suite('update order list', () => {
 
       await orderList.update()
 
-      assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message}])
+      assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message}])
       assert.deepInclude(presentation.get(), {loading: false, error: undefined})
     })
   })
@@ -512,7 +512,7 @@ suite('update order list', () => {
       await orderStore.listOrders.reject(0, new OrderStoreError('Oj vej', {code: '001'}))
       await loading
 
-      assert.isFalse(notifier.showNotification.called)
+      assert.isFalse(notifier.notify.called)
       assert.deepInclude(presentation.get(), {error: undefined, loading: true})
       await orderStore.listOrders.resolve(1, OrderPageStub.make())
       await refreshing

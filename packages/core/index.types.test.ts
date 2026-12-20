@@ -1,7 +1,7 @@
 import {
   makeOrderManagement, OrderRecord, OrderPage, UserRecord, CoreError, OrderStoreError,
   type OrderFacade, type OrderListFacade, type OrderPresentation, type OrderListPresentation,
-  type OrderStore, type UserStore, type Navigator, type Notifier,
+  type OrderStore, type UserStore, type Navigator, type Notifier, type Prompter,
 } from 'core'
 
 // Dependencies
@@ -17,14 +17,15 @@ const orderStore: OrderStore = {
 }
 const userStore: UserStore = {getUser: async () => userRecords[0]!, getUsers: async () => userRecords}
 const navigator: Navigator = {openOrder: async () => {}, close: async () => {}}
-const notifier: Notifier = {showNotification: async () => {}, confirm: async () => true}
+const notifier: Notifier = {notify: async () => {}}
+const prompter: Prompter = {confirm: async () => true}
 
 // @ts-expect-error dependencies must implement their contracts
-makeOrderManagement({orderStore: {}, userStore, navigator, notifier})
+makeOrderManagement({orderStore: {}, userStore, navigator, notifier, prompter})
 
 // App
 
-const orderManagement = makeOrderManagement({orderStore, userStore, navigator, notifier})
+const orderManagement = makeOrderManagement({orderStore, userStore, navigator, notifier, prompter})
 const order: OrderFacade = orderManagement.makeOrder()
 const orderList: OrderListFacade = orderManagement.makeOrderList()
 

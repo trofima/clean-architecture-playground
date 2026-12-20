@@ -3,6 +3,6 @@ export const makeCloseOrder = ({confirmClose, navigator, notifier}) => async () 
   try {
     await navigator.close()
   } catch (error) {
-    await notifier.showNotification({type: 'error', message: error.message})
+    await notifier.notify({type: 'error', message: error.message})
   }
 }

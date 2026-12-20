@@ -39,7 +39,10 @@ export type ConfirmationOptions = {
 }
 
 export interface Notifier {
-  showNotification(notification: Notification): Promise<void>
+  notify(notification: Notification): Promise<void>
+}
+
+export interface Prompter {
   confirm(message: string, options: ConfirmationOptions): Promise<boolean>
 }
 
@@ -48,6 +51,7 @@ export type Dependencies = {
   userStore: UserStore
   navigator: Navigator
   notifier: Notifier
+  prompter: Prompter
 }
 
 // Records: the enterprise ones come from domain, the order page is what core needs from its store

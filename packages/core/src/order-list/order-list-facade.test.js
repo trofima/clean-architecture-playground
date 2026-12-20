@@ -51,14 +51,14 @@ suite('order list facade', () => {
     })
 
     test('allow unsubscribing presentation subscriber after disposal', async () => {
-      const {orderList, orderStore, notifier} = await setupRenderedOrderList({orders: OrderRecordStub.makeWithIds('1')})
+      const {orderList, orderStore, prompter} = await setupRenderedOrderList({orders: OrderRecordStub.makeWithIds('1')})
       let count = 0
       const subscriber = () => count++
       orderList.presentation.subscribe(subscriber)
-      notifier.confirm.defer()
+      prompter.confirm.defer()
       orderStore.removeOrder.defer()
       const removing = orderList.removeOrder('1')
-      await notifier.confirm.resolve(0, true)
+      await prompter.confirm.resolve(0, true)
       orderList.dispose()
 
       orderList.presentation.unsubscribe(subscriber)

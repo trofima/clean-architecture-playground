@@ -8,10 +8,10 @@ import {makeChangeOrderField} from './use-cases/change-order-field.js'
 import {makeSaveOrder} from './use-cases/save-order.js'
 import {makeDisposableFacade} from '../facade/make-disposable-facade.js'
 
-export const makeOrderFacade = ({orderStore, userStore, navigator, notifier, orderEvents}) => {
+export const makeOrderFacade = ({orderStore, userStore, navigator, notifier, prompter, orderEvents}) => {
   const order = Atom.of(Order.make())
   const lifetime = new AbortController()
-  const confirmClose = makeConfirmClose({order, notifier})
+  const confirmClose = makeConfirmClose({order, prompter})
 
   return makeDisposableFacade({
     presentation: order.view(OrderPresentation.fromOrder),

@@ -53,7 +53,7 @@ export class UpdateOrderList {
       if (this.#signal.aborted) return
       this.#orderList.failLoading()
       this.#presenter.presentLoadingFailed(error, {hadOrders})
-      if (hadOrders) this.#notifier.showNotification({type: 'error', message: error.message})
+      if (hadOrders) this.#notifier.notify({type: 'error', message: error.message})
     }
   }
 

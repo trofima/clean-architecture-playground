@@ -8,7 +8,7 @@ import {makeRemoveOrderFromList} from './use-cases/remove-order-from-list.js'
 import {makeUpdateOrderInList} from './use-cases/update-order-in-list.js'
 import {makeDisposableFacade} from '../facade/make-disposable-facade.js'
 
-export const makeOrderListFacade = ({orderStore, userStore, navigator, notifier, orderEvents}) => {
+export const makeOrderListFacade = ({orderStore, userStore, navigator, notifier, prompter, orderEvents}) => {
   const orderList = Atom.of(OrderList.make())
   const lifetime = new AbortController()
   const updateOrderList = makeUpdateOrderList({orderList, orderStore, userStore, notifier, lifetime: lifetime.signal})
@@ -19,7 +19,7 @@ export const makeOrderListFacade = ({orderStore, userStore, navigator, notifier,
     render: makeRenderOrderList({orderList, updateOrderList}),
     update: updateOrderList,
     openOrder: makeOpenOrder({orderList, navigator, notifier}),
-    removeOrder: makeRemoveOrderFromList({orderList, orderStore, notifier}),
+    removeOrder: makeRemoveOrderFromList({orderList, orderStore, notifier, prompter}),
   }, () => {
     unsubscribeFromOrderSaved()
     lifetime.abort()

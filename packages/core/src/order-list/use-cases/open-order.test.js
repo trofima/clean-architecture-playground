@@ -19,13 +19,13 @@ suite('open order', () => {
   })
 
   test('reject opening order, which is being removed', async () => {
-    const {orderList, navigator, notifier, orderStore} = await setupRenderedOrderList({
+    const {orderList, navigator, prompter, orderStore} = await setupRenderedOrderList({
       orders: OrderRecordStub.makeWithIds('id'),
     })
-    notifier.confirm.defer()
+    prompter.confirm.defer()
     orderStore.removeOrder.defer()
     const removing = orderList.removeOrder('id')
-    await notifier.confirm.resolve(0, true)
+    await prompter.confirm.resolve(0, true)
 
     await assertCoreErrorAsync(() => orderList.openOrder('id'), {
       type: InputError,
@@ -53,10 +53,10 @@ suite('open order', () => {
 
     navigator.openOrder.fails(new NavigatorError('Oj vej', {code: '001'}))
     await orderList.openOrder('id')
-    assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message: 'Oj vej'}])
+    assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message: 'Oj vej'}])
 
     navigator.openOrder.fails(new NavigatorError('Oj vavoj', {code: '002'}))
     await orderList.openOrder('id')
-    assert.deepEqual(notifier.showNotification.lastCall, [{type: 'error', message: 'Oj vavoj'}])
+    assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message: 'Oj vavoj'}])
   })
 })
