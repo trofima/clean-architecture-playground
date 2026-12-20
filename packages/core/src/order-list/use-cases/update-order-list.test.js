@@ -24,6 +24,7 @@ suite('update order list', () => {
       pageSize: 20,
       loading: false,
       hasMore: false,
+      canLoadMore: false,
       error: undefined,
     })
   })

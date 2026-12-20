@@ -16,6 +16,7 @@ suite('Render order list', () => {
       pageSize: 5,
       loading: false,
       hasMore: false,
+      canLoadMore: false,
       error: undefined,
     })
   })

@@ -76,6 +76,7 @@ void orderList.updateOrder
 
 const orderListPresentation: OrderListPresentation = orderList.presentation.get()
 const hasMore: boolean = orderListPresentation.hasMore
+const canLoadMore: boolean = orderListPresentation.canLoadMore
 const total: number = orderList.presentation.get(({total}) => total)
 const hasOrder: boolean = orderList.presentation.get((presentation, id: string) => presentation.orders.some((item) => item.id === id), 'id')
 // @ts-expect-error selector arguments are checked
@@ -85,7 +86,7 @@ const unsubscribeFromOrderList: () => void = orderList.presentation.subscribe((p
 void orderListPresentation.offset
 // @ts-expect-error first page loading is derived by presenters
 void orderListPresentation.loadingFirstPage
-void [hasMore, total, hasOrder, unsubscribeFromOrderList]
+void [hasMore, canLoadMore, total, hasOrder, unsubscribeFromOrderList]
 
 // Disposal
 

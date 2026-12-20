@@ -350,4 +350,29 @@ suite('order list', () => {
       assert.isFalse(OrderList.hasMore(OrderListStub.make()))
     })
   })
+
+  suite('can load more', () => {
+    test('true, when there are more orders to load', () => {
+      assert.isTrue(OrderList.canLoadMore(OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2})))
+    })
+
+    test('true after failed loading of more orders, which may be retried', () => {
+      const loading = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: true})
+      assert.isTrue(OrderList.canLoadMore(OrderList.setError(loading, {message: 'Oj vej'})))
+    })
+
+    test('false, when all orders are loaded', () => {
+      assert.isFalse(OrderList.canLoadMore(OrderListStub.make({list: OrderListStub.makeOrders(2), total: 2})))
+    })
+
+    test('false while loading', () => {
+      const orderList = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: true})
+      assert.isFalse(OrderList.canLoadMore(orderList))
+    })
+
+    test('false with error', () => {
+      const orderList = OrderListStub.make({total: 2, error: {message: 'Oj vej', code: 'code'}})
+      assert.isFalse(OrderList.canLoadMore(orderList))
+    })
+  })
 })

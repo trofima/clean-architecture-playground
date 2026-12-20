@@ -14,6 +14,7 @@ suite('order list presentation', () => {
         pageSize: 2,
         loading: false,
         hasMore: true,
+        canLoadMore: true,
         error: undefined,
       })
     })
@@ -30,21 +31,22 @@ suite('order list presentation', () => {
       assert.deepInclude(OrderListPresentation.fromOrderList(orderList), {
         loading: true,
         hasMore: true,
+        canLoadMore: false,
       })
     })
 
     test('present empty list', () => {
-      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make()), {orders: [], total: 0, hasMore: false})
+      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make()), {orders: [], total: 0, hasMore: false, canLoadMore: false})
     })
 
     test('present failure', () => {
       const error = {message: 'Oj vej', code: 'code'}
-      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make({error})), {error})
+      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make({error, total: 2})), {error, canLoadMore: false})
     })
 
     test('present all orders loaded', () => {
       const orderList = OrderListStub.make({list: OrderListStub.makeOrders(3), total: 3})
-      assert.isFalse(OrderListPresentation.fromOrderList(orderList).hasMore)
+      assert.deepInclude(OrderListPresentation.fromOrderList(orderList), {hasMore: false, canLoadMore: false})
     })
   })
 })

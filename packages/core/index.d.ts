@@ -121,6 +121,7 @@ export type OrderListPresentation = {
   pageSize: number
   loading: boolean
   hasMore: boolean
+  canLoadMore: boolean
   error: Failure | undefined
 }
 

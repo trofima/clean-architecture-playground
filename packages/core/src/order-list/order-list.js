@@ -89,6 +89,8 @@ export const OrderList = {
   isLoading: ({loading}) => loading,
 
   hasMore: ({list, total}) => list.length < total,
+
+  canLoadMore: (orderList) => OrderList.hasMore(orderList) && !orderList.loading && !orderList.error,
 }
 
 export const makeOrderNotInListError = (id) =>
