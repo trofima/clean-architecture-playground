@@ -1,7 +1,7 @@
-import type {Router} from 'expo-router'
+import type {ImperativeRouter} from 'expo-router'
 import {NavigatorError, type Navigator} from '@clean-architecture-playground/core'
 
-export type ExpoRouterLike = Pick<Router, 'push' | 'replace' | 'back' | 'canGoBack'>
+export type ExpoRouterLike = Pick<ImperativeRouter, 'push' | 'replace' | 'back' | 'canGoBack'>
 
 // Core is told when navigating fails, to tell the user: navigation rejects with NavigatorError.
 export class ExpoNavigator implements Navigator {

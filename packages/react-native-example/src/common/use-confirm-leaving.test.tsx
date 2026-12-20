@@ -1,31 +1,23 @@
-import type {ReactNode} from 'react'
 import {act, cleanup, render, waitFor} from '@testing-library/react'
 import {afterEach, describe, expect, it, vi} from 'vitest'
-import {
-  BaseNavigationContainer,
-  createNavigationContainerRef,
-  createNavigatorFactory,
-  StackRouter,
-  useNavigationBuilder,
-  type DefaultNavigatorOptions,
-  type ParamListBase,
-  type StackNavigationState,
-  type StackRouterOptions,
-} from 'expo-router/react-navigation'
 import {useConfirmLeaving} from './use-confirm-leaving'
 
-// A real stack navigator, from the same React Navigation that expo-router's hooks use.
-// It renders only the focused screen: enough for a screen to be left and removed
-type StackProps = DefaultNavigatorOptions<ParamListBase, string | undefined, StackNavigationState<ParamListBase>, object, object, unknown>
-  & StackRouterOptions
+type PreventRemoveCallback = (event: {repeat: () => void}) => void
 
-const StackNavigator = ({children, initialRouteName, ...rest}: StackProps) => {
-  const {state, descriptors, NavigationContent} = useNavigationBuilder(StackRouter, {children, initialRouteName, ...rest})
-  const focused = state.routes[state.index]
-  return <NavigationContent>{focused && descriptors[focused.key]?.render()}</NavigationContent>
+const prevention = {
+  active: false,
+  callback: undefined as PreventRemoveCallback | undefined,
 }
 
-const Stack = createNavigatorFactory(StackNavigator)()
+vi.mock('expo-router', () => ({
+  usePreventRemove: (enabled: boolean, callback: PreventRemoveCallback) => {
+    prevention.active = enabled
+    prevention.callback = callback
+    return () => {
+      prevention.active = false
+    }
+  },
+}))
 
 type Confirm = (() => Promise<boolean>) | undefined
 
@@ -34,33 +26,35 @@ const OrderScreen = ({needsConfirmation, confirm}: {needsConfirmation: boolean, 
   return null
 }
 
-// Opens the order screen over a home screen, like the app does
 const renderLeaving = (confirm: Confirm, needsConfirmation = true) => {
-  const navigation = createNavigationContainerRef<ParamListBase>()
-  const app = (confirm: Confirm): ReactNode => (
-    <BaseNavigationContainer ref={navigation}>
-      <Stack.Navigator initialRouteName="home">
-        <Stack.Screen name="home">{() => null}</Stack.Screen>
-        <Stack.Screen name="order">{() => <OrderScreen needsConfirmation={needsConfirmation} confirm={confirm} />}</Stack.Screen>
-      </Stack.Navigator>
-    </BaseNavigationContainer>
-  )
+  let screen: 'home' | 'order' = 'order'
+  const {rerender, unmount} = render(<OrderScreen needsConfirmation={needsConfirmation} confirm={confirm} />)
 
-  const {rerender} = render(app(confirm))
-  act(() => navigation.navigate('order'))
-  expect(navigation.getCurrentRoute()?.name).toBe('order')
+  const attemptLeave = () => {
+    if (screen !== 'order') return
+    if (!prevention.active) {
+      screen = 'home'
+      unmount()
+      return
+    }
+    prevention.callback?.({repeat: attemptLeave})
+  }
 
   return {
-    tryLeaving: () => act(() => navigation.goBack()),
-    currentScreen: () => navigation.getCurrentRoute()?.name,
-    changeConfirm: (next: Confirm) => rerender(app(next)),
+    tryLeaving: () => act(attemptLeave),
+    currentScreen: () => screen,
+    changeConfirm: (next: Confirm) => rerender(<OrderScreen needsConfirmation={needsConfirmation} confirm={next} />),
   }
 }
 
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve)))
 
 describe('useConfirmLeaving', () => {
-  afterEach(() => cleanup())
+  afterEach(() => {
+    cleanup()
+    prevention.active = false
+    prevention.callback = undefined
+  })
 
   it('leaves when confirmed', async () => {
     const confirm = vi.fn(async () => true)
