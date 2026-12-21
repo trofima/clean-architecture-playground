@@ -76,10 +76,10 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
             size="sm"
             color="dark"
             disabled={viewModel.loading}
-            leftSection={<RefreshCw size={15} className={viewModel.loading ? 'spin' : undefined} />}
+            leftSection={<RefreshCw size={15} className={viewModel.refreshing ? 'spin' : undefined} />}
             onClick={() => void controller.refresh()}
           >
-            {viewModel.loading ? 'Refreshing...' : 'Refresh'}
+            {viewModel.refreshing ? 'Refreshing...' : 'Refresh'}
           </Button>
         </Group>
 

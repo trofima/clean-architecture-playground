@@ -125,6 +125,16 @@ suite('present order list', () => {
     assert.isFalse(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore)
     assert.isTrue(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore)
   })
+
+  ;[
+    {description: 'while the list loads', loading: 'list', label: 'Refreshing...'},
+    {description: 'while it refreshes', loading: 'refresh', label: 'Refreshing...'},
+    {description: 'not while more orders load', loading: 'more', label: 'Refresh orders'},
+  ].forEach(({description, loading, label}) => {
+    test(`label the busy refresh button as refreshing ${description}`, () => {
+      assert.deepEqual(presentOrderList(makePresentation({loading})).refreshButton, {label, disabled: true})
+    })
+  })
 })
 
 const makePresentation = (overrides = {}) => ({

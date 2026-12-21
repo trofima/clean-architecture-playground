@@ -46,6 +46,7 @@ export interface OrderListViewModel {
   currentPage: number;
   totalPages: number;
   loading: boolean;
+  refreshing: boolean;
   canLoadMore: boolean;
   isLoadingMore: boolean;
   error?: { message: string; code?: string };

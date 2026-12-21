@@ -35,9 +35,9 @@ useEndReached(content, {canLoad: () => props.viewModel.canLoadMore, load: () => 
 
         <Button :disabled="props.viewModel.loading" @click="props.controller.refresh()">
           <template #icon>
-            <RefreshCw :size="16" :class="{spin: props.viewModel.loading}" />
+            <RefreshCw :size="16" :class="{spin: props.viewModel.refreshing}" />
           </template>
-          {{ props.viewModel.loading ? 'Refreshing...' : 'Refresh' }}
+          {{ props.viewModel.refreshing ? 'Refreshing...' : 'Refresh' }}
         </Button>
       </header>
 

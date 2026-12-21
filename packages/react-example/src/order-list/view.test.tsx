@@ -36,6 +36,7 @@ const makeViewModel = (overrides: Partial<OrderListViewModel> = {}): OrderListVi
   currentPage: 0,
   totalPages: 0,
   loading: false,
+  refreshing: false,
   isFirstLoad: false,
   canLoadMore: false,
   isLoadingMore: false,
@@ -60,7 +61,7 @@ describe('OrderListView', () => {
   })
 
   it('renders skeleton rows and busy refresh button during first load', () => {
-    const {container} = renderView(makeViewModel({loading: true, isFirstLoad: true}))
+    const {container} = renderView(makeViewModel({loading: true, refreshing: true, isFirstLoad: true}))
 
     assert.equal(container.querySelectorAll('tbody tr[aria-hidden="true"]').length, 5)
     assert.isNotNull(container.querySelector('.mantine-Progress-root'))
@@ -115,6 +116,7 @@ describe('OrderListView', () => {
     }))
 
     assert.isNotNull(screen.getByText('Loading more...'))
+    assert.isTrue((screen.getByRole('button', {name: 'Refresh'}) as HTMLButtonElement).disabled)
     assert.isNotNull(screen.getByRole('progressbar', {name: 'Removing order'}))
     assert.include(container.textContent, '?')
 

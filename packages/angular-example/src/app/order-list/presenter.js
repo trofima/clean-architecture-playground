@@ -3,6 +3,8 @@ import {formatDate, formatSum} from '../common/formatters.js'
 export const presentOrderList = (presentation) => ({
   ...presentation,
   loading: presentation.loading !== undefined,
+  // Loading more orders is shown in the list, not on the refresh button
+  refreshing: presentation.loading === 'list' || presentation.loading === 'refresh',
   displayed: presentation.orders.length,
   currentPage: presentation.page,
   totalPages: presentation.totalPages,

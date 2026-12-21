@@ -9,7 +9,7 @@
     </div>
     <button matButton="tonal" id="refresh" [disabled]="viewModel.loading" (click)="controller.refresh()">
       <mat-icon>refresh</mat-icon>
-      {{ viewModel.loading ? 'Refreshing...' : 'Refresh' }}
+      {{ viewModel.refreshing ? 'Refreshing...' : 'Refresh' }}
     </button>
   </header>
 

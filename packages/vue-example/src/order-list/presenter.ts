@@ -28,6 +28,7 @@ export interface OrderListViewModel {
   currentPage: number
   totalPages: number
   loading: boolean
+  refreshing: boolean
   isFirstLoad: boolean
   canLoadMore: boolean
   isLoadingMore: boolean
@@ -52,6 +53,8 @@ export const presentOrderList = (presentation: OrderListPresentation): OrderList
     currentPage: presentation.page,
     totalPages: presentation.totalPages,
     loading: presentation.loading !== undefined,
+    // Loading more orders is shown in the list, not on the refresh button
+    refreshing: presentation.loading === 'list' || presentation.loading === 'refresh',
     isFirstLoad,
     canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading === 'more',

@@ -12,7 +12,8 @@ export const presentOrderList = (presentation) => {
     currentPage: presentation.page,
     totalPages: presentation.totalPages,
     refreshButton: {
-      label: presentation.loading !== undefined ? 'Refreshing...' : 'Refresh orders',
+      // Loading more orders is shown in the list, not on the refresh button
+      label: presentation.loading === 'list' || presentation.loading === 'refresh' ? 'Refreshing...' : 'Refresh orders',
       disabled: presentation.loading !== undefined,
     },
     error: presentation.error ? presentError(presentation.error) : undefined,

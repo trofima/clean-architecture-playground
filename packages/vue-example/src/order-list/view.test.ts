@@ -35,6 +35,7 @@ const makeViewModel = (overrides: Partial<OrderListViewModel> = {}): OrderListVi
   currentPage: 0,
   totalPages: 0,
   loading: false,
+  refreshing: false,
   isFirstLoad: false,
   canLoadMore: false,
   isLoadingMore: false,
@@ -55,7 +56,7 @@ describe('OrderListView', () => {
   afterEach(() => vi.clearAllMocks())
 
   it('renders skeleton rows and busy refresh button on first load', () => {
-    const {wrapper} = mountView(makeViewModel({loading: true, isFirstLoad: true}))
+    const {wrapper} = mountView(makeViewModel({loading: true, refreshing: true, isFirstLoad: true}))
 
     assert.equal(wrapper.findAll('tbody tr[aria-hidden="true"]').length, 5)
     assert.isTrue(wrapper.find('[role="progressbar"]').exists())
@@ -110,6 +111,7 @@ describe('OrderListView', () => {
     }))
 
     assert.include(wrapper.find('[role="status"]').text(), 'Loading more...')
+    assert.notInclude(wrapper.find('header button').text(), 'Refreshing...')
     assert.isTrue(wrapper.find('[aria-label="Removing order"]').exists())
     assert.include(wrapper.text(), '?')
 

@@ -122,4 +122,15 @@ describe('presentOrderList', () => {
     assert.equal(updating.list[0]?.createdDate, '')
     assert.equal(updating.list[0]?.updating, true)
   })
+
+  ;([
+    {description: 'while the list loads', loading: 'list', refreshing: true},
+    {description: 'while it refreshes', loading: 'refresh', refreshing: true},
+    {description: 'not while more orders load', loading: 'more', refreshing: false},
+    {description: 'not while nothing loads', loading: undefined, refreshing: false},
+  ] as const).forEach(({description, loading, refreshing}) => {
+    it(`shows refreshing ${description}`, () => {
+      assert.equal(presentOrderList(makePresentation({loading})).refreshing, refreshing)
+    })
+  })
 })

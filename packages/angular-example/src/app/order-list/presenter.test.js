@@ -167,4 +167,15 @@ suite('present order list', () => {
     assert.equal(viewModel.list.at(0).userInitial, 'E')
     assert.equal(viewModel.list.at(1).userInitial, '')
   })
+
+  ;[
+    {description: 'while the list loads', loading: 'list', refreshing: true},
+    {description: 'while it refreshes', loading: 'refresh', refreshing: true},
+    {description: 'not while more orders load', loading: 'more', refreshing: false},
+    {description: 'not while nothing loads', loading: undefined, refreshing: false},
+  ].forEach(({description, loading, refreshing}) => {
+    test(`show refreshing ${description}`, () => {
+      assert.equal(presentOrderList(makePresentation({loading})).refreshing, refreshing)
+    })
+  })
 })
