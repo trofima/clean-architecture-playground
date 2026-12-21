@@ -11,10 +11,12 @@ export const makeUpdateOrderList = ({orderList, orderStore, userStore, notifier,
   return async ({refresh = false} = {}) => {
     if (!refresh && orderList.get(OrderList.isLoading))
       throw new InputError('Order list is already loading', {code: 'order-list-is-loading'})
+    if (!refresh && !orderList.get(OrderList.canLoadMore))
+      throw new InputError('Order list cannot load more orders', {code: 'order-list-cannot-load-more'})
     if (refresh) abortController?.abort()
     abortController = new AbortController()
     const signal = AbortSignal.any([lifetime, abortController.signal])
-    const listBeforeLoading = orderList.update(OrderList.setLoading, true)
+    const listBeforeLoading = orderList.update(OrderList.startLoading, {refresh})
     try {
       const query = refresh
         ? OrderList.getRefreshQuery(listBeforeLoading)

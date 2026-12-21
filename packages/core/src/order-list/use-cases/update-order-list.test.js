@@ -11,8 +11,8 @@ suite('update order list', () => {
     const {orderList, presentation, orderStore} = await setupRenderedOrderList({pageSize: 20})
     orderStore.listOrders.defer()
 
-    const updating = orderList.update()
-    assert.deepInclude(presentation.get(), {orders: [], loading: true})
+    const updating = orderList.update({refresh: true})
+    assert.deepInclude(presentation.get(), {orders: [], loading: 'list'})
     assert.deepEqual(orderStore.listOrders.lastCall[0], {offset: 0, limit: 20})
 
     await orderStore.listOrders.resolve(0, OrderPageStub.make({list: [], total: 0}))
@@ -22,7 +22,8 @@ suite('update order list', () => {
       total: 0,
       page: 0,
       pageSize: 20,
-      loading: false,
+      totalPages: 0,
+      loading: undefined,
       hasMore: false,
       canLoadMore: false,
       error: undefined,
@@ -37,10 +38,10 @@ suite('update order list', () => {
       const {orderList, presentation, orderStore} = setupOrderList()
       orderStore.listOrders.fails(new OrderStoreError(message, {code}))
 
-      await orderList.update()
+      await orderList.update({refresh: true})
 
       assert.deepInclude(presentation.get(), {
-        loading: false,
+        loading: undefined,
         error: {message, code},
       })
     })
@@ -64,10 +65,10 @@ suite('update order list', () => {
       orderStore.listOrders.returns(page)
       userStore.getUsers.returns(users)
 
-      await orderList.update()
+      await orderList.update({refresh: true})
 
       assert.deepInclude(presentation.get(), {
-        loading: false,
+        loading: undefined,
         error: {message, code: 'invalid-record'},
       })
     })
@@ -77,20 +78,20 @@ suite('update order list', () => {
     const {orderList, presentation, orderStore} = setupOrderList()
     orderStore.listOrders.defer()
 
-    const firstUpdating = orderList.update()
+    const firstUpdating = orderList.update({refresh: true})
     await orderStore.listOrders.reject(0, new OrderStoreError('Oj vej', {code: '001'}))
     await firstUpdating
     assert.deepInclude(presentation.get(), {
-      loading: false,
+      loading: undefined,
       error: {
         message: 'Oj vej',
         code: '001',
       },
     })
 
-    const secondUpdating = orderList.update()
+    const secondUpdating = orderList.update({refresh: true})
     assert.deepInclude(presentation.get(), {
-      loading: true,
+      loading: 'list',
       error: undefined,
     })
 
@@ -112,7 +113,7 @@ suite('update order list', () => {
       await orderList.update()
 
       assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message}])
-      assert.deepInclude(presentation.get(), {loading: false, error: undefined})
+      assert.deepInclude(presentation.get(), {loading: undefined, error: undefined})
     })
   })
 
@@ -173,7 +174,7 @@ suite('update order list', () => {
       userStore.getUsers.for([userData.id])
         .returns([UserRecordStub.make((userData))])
 
-      await orderList.update()
+      await orderList.update({refresh: true})
 
       assert.deepEqual(presentation.get().orders, [{
         id: orderData.id,
@@ -213,7 +214,7 @@ suite('update order list', () => {
         UserRecordStub.make({id: 'anotherUserId', name: 'another user name'}),
       ])
 
-    await orderList.update()
+    await orderList.update({refresh: true})
 
     assert.deepEqual(presentation.get().orders, [{
       id: 'id',
@@ -242,7 +243,7 @@ suite('update order list', () => {
       }))
     userStore.getUsers.for(['userId']).returns([UserRecordStub.make({id: 'userId', name: 'user name'})])
 
-    await orderList.update()
+    await orderList.update({refresh: true})
 
     assert.deepEqual(presentation.get().orders.at(0).userName, 'user name')
     assert.deepEqual(presentation.get().orders.at(1).userName, 'user name')
@@ -336,8 +337,25 @@ suite('update order list', () => {
     })
   })
 
-  test('reject updating, while order list is loading', async () => {
-    const {orderList, orderStore} = setupOrderList()
+  ;[
+    {description: 'of list showing no orders', options: {refresh: true}, orders: [], loading: 'list'},
+    {description: 'of shown orders anew', options: {refresh: true}, orders: OrderRecordStub.makeMany(1), loading: 'refresh'},
+    {description: 'of more orders', options: {}, orders: OrderRecordStub.makeMany(1), loading: 'more'},
+  ].forEach(({description, options, orders, loading}) => {
+    test(`present loading ${description}`, async () => {
+      const {orderList, presentation, orderStore} = await setupRenderedOrderList({orders, total: 2})
+      orderStore.listOrders.defer()
+
+      const updating = orderList.update(options)
+
+      assert.equal(presentation.get().loading, loading)
+      await orderStore.listOrders.resolve(0, OrderPageStub.make())
+      await updating
+    })
+  })
+
+  test('reject loading more, while order list is loading', async () => {
+    const {orderList, orderStore} = await setupRenderedOrderList({orders: OrderRecordStub.makeMany(1), total: 3})
     orderStore.listOrders.defer()
     const updating = orderList.update()
 
@@ -346,9 +364,35 @@ suite('update order list', () => {
       message: 'Order list is already loading',
       code: 'order-list-is-loading',
     })
-    assert.equal(orderStore.listOrders.callCount, 1)
+    assert.equal(orderStore.listOrders.callCount, 2)
     await orderStore.listOrders.resolve(0, OrderPageStub.make())
     await updating
+  })
+
+  test('reject loading more, when all orders are loaded', async () => {
+    const {orderList, orderStore} = await setupRenderedOrderList({orders: OrderRecordStub.makeMany(2), total: 2})
+
+    await assertCoreErrorAsync(() => orderList.update(), {
+      type: InputError,
+      message: 'Order list cannot load more orders',
+      code: 'order-list-cannot-load-more',
+    })
+    assert.equal(orderStore.listOrders.callCount, 1)
+  })
+
+  test('reject loading more, when the list showing no orders failed to load', async () => {
+    const {orderList, orderStore, prompter} = await setupRenderedOrderList({orders: OrderRecordStub.makeWithIds('1'), total: 3})
+    prompter.confirm.returns(true)
+    await orderList.removeOrder('1')
+    orderStore.listOrders.fails(new OrderStoreError('Oj vej', {code: '001'}))
+    await orderList.update({refresh: true})
+
+    await assertCoreErrorAsync(() => orderList.update(), {
+      type: InputError,
+      message: 'Order list cannot load more orders',
+      code: 'order-list-cannot-load-more',
+    })
+    assert.equal(orderStore.listOrders.callCount, 2)
   })
 
   test('refresh empty order list with first page', async () => {
@@ -386,7 +430,7 @@ suite('update order list', () => {
       const {orderList, orderStore, userStore} = setupOrderList()
       orderStore.listOrders.returns(makePage('1'))
 
-      await orderList.update()
+      await orderList.update({refresh: true})
 
       const [, {signal: ordersSignal}] = orderStore.listOrders.theOnlyCall
       const [, {signal: usersSignal}] = userStore.getUsers.theOnlyCall
@@ -395,15 +439,18 @@ suite('update order list', () => {
       assert.isFalse(ordersSignal.aborted)
     })
 
-    ;[{}, {refresh: true}].forEach((options) => {
-      test(`abort ${options.refresh ? 'refreshing' : 'loading'}, when refreshing`, async () => {
-        const {orderList, orderStore} = setupOrderList()
+    ;[
+      {description: 'loading', options: {}},
+      {description: 'refreshing', options: {refresh: true}},
+    ].forEach(({description, options}) => {
+      test(`abort ${description}, when refreshing`, async () => {
+        const {orderList, orderStore} = await setupRenderedOrderList({orders: OrderRecordStub.makeMany(1), total: 3})
         orderStore.listOrders.defer()
         const updating = orderList.update(options)
 
         const refreshing = orderList.update({refresh: true})
 
-        const [[, {signal: abortedSignal}], [, {signal}]] = orderStore.listOrders.calls
+        const [, [, {signal: abortedSignal}], [, {signal}]] = orderStore.listOrders.calls
         assert.isTrue(abortedSignal.aborted)
         assert.isFalse(signal.aborted)
         await orderStore.listOrders.resolve(0, OrderPageStub.make())
@@ -446,7 +493,7 @@ suite('update order list', () => {
       await loading
 
       assert.deepEqual(ids(presentation), ['refreshed1', 'refreshed2'])
-      assert.deepInclude(presentation.get(), {page: 1, loading: false})
+      assert.deepInclude(presentation.get(), {page: 1, loading: undefined})
     })
 
     test('ignore aborted page, which arrives before refreshed one', async () => {
@@ -463,14 +510,14 @@ suite('update order list', () => {
       await orderStore.listOrders.resolve(0, makePage('stale'))
       await loading
       assert.deepEqual(ids(presentation), ['1', '2'])
-      assert.isTrue(presentation.get().loading)
+      assert.equal(presentation.get().loading, 'refresh')
 
       await orderStore.listOrders.resolve(1, makePage('refreshed1', 'refreshed2'))
       await userStore.getUsers.resolve(0, [])
       await refreshing
 
       assert.deepEqual(ids(presentation), ['refreshed1', 'refreshed2'])
-      assert.deepInclude(presentation.get(), {page: 1, loading: false})
+      assert.deepInclude(presentation.get(), {page: 1, loading: undefined})
     })
 
     test('ignore aborted page, when refreshed while loading its users', async () => {
@@ -514,7 +561,7 @@ suite('update order list', () => {
       await loading
 
       assert.isFalse(notifier.notify.called)
-      assert.deepInclude(presentation.get(), {error: undefined, loading: true})
+      assert.deepInclude(presentation.get(), {error: undefined, loading: 'refresh'})
       await orderStore.listOrders.resolve(1, OrderPageStub.make())
       await refreshing
     })

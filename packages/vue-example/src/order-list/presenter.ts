@@ -44,17 +44,17 @@ export interface OrderListController {
 }
 
 export const presentOrderList = (presentation: OrderListPresentation): OrderListViewModel => {
-  const isFirstLoad = presentation.loading && !presentation.orders.length
+  const isFirstLoad = presentation.loading === 'list'
 
   return {
     displayed: presentation.orders.length,
     total: presentation.total,
     currentPage: presentation.page,
-    totalPages: Math.ceil(presentation.total / presentation.pageSize),
-    loading: presentation.loading,
+    totalPages: presentation.totalPages,
+    loading: presentation.loading !== undefined,
     isFirstLoad,
     canLoadMore: presentation.canLoadMore,
-    isLoadingMore: presentation.loading && !isFirstLoad,
+    isLoadingMore: presentation.loading === 'more',
     error: presentation.error,
     list: presentation.orders.map(presentOrder),
   }

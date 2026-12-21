@@ -10,7 +10,7 @@ suite('order list', () => {
   suite('make', () => {
     test('make empty order list with default limit', () => {
       assert.deepEqual(OrderList.make(), {
-        loading: false,
+        loading: undefined,
         error: undefined,
         list: [],
         offset: 0,
@@ -66,35 +66,43 @@ suite('order list', () => {
     })
   })
 
-  suite('set loading', () => {
-    test('set loading state', () => {
-      assert.isTrue(OrderList.setLoading(OrderListStub.make(), true).loading)
-      assert.isFalse(OrderList.setLoading(OrderListStub.make({loading: true}), false).loading)
+  suite('start loading', () => {
+    test('load more orders', () => {
+      assert.equal(OrderList.startLoading(OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2})).loading, 'more')
+    })
+
+    test('refresh shown orders', () => {
+      const orderList = OrderListStub.make({list: OrderListStub.makeOrders(1)})
+      assert.equal(OrderList.startLoading(orderList, {refresh: true}).loading, 'refresh')
+    })
+
+    test('load list anew, when refreshing a list showing no orders', () => {
+      assert.equal(OrderList.startLoading(OrderListStub.make(), {refresh: true}).loading, 'list')
     })
 
     test('clear error', () => {
       const failed = OrderListStub.make({error: {message: 'Oj vej', code: 'code'}})
-      assert.isUndefined(OrderList.setLoading(failed, true).error)
+      assert.isUndefined(OrderList.startLoading(failed, {refresh: true}).error)
     })
   })
 
   suite('set error', () => {
     test('present error of empty list and stop loading', () => {
       const orderList = OrderList.setError(
-        OrderListStub.make({loading: true}),
+        OrderListStub.make({loading: 'more'}),
         {message: 'Oj vej', code: 'code', stack: 'stack'},
       )
       assert.deepEqual(orderList.error, {message: 'Oj vej', code: 'code'})
-      assert.isFalse(orderList.loading)
+      assert.isUndefined(orderList.loading)
     })
 
     test('do not present error over loaded orders', () => {
       const orderList = OrderList.setError(
-        OrderListStub.make({loading: true, list: OrderListStub.makeOrders(1)}),
+        OrderListStub.make({loading: 'more', list: OrderListStub.makeOrders(1)}),
         {message: 'Oj vej', code: 'code'},
       )
       assert.isUndefined(orderList.error)
-      assert.isFalse(orderList.loading)
+      assert.isUndefined(orderList.loading)
     })
   })
 
@@ -135,11 +143,11 @@ suite('order list', () => {
     })
 
     test('stop loading', () => {
-      const orderList = OrderList.appendPage(OrderListStub.make({loading: true}), {
+      const orderList = OrderList.appendPage(OrderListStub.make({loading: 'more'}), {
         page: OrderPageStub.make(),
         users: [],
       })
-      assert.isFalse(orderList.loading)
+      assert.isUndefined(orderList.loading)
     })
   })
 
@@ -162,11 +170,11 @@ suite('order list', () => {
     })
 
     test('stop loading', () => {
-      const orderList = OrderList.refresh(OrderListStub.make({loading: true}), {
+      const orderList = OrderList.refresh(OrderListStub.make({loading: 'more'}), {
         page: OrderPageStub.make(),
         users: [],
       })
-      assert.isFalse(orderList.loading)
+      assert.isUndefined(orderList.loading)
     })
   })
 
@@ -328,10 +336,22 @@ suite('order list', () => {
     })
   })
 
+  suite('get total pages', () => {
+    ;[
+      {total: 0, limit: 5, totalPages: 0},
+      {total: 5, limit: 5, totalPages: 1},
+      {total: 6, limit: 5, totalPages: 2},
+    ].forEach(({total, limit, totalPages}) => {
+      test(`${totalPages} for ${total} orders by ${limit}`, () => {
+        assert.equal(OrderList.getTotalPages(OrderListStub.make({total, limit})), totalPages)
+      })
+    })
+  })
+
   suite('is loading', () => {
     test('reflect loading state', () => {
       assert.isFalse(OrderList.isLoading(OrderListStub.make()))
-      assert.isTrue(OrderList.isLoading(OrderListStub.make({loading: true})))
+      assert.isTrue(OrderList.isLoading(OrderListStub.make({loading: 'more'})))
     })
   })
 
@@ -357,7 +377,7 @@ suite('order list', () => {
     })
 
     test('true after failed loading of more orders, which may be retried', () => {
-      const loading = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: true})
+      const loading = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: 'more'})
       assert.isTrue(OrderList.canLoadMore(OrderList.setError(loading, {message: 'Oj vej'})))
     })
 
@@ -366,7 +386,7 @@ suite('order list', () => {
     })
 
     test('false while loading', () => {
-      const orderList = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: true})
+      const orderList = OrderListStub.make({list: OrderListStub.makeOrders(1), total: 2, loading: 'more'})
       assert.isFalse(OrderList.canLoadMore(orderList))
     })
 

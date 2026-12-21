@@ -12,24 +12,30 @@ suite('order list presentation', () => {
         total: 5,
         page: 1,
         pageSize: 2,
-        loading: false,
+        totalPages: 3,
+        loading: undefined,
         hasMore: true,
         canLoadMore: true,
         error: undefined,
       })
     })
 
-    test('present loading of first page', () => {
-      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make({loading: true})), {
+    test('present loading of list showing no orders', () => {
+      assert.deepInclude(OrderListPresentation.fromOrderList(OrderListStub.make({loading: 'list'})), {
         orders: [],
-        loading: true,
+        loading: 'list',
       })
     })
 
+    test('present refreshing of shown orders', () => {
+      const orderList = OrderListStub.make({loading: 'refresh', list: OrderListStub.makeOrders(1), total: 3})
+      assert.deepInclude(OrderListPresentation.fromOrderList(orderList), {loading: 'refresh', canLoadMore: false})
+    })
+
     test('present loading of more orders', () => {
-      const orderList = OrderListStub.make({loading: true, list: OrderListStub.makeOrders(1), total: 3})
+      const orderList = OrderListStub.make({loading: 'more', list: OrderListStub.makeOrders(1), total: 3})
       assert.deepInclude(OrderListPresentation.fromOrderList(orderList), {
-        loading: true,
+        loading: 'more',
         hasMore: true,
         canLoadMore: false,
       })

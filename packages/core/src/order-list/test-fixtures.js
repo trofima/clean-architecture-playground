@@ -24,7 +24,7 @@ export const OrderListStub = {
     list = [],
     offset = list.length,
     total = list.length,
-    loading = false,
+    loading = undefined,
     error = undefined,
   } = {}) => ({...OrderList.make({limit}), list, offset, total, loading, error}),
 

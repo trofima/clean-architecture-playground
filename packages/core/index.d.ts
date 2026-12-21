@@ -119,7 +119,9 @@ export type OrderListPresentation = {
   total: number
   page: number
   pageSize: number
-  loading: boolean
+  totalPages: number
+  // Which load is running: of a list showing no orders, of more orders or a refresh of the shown ones
+  loading: 'list' | 'more' | 'refresh' | undefined
   hasMore: boolean
   canLoadMore: boolean
   error: Failure | undefined

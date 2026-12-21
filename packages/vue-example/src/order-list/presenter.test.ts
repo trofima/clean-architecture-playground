@@ -7,7 +7,8 @@ const makePresentation = (overrides: Partial<OrderListPresentation> = {}): Order
   total: 0,
   page: 0,
   pageSize: 10,
-  loading: false,
+  totalPages: 0,
+  loading: undefined,
   hasMore: false,
   canLoadMore: false,
   error: undefined,
@@ -27,7 +28,7 @@ const makeOrder = (overrides: Partial<OrderListItem> = {}): OrderListItem => ({
 
 describe('presentOrderList', () => {
   it('flags first load when loading with no orders', () => {
-    const viewModel = presentOrderList(makePresentation({loading: true, orders: []}))
+    const viewModel = presentOrderList(makePresentation({loading: 'list', orders: []}))
 
     assert.isTrue(viewModel.isFirstLoad)
     assert.isFalse(viewModel.isLoadingMore)
@@ -58,6 +59,7 @@ describe('presentOrderList', () => {
       total: 25,
       page: 1,
       pageSize: 10,
+      totalPages: 3,
     }))
 
     assert.equal(viewModel.displayed, 2)
@@ -94,9 +96,10 @@ describe('presentOrderList', () => {
     assert.isTrue(presentOrderList(makePresentation({canLoadMore: true})).canLoadMore)
     assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
 
-    assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({loading: 'list'})).isLoadingMore)
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
-    assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore)
+    assert.isTrue(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore)
 
     const empty = presentOrderList(makePresentation())
     assert.equal(empty.totalPages, 0)

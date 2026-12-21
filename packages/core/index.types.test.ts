@@ -77,6 +77,10 @@ void orderList.updateOrder
 const orderListPresentation: OrderListPresentation = orderList.presentation.get()
 const hasMore: boolean = orderListPresentation.hasMore
 const canLoadMore: boolean = orderListPresentation.canLoadMore
+const totalPages: number = orderListPresentation.totalPages
+const listLoading: 'list' | 'more' | 'refresh' | undefined = orderListPresentation.loading
+// @ts-expect-error loading tells which load is running
+const anyLoading: boolean = orderListPresentation.loading
 const total: number = orderList.presentation.get(({total}) => total)
 const hasOrder: boolean = orderList.presentation.get((presentation, id: string) => presentation.orders.some((item) => item.id === id), 'id')
 // @ts-expect-error selector arguments are checked
@@ -84,9 +88,7 @@ orderList.presentation.get((presentation, id: string) => presentation.orders.som
 const unsubscribeFromOrderList: () => void = orderList.presentation.subscribe((presentation) => void presentation.orders[0]?.userName)
 // @ts-expect-error internal paging is not exposed
 void orderListPresentation.offset
-// @ts-expect-error first page loading is derived by presenters
-void orderListPresentation.loadingFirstPage
-void [hasMore, canLoadMore, total, hasOrder, unsubscribeFromOrderList]
+void [hasMore, canLoadMore, totalPages, listLoading, anyLoading, total, hasOrder, unsubscribeFromOrderList]
 
 // Disposal
 

@@ -6,7 +6,8 @@ const makePresentation = (overrides = {}) => ({
   total: 0,
   page: 0,
   pageSize: 5,
-  loading: false,
+  totalPages: 0,
+  loading: undefined,
   hasMore: false,
   canLoadMore: false,
   error: undefined,
@@ -26,7 +27,7 @@ const makeOrder = (overrides = {}) => ({
 
 suite('present order list', () => {
   test('render skeleton items when loading for the first time', () => {
-    const viewModel = presentOrderList(makePresentation({loading: true, orders: []}))
+    const viewModel = presentOrderList(makePresentation({loading: 'list', orders: []}))
 
     assert.equal(viewModel.isSkeleton, true)
     assert.deepEqual(viewModel.list, [{
@@ -76,7 +77,7 @@ suite('present order list', () => {
 
   test('do not render skeleton items when list is updating', () => {
     const viewModel = presentOrderList(makePresentation({
-      loading: true,
+      loading: 'refresh',
       orders: [makeOrder({userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})],
     }))
 
@@ -99,11 +100,11 @@ suite('present order list', () => {
   })
 
   test('present refresh button as busy while loading', () => {
-    assert.deepEqual(presentOrderList(makePresentation({loading: false})).refreshButton, {
+    assert.deepEqual(presentOrderList(makePresentation({loading: undefined})).refreshButton, {
       label: 'Refresh orders',
       disabled: false,
     })
-    assert.deepEqual(presentOrderList(makePresentation({loading: true})).refreshButton, {
+    assert.deepEqual(presentOrderList(makePresentation({loading: 'refresh'})).refreshButton, {
       label: 'Refreshing...',
       disabled: true,
     })
@@ -124,6 +125,7 @@ suite('present order list', () => {
       total: 11,
       page: 1,
       pageSize: 5,
+      totalPages: 3,
     }))
 
     assert.deepInclude(viewModel, {currentPage: 1, totalPages: 3, displayed: 3, total: 11})
@@ -180,9 +182,10 @@ suite('present order list', () => {
     assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
   })
 
-  test('show loading more only when loading with orders already listed', () => {
-    assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
+  test('show loading more only while more orders load', () => {
+    assert.isFalse(presentOrderList(makePresentation({loading: 'list'})).isLoadingMore)
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
-    assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore)
+    assert.isTrue(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore)
   })
 })

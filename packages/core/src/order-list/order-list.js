@@ -6,18 +6,23 @@ import {OrderPage} from '../dependencies/order-store/order-page.js'
 export const OrderList = {
   make: ({limit = defaultLimit} = {}) => {
     if (!v.is(pageSizeSchema, limit)) throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
-    return {loading: false, error: undefined, list: [], offset: 0, limit, total: 0}
+    return {loading: undefined, error: undefined, list: [], offset: 0, limit, total: 0}
   },
 
   getNextPageQuery: ({offset, limit}) => ({offset, limit}),
 
   getRefreshQuery: ({offset, limit}) => ({offset: 0, limit: Math.max(offset, limit)}),
 
-  setLoading: (orderList, loading) => ({...orderList, loading, error: undefined}),
+  // Refreshing a list that shows no orders loads it anew
+  startLoading: (orderList, {refresh = false} = {}) => ({
+    ...orderList,
+    loading: refresh ? (OrderList.hasOrders(orderList) ? 'refresh' : 'list') : 'more',
+    error: undefined,
+  }),
 
   setError: (orderList, {message, code}) => ({
     ...orderList,
-    error: !orderList.list.length ? {message, code} : undefined, loading: false,
+    error: !orderList.list.length ? {message, code} : undefined, loading: undefined,
   }),
 
   appendPage: (orderList, {page, users}) => {
@@ -27,13 +32,13 @@ export const OrderList = {
       list: [...orderList.list, ...orders],
       offset: orderList.offset + orders.length,
       total: OrderPage.getTotal(page),
-      loading: false,
+      loading: undefined,
     }
   },
 
   refresh: (orderList, {page, users}) => {
     const orders = makeOrders(page, users)
-    return {...orderList, list: orders, offset: orders.length, total: OrderPage.getTotal(page), loading: false}
+    return {...orderList, list: orders, offset: orders.length, total: OrderPage.getTotal(page), loading: undefined}
   },
 
   setOrderUpdating: (orderList, {id, updating}) => {
@@ -86,11 +91,15 @@ export const OrderList = {
 
   getPage: ({offset, limit}) => Math.ceil(offset / limit),
 
-  isLoading: ({loading}) => loading,
+  getTotalPages: ({total, limit}) => Math.ceil(total / limit),
+
+  isLoading: ({loading}) => loading !== undefined,
+
+  getLoading: ({loading}) => loading,
 
   hasMore: ({list, total}) => list.length < total,
 
-  canLoadMore: (orderList) => OrderList.hasMore(orderList) && !orderList.loading && !orderList.error,
+  canLoadMore: (orderList) => OrderList.hasMore(orderList) && !OrderList.isLoading(orderList) && !orderList.error,
 }
 
 export const makeOrderNotInListError = (id) =>

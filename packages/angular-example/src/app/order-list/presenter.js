@@ -1,18 +1,15 @@
 import {formatDate, formatSum} from '../common/formatters.js'
 
-export const presentOrderList = (presentation) => {
-  const isFirstLoad = presentation.loading && !presentation.orders.length
-
-  return {
-    ...presentation,
-    displayed: presentation.orders.length,
-    currentPage: presentation.page,
-    totalPages: Math.ceil(presentation.total / presentation.pageSize),
-    canLoadMore: presentation.canLoadMore,
-    isLoadingMore: presentation.loading && !isFirstLoad,
-    list: presentation.orders.map(presentOrder),
-  }
-}
+export const presentOrderList = (presentation) => ({
+  ...presentation,
+  loading: presentation.loading !== undefined,
+  displayed: presentation.orders.length,
+  currentPage: presentation.page,
+  totalPages: presentation.totalPages,
+  canLoadMore: presentation.canLoadMore,
+  isLoadingMore: presentation.loading === 'more',
+  list: presentation.orders.map(presentOrder),
+})
 
 // Core keeps the same object for an order that did not change, so its item is presented once:
 // unchanged items keep their identity and their components are not re-rendered

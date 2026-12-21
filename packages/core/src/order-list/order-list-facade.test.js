@@ -15,9 +15,9 @@ suite('order list facade', () => {
     await orderList.render()
 
     assert.deepEqual(notifications, [
-      {loading: false, ids: []},
-      {loading: true, ids: []},
-      {loading: false, ids: ['1']},
+      {loading: undefined, ids: []},
+      {loading: 'list', ids: []},
+      {loading: undefined, ids: ['1']},
     ])
   })
 
@@ -80,7 +80,7 @@ suite('order list facade', () => {
       await orderStore.listOrders.resolve(0, OrderPageStub.make({list: OrderRecordStub.makeWithIds('1')}))
       await rendering
 
-      assert.deepEqual(notifications.at(-1), {loading: true, ids: []})
+      assert.deepEqual(notifications.at(-1), {loading: 'list', ids: []})
     })
 
     test('stop showing saved orders after disposal', async () => {

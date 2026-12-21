@@ -6,7 +6,8 @@ const makePresentation = (overrides = {}) => ({
   total: 0,
   page: 0,
   pageSize: 5,
-  loading: false,
+  totalPages: 0,
+  loading: undefined,
   hasMore: false,
   canLoadMore: false,
   error: undefined,
@@ -44,7 +45,7 @@ suite('present order list', () => {
 
   test('keep rendering orders when list is updating', () => {
     const viewModel = presentOrderList(makePresentation({
-      loading: true,
+      loading: 'refresh',
       orders: [makeOrder({userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})],
     }))
 
@@ -105,10 +106,11 @@ suite('present order list', () => {
     assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
   })
 
-  test('show loading more only when loading with orders already listed', () => {
-    assert.isFalse(presentOrderList(makePresentation({loading: true})).isLoadingMore)
+  test('show loading more only while more orders load', () => {
+    assert.isFalse(presentOrderList(makePresentation({loading: 'list'})).isLoadingMore)
     assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
-    assert.isTrue(presentOrderList(makePresentation({loading: true, orders: [makeOrder()]})).isLoadingMore)
+    assert.isFalse(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore)
+    assert.isTrue(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore)
   })
 
   test('present displayed orders count in view model', () => {
@@ -124,17 +126,11 @@ suite('present order list', () => {
   })
 
   test('present current page and total pages in view model', () => {
-    assert.deepInclude(presentOrderList(makePresentation({page: 0, pageSize: 5, total: 0})), {
+    assert.deepInclude(presentOrderList(makePresentation({page: 0, totalPages: 0})), {
       currentPage: 0, totalPages: 0,
     })
-    assert.deepInclude(presentOrderList(makePresentation({page: 2, pageSize: 5, total: 50})), {
+    assert.deepInclude(presentOrderList(makePresentation({page: 2, totalPages: 10})), {
       currentPage: 2, totalPages: 10,
-    })
-    assert.deepInclude(presentOrderList(makePresentation({page: 1, pageSize: 5, total: 23})), {
-      currentPage: 1, totalPages: 5,
-    })
-    assert.deepInclude(presentOrderList(makePresentation({page: 5, pageSize: 5, total: 23})), {
-      currentPage: 5, totalPages: 5,
     })
   })
 

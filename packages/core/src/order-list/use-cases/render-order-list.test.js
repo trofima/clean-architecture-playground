@@ -14,10 +14,27 @@ suite('Render order list', () => {
       total: 0,
       page: 0,
       pageSize: 5,
-      loading: false,
+      totalPages: 0,
+      loading: undefined,
       hasMore: false,
       canLoadMore: false,
       error: undefined,
+    })
+  })
+
+  ;[
+    {description: 'for the first time', setup: () => setupOrderList()},
+    {description: 'again', setup: () => setupRenderedOrderList({orders: OrderRecordStub.makeMany(1)})},
+  ].forEach(({description, setup}) => {
+    test(`present loading of list showing no orders, when rendered ${description}`, async () => {
+      const {orderList, presentation, orderStore} = await setup()
+      orderStore.listOrders.defer()
+
+      const rendering = orderList.render()
+
+      assert.deepInclude(presentation.get(), {orders: [], loading: 'list'})
+      await orderStore.listOrders.resolve(0, OrderPageStub.make())
+      await rendering
     })
   })
 

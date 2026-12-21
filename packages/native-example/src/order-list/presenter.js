@@ -1,19 +1,19 @@
 import {formatDate, formatSum} from '../common/formatters.js'
 
 export const presentOrderList = (presentation) => {
-  const isSkeleton = presentation.loading && !presentation.orders.length
+  const isSkeleton = presentation.loading === 'list'
 
   return {
     ...presentation,
     isSkeleton,
     canLoadMore: presentation.canLoadMore,
-    isLoadingMore: presentation.loading && !isSkeleton,
+    isLoadingMore: presentation.loading === 'more',
     displayed: presentation.orders.length,
     currentPage: presentation.page,
-    totalPages: Math.ceil(presentation.total / presentation.pageSize),
+    totalPages: presentation.totalPages,
     refreshButton: {
-      label: presentation.loading ? 'Refreshing...' : 'Refresh orders',
-      disabled: presentation.loading,
+      label: presentation.loading !== undefined ? 'Refreshing...' : 'Refresh orders',
+      disabled: presentation.loading !== undefined,
     },
     error: presentation.error ? presentError(presentation.error) : undefined,
     list: isSkeleton
