@@ -6,6 +6,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
 import { AppNavigator } from '../../shared/app-navigator';
+import { EndReached } from '../../shared/end-reached';
 import { Confirmation } from '../../shared/confirmation';
 import type { OrderSummary } from '../data-access/order';
 import { StatusPill } from '../ui/status-pill';
@@ -16,6 +17,7 @@ import { OrderListStore } from './order-list.store';
   imports: [
     CurrencyPipe,
     DatePipe,
+    EndReached,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,

@@ -15,6 +15,28 @@ import { makeOrderSummary, makePage } from '../testing/fixtures';
 import { OrderList } from './order-list';
 
 describe('OrderList', () => {
+  // jsdom lays nothing out: the page is made up of content that reaches past the window until scrolled to its end
+  const page = { atEnd: false };
+
+  beforeEach(() => {
+    page.atEnd = false;
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(1000);
+    vi.spyOn(Element.prototype, 'scrollHeight', 'get').mockImplementation(() =>
+      page.atEnd ? window.innerHeight : window.innerHeight + 1000,
+    );
+    vi.stubGlobal(
+      'ResizeObserver',
+      vi.fn(function () {
+        return { observe: vi.fn(), disconnect: vi.fn() };
+      }),
+    );
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   const setUp = async (firstPage: Page<OrderSummary> | Subject<Page<OrderSummary>> = makePage(['1', '2'], 12)) => {
     const api = {
       listOrders: vi.fn((_query: { offset: number; limit: number }) => of(makePage([]))),
@@ -34,6 +56,10 @@ describe('OrderList', () => {
     const overlays = TestbedHarnessEnvironment.documentRootLoader(fixture);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+    const scroll = ({ toEnd }: { toEnd: boolean }) => {
+      page.atEnd = toEnd;
+      window.dispatchEvent(new Event('scroll'));
+    };
 
     return {
       api,
@@ -48,6 +74,11 @@ describe('OrderList', () => {
       footer: () => textOf(element.querySelector('footer')!),
       avatars: () => Array.from(element.querySelectorAll('.avatar'), (avatar) => avatar.getAttribute('data-initial')),
       text: () => element.textContent ?? '',
+      scrollToEnd: async () => {
+        scroll({ toEnd: false });
+        scroll({ toEnd: true });
+        await fixture.whenStable();
+      },
     };
   };
 
@@ -66,16 +97,15 @@ describe('OrderList', () => {
       ['', '2023-11-12, 08:12', '$1.13', 'paid', 'fulfilled', 'delete'],
     ]);
     expect(avatars()).toEqual(['E', null]);
-    expect(footer()).toBe('Page 1/2 2 of 12 Load more expand_more');
+    expect(footer()).toBe('Page 1/2 2 of 12');
   });
 
   it('shows the loading of the first page', async () => {
     const firstPage = new Subject<Page<OrderSummary>>();
-    const { loader, button, hasButton, fixture } = await setUp(firstPage);
+    const { loader, button, fixture } = await setUp(firstPage);
 
     expect(await loader.hasHarness(MatProgressBarHarness)).toBe(true);
     expect(await (await button(/Refreshing/)).isDisabled()).toBe(true);
-    expect(await hasButton(/Load more/)).toBe(false);
     expect((fixture.nativeElement as HTMLElement).querySelector('[role=status]')).toBeNull();
 
     firstPage.next(makePage(['1']));
@@ -93,14 +123,13 @@ describe('OrderList', () => {
     expect(text()).toContain('Failed to load orders: Network error');
   });
 
-  it('loads more orders', async () => {
-    const { api, button, rows, footer, hasButton } = await setUp(makePage(['1', '2'], 3));
+  it('loads more orders, when the end of the page is reached', async () => {
+    const { api, button, rows, footer, hasButton, scrollToEnd } = await setUp(makePage(['1', '2'], 3));
     const nextPage = new Subject<Page<OrderSummary>>();
     api.listOrders.mockReturnValueOnce(nextPage);
 
-    await (await button(/Load more/)).click();
+    await scrollToEnd();
     expect(footer()).toContain('Loading more...');
-    expect(await hasButton(/Load more/)).toBe(false);
     expect(await hasButton(/Refreshing/)).toBe(false);
     expect(await (await button(/Refresh/)).isDisabled()).toBe(true);
 
@@ -108,6 +137,14 @@ describe('OrderList', () => {
     expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 2, limit: 10 });
     expect(await rows()).toHaveLength(3);
     expect(footer()).toBe('Page 1/1 3 of 3');
+  });
+
+  it('does not load more, when every order is listed', async () => {
+    const { api, scrollToEnd } = await setUp(makePage(['1', '2'], 2));
+
+    await scrollToEnd();
+
+    expect(api.listOrders).toHaveBeenCalledTimes(1);
   });
 
   it('refreshes the listed orders', async () => {
@@ -121,10 +158,10 @@ describe('OrderList', () => {
   });
 
   it('notifies when more orders failed to load, keeping the listed ones', async () => {
-    const { api, button, rows, overlays } = await setUp(makePage(['1'], 2));
+    const { api, rows, overlays, scrollToEnd } = await setUp(makePage(['1'], 2));
     api.listOrders.mockReturnValueOnce(throwError(() => new Error('Network error')));
 
-    await (await button(/Load more/)).click();
+    await scrollToEnd();
 
     expect(await (await overlays.getHarness(MatSnackBarHarness)).getMessage()).toBe('Network error');
     expect(await rows()).toHaveLength(1);

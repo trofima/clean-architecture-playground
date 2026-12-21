@@ -1,4 +1,4 @@
-<main class="page">
+<main class="page" appEndReached [canLoad]="store.canLoadMore()" (endReached)="store.loadMore()">
   <header class="page-header">
     <div>
       <h1>Orders</h1>
@@ -82,12 +82,6 @@
       <span>Page {{ store.currentPage() }}/{{ store.totalPages() }}</span>
       <span class="footer-end">
         <span>{{ store.orders().length }} of {{ store.total() }}</span>
-        @if (store.canLoadMore()) {
-          <button matButton (click)="store.loadMore()">
-            Load more
-            <mat-icon iconPositionEnd>expand_more</mat-icon>
-          </button>
-        }
         @if (store.loadingMore()) {
           <span role="status">Loading more...</span>
         }
