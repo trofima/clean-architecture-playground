@@ -73,7 +73,7 @@ describe('OrderDetailPage', () => {
       const {api} = await renderDetail({getOrder: vi.fn().mockResolvedValue(order)}, '/orders/7')
 
       await expect.element(page.getByRole('heading', {level: 1})).toHaveTextContent('Order #7')
-      expect(api.getOrder).toHaveBeenCalledWith('7', expect.any(AbortSignal))
+      expect(api.getOrder).toHaveBeenCalledWith('7', expect.any(AbortSignal), expect.any(Function))
       await expect.element(page.getByText('Ada Lovelace · $1.13')).toBeVisible()
 
       await expect.element(page.getByLabelText('User Name')).toHaveValue('Ada Lovelace')

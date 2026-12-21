@@ -8,8 +8,8 @@ import {
 } from '@tanstack/react-query'
 import {useUiStore} from '@/shared/confirmation-store'
 import {notifyError} from '@/shared/notifications'
-import type {Order, OrderSummary, Page} from './order'
-import {type OrdersApiClient, ordersApi, toApiError} from './orders-api'
+import type {Order} from './order'
+import {type OrderListPage, type OrdersApiClient, ordersApi, toApiError} from './orders-api'
 
 export const PAGE_SIZE = 10
 
@@ -17,6 +17,10 @@ export const orderKeys = {
   all: ['orders'] as const,
   list: () => [...orderKeys.all, 'list'] as const,
   detail: (id: string) => [...orderKeys.all, 'detail', id] as const,
+}
+
+export const userKeys = {
+  detail: (id: string) => ['users', 'detail', id] as const,
 }
 
 export const OrdersApiContext = createContext<OrdersApiClient>(ordersApi)
@@ -31,8 +35,12 @@ export const useOrdersListQuery = () => {
     initialPageParam: 0,
     staleTime: Infinity,
     gcTime: Infinity,
-    retry: false,
-    queryFn: ({pageParam, signal}) => api.listOrders({offset: pageParam, limit: PAGE_SIZE}, signal),
+    queryFn: async ({pageParam, signal, client}) => {
+      const page = await api.listOrders({offset: pageParam, limit: PAGE_SIZE}, signal)
+      // The users come with the page: cached, opening one of its orders needs no user request
+      page.users.forEach((user) => client.setQueryData(userKeys.detail(user.id), user))
+      return page
+    },
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, page) => sum + page.list.length, 0)
       return loaded < lastPage.total ? loaded : undefined
@@ -43,11 +51,15 @@ export const useOrdersListQuery = () => {
 export const useOrderQuery = (id: string) => {
   const api = useOrdersApi()
 
-  return useQuery({
+  const query = useQuery({
     queryKey: orderKeys.detail(id),
-    retry: false,
-    queryFn: ({signal}) => api.getOrder(id, signal),
+    queryFn: ({signal, client}) => api.getOrder(id, signal, (userId) => client.query({
+      queryKey: userKeys.detail(userId),
+      queryFn: () => api.getUser(userId, signal),
+    })),
   })
+  // An order cached longer than its staleTime is loaded anew, as when first opened: not shown while it refetches
+  return query.isStale && query.isFetching ? {...query, data: undefined, isPending: true} : query
 }
 
 export const useSaveOrderMutation = () => {
@@ -58,7 +70,7 @@ export const useSaveOrderMutation = () => {
     mutationFn: (order: Order) => api.saveOrder(order),
     onSuccess: (saved) => {
       queryClient.setQueryData<Order>(orderKeys.detail(saved.id), saved)
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), (current) => {
+      queryClient.setQueryData<InfiniteData<OrderListPage, number>>(orderKeys.list(), (current) => {
         if (!current) return current
         return {
           ...current,
@@ -97,13 +109,14 @@ export const useRemoveOrderMutation = () => {
     },
     onSuccess: (removedId) => {
       queryClient.removeQueries({queryKey: orderKeys.detail(removedId)})
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), (current) => {
+      queryClient.setQueryData<InfiniteData<OrderListPage, number>>(orderKeys.list(), (current) => {
         if (!current) return current
         const existed = current.pages.some((page) => page.list.some((order) => order.id === removedId))
         if (!existed) return current
         return {
           ...current,
           pages: current.pages.map((page) => ({
+            ...page,
             total: Math.max(0, page.total - 1),
             list: page.list.filter((order) => order.id !== removedId),
           })),

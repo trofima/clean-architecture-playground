@@ -1,6 +1,6 @@
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {makeOrderDto, makeUser} from '@/testing/fixtures'
-import {createOrdersApi, HttpApiError, InvalidResponseError, toApiError} from './orders-api'
+import {createOrdersApi, HttpApiError, InvalidResponseError, toApiError, UnreachableError} from './orders-api'
 
 const jsonResponse = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {status, headers: {'Content-Type': 'application/json'}})
@@ -58,6 +58,7 @@ describe('ordersApi', () => {
             userName: 'Alice',
           },
         ],
+        users: [makeUser({id: 'u1', name: 'Alice'}), makeUser({id: 'u2', name: 'Bob'})],
       })
     })
 
@@ -77,7 +78,7 @@ describe('ordersApi', () => {
 
       const page = await createOrdersApi('/api').listOrders({offset: 10, limit: 10})
 
-      expect(page).toEqual({total: 10, list: []})
+      expect(page).toEqual({total: 10, list: [], users: []})
       expect(fetchSpy).toHaveBeenCalledTimes(1)
     })
   })
@@ -174,6 +175,18 @@ describe('ordersApi', () => {
       )
     })
 
+    it('takes the order user from the given lookup instead of fetching it', async () => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse(makeOrderDto({id: '1', user: 'u7'})))
+      const cachedUser = makeUser({id: 'u7', name: 'Cached'})
+      const getUser = vi.fn().mockResolvedValue(cachedUser)
+
+      const order = await createOrdersApi('/api').getOrder('1', undefined, getUser)
+
+      expect(order.user).toEqual(cachedUser)
+      expect(getUser).toHaveBeenCalledWith('u7')
+      expect(fetchSpy).toHaveBeenCalledTimes(1)
+    })
+
     it('rejects malformed order or null user (root path) on getOrder', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({...makeOrderDto(), fulfillmentStatus: 'lost'}))
       await expect(createOrdersApi('/api').getOrder('1')).rejects.toThrow(
@@ -223,6 +236,26 @@ describe('ordersApi', () => {
 
       expect(toApiError(err1)).toEqual({message: 'Request failed with 502 Bad Gateway', code: undefined})
       expect(toApiError(err2).message).toContain('Request failed with 500')
+    })
+
+    it('turns network failures into UnreachableError', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new TypeError('Failed to fetch'))
+
+      const error = await createOrdersApi('/api').getUser('1').catch((e: unknown) => e)
+
+      expect(error).toBeInstanceOf(UnreachableError)
+      expect(toApiError(error)).toEqual({message: 'The backend is unreachable', code: 'unreachable'})
+    })
+
+    it('lets an abort through as is', async () => {
+      const controller = new AbortController()
+      const reason = new DOMException('Left the page', 'AbortError')
+      vi.spyOn(globalThis, 'fetch').mockImplementationOnce(async () => {
+        controller.abort(reason)
+        throw reason
+      })
+
+      await expect(createOrdersApi('/api').getUser('1', controller.signal)).rejects.toBe(reason)
     })
 
     it('normalizes generic Error and non-Error values via toApiError', () => {

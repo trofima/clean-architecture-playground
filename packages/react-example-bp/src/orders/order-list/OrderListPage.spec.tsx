@@ -77,7 +77,7 @@ describe('OrderListPage', () => {
       const nextPage = createDeferred<Page<OrderSummary>>()
       await renderList({
         listOrders: vi.fn()
-          .mockResolvedValueOnce({total: 12, list: orders})
+          .mockResolvedValueOnce({total: 12, list: orders, users: []})
           .mockReturnValueOnce(nextPage.promise),
       })
 
@@ -106,7 +106,7 @@ describe('OrderListPage', () => {
 
     it('renders empty state cleanly with 0/0 paging and no error alert', async () => {
       await renderList({
-        listOrders: vi.fn().mockResolvedValue({total: 0, list: []}),
+        listOrders: vi.fn().mockResolvedValue({total: 0, list: [], users: []}),
       })
 
       await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeEnabled()
@@ -134,8 +134,8 @@ describe('OrderListPage', () => {
   describe('refresh & infinite scroll', () => {
     it('refreshes orders when Refresh is clicked', async () => {
       const listOrders = vi.fn()
-        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Before'})]})
-        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '2', userName: 'After'})]})
+        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Before'})], users: []})
+        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '2', userName: 'After'})], users: []})
       await renderList({listOrders})
 
       await expect.element(page.getByText('Before')).toBeVisible()
@@ -148,7 +148,7 @@ describe('OrderListPage', () => {
 
     it('notifies error without hiding existing orders when refresh fails', async () => {
       const listOrders = vi.fn()
-        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Alice'})]})
+        .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Alice'})], users: []})
         .mockRejectedValueOnce(new Error('Refresh failed'))
       await renderList({listOrders})
 

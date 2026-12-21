@@ -1,6 +1,6 @@
 import {vi} from 'vitest'
-import type {Order, OrderDto, OrderSummary, Page, User} from '@/orders/data-access/order'
-import type {OrdersApiClient} from '@/orders/data-access/orders-api'
+import type {Order, OrderDto, OrderSummary, User} from '@/orders/data-access/order'
+import type {OrderListPage, OrdersApiClient} from '@/orders/data-access/orders-api'
 
 export const makeUser = (overrides: Partial<User> = {}): User => ({
   id: 'u1',
@@ -43,9 +43,10 @@ export const makeOrderSummary = (overrides: Partial<OrderSummary> = {}): OrderSu
   ...overrides,
 })
 
-export const makePage = (ids: string[], total = ids.length): Page<OrderSummary> => ({
+export const makePage = (ids: string[], total = ids.length): OrderListPage => ({
   total,
   list: ids.map((id) => makeOrderSummary({id, userName: `User ${id}`})),
+  users: ids.map((id) => makeUser({id: `u${id}`, name: `User ${id}`})),
 })
 
 export interface Deferred<T> {
@@ -66,6 +67,7 @@ export const createDeferred = <T = void>(): Deferred<T> => {
 
 export interface MockOrdersApi extends OrdersApiClient {
   listOrders: ReturnType<typeof vi.fn<OrdersApiClient['listOrders']>>
+  getUser: ReturnType<typeof vi.fn<OrdersApiClient['getUser']>>
   getOrder: ReturnType<typeof vi.fn<OrdersApiClient['getOrder']>>
   saveOrder: ReturnType<typeof vi.fn<OrdersApiClient['saveOrder']>>
   removeOrder: ReturnType<typeof vi.fn<OrdersApiClient['removeOrder']>>
@@ -73,7 +75,10 @@ export interface MockOrdersApi extends OrdersApiClient {
 
 export const makeOrdersApi = (overrides: Partial<OrdersApiClient> = {}): MockOrdersApi => ({
   listOrders: vi.fn<OrdersApiClient['listOrders']>(
-    overrides.listOrders ?? (async () => ({total: 0, list: []})),
+    overrides.listOrders ?? (async () => ({total: 0, list: [], users: []})),
+  ),
+  getUser: vi.fn<OrdersApiClient['getUser']>(
+    overrides.getUser ?? (async (id) => makeUser({id})),
   ),
   getOrder: vi.fn<OrdersApiClient['getOrder']>(
     overrides.getOrder ?? (async (id) => makeOrder({id})),

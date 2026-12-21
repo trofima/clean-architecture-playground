@@ -13,7 +13,8 @@ import {
   type MockOrdersApi,
 } from '@/testing/fixtures'
 import type {OrderSummary, Page} from './order'
-import {HttpApiError} from './orders-api'
+import {HttpApiError, type OrdersApiClient} from './orders-api'
+import {makeQueryClient} from '@/App'
 import {
   orderKeys,
   OrdersApiContext,
@@ -22,6 +23,7 @@ import {
   useOrdersListQuery,
   useRemoveOrderMutation,
   useSaveOrderMutation,
+  userKeys,
 } from './queries'
 
 const makeTestQueryClient = () =>
@@ -89,7 +91,49 @@ describe('orders queries & mutations', () => {
       })
 
       await expect.poll(() => result.current.data).toEqual(order)
-      expect(api.getOrder).toHaveBeenCalledWith('7', expect.any(AbortSignal))
+      expect(api.getOrder).toHaveBeenCalledWith('7', expect.any(AbortSignal), expect.any(Function))
+    })
+
+    it('takes the user of an order from the users a list page brought', async () => {
+      const getOrder: OrdersApiClient['getOrder'] = async (id, _signal, getUser) => makeOrder({id, user: await getUser!('u1')})
+      const api = makeOrdersApi({listOrders: vi.fn().mockResolvedValue(makePage(['1'])), getOrder})
+      const queryClient = makeQueryClient()
+      const wrapper = makeWrapper(api, queryClient)
+      const list = await renderHook(() => useOrdersListQuery(), {wrapper})
+      await expect.poll(() => list.result.current.isSuccess).toBe(true)
+
+      const {result} = await renderHook(() => useOrderQuery('1'), {wrapper})
+
+      await expect.poll(() => result.current.data?.user).toEqual(makePage(['1']).users[0])
+      expect(queryClient.getQueryData(userKeys.detail('u1'))).toEqual(makePage(['1']).users[0])
+      expect(api.getUser).not.toHaveBeenCalled()
+    })
+
+    it('serves a cached order without fetching it again for a minute', async () => {
+      const api = makeOrdersApi()
+      const wrapper = makeWrapper(api, makeQueryClient())
+      const first = await renderHook(() => useOrderQuery('7'), {wrapper})
+      await expect.poll(() => first.result.current.isSuccess).toBe(true)
+      await first.unmount()
+
+      const {result} = await renderHook(() => useOrderQuery('7'), {wrapper})
+
+      expect(result.current.data).toEqual(makeOrder({id: '7'}))
+      expect(api.getOrder).toHaveBeenCalledTimes(1)
+    })
+
+    it('loads an order cached longer than a minute anew, as pending, not showing the stale one', async () => {
+      const refetched = createDeferred<ReturnType<typeof makeOrder>>()
+      const api = makeOrdersApi({getOrder: vi.fn().mockReturnValue(refetched.promise)})
+      const queryClient = makeQueryClient()
+      queryClient.setQueryData(orderKeys.detail('7'), makeOrder({id: '7', sum: 1}), {updatedAt: Date.now() - 61_000})
+
+      const {result} = await renderHook(() => useOrderQuery('7'), {wrapper: makeWrapper(api, queryClient)})
+
+      expect(result.current.isPending).toBe(true)
+      expect(result.current.data).toBeUndefined()
+      refetched.resolve(makeOrder({id: '7', sum: 2}))
+      await expect.poll(() => result.current.data?.sum).toBe(2)
     })
   })
 
