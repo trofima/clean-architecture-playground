@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useState} from 'react'
 import type {PresentationContainer} from '@clean-architecture-playground/core'
 
 export interface IntegrationParts<TPresentation, TViewModel, TController extends {initialize: () => unknown}> {
@@ -26,8 +26,6 @@ export const useIntegration = <
     viewModel: undefined,
     controller: undefined,
   })
-  // Created once on mount and kept until unmount; later arguments are ignored
-  const createRef = useRef(() => makeIntegration(...options))
 
   useEffect(() => {
     const {
@@ -35,11 +33,11 @@ export const useIntegration = <
       presentation,
       present = (model: TPresentation) => model as unknown as TViewModel,
       dispose = () => {},
-    } = createRef.current()
+    } = makeIntegration(...options)
 
     setState({viewModel: present(presentation.get()), controller})
     const unsubscribe = presentation.subscribe((model) => {
-      setState({viewModel: present(model), controller})
+      setState((state) => ({...state, viewModel: present(model)}))
     })
     controller.initialize()
 
@@ -47,6 +45,8 @@ export const useIntegration = <
       unsubscribe()
       dispose()
     }
+  // Created once per mount and kept until unmount; later arguments are ignored (callers remount with `key` to rebuild)
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   return state

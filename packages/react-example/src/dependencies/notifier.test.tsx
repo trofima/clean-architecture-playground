@@ -1,29 +1,22 @@
-import {notifications} from '@mantine/notifications'
-import {afterEach, assert, describe, it, vi} from 'vitest'
+import {MantineProvider} from '@mantine/core'
+import {Notifications, notifications} from '@mantine/notifications'
+import {act, cleanup, render, screen} from '@testing-library/react'
+import {afterEach, assert, describe, it} from 'vitest'
 import {ReactNotifier} from './notifier'
 
 describe('ReactNotifier', () => {
   afterEach(() => {
-    vi.restoreAllMocks()
+    act(() => notifications.clean())
+    cleanup()
   })
 
-  it('sends error notifications to the custom toast handler', async () => {
-    const toastError = vi.fn()
-    const notifier = new ReactNotifier(toastError)
+  it('shows an error as a red notification', async () => {
+    render(<MantineProvider><Notifications /></MantineProvider>)
 
-    await notifier.notify({type: 'error', message: 'Failed to save'})
+    await act(() => new ReactNotifier().notify({type: 'error', message: 'Failed to save'}))
 
-    assert.equal(toastError.mock.calls.length, 1)
-    assert.equal(toastError.mock.calls[0]?.[0], 'Failed to save')
-  })
-
-  it('uses Mantine notifications.show by default', async () => {
-    const showSpy = vi.spyOn(notifications, 'show').mockImplementation(() => 'id')
-    const notifier = new ReactNotifier()
-
-    await notifier.notify({type: 'error', message: 'Default toast'})
-
-    assert.equal(showSpy.mock.calls.length, 1)
-    assert.deepEqual(showSpy.mock.calls[0]?.[0], {color: 'red', message: 'Default toast', autoClose: 5000})
+    const notification = await screen.findByRole('alert')
+    assert.include(notification.textContent, 'Failed to save')
+    assert.equal(notification.style.getPropertyValue('--notification-color'), 'var(--mantine-color-red-filled)')
   })
 })

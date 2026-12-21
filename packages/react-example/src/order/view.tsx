@@ -166,9 +166,8 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
                         disabled={viewModel.disabled}
                         allowDeselect={false}
                         error={viewModel.fieldErrors.paymentStatus?.message}
-                        onChange={(value) => {
-                          if (value) controller.change('paymentStatus', value)
-                        }}
+                        // allowDeselect={false}: the value is never null
+                        onChange={(value) => controller.change('paymentStatus', value!)}
                       />
 
                       <Select
@@ -179,9 +178,8 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
                         disabled={viewModel.disabled}
                         allowDeselect={false}
                         error={viewModel.fieldErrors.fulfillmentStatus?.message}
-                        onChange={(value) => {
-                          if (value) controller.change('fulfillmentStatus', value)
-                        }}
+                        // allowDeselect={false}: the value is never null
+                        onChange={(value) => controller.change('fulfillmentStatus', value!)}
                       />
                     </SimpleGrid>
 

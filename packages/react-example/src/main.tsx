@@ -10,17 +10,19 @@ import {HttpUserStore} from '@/dependencies/http-user-store'
 import {ReactNavigator} from '@/dependencies/navigator'
 import {ReactNotifier} from '@/dependencies/notifier'
 import {ReactPrompter} from '@/dependencies/prompter'
+import {makeQueryClient} from '@/dependencies/query-client'
 import {makeAppRouter} from '@/router'
 import {App} from './App'
 
 const router = makeAppRouter()
 const notifier = new ReactNotifier()
 const prompter = new ReactPrompter()
-const navigator = new ReactNavigator(() => router)
+const navigator = new ReactNavigator(router)
+const queryClient = makeQueryClient()
 
 const orderManagement = makeOrderManagement({
-  orderStore: new HttpOrderStore(),
-  userStore: new HttpUserStore(),
+  orderStore: new HttpOrderStore(queryClient),
+  userStore: new HttpUserStore(queryClient),
   notifier,
   prompter,
   navigator,

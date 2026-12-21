@@ -1,18 +1,14 @@
 import type {Notification, Notifier} from '@clean-architecture-playground/core'
 import {notifications} from '@mantine/notifications'
 
-export type ToastError = (message: string) => unknown
+// How each type of notification looks
+const colors: Record<Notification['type'], string> = {
+  error: 'red',
+}
 
-// Core decides when to notify the user, and what to say: this decides how it looks.
-// Errors show as Mantine notifications.
+// Core decides when to notify the user, and what to say: this decides how it looks, as a Mantine notification
 export class ReactNotifier implements Notifier {
-  readonly #toastError: ToastError
-
-  constructor(toastError: ToastError = (message) => notifications.show({color: 'red', message, autoClose: 5000})) {
-    this.#toastError = toastError
-  }
-
-  async notify({message}: Notification) {
-    this.#toastError(message)
+  async notify({type, message}: Notification) {
+    notifications.show({color: colors[type], message, autoClose: 5000})
   }
 }

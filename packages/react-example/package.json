@@ -29,6 +29,7 @@
     "@mantine/core": "^9.9.1",
     "@mantine/hooks": "^9.9.1",
     "@mantine/notifications": "^9.9.1",
+    "@tanstack/query-core": "^5.108.5",
     "@tanstack/react-router": "^1.120.0",
     "lucide-react": "^0.511.0",
     "react": "^19.3.1",
