@@ -165,7 +165,7 @@ describe('OrderListPage', () => {
       await expect.element(page.getByText('Alice')).toBeVisible()
     })
 
-    it('loads the next page when the sentinel enters view and shows Loading more status', async () => {
+    it('loads the next page when the end of the list is scrolled to and shows Loading more status', async () => {
       const nextPage = createDeferred<Page<OrderSummary>>()
       const firstBatch = Array.from({length: 10}, (_, i) => String(i + 1))
       const listOrders = vi.fn()
@@ -177,6 +177,7 @@ describe('OrderListPage', () => {
       window.scrollTo(0, document.documentElement.scrollHeight)
 
       await expect.element(page.getByText('Loading more...')).toBeVisible()
+      await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeDisabled()
       nextPage.resolve(makePage(['11', '12'], 12))
 
       await expect.element(page.getByText('User 12')).toBeVisible()
@@ -195,6 +196,50 @@ describe('OrderListPage', () => {
       window.scrollTo(0, document.documentElement.scrollHeight)
 
       await expect.element(page.getByText('Next page failed')).toBeVisible()
+      await expect.element(page.getByText('User 1')).toBeVisible()
+    })
+
+    it('does not retry loading more while the end of the list stays in view, but once it is scrolled to again', async () => {
+      const viewport = {width: window.innerWidth, height: window.innerHeight}
+      await page.viewport(414, 500)
+      const firstBatch = Array.from({length: 10}, (_, i) => String(i + 1))
+      const secondBatch = Array.from({length: 10}, (_, i) => String(i + 11))
+      const listOrders = vi.fn()
+        .mockResolvedValueOnce(makePage(firstBatch, 30))
+        .mockRejectedValueOnce(new Error('Next page failed'))
+        .mockResolvedValueOnce(makePage(secondBatch, 30))
+      await renderList({listOrders})
+      await expect.element(page.getByText('User 10')).toBeVisible()
+
+      window.scrollTo(0, document.documentElement.scrollHeight)
+      await expect.element(page.getByText('Next page failed')).toBeVisible()
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(listOrders).toHaveBeenCalledTimes(2)
+
+      window.scrollTo(0, 0)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      window.scrollTo(0, document.documentElement.scrollHeight)
+
+      await expect.element(page.getByText('User 20')).toBeInTheDocument()
+      expect(listOrders).toHaveBeenCalledTimes(3)
+      window.scrollTo(0, 0)
+      await page.viewport(viewport.width, viewport.height)
+    })
+
+    it('shows the skeleton instead of the error while loading a failed list again', async () => {
+      const retry = createDeferred<Page<OrderSummary>>()
+      const listOrders = vi.fn()
+        .mockRejectedValueOnce(new HttpApiError('Server down', 500, 'server-down'))
+        .mockReturnValueOnce(retry.promise)
+      const {screen} = await renderList({listOrders})
+      await expect.element(page.getByText('Failed to load orders')).toBeVisible()
+
+      await page.getByRole('button', {name: 'Refresh'}).click()
+
+      await expect.element(page.getByRole('button', {name: 'Refreshing...'})).toBeDisabled()
+      await expect.element(page.getByText('Failed to load orders')).not.toBeInTheDocument()
+      expect(screen.container.querySelectorAll('tbody tr[aria-hidden="true"]').length).toBe(5)
+      retry.resolve(makePage(['1']))
       await expect.element(page.getByText('User 1')).toBeVisible()
     })
   })

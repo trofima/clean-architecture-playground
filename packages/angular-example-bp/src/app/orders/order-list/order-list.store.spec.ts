@@ -51,10 +51,10 @@ describe('OrderListStore', () => {
       api.listOrders.mockReturnValueOnce(page);
 
       store.initialize();
-      expect(store.loading()).toBe(true);
+      expect(store.loading()).toBe('list');
 
       page.next(makePage(['1']));
-      expect(store.loading()).toBe(false);
+      expect(store.loading()).toBeUndefined();
     });
 
     it('loads the next page after the listed orders', () => {
@@ -116,7 +116,7 @@ describe('OrderListStore', () => {
       store.refresh();
 
       expect(nextPage.observed).toBe(false);
-      expect(store.loading()).toBe(false);
+      expect(store.loading()).toBeUndefined();
     });
 
     it('ignores the cancelled page and its failure, whenever they arrive', () => {
@@ -147,18 +147,31 @@ describe('OrderListStore', () => {
       expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 2, limit: 10 });
     });
 
-    it('shows loading more only while loading with orders listed', () => {
-      const { store, api } = setUp();
-      api.listOrders.mockReturnValue(new Subject());
+    [
+      { description: 'of list showing no orders', listed: [], load: 'refresh', loading: 'list', loadingMore: false, refreshing: true },
+      { description: 'of shown orders anew', listed: ['1'], load: 'refresh', loading: 'refresh', loadingMore: false, refreshing: true },
+      { description: 'of more orders', listed: ['1'], load: 'loadMore', loading: 'more', loadingMore: true, refreshing: false },
+    ].forEach(({ description, listed, load, loading, loadingMore, refreshing }) => {
+      it(`tells the loading ${description}`, () => {
+        const { store, api } = setUpListed(listed, 2);
+        api.listOrders.mockReturnValueOnce(new Subject());
 
-      store.initialize();
+        if (load === 'refresh') store.refresh();
+        else store.loadMore();
+
+        expect(store.loading()).toBe(loading);
+        expect(store.isLoading()).toBe(true);
+        expect(store.loadingMore()).toBe(loadingMore);
+        expect(store.refreshing()).toBe(refreshing);
+      });
+    });
+
+    it('is neither loading more nor refreshing, while nothing loads', () => {
+      const { store } = setUpListed(['1'], 2);
+
+      expect(store.isLoading()).toBe(false);
       expect(store.loadingMore()).toBe(false);
-
-      TestBed.resetTestingModule();
-      const listed = setUpListed(['1'], 2);
-      listed.api.listOrders.mockReturnValueOnce(new Subject());
-      listed.store.loadMore();
-      expect(listed.store.loadingMore()).toBe(true);
+      expect(store.refreshing()).toBe(false);
     });
 
     it('presents the current page and the total of pages', () => {
@@ -184,7 +197,7 @@ describe('OrderListStore', () => {
       store.initialize();
 
       expect(store.error()).toEqual({ message: 'Network error' });
-      expect(store.loading()).toBe(false);
+      expect(store.loading()).toBeUndefined();
       expect(store.canLoadMore()).toBe(false);
       expect(notifications.error).not.toHaveBeenCalled();
     });

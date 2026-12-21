@@ -5,9 +5,9 @@ import {repeat} from 'lit/directives/repeat.js'
 import {consume} from '@lit/context'
 import {servicesContext, type Services} from '../context.js'
 import {formatDate, formatSum} from '../shared/formatters.js'
+import {onEndReached} from '../shared/on-end-reached.js'
 import {pageHostStyles, sharedStyles} from '../shared/styles.js'
 import '../shared/app-page.js'
-import '../shared/visible-trigger.js'
 import deleteIcon from '../assets/delete.svg'
 import {OrderListController, type ListedOrder} from './order-list-controller.js'
 
@@ -173,6 +173,17 @@ export class OrderListPage extends LitElement {
   services!: Services
 
   readonly #list = new OrderListController(this, () => this.services)
+  #stopLoadingMoreOnEnd?: () => void
+
+  override connectedCallback() {
+    super.connectedCallback()
+    this.#stopLoadingMoreOnEnd = onEndReached(this, {canLoad: () => this.#list.canLoadMore, load: () => this.#list.loadMore()})
+  }
+
+  override disconnectedCallback() {
+    super.disconnectedCallback()
+    this.#stopLoadingMoreOnEnd?.()
+  }
 
   // Reloads the listed orders, dropping a load in progress
   refresh() {
@@ -180,14 +191,15 @@ export class OrderListPage extends LitElement {
   }
 
   override render() {
-    const {state, page, hasMore} = this.#list
-    const isSkeleton = state.loading && !state.orders.length
-    const canLoadMore = hasMore && !state.loading && !state.error
+    const {state, page} = this.#list
+    const isSkeleton = state.loading === 'list'
+    // Loading more orders is shown below the list, not on the refresh button
+    const refreshing = state.loading === 'list' || state.loading === 'refresh'
 
     return html`
       <app-page subtitle="Clean Architecture Playground">
-        <wa-button slot="actions" variant="brand" ?disabled=${state.loading} @click=${() => this.#list.refresh()}>
-          ${state.loading ? 'Refreshing...' : 'Refresh orders'}
+        <wa-button slot="actions" variant="brand" ?disabled=${Boolean(state.loading)} @click=${() => this.#list.refresh()}>
+          ${refreshing ? 'Refreshing...' : 'Refresh orders'}
         </wa-button>
 
         <wa-card aria-label="Order list">
@@ -223,10 +235,8 @@ export class OrderListPage extends LitElement {
           `}
         </wa-card>
 
-        <!-- Re-created after every page, so pages keep loading while the end of the list stays in view -->
-        ${canLoadMore ? html`<visible-trigger @visible=${() => this.#list.loadMore()}></visible-trigger>` : nothing}
         <p class="loading-more" role="status">
-          ${state.loading && state.orders.length ? html`<wa-spinner></wa-spinner> Loading more orders...` : nothing}
+          ${state.loading === 'more' ? html`<wa-spinner></wa-spinner> Loading more orders...` : nothing}
         </p>
       </app-page>
     `

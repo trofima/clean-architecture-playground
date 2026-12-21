@@ -20,7 +20,8 @@ export interface OrderListState {
   // How many orders of the server's list are loaded: where the next page starts
   offset: number
   pageSize: number
-  loading: boolean
+  // Which load is running: of a list showing no orders, of more orders or a refresh of the shown ones
+  loading?: 'list' | 'more' | 'refresh'
   // Shown only while there are no orders to show: otherwise failures are notified
   error?: ErrorInfo
 }
@@ -63,6 +64,11 @@ export class OrderListController implements ReactiveController {
     return this.#state.orders.length < this.#state.total
   }
 
+  // A failed load of more orders may be retried: its failure is notified, not kept
+  get canLoadMore() {
+    return this.hasMore && !this.#state.loading && !this.#state.error
+  }
+
   hostConnected() {
     this.#lifetime = new AbortController()
     this.#state = this.#initialState()
@@ -80,9 +86,9 @@ export class OrderListController implements ReactiveController {
     return this.#load({refresh: true})
   }
 
-  // Loads the next page; ignored while loading
+  // Loads the next page; ignored unless more can be loaded
   loadMore() {
-    if (this.#state.loading) return Promise.resolve()
+    if (!this.canLoadMore) return Promise.resolve()
     return this.#load({refresh: false})
   }
 
@@ -121,7 +127,11 @@ export class OrderListController implements ReactiveController {
     const loading = this.#loading = new AbortController()
     const signal = AbortSignal.any([this.#lifetime.signal, loading.signal])
     const {api, notifier} = this.#services()
-    const before = this.#update({loading: true, error: undefined})
+    // Refreshing a list that shows no orders loads it anew
+    const before = this.#update({
+      loading: !refresh ? 'more' : this.#state.orders.length ? 'refresh' : 'list',
+      error: undefined,
+    })
     const query = refresh
       ? {offset: 0, limit: Math.max(before.offset, before.pageSize)}
       : {offset: before.offset, limit: before.pageSize}
@@ -134,18 +144,18 @@ export class OrderListController implements ReactiveController {
       signal.throwIfAborted()
       const orders = page.list.map(toListedOrder(users))
       this.#update(refresh
-        ? {orders, offset: orders.length, total: page.total, loading: false}
+        ? {orders, offset: orders.length, total: page.total, loading: undefined}
         : {
           orders: [...this.#state.orders, ...orders],
           offset: this.#state.offset + orders.length,
           total: page.total,
-          loading: false,
+          loading: undefined,
         })
     } catch (error) {
       // Superseded by a refresh or the host is gone: nobody waits for this result
       if (signal.aborted) return
       const info = toErrorInfo(error)
-      this.#update({loading: false, error: this.#state.orders.length ? undefined : info})
+      this.#update({loading: undefined, error: this.#state.orders.length ? undefined : info})
       if (before.orders.length) void notifier.showError(info.message)
     }
   }
@@ -176,6 +186,6 @@ export class OrderListController implements ReactiveController {
   }
 
   #initialState(): OrderListState {
-    return {orders: [], total: 0, offset: 0, pageSize: this.#pageSize, loading: false}
+    return {orders: [], total: 0, offset: 0, pageSize: this.#pageSize, loading: undefined}
   }
 }

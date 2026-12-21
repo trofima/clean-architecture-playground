@@ -1,4 +1,4 @@
-import {useCallback} from 'react'
+import {useCallback, useState} from 'react'
 import {FlatList, RefreshControl, StyleSheet, View} from 'react-native'
 import {router} from 'expo-router'
 import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
@@ -19,17 +19,30 @@ export const OrderListScreen = () => {
 
   const orders = query.data?.pages.flatMap((page) => page.list) ?? []
   const total = query.data?.pages.at(-1)?.total ?? 0
-  const isFirstLoad = query.isPending && orders.length === 0
   const isLoading = query.isFetching
   const isLoadingMore = query.isFetchingNextPage
-  const canLoadMore = Boolean(query.hasNextPage) && !isLoading && !query.isError
+  // Loading the first page, or the list again, while it shows no orders
+  const isFirstLoad = isLoading && !isLoadingMore && orders.length === 0
   const currentPage = orders.length ? Math.ceil(orders.length / PAGE_SIZE) : 0
   const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 0
-  const loadError = query.isError && orders.length === 0 ? toApiError(query.error) : undefined
+  // A failure is shown in place of the list only when there are no orders to show; otherwise it is notified
+  const loadError = query.isError && !isLoading && orders.length === 0 ? toApiError(query.error) : undefined
+  const canLoadMore = Boolean(query.hasNextPage) && !isLoading && !loadError
+  // Pulled to refresh: the list's own refresh indicator spins only for that
+  const [refreshing, setRefreshing] = useState(false)
 
   const handleRefresh = async () => {
     const result = await query.refetch()
     if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
+  }
+
+  const handlePullToRefresh = async () => {
+    setRefreshing(true)
+    try {
+      await handleRefresh()
+    } finally {
+      setRefreshing(false)
+    }
   }
 
   const handleLoadMore = async () => {
@@ -170,8 +183,8 @@ export const OrderListScreen = () => {
         onEndReachedThreshold={0.2}
         refreshControl={
           <RefreshControl
-            refreshing={isLoading && !isFirstLoad && !isLoadingMore}
-            onRefresh={() => void handleRefresh()}
+            refreshing={refreshing}
+            onRefresh={() => void handlePullToRefresh()}
           />
         }
       />

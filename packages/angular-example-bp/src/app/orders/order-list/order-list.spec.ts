@@ -101,6 +101,8 @@ describe('OrderList', () => {
     await (await button(/Load more/)).click();
     expect(footer()).toContain('Loading more...');
     expect(await hasButton(/Load more/)).toBe(false);
+    expect(await hasButton(/Refreshing/)).toBe(false);
+    expect(await (await button(/Refresh/)).isDisabled()).toBe(true);
 
     nextPage.next(makePage(['3'], 3));
     expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 2, limit: 10 });

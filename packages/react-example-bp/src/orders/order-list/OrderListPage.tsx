@@ -24,6 +24,7 @@ import reactLogo from '@/assets/react-logo.svg'
 import {useUiStore} from '@/shared/confirmation-store'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {notifyError} from '@/shared/notifications'
+import {useEndReached} from '@/shared/use-end-reached'
 import type {OrderSummary} from '../data-access/order'
 import {toApiError} from '../data-access/orders-api'
 import {PAGE_SIZE, useOrdersListQuery, useRemoveOrderMutation} from '../data-access/queries'
@@ -46,13 +47,16 @@ export const OrderListPage = () => {
 
   const orders = query.data?.pages.flatMap((page) => page.list) ?? []
   const total = query.data?.pages.at(-1)?.total ?? 0
-  const isFirstLoad = query.isPending && orders.length === 0
   const isLoading = query.isFetching
   const isLoadingMore = query.isFetchingNextPage
-  const canLoadMore = Boolean(query.hasNextPage) && !isLoading && !query.isError
+  // Loading the first page, or the list again, unlike loading more orders
+  const isRefreshing = isLoading && !isLoadingMore
+  const isFirstLoad = isRefreshing && orders.length === 0
   const currentPage = orders.length ? Math.ceil(orders.length / PAGE_SIZE) : 0
   const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 0
-  const loadError = query.isError && orders.length === 0 ? toApiError(query.error) : undefined
+  // A failure is shown in place of the list only when there are no orders to show; otherwise it is notified
+  const loadError = query.isError && !isLoading && orders.length === 0 ? toApiError(query.error) : undefined
+  const canLoadMore = Boolean(query.hasNextPage) && !isLoading && !loadError
 
   const handleRefresh = async () => {
     const result = await query.refetch()
@@ -64,27 +68,8 @@ export const OrderListPage = () => {
     if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
   }
 
-  const sentinelRef = useRef<HTMLDivElement | null>(null)
-  const loadMoreRef = useRef(handleLoadMore)
-
-  useEffect(() => {
-    loadMoreRef.current = handleLoadMore
-  })
-
-  useEffect(() => {
-    const node = sentinelRef.current
-    if (!canLoadMore || !node || typeof IntersectionObserver === 'undefined') return
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry?.isIntersecting) return
-        observer.disconnect()
-        void loadMoreRef.current()
-      },
-      {rootMargin: '50px'},
-    )
-    observer.observe(node)
-    return () => observer.disconnect()
-  }, [canLoadMore])
+  const contentRef = useRef<HTMLDivElement>(null)
+  useEndReached(contentRef, {canLoad: () => canLoadMore, load: () => void handleLoadMore()})
 
   const openOrder = (order: OrderSummary) => {
     if (removingIds.includes(order.id)) return
@@ -143,7 +128,7 @@ export const OrderListPage = () => {
         </Container>
       </Box>
 
-      <Container component="main" size="lg" py="xl">
+      <Container ref={contentRef} component="main" size="lg" py="xl">
         <Group component="header" justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="md">
           <Box>
             <Title order={1} size="h2">Orders</Title>
@@ -156,10 +141,10 @@ export const OrderListPage = () => {
             size="sm"
             color="dark"
             disabled={isLoading}
-            leftSection={<RefreshCw size={15} className={isLoading ? 'spin' : undefined} />}
+            leftSection={<RefreshCw size={15} className={isRefreshing ? 'spin' : undefined} />}
             onClick={() => void handleRefresh()}
           >
-            {isLoading ? 'Refreshing...' : 'Refresh'}
+            {isRefreshing ? 'Refreshing...' : 'Refresh'}
           </Button>
         </Group>
 
@@ -323,7 +308,6 @@ export const OrderListPage = () => {
             </Group>
           </Box>
         </Card>
-        {canLoadMore && <div ref={sentinelRef} aria-hidden="true" style={{height: 1}} />}
       </Container>
     </Box>
   )

@@ -10,7 +10,8 @@ interface OrderListState {
   orders: OrderSummary[];
   total: number;
   pageSize: number;
-  loading: boolean;
+  /** Which load is running: of a list showing no orders, of more orders or a refresh of the shown ones. */
+  loading: 'list' | 'more' | 'refresh' | undefined;
   initialized: boolean;
   /** Only set when the list has nothing to show: with orders listed, a failure is a notification. */
   error: ApiError | undefined;
@@ -21,7 +22,7 @@ const initialState: OrderListState = {
   orders: [],
   total: 0,
   pageSize: 10,
-  loading: false,
+  loading: undefined,
   initialized: false,
   error: undefined,
   removingIds: [],
@@ -42,8 +43,11 @@ export const OrderListStore = signalStore(
       hasMore,
       currentPage: computed(() => Math.ceil(orders().length / pageSize())),
       totalPages: computed(() => Math.ceil(total() / pageSize())),
+      isLoading: computed(() => loading() !== undefined),
       canLoadMore: computed(() => hasMore() && !loading() && !error()),
-      loadingMore: computed(() => loading() && orders().length > 0),
+      loadingMore: computed(() => loading() === 'more'),
+      // Loading more orders is shown below the list, not on the refresh button
+      refreshing: computed(() => loading() === 'list' || loading() === 'refresh'),
     };
   }),
   withMethods((store, api = inject(OrdersApi), notifications = inject(Notifications)) => {
@@ -60,19 +64,21 @@ export const OrderListStore = signalStore(
             kind === 'refresh'
               ? { offset: 0, limit: Math.max(listed, store.pageSize()) }
               : { offset: listed, limit: store.pageSize() };
-          patchState(store, { loading: true, error: undefined });
+          // Refreshing a list that shows no orders loads it anew
+          const loading = kind === 'next-page' ? 'more' : listed ? 'refresh' : 'list';
+          patchState(store, { loading, error: undefined });
 
           return api.listOrders(query).pipe(
             tap(({ list, total }) =>
               patchState(store, (state) => ({
                 orders: kind === 'refresh' ? list : [...state.orders, ...list],
                 total,
-                loading: false,
+                loading: undefined,
               })),
             ),
             catchError((failure: unknown) => {
               const error = toApiError(failure);
-              patchState(store, { loading: false, error: listed ? undefined : error });
+              patchState(store, { loading: undefined, error: listed ? undefined : error });
               if (listed) notifications.error(error.message);
               return EMPTY;
             }),

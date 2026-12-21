@@ -21,7 +21,7 @@ src/
   services/     Router (Navigation API), <app-notifier> (toasts, confirm dialog), OrderEvents
   order-list/   <order-list-page> + OrderListController (paging, infinite scroll, refresh, removal)
   order/        <order-page> + OrderController (loading as a Task, editing, validation, saving, closing)
-  shared/       <app-page> frame, <visible-trigger>, formatters, styles
+  shared/       <app-page> frame, onEndReached, formatters, styles
   app-root.ts   provides services, shows the routed page (the list stays mounted while an order is open)
 test/           test setup, fakes (server, services, Navigation API)
 ```

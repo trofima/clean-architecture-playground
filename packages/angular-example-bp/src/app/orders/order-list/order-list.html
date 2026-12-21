@@ -4,14 +4,14 @@
       <h1>Orders</h1>
       <p class="subtitle">Manage orders and their payment and fulfillment status</p>
     </div>
-    <button matButton="tonal" [disabled]="store.loading()" (click)="store.refresh()">
+    <button matButton="tonal" [disabled]="store.isLoading()" (click)="store.refresh()">
       <mat-icon>refresh</mat-icon>
-      {{ store.loading() ? 'Refreshing...' : 'Refresh' }}
+      {{ store.refreshing() ? 'Refreshing...' : 'Refresh' }}
     </button>
   </header>
 
   <section class="table-panel" aria-label="Order list">
-    @if (store.loading()) {
+    @if (store.isLoading()) {
       <mat-progress-bar mode="indeterminate" />
     }
 

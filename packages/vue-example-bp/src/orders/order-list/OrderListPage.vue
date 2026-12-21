@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watchEffect} from 'vue'
+import {computed, useTemplateRef} from 'vue'
 import {useRouter} from 'vue-router'
 import {useTitle} from '@vueuse/core'
 import Avatar from 'primevue/avatar'
@@ -13,6 +13,7 @@ import {CheckCircle2, Clock, RefreshCw, Trash2} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {notifyError} from '@/shared/notifications'
+import {useEndReached} from '@/shared/use-end-reached'
 import {useUiStore} from '@/shared/ui.store'
 import type {OrderSummary} from '../data-access/order'
 import {toApiError} from '../data-access/orders-api'
@@ -30,15 +31,18 @@ const isPositiveStatus = (status: string) => status === 'paid' || status === 'fu
 
 const orders = computed(() => query.data.value?.pages.flatMap((page) => page.list) ?? [])
 const total = computed(() => query.data.value?.pages.at(-1)?.total ?? 0)
-const isFirstLoad = computed(() => query.isPending.value && orders.value.length === 0)
 const isLoading = computed(() => query.isFetching.value)
 const isLoadingMore = computed(() => query.isFetchingNextPage.value)
-const canLoadMore = computed(() => Boolean(query.hasNextPage.value) && !isLoading.value && !query.isError.value)
+// Loading the first page, or the list again, unlike loading more orders
+const isRefreshing = computed(() => isLoading.value && !isLoadingMore.value)
+const isFirstLoad = computed(() => isRefreshing.value && orders.value.length === 0)
 const currentPage = computed(() => (orders.value.length ? Math.ceil(orders.value.length / PAGE_SIZE) : 0))
 const totalPages = computed(() => (total.value ? Math.ceil(total.value / PAGE_SIZE) : 0))
+// A failure is shown in place of the list only when there are no orders to show; otherwise it is notified
 const loadError = computed(() =>
-  query.isError.value && orders.value.length === 0 ? toApiError(query.error.value) : undefined,
+  query.isError.value && !isLoading.value && orders.value.length === 0 ? toApiError(query.error.value) : undefined,
 )
+const canLoadMore = computed(() => Boolean(query.hasNextPage.value) && !isLoading.value && !loadError.value)
 
 const handleRefresh = async () => {
   const result = await query.refetch()
@@ -50,22 +54,8 @@ const handleLoadMore = async () => {
   if (result.isError && orders.value.length > 0) notifyError(toApiError(result.error).message)
 }
 
-const loadMoreTrigger = ref<HTMLElement | null>(null)
-
-watchEffect((onCleanup) => {
-  const node = loadMoreTrigger.value
-  if (!node || typeof IntersectionObserver === 'undefined') return
-  const observer = new IntersectionObserver(
-    ([entry]) => {
-      if (!entry?.isIntersecting) return
-      observer.disconnect()
-      void handleLoadMore()
-    },
-    {rootMargin: '50px'},
-  )
-  observer.observe(node)
-  onCleanup(() => observer.disconnect())
-})
+const content = useTemplateRef<HTMLElement>('content')
+useEndReached(content, {canLoad: () => canLoadMore.value, load: () => void handleLoadMore()})
 
 const openOrder = (order: OrderSummary) => {
   if (uiStore.isRemoving(order.id)) return
@@ -95,7 +85,7 @@ const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
 
 <template>
   <VueShell badge="Vue 3 Best Practices" :total-count="total">
-    <main class="page-container">
+    <main ref="content" class="page-container">
       <header class="page-header">
         <div>
           <span class="eyebrow">Store Back Office</span>
@@ -105,9 +95,9 @@ const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
 
         <Button :disabled="isLoading" @click="handleRefresh">
           <template #icon>
-            <RefreshCw :size="16" :class="{spin: isLoading}" />
+            <RefreshCw :size="16" :class="{spin: isRefreshing}" />
           </template>
-          {{ isLoading ? 'Refreshing...' : 'Refresh' }}
+          {{ isRefreshing ? 'Refreshing...' : 'Refresh' }}
         </Button>
       </header>
 
@@ -252,7 +242,6 @@ const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
           </div>
         </footer>
       </section>
-      <div v-if="canLoadMore" ref="loadMoreTrigger" aria-hidden="true" style="height: 1px;" />
     </main>
   </VueShell>
 </template>

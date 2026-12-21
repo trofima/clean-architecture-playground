@@ -1,4 +1,4 @@
-import {beforeEach, describe, expect, it} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it} from 'vitest'
 import {page, userEvent} from 'vitest/browser'
 import {html} from 'lit'
 import {ApiError} from '../api/api-error.js'
@@ -12,8 +12,17 @@ describe('<order-list-page>', () => {
   let services: FakeServices
   let element: OrderListPage
 
-  beforeEach(() => {
+  const viewport = {width: window.innerWidth, height: window.innerHeight}
+
+  // Tall enough for the end of the first page to be in view, so the next one loads by itself
+  beforeEach(async () => {
     services = makeFakeServices()
+    await page.viewport(viewport.width, 1000)
+  })
+
+  afterEach(async () => {
+    window.scrollTo(0, 0)
+    await page.viewport(viewport.width, viewport.height)
   })
 
   const mount = async () => {
@@ -36,6 +45,10 @@ describe('<order-list-page>', () => {
   const refreshButton = () => page.getByRole('button', {name: /Refresh/})
   const alert = () => page.getByRole('alert')
   const signalOf = (call: number) => services.backend.listOrders.mock.calls[call][1]!.signal!
+
+
+
+
 
   describe('loading', () => {
     it('shows skeleton rows and a busy refresh button while the first page loads', async () => {
@@ -212,6 +225,8 @@ describe('<order-list-page>', () => {
       await mount()
 
       await expect.element(page.getByText('Loading more orders...')).toBeVisible()
+      await expect.element(refreshButton()).toHaveAccessibleName('Refresh orders')
+      await expect.element(refreshButton()).toBeDisabled()
       expect(listed()).toEqual(['1', '2', '3', '4', '5'])
       expect(skeletonRows()).toBe(0)
       expect(paging()).toBe('Page 1/3 · 5 of 11')
@@ -230,7 +245,6 @@ describe('<order-list-page>', () => {
       await element.updateComplete
 
       expect(services.backend.listOrders).toHaveBeenCalledTimes(2)
-      expect(shadow().querySelector('visible-trigger')).toBeNull()
       nextPage.resolve({list: [], total: 5})
     })
 
@@ -242,7 +256,28 @@ describe('<order-list-page>', () => {
       await settle()
 
       expect(services.backend.listOrders).toHaveBeenCalledOnce()
-      expect(shadow().querySelector('visible-trigger')).toBeNull()
+    })
+
+    it('does not retry loading more while the end of the list stays in view, but once it is scrolled to again', async () => {
+      serve(orders)
+      services.backend.listOrders
+        .mockImplementationOnce(async () => ({list: orders.slice(0, 5), total: 11}))
+        .mockImplementationOnce(async () => ({list: orders.slice(5, 10), total: 11}))
+        .mockRejectedValueOnce(new ApiError('Oj vej'))
+      await mount()
+      await expect.poll(listed).toHaveLength(10)
+
+      window.scrollTo(0, document.documentElement.scrollHeight)
+      await expect.poll(() => services.notifier.showError.mock.calls).toEqual([['Oj vej']])
+      await new Promise((resolve) => setTimeout(resolve, 300))
+      expect(services.backend.listOrders).toHaveBeenCalledTimes(3)
+
+      window.scrollTo(0, 0)
+      await new Promise((resolve) => requestAnimationFrame(resolve))
+      window.scrollTo(0, document.documentElement.scrollHeight)
+
+      await expect.poll(listed).toEqual(orders.map(({id}) => id))
+      expect(services.backend.listOrders).toHaveBeenCalledTimes(4)
     })
 
     it('loads nothing more after a failure', async () => {
