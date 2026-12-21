@@ -4,6 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
+import { EndReached } from '../common/end-reached';
 import { injectIntegration } from '../common/inject-integration';
 import { makeOrderListController } from './controller';
 import { ORDER_LIST } from './order-list';
@@ -11,6 +12,7 @@ import { presentOrderList } from './presenter';
 
 @Component({
   imports: [
+    EndReached,
     MatButtonModule,
     MatIconModule,
     MatProgressBarModule,

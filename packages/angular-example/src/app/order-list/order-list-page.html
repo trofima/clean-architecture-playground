@@ -1,7 +1,7 @@
 @let viewModel = integration.viewModel();
 @let controller = integration.controller;
 
-<main class="page">
+<main class="page" appEndReached [canLoad]="viewModel.canLoadMore" (endReached)="controller.loadMore()">
   <header class="page-header">
     <div>
       <h1>Orders</h1>
@@ -101,12 +101,6 @@
           <span id="displayed-count">{{ viewModel.displayed }}</span> of
           <span id="total-count">{{ viewModel.total }}</span>
         </span>
-        @if (viewModel.canLoadMore) {
-          <button matButton id="load-more" (click)="controller.loadMore()">
-            Load more
-            <mat-icon iconPositionEnd>expand_more</mat-icon>
-          </button>
-        }
         @if (viewModel.isLoadingMore) {
           <span role="status">Loading more...</span>
         }
