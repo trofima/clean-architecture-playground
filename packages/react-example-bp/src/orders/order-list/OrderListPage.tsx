@@ -1,4 +1,4 @@
-import {useEffect, useRef, type KeyboardEvent, type MouseEvent} from 'react'
+import {useRef, type KeyboardEvent, type MouseEvent} from 'react'
 import {
   ActionIcon,
   Alert,
@@ -18,16 +18,16 @@ import {
   Text,
   Title,
 } from '@mantine/core'
+import {useQueryClient} from '@tanstack/react-query'
 import {useNavigate} from '@tanstack/react-router'
 import {AlertCircle, RefreshCw, Trash2} from 'lucide-react'
-import reactLogo from '@/assets/react-logo.svg'
-import {useUiStore} from '@/shared/confirmation-store'
+import {confirm} from '@/shared/confirmation-store'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {notifyError} from '@/shared/notifications'
 import {useEndReached} from '@/shared/use-end-reached'
 import type {OrderSummary} from '../data-access/order'
-import {toApiError} from '../data-access/orders-api'
-import {PAGE_SIZE, useOrdersListQuery, useRemoveOrderMutation} from '../data-access/queries'
+import {describeFailure} from '../data-access/orders-api'
+import {PAGE_SIZE, isListed, useOrdersListQuery, useRemoveOrderMutation, useRemovingOrderIds} from '../data-access/queries'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]
 
@@ -35,15 +35,11 @@ const isPositiveStatus = (status: string) => status === 'paid' || status === 'fu
 
 export const OrderListPage = () => {
   const navigate = useNavigate()
-  const ask = useUiStore((state) => state.ask)
-  const removingIds = useUiStore((state) => state.removingIds)
+  const queryClient = useQueryClient()
 
   const query = useOrdersListQuery()
   const removeOrder = useRemoveOrderMutation()
-
-  useEffect(() => {
-    document.title = 'Orders — React Example BP'
-  }, [])
+  const removingIds = useRemovingOrderIds()
 
   const orders = query.data?.pages.flatMap((page) => page.list) ?? []
   const total = query.data?.pages.at(-1)?.total ?? 0
@@ -55,29 +51,25 @@ export const OrderListPage = () => {
   const currentPage = orders.length ? Math.ceil(orders.length / PAGE_SIZE) : 0
   const totalPages = total ? Math.ceil(total / PAGE_SIZE) : 0
   // A failure is shown in place of the list only when there are no orders to show; otherwise it is notified
-  const loadError = query.isError && !isLoading && orders.length === 0 ? toApiError(query.error) : undefined
+  const loadError = query.isError && !isLoading && orders.length === 0 ? query.error : undefined
   const canLoadMore = Boolean(query.hasNextPage) && !isLoading && !loadError
 
   const handleRefresh = async () => {
     const result = await query.refetch()
-    if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
+    if (result.isError && orders.length > 0) notifyError(result.error.message)
   }
 
   const handleLoadMore = async () => {
     const result = await query.fetchNextPage()
-    if (result.isError && orders.length > 0) notifyError(toApiError(result.error).message)
+    if (result.isError && orders.length > 0) notifyError(result.error.message)
   }
 
   const contentRef = useRef<HTMLDivElement>(null)
   useEndReached(contentRef, {canLoad: () => canLoadMore, load: () => void handleLoadMore()})
 
   const openOrder = (order: OrderSummary) => {
-    if (removingIds.includes(order.id)) return
-    void navigate({
-      to: '/orders/$id',
-      params: {id: order.id},
-      state: {inApp: true} as never,
-    })
+    if (removingIds.has(order.id)) return
+    void navigate({to: '/orders/$id', params: {id: order.id}})
   }
 
   const handleRowKeyDown = (order: OrderSummary, event: KeyboardEvent<HTMLTableRowElement>) => {
@@ -89,45 +81,16 @@ export const OrderListPage = () => {
 
   const handleRemove = async (order: OrderSummary, event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation()
-    if (removingIds.includes(order.id)) return
-    const confirmed = await ask({
-      title: 'Remove order?',
-      message: `Are you sure you want to remove order #${order.id}?`,
-      confirmLabel: 'Remove',
-      tone: 'danger',
-    })
-    if (!confirmed) return
+    if (removingIds.has(order.id)) return
+    const confirmed = await confirm('Are you sure you want to remove this order?', {type: 'danger'})
+    // The list may have been refreshed without the order meanwhile
+    if (!confirmed || !isListed(queryClient, order.id)) return
     removeOrder.mutate(order.id)
   }
 
   return (
-    <Box mih="100vh">
-      <Box
-        component="nav"
-        pos="sticky"
-        top={0}
-        style={{
-          zIndex: 20,
-          borderBottom: '1px solid var(--mantine-color-gray-3)',
-          background: 'rgba(255, 255, 255, 0.85)',
-          backdropFilter: 'blur(10px)',
-        }}
-      >
-        <Container size="lg" h={56}>
-          <Group h="100%" justify="space-between">
-            <Group gap="xs">
-              <img src={reactLogo} alt="React logo" width={20} height={20} />
-              <Text size="sm" fw={600}>React Console</Text>
-              <Text size="sm" c="dimmed">/</Text>
-              <Text size="sm" c="dimmed">Orders</Text>
-            </Group>
-            <Badge color="dark" variant="filled" radius="sm" ff="monospace">
-              Best Practices
-            </Badge>
-          </Group>
-        </Container>
-      </Box>
-
+    <>
+      <title>Order List — React Example BP</title>
       <Container ref={contentRef} component="main" size="lg" py="xl">
         <Group component="header" justify="space-between" align="flex-end" mb="lg" wrap="wrap" gap="md">
           <Box>
@@ -171,7 +134,7 @@ export const OrderListPage = () => {
           {loadError ? (
             <Box p="lg">
               <Alert color="red" variant="light" title="Failed to load orders" icon={<AlertCircle size={18} />}>
-                {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
+                {describeFailure(loadError)}
               </Alert>
             </Box>
           ) : (
@@ -207,7 +170,7 @@ export const OrderListPage = () => {
                       </Table.Tr>
                     ))
                     : orders.map((order) => {
-                      const isRemoving = removingIds.includes(order.id)
+                      const isRemoving = removingIds.has(order.id)
                       const initial = order.userName?.charAt(0).toUpperCase() ?? '?'
                       return (
                         <Table.Tr
@@ -309,6 +272,6 @@ export const OrderListPage = () => {
           </Box>
         </Card>
       </Container>
-    </Box>
+    </>
   )
 }

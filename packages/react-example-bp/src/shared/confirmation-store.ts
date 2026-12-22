@@ -1,52 +1,33 @@
 import {create} from 'zustand'
 
-export interface ConfirmationRequest {
-  title: string
-  message: string
-  confirmLabel: string
-  tone: 'danger' | 'warning'
-}
+export type ConfirmationType = 'danger' | 'warning'
 
-interface PendingConfirmation extends ConfirmationRequest {
+export interface Confirmation {
+  message: string
+  type: ConfirmationType
   resolve: (confirmed: boolean) => void
 }
 
 interface ConfirmationState {
-  pending: PendingConfirmation | undefined
-  removingIds: string[]
-  ask: (request: ConfirmationRequest) => Promise<boolean>
-  answer: (confirmed: boolean) => void
-  markRemoving: (id: string) => void
-  unmarkRemoving: (id: string) => void
+  pending: Confirmation | undefined
 }
 
-export const useUiStore = create<ConfirmationState>((set, get) => ({
-  pending: undefined,
-  removingIds: [],
+// The confirmation asked of the user, answered from the dialog
+export const useConfirmationStore = create<ConfirmationState>(() => ({pending: undefined}))
 
-  ask: (request) => {
-    const current = get().pending
-    if (current) current.resolve(false)
-    return new Promise<boolean>((resolve) => {
-      set({
-        pending: {
-          ...request,
-          resolve,
+// Asks the user to confirm: a new question cancels the one still open
+export const confirm = (message: string, {type}: {type: ConfirmationType}) => {
+  useConfirmationStore.getState().pending?.resolve(false)
+  return new Promise<boolean>((resolve) => {
+    useConfirmationStore.setState({
+      pending: {
+        message,
+        type,
+        resolve: (confirmed) => {
+          useConfirmationStore.setState({pending: undefined})
+          resolve(confirmed)
         },
-      })
+      },
     })
-  },
-
-  answer: (confirmed) => {
-    const current = get().pending
-    if (!current) return
-    set({pending: undefined})
-    current.resolve(confirmed)
-  },
-
-  markRemoving: (id) =>
-    set((state) => (state.removingIds.includes(id) ? state : {removingIds: [...state.removingIds, id]})),
-
-  unmarkRemoving: (id) =>
-    set((state) => ({removingIds: state.removingIds.filter((removingId) => removingId !== id)})),
-}))
+  })
+}

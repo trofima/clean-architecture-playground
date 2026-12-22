@@ -1,11 +1,15 @@
 import {Box, Button, Group, Modal, Stack, Text} from '@mantine/core'
-import {useUiStore} from './confirmation-store'
+import {type ConfirmationType, useConfirmationStore} from './confirmation-store'
 
-export const ConfirmationDialogHost = () => {
-  const pending = useUiStore((state) => state.pending)
-  const answer = useUiStore((state) => state.answer)
+// How the confirm button of each type of confirmation looks
+const colors: Record<ConfirmationType, string> = {
+  warning: 'dark',
+  danger: 'red',
+}
 
-  if (!pending) return null
+export const ConfirmationDialog = () => {
+  const confirmation = useConfirmationStore((state) => state.pending)
+  if (!confirmation) return null
 
   return (
     <Modal
@@ -13,20 +17,19 @@ export const ConfirmationDialogHost = () => {
       centered
       size="sm"
       withCloseButton={false}
-      onClose={() => answer(false)}
+      onClose={() => confirmation.resolve(false)}
     >
-      <Box role="alertdialog" aria-label={pending.title}>
-        <Stack gap="sm">
-          <Text fw={600} size="md">{pending.title}</Text>
-          <Text size="sm" c="dimmed">{pending.message}</Text>
-          <Group justify="flex-end" gap="xs" mt="xs">
-            <Button variant="default" onClick={() => answer(false)}>Cancel</Button>
+      <Box role="alertdialog" aria-label={confirmation.message}>
+        <Stack gap="md">
+          <Text fw={600} size="md">{confirmation.message}</Text>
+          <Group justify="flex-end" gap="xs">
+            <Button variant="default" onClick={() => confirmation.resolve(false)}>Cancel</Button>
             <Button
-              color={pending.tone === 'danger' ? 'red' : 'dark'}
+              color={colors[confirmation.type]}
               autoFocus
-              onClick={() => answer(true)}
+              onClick={() => confirmation.resolve(true)}
             >
-              {pending.confirmLabel}
+              Confirm
             </Button>
           </Group>
         </Stack>

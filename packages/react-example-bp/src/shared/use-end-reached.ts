@@ -1,4 +1,4 @@
-import {useEffect, useLayoutEffect, useRef, type RefObject} from 'react'
+import {useEffect, useEffectEvent, type RefObject} from 'react'
 
 export interface EndReachedLoading {
   canLoad: () => boolean
@@ -13,33 +13,29 @@ const scrollDownKeys = new Set(['ArrowDown', 'PageDown', 'End', ' '])
 // height of the content: a load that adds nothing, a failed one, is not repeated until the user scrolls away and
 // back, or tries to scroll further down at the end. While it cannot load, the end is not taken as reached.
 export const useEndReached = (ref: RefObject<HTMLElement | null>, {canLoad, load, threshold = 50}: EndReachedLoading) => {
-  // Updated before the browser reports the new layout, so a check never asks the functions of an earlier render
-  const loadingRef = useRef({canLoad, load})
-  useLayoutEffect(() => {
-    loadingRef.current = {canLoad, load}
-  })
+  // Always the functions of the latest render, without restarting the listening
+  const canLoadNow = useEffectEvent(canLoad)
+  const loadNow = useEffectEvent(load)
 
   useEffect(() => {
     const element = ref.current
     if (!element) return
-    const canLoad = () => loadingRef.current.canLoad()
-    const load = () => loadingRef.current.load()
     // The content's own height: the page is never shorter than the window, so only the content tells it grew
     let reachedAtHeight: number | undefined
     const atEnd = () =>
       element.offsetHeight > 0 && document.documentElement.scrollHeight - window.scrollY - window.innerHeight <= threshold
     const loadHere = () => {
       reachedAtHeight = element.offsetHeight
-      load()
+      loadNow()
     }
     // At the end, loads once for each height of the content
     const check = () => {
       if (!atEnd()) reachedAtHeight = undefined
-      else if (reachedAtHeight !== element.offsetHeight && canLoad()) loadHere()
+      else if (reachedAtHeight !== element.offsetHeight && canLoadNow()) loadHere()
     }
     // Trying to scroll further down at the end loads again
     const retry = () => {
-      if (atEnd() && canLoad()) loadHere()
+      if (atEnd() && canLoadNow()) loadHere()
     }
 
     const endReachListening = new AbortController()

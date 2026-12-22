@@ -1,71 +1,38 @@
 import {beforeEach, describe, expect, it} from 'vitest'
-import {useUiStore} from './confirmation-store'
+import {confirm, useConfirmationStore} from './confirmation-store'
 
-describe('useUiStore', () => {
+const answer = (confirmed: boolean) => useConfirmationStore.getState().pending?.resolve(confirmed)
+
+describe('confirm', () => {
   beforeEach(() => {
-    useUiStore.setState({pending: undefined, removingIds: []})
+    useConfirmationStore.setState({pending: undefined})
   })
 
-  it('asks for confirmation and resolves true on confirm and false on cancel', async () => {
-    const first = useUiStore.getState().ask({
-      title: 'Remove order?',
-      message: 'Are you sure?',
-      confirmLabel: 'Remove',
-      tone: 'danger',
-    })
-    expect(useUiStore.getState().pending?.title).toBe('Remove order?')
+  it('asks the user and resolves with the answer, then asks nothing', async () => {
+    const confirmed = confirm('Are you sure?', {type: 'danger'})
+    expect(useConfirmationStore.getState().pending).toMatchObject({message: 'Are you sure?', type: 'danger'})
 
-    useUiStore.getState().answer(true)
-    expect(useUiStore.getState().pending).toBeUndefined()
-    await expect(first).resolves.toBe(true)
+    answer(true)
 
-    const second = useUiStore.getState().ask({
-      title: 'Discard changes?',
-      message: 'Changes will be lost.',
-      confirmLabel: 'Discard',
-      tone: 'warning',
-    })
-    useUiStore.getState().answer(false)
-    await expect(second).resolves.toBe(false)
+    await expect(confirmed).resolves.toBe(true)
+    expect(useConfirmationStore.getState().pending).toBeUndefined()
   })
 
-  it('cancels a previous pending confirmation when a new one is requested', async () => {
-    const first = useUiStore.getState().ask({
-      title: 'First',
-      message: 'First message',
-      confirmLabel: 'OK',
-      tone: 'warning',
-    })
-    const second = useUiStore.getState().ask({
-      title: 'Second',
-      message: 'Second message',
-      confirmLabel: 'OK',
-      tone: 'danger',
-    })
+  it('resolves false when the user declines', async () => {
+    const confirmed = confirm('Leave?', {type: 'warning'})
+
+    answer(false)
+
+    await expect(confirmed).resolves.toBe(false)
+  })
+
+  it('declines the question still open when a new one is asked', async () => {
+    const first = confirm('First?', {type: 'warning'})
+    const second = confirm('Second?', {type: 'danger'})
 
     await expect(first).resolves.toBe(false)
-    expect(useUiStore.getState().pending?.title).toBe('Second')
-
-    useUiStore.getState().answer(true)
+    expect(useConfirmationStore.getState().pending?.message).toBe('Second?')
+    answer(true)
     await expect(second).resolves.toBe(true)
-  })
-
-  it('ignores answer when nothing is pending', () => {
-    expect(() => useUiStore.getState().answer(true)).not.toThrow()
-    expect(useUiStore.getState().pending).toBeUndefined()
-  })
-
-  it('tracks removingIds without duplicates and removes only the specified id', () => {
-    const store = useUiStore.getState()
-    store.markRemoving('1')
-    store.markRemoving('1')
-    store.markRemoving('2')
-    expect(useUiStore.getState().removingIds).toEqual(['1', '2'])
-
-    store.unmarkRemoving('1')
-    expect(useUiStore.getState().removingIds).toEqual(['2'])
-
-    store.unmarkRemoving('999')
-    expect(useUiStore.getState().removingIds).toEqual(['2'])
   })
 })

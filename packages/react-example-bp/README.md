@@ -6,15 +6,16 @@ The same order management app as [react-example](../react-example), built the co
 
 | Concern | Choice |
 | --- | --- |
-| Framework | React 19 + Vite 8 + TypeScript |
-| Styling & UI | Tailwind CSS v4 + shadcn/ui (Radix UI primitives) + Lucide icons + Sonner |
-| Routing | TanStack Router (lazy routes, `useBlocker` unsaved-changes guard) |
-| Server state | TanStack Query (`useInfiniteQuery`, `useQuery`, `useMutation` with cache sync) |
-| Client UI state | Zustand (confirmation dialog & pending removal tracking) |
-| Forms & validation | React Hook Form + Zod (`zod/mini`) |
+| Framework | React 19 + React Compiler + Vite 8 + TypeScript |
+| Styling & UI | Mantine (core, notifications) + Lucide icons |
+| Routing | TanStack Router, file-based (`src/routes`, auto code splitting, `useBlocker` unsaved-changes guard, `useCanGoBack`) |
+| Server state | TanStack Query (`queryOptions` / `infiniteQueryOptions`, `useMutation` with cache sync, `useMutationState` for pending removals) |
+| Client UI state | Zustand (confirmation dialog) |
+| Forms & validation | React Hook Form + `zodResolver` + Zod (`zod/mini`) |
 | Data | `fetch` against [dummy-backend](../dummy-backend) proxied via `/api`, validated at runtime with Zod |
-| Unit / Component tests | Vitest Browser Mode (Playwright Chromium) + `vitest-browser-react` + V8 coverage |
+| Unit / Component tests | Vitest Browser Mode (Playwright Chromium) + `vitest-browser-react` + Mock Service Worker + V8 coverage |
 | E2E tests | Playwright |
+| Linting | ESLint flat config: typescript-eslint, React Hooks (with the React Compiler rules), React Refresh |
 
 ## Scripts
 

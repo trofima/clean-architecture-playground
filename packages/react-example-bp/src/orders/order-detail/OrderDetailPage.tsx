@@ -1,5 +1,6 @@
-import {useEffect, useRef} from 'react'
-import {Controller, useForm, type Resolver} from 'react-hook-form'
+import {useEffect, useRef, type FormEvent} from 'react'
+import {zodResolver} from '@hookform/resolvers/zod'
+import {Controller, useForm} from 'react-hook-form'
 import {
   Alert,
   Badge,
@@ -18,39 +19,20 @@ import {
   TextInput,
   Title,
 } from '@mantine/core'
-import {useBlocker, useNavigate, useParams, useRouter} from '@tanstack/react-router'
+import {useBlocker, useCanGoBack, useNavigate, useRouter} from '@tanstack/react-router'
 import {AlertCircle, ArrowLeft} from 'lucide-react'
-import * as z from 'zod/mini'
-import reactLogo from '@/assets/react-logo.svg'
-import {useUiStore} from '@/shared/confirmation-store'
+import {confirm} from '@/shared/confirmation-store'
 import {formatCurrency, formatDate} from '@/shared/formatters'
 import {fulfillmentStatuses, paymentStatuses, type Order, type OrderChanges} from '../data-access/order'
 import {orderChangesSchema} from '../data-access/order-schemas'
-import {toApiError} from '../data-access/orders-api'
+import {describeFailure} from '../data-access/orders-api'
 import {useOrderQuery, useSaveOrderMutation} from '../data-access/queries'
-
-const orderChangesResolver: Resolver<OrderChanges> = async (values) => {
-  const result = z.safeParse(orderChangesSchema, values)
-  if (result.success) return {values: result.data, errors: {}}
-
-  const errors: Record<string, {type: string, message: string}> = {}
-  for (const issue of result.error.issues) {
-    const field = String(issue.path[0] ?? 'root')
-    if (!errors[field]) errors[field] = {type: issue.code, message: issue.message}
-  }
-  return {values: {}, errors}
-}
 
 const pickChanges = ({paymentStatus, fulfillmentStatus, shippingAddress}: Order): OrderChanges => ({
   paymentStatus,
   fulfillmentStatus,
   shippingAddress,
 })
-
-const areSame = (one: OrderChanges, other: OrderChanges) =>
-  one.paymentStatus === other.paymentStatus &&
-  one.fulfillmentStatus === other.fulfillmentStatus &&
-  one.shippingAddress === other.shippingAddress
 
 const InspectorField = ({id, label, value, mono = false}: {
   id: string
@@ -67,118 +49,81 @@ const InspectorField = ({id, label, value, mono = false}: {
   />
 )
 
-const OrderDetailScreen = ({id}: {id: string}) => {
+export const OrderDetailPage = ({id}: {id: string}) => {
   const router = useRouter()
   const navigate = useNavigate()
-  const ask = useUiStore((state) => state.ask)
+  const canGoBack = useCanGoBack()
+  // Set once leaving needs no confirmation: the changes were saved or discarded
   const skipBlockerRef = useRef(false)
+  // Set once the page is left: an order saved after that has nothing to close
+  const leftRef = useRef(false)
+  useEffect(() => {
+    leftRef.current = false
+    return () => {
+      leftRef.current = true
+    }
+  }, [])
 
   const orderQuery = useOrderQuery(id)
   const saveMutation = useSaveOrderMutation()
-
-  useEffect(() => {
-    document.title = `Order #${id} — React Example BP`
-  }, [id])
+  const order = orderQuery.data
 
   const {
     control,
     register,
     handleSubmit,
-    reset,
-    watch,
-    formState: {errors, isValid},
+    formState: {errors, isValid, isDirty},
   } = useForm<OrderChanges>({
-    resolver: orderChangesResolver,
+    resolver: zodResolver(orderChangesSchema),
     mode: 'onChange',
     defaultValues: {
       paymentStatus: 'unpaid',
       fulfillmentStatus: 'pending',
       shippingAddress: '',
     },
+    // The form edits the order as loaded
+    values: order && pickChanges(order),
   })
 
-  useEffect(() => {
-    if (orderQuery.data) reset(pickChanges(orderQuery.data))
-  }, [orderQuery.data, reset])
-
-  const currentValues = watch()
-  const hasUnsavedChanges = Boolean(orderQuery.data) && !areSame(pickChanges(orderQuery.data!), currentValues)
+  const hasUnsavedChanges = Boolean(order) && isDirty
   const saving = saveMutation.isPending
   const canSave = hasUnsavedChanges && isValid && !saving
 
   useBlocker({
     shouldBlockFn: async () => {
       if (skipBlockerRef.current || !hasUnsavedChanges) return false
-      const confirmed = await ask({
-        title: 'Discard changes?',
-        message: 'Changes will be lost. Are you sure you want to close this order?',
-        confirmLabel: 'Discard',
-        tone: 'warning',
-      })
+      const confirmed = await confirm('Changes will be lost. Are you sure you want to close this order?', {type: 'warning'})
       if (confirmed) skipBlockerRef.current = true
       return !confirmed
     },
     enableBeforeUnload: false,
   })
 
+  // Back where the order was opened from, or to the list when opened directly
   const goBack = () => {
-    const state = router.state.location.state as {inApp?: boolean} | undefined
-    if (state?.inApp) {
-      router.history.back()
-      return
-    }
-    void navigate({to: '/', replace: true})
+    if (canGoBack) router.history.back()
+    else void navigate({to: '/', replace: true})
   }
 
-  const onSubmit = handleSubmit(async (changes) => {
-    if (!orderQuery.data || !hasUnsavedChanges) return
+  const save = async (changes: OrderChanges) => {
+    if (!order || !hasUnsavedChanges) return
     try {
-      const saved = await saveMutation.mutateAsync({...orderQuery.data, ...changes})
-      reset(pickChanges(saved))
-      skipBlockerRef.current = true
-      goBack()
+      await saveMutation.mutateAsync({...order, ...changes})
     } catch {
       // Error notification is shown by useSaveOrderMutation's onError
+      return
     }
-  })
+    skipBlockerRef.current = true
+    if (!leftRef.current) goBack()
+  }
 
-  const order = orderQuery.data
-  const loadError = orderQuery.isError ? toApiError(orderQuery.error) : undefined
+  const onSubmit = (event: FormEvent<HTMLFormElement>) => void handleSubmit(save)(event)
+
+  const loadError = orderQuery.isError ? orderQuery.error : undefined
 
   return (
-    <Box mih="100vh">
-      <Box
-        component="nav"
-        pos="sticky"
-        top={0}
-        style={{
-          zIndex: 20,
-          borderBottom: '1px solid var(--mantine-color-gray-3)',
-          background: 'rgba(255, 255, 255, 0.85)',
-          backdropFilter: 'blur(10px)',
-        }}
-      >
-        <Container size="md" h={56}>
-          <Group h="100%" justify="space-between">
-            <Group gap="xs">
-              <img src={reactLogo} alt="React logo" width={20} height={20} />
-              <Text size="sm" fw={600}>React Console</Text>
-              <Text size="sm" c="dimmed">/</Text>
-              <Text size="sm" c="dimmed">Orders</Text>
-              {order && (
-                <>
-                  <Text size="sm" c="dimmed">/</Text>
-                  <Text size="xs" fw={600} ff="monospace" c="cyan.7">#{order.id}</Text>
-                </>
-              )}
-            </Group>
-            <Badge color="dark" variant="filled" radius="sm" ff="monospace">
-              Best Practices
-            </Badge>
-          </Group>
-        </Container>
-      </Box>
-
+    <>
+      <title>{`Order #${id} — React Example BP`}</title>
       <Container size="md" py="xl">
         <form onSubmit={onSubmit}>
           <Group
@@ -321,7 +266,7 @@ const OrderDetailScreen = ({id}: {id: string}) => {
           ) : loadError ? (
             <Card withBorder padding="lg" radius="md">
               <Alert color="red" variant="light" title="Order loading failed with error" icon={<AlertCircle size={18} />}>
-                {loadError.message}{loadError.code ? ` (${loadError.code})` : ''}
+                {describeFailure(loadError)}
               </Alert>
             </Card>
           ) : (
@@ -334,11 +279,6 @@ const OrderDetailScreen = ({id}: {id: string}) => {
           )}
         </form>
       </Container>
-    </Box>
+    </>
   )
-}
-
-export const OrderDetailPage = () => {
-  const {id} = useParams({from: '/orders/$id'})
-  return <OrderDetailScreen key={id} id={id} />
 }

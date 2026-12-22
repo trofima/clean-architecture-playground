@@ -64,7 +64,7 @@ test('asks before discarding changes, however the order is left', async ({page})
   await page.getByRole('textbox', {name: 'Shipping Address'}).fill('Somewhere else')
 
   await page.getByRole('button', {name: 'Back'}).click()
-  const dialog = page.getByRole('alertdialog', {name: 'Discard changes?'})
+  const dialog = page.getByRole('alertdialog', {name: 'Changes will be lost. Are you sure you want to close this order?'})
   await expect(dialog).toContainText('Changes will be lost. Are you sure you want to close this order?')
   await dialog.getByRole('button', {name: 'Cancel'}).click()
   await expect(page).toHaveURL('/orders/3')
@@ -75,7 +75,7 @@ test('asks before discarding changes, however the order is left', async ({page})
   await expect(page).toHaveURL('/orders/3')
 
   await page.getByRole('button', {name: 'Back'}).click()
-  await dialog.getByRole('button', {name: 'Discard'}).click()
+  await dialog.getByRole('button', {name: 'Confirm'}).click()
   await expect(page).toHaveURL('/')
   await expect(orderRows(page)).toHaveCount(10)
 })
@@ -85,8 +85,8 @@ test('removes an order once confirmed', async ({page}) => {
   await expect(orderRows(page).first()).toContainText('Punjk Srenjk')
 
   await orderRows(page).first().getByRole('button', {name: 'Delete order'}).click()
-  const dialog = page.getByRole('alertdialog', {name: 'Remove order?'})
-  await dialog.getByRole('button', {name: 'Remove'}).click()
+  const dialog = page.getByRole('alertdialog', {name: 'Are you sure you want to remove this order?'})
+  await dialog.getByRole('button', {name: 'Confirm'}).click()
   await expect(orderRows(page).first().getByRole('progressbar', {name: 'Removing order'})).toBeVisible()
 
   await expect(orderRows(page)).toHaveCount(9)

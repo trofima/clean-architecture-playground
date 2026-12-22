@@ -44,8 +44,3 @@ export interface Page<T> {
   list: T[]
   total: number
 }
-
-export interface ApiError {
-  message: string
-  code?: string
-}

@@ -1,9 +1,7 @@
-import {vi} from 'vitest'
-import type {Order, OrderDto, OrderSummary, User} from '@/orders/data-access/order'
-import type {OrderListPage, OrdersApiClient} from '@/orders/data-access/orders-api'
+import type {Order, OrderDto, User} from '@/orders/data-access/order'
 
 export const makeUser = (overrides: Partial<User> = {}): User => ({
-  id: 'u1',
+  id: '1',
   name: 'Alice Smith',
   billingAddress: '100 Billing Ave',
   ...overrides,
@@ -13,7 +11,7 @@ export const makeOrderDto = (overrides: Partial<OrderDto> = {}): OrderDto => ({
   id: '1',
   createdDate: '2024-01-01T10:30:00.000Z',
   updatedDate: '2024-01-02T12:45:00.000Z',
-  user: 'u1',
+  user: '1',
   sum: 120.5,
   paymentStatus: 'unpaid',
   fulfillmentStatus: 'pending',
@@ -21,72 +19,32 @@ export const makeOrderDto = (overrides: Partial<OrderDto> = {}): OrderDto => ({
   ...overrides,
 })
 
-export const makeOrder = (overrides: Partial<Order> = {}): Order => ({
-  id: '1',
-  createdDate: '2024-01-01T10:30:00.000Z',
-  updatedDate: '2024-01-02T12:45:00.000Z',
-  sum: 120.5,
-  paymentStatus: 'unpaid',
-  fulfillmentStatus: 'pending',
-  shippingAddress: '200 Shipping St',
-  user: makeUser(),
-  ...overrides,
+export const makeOrder = ({user = makeUser(), ...overrides}: Partial<Order> = {}): Order => {
+  const {user: _userId, ...order} = makeOrderDto(overrides)
+  return {...order, user}
+}
+
+// Orders "1", "2", … of users "1" to "3" in turn, each summing 10 times its id
+export const makeOrderDtos = (count: number, start = 1) => Array.from({length: count}, (_, index) => {
+  const id = start + index
+  return makeOrderDto({id: String(id), user: String((id - 1) % 3 + 1), sum: 10 * id})
 })
 
-export const makeOrderSummary = (overrides: Partial<OrderSummary> = {}): OrderSummary => ({
-  id: '1',
-  createdDate: '2024-01-01T10:30:00.000Z',
-  sum: 120.5,
-  paymentStatus: 'unpaid',
-  fulfillmentStatus: 'pending',
-  userName: 'Alice Smith',
-  ...overrides,
-})
-
-export const makePage = (ids: string[], total = ids.length): OrderListPage => ({
-  total,
-  list: ids.map((id) => makeOrderSummary({id, userName: `User ${id}`})),
-  users: ids.map((id) => makeUser({id: `u${id}`, name: `User ${id}`})),
-})
+export const users: User[] = [
+  makeUser({id: '1', name: 'Alice Smith', billingAddress: '100 Billing Ave'}),
+  makeUser({id: '2', name: 'Bob Jones', billingAddress: '200 Billing Ave'}),
+  makeUser({id: '3', name: 'Carol White', billingAddress: '300 Billing Ave'}),
+]
 
 export interface Deferred<T> {
   promise: Promise<T>
   resolve: (value: T) => void
-  reject: (reason?: unknown) => void
 }
 
 export const createDeferred = <T = void>(): Deferred<T> => {
   let resolve!: (value: T) => void
-  let reject!: (reason?: unknown) => void
-  const promise = new Promise<T>((res, rej) => {
+  const promise = new Promise<T>((res) => {
     resolve = res
-    reject = rej
   })
-  return {promise, resolve, reject}
+  return {promise, resolve}
 }
-
-export interface MockOrdersApi extends OrdersApiClient {
-  listOrders: ReturnType<typeof vi.fn<OrdersApiClient['listOrders']>>
-  getUser: ReturnType<typeof vi.fn<OrdersApiClient['getUser']>>
-  getOrder: ReturnType<typeof vi.fn<OrdersApiClient['getOrder']>>
-  saveOrder: ReturnType<typeof vi.fn<OrdersApiClient['saveOrder']>>
-  removeOrder: ReturnType<typeof vi.fn<OrdersApiClient['removeOrder']>>
-}
-
-export const makeOrdersApi = (overrides: Partial<OrdersApiClient> = {}): MockOrdersApi => ({
-  listOrders: vi.fn<OrdersApiClient['listOrders']>(
-    overrides.listOrders ?? (async () => ({total: 0, list: [], users: []})),
-  ),
-  getUser: vi.fn<OrdersApiClient['getUser']>(
-    overrides.getUser ?? (async (id) => makeUser({id})),
-  ),
-  getOrder: vi.fn<OrdersApiClient['getOrder']>(
-    overrides.getOrder ?? (async (id) => makeOrder({id})),
-  ),
-  saveOrder: vi.fn<OrdersApiClient['saveOrder']>(
-    overrides.saveOrder ?? (async (order) => order),
-  ),
-  removeOrder: vi.fn<OrdersApiClient['removeOrder']>(
-    overrides.removeOrder ?? (async () => undefined),
-  ),
-})

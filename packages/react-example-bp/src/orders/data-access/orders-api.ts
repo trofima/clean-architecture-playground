@@ -1,51 +1,59 @@
 import * as z from 'zod/mini'
-import type {ApiError, Order, OrderDto, OrderSummary, Page, User} from './order'
-import {orderDtoSchema, orderPageSchema, userSchema, usersSchema} from './order-schemas'
+import type {Order, OrderDto, OrderSummary, Page, User} from './order'
+import {orderDtoSchema, orderPageSchema, userSchema} from './order-schemas'
 
-export class InvalidResponseError extends Error {
-  readonly code = 'invalid-response'
-}
+// What went wrong talking to the backend, as the user is told: its message, and a code to tell failures apart
+export class BackendError extends Error {
+  readonly code: string | undefined
 
-// The request never got an answer: retried by the query client, as the backend may come back
-export class UnreachableError extends Error {
-  readonly code = 'unreachable'
-
-  constructor(options?: ErrorOptions) {
-    super('The backend is unreachable', options)
-  }
-}
-
-export class HttpApiError extends Error {
-  readonly code?: string
-  readonly status: number
-
-  constructor(message: string, status: number, code?: string) {
-    super(message)
-    this.status = status
+  constructor(message: string, {code, cause}: {code?: string, cause?: unknown} = {}) {
+    super(message, {cause})
     this.code = code
   }
 }
 
-const parse = <T>(schema: z.ZodMiniType<T>, name: string, body: unknown): T => {
-  const result = z.safeParse(schema, body)
+// The request never got an answer: retried by the query client, as the backend may come back
+export const isUnreachable = (error: unknown) => error instanceof BackendError && error.code === 'unreachable'
+
+const BASE_URL = '/api'
+
+// Data that breaks the record's rules is named by its top-level fields
+const read = <T>(schema: z.ZodMiniType<T>, name: string, data: unknown): T => {
+  const result = z.safeParse(schema, data)
   if (result.success) return result.data
-  const fields = [...new Set(result.error.issues.map(({path}) => path.join('.') || '(root)'))]
-  throw new InvalidResponseError(`Invalid ${name}: has invalid fields: ${fields.join(', ')}`)
+  const fields = [...new Set(result.error.issues.flatMap(({path}) => path.length ? [String(path[0])] : []))]
+  const reason = fields.length ? `has invalid fields: ${fields.join(', ')}` : 'is not an object'
+  throw new BackendError(`Invalid ${name} record: ${reason}`, {code: 'invalid-record'})
 }
 
-const requestJson = async (url: string, init?: RequestInit): Promise<unknown> => {
-  const response = await fetch(url, init).catch((error: unknown) => {
-    init?.signal?.throwIfAborted()
-    throw new UnreachableError({cause: error})
+const readOrderPage = (data: unknown): Page<OrderDto> => {
+  const {list, total} = read(orderPageSchema, 'order page', data)
+  if (total < list.length)
+    throw new BackendError('Invalid order page record: total is less than list length', {code: 'invalid-record'})
+  return {list: list.map((order) => read(orderDtoSchema, 'order', order)), total}
+}
+
+const readUsers = (data: unknown): User[] => {
+  if (!Array.isArray(data)) throw new BackendError('Invalid user records: is not a list', {code: 'invalid-record'})
+  return data.map((user) => read(userSchema, 'user', user))
+}
+
+const send = async (path: string, init: RequestInit = {}): Promise<unknown> => {
+  const response = await fetch(`${BASE_URL}${path}`, init).catch((error: unknown) => {
+    // A cancelled request is let through as is
+    init.signal?.throwIfAborted()
+    throw new BackendError('The backend is unreachable', {code: 'unreachable', cause: error})
   })
-  if (!response.ok) {
-    const body = await response.json().catch(() => undefined) as Partial<ApiError> | undefined
-    if (body?.message) throw new HttpApiError(body.message, response.status, body.code)
-    throw new HttpApiError(`Request failed with ${response.status} ${response.statusText}`, response.status)
-  }
-  if (response.status === 204) return undefined
-  const text = await response.text()
-  return text ? JSON.parse(text) : undefined
+  if (!response.ok) throw await toBackendError(response)
+  // The backend answers with JSON, except 204 No Content (removing an order), which has no body
+  return response.status === 204 ? undefined : response.json()
+}
+
+const toBackendError = async (response: Response) => {
+  const {message, code} = (await response.json().catch(() => null) ?? {}) as {message?: unknown, code?: unknown}
+  return typeof message === 'string'
+    ? new BackendError(message, {code: typeof code === 'string' ? code : undefined})
+    : new BackendError(`The backend failed with ${response.status} ${response.statusText}`, {code: 'backend-failure'})
 }
 
 const toSummary = ({id, createdDate, sum, paymentStatus, fulfillmentStatus, user}: OrderDto, users: User[]): OrderSummary => ({
@@ -62,63 +70,38 @@ export interface OrderListPage extends Page<OrderSummary> {
   users: User[]
 }
 
-export type GetUser = (id: string) => Promise<User>
+export const listOrders = async ({offset, limit}: {offset: number, limit: number}, signal?: AbortSignal): Promise<OrderListPage> => {
+  const params = new URLSearchParams({offset: String(offset), limit: String(limit)})
+  const page = readOrderPage(await send(`/orders?${params}`, {signal}))
+  if (!page.list.length) return {total: page.total, list: [], users: []}
 
-export interface OrdersApiClient {
-  listOrders(query: {offset: number, limit: number}, signal?: AbortSignal): Promise<OrderListPage>
-  getUser(id: string, signal?: AbortSignal): Promise<User>
-  // The order's user comes from getUser, unless a cached one is given
-  getOrder(id: string, signal?: AbortSignal, getUser?: GetUser): Promise<Order>
-  saveOrder(order: Order): Promise<Order>
-  removeOrder(id: string): Promise<void>
+  const userIds = [...new Set(page.list.map(({user}) => user))]
+  const users = readUsers(await send(`/users?${new URLSearchParams({ids: userIds.join(',')})}`, {signal}))
+  return {total: page.total, list: page.list.map((order) => toSummary(order, users)), users}
 }
 
-export const createOrdersApi = (baseUrl = '/api'): OrdersApiClient => {
-  const getUser = async (id: string, signal?: AbortSignal) =>
-    parse(userSchema, 'user', await requestJson(`${baseUrl}/users/${encodeURIComponent(id)}`, {signal}))
+export const getUser = async (id: string, signal?: AbortSignal): Promise<User> =>
+  read(userSchema, 'user', await send(`/users/${encodeURIComponent(id)}`, {signal}))
 
-  return {
-    async listOrders({offset, limit}, signal) {
-      const params = new URLSearchParams({offset: String(offset), limit: String(limit)})
-      const rawPage = await requestJson(`${baseUrl}/orders?${params}`, {signal})
-      const page = parse(orderPageSchema, 'order page', rawPage)
-      if (!page.list.length) return {total: page.total, list: [], users: []}
-
-      const userIds = [...new Set(page.list.map(({user}) => user))]
-      const userParams = new URLSearchParams({ids: userIds.join(',')})
-      const rawUsers = await requestJson(`${baseUrl}/users?${userParams}`, {signal})
-      const users = parse(usersSchema, 'users', rawUsers)
-      return {total: page.total, list: page.list.map((order) => toSummary(order, users)), users}
-    },
-
-    getUser,
-
-    async getOrder(id, signal, getOrderUser = (userId) => getUser(userId, signal)) {
-      const rawOrder = await requestJson(`${baseUrl}/orders/${encodeURIComponent(id)}`, {signal})
-      const order = parse(orderDtoSchema, 'order', rawOrder)
-      return {...order, user: await getOrderUser(order.user)}
-    },
-
-    async saveOrder({user, ...order}) {
-      const rawSaved = await requestJson(`${baseUrl}/orders/${encodeURIComponent(order.id)}`, {
-        method: 'PUT',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({...order, user: user.id}),
-      })
-      const saved = parse(orderDtoSchema, 'order', rawSaved)
-      return {...saved, user}
-    },
-
-    async removeOrder(id) {
-      await requestJson(`${baseUrl}/orders/${encodeURIComponent(id)}`, {method: 'DELETE'})
-    },
-  }
+// The order's user comes from getOrderUser: a cached one, or fetched
+export const getOrder = async (id: string, getOrderUser: (id: string) => Promise<User>, signal?: AbortSignal): Promise<Order> => {
+  const order = read(orderDtoSchema, 'order', await send(`/orders/${encodeURIComponent(id)}`, {signal}))
+  return {...order, user: await getOrderUser(order.user)}
 }
 
-export const ordersApi = createOrdersApi()
-
-export const toApiError = (error: unknown): ApiError => {
-  if (error instanceof InvalidResponseError || error instanceof UnreachableError) return {message: error.message, code: error.code}
-  if (error instanceof HttpApiError) return {message: error.message, code: error.code}
-  return {message: error instanceof Error ? error.message : String(error)}
+// The backend answers with the saved order, which is not read: the order sent is the order saved
+export const saveOrder = async ({user, ...order}: Order): Promise<void> => {
+  await send(`/orders/${encodeURIComponent(order.id)}`, {
+    method: 'PUT',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({...order, user: user.id}),
+  })
 }
+
+export const removeOrder = async (id: string): Promise<void> => {
+  await send(`/orders/${encodeURIComponent(id)}`, {method: 'DELETE'})
+}
+
+// A failure as shown to the user: its message, with its code when it has one
+export const describeFailure = (error: Error) =>
+  error instanceof BackendError && error.code ? `${error.message} (${error.code})` : error.message
