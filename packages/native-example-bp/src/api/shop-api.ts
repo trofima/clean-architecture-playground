@@ -17,8 +17,9 @@ export class ShopApi {
     return parseOrderRecord(await this.#backend.getOrder(id, options))
   }
 
-  async saveOrder(order: OrderRecord): Promise<void> {
-    await this.#backend.saveOrder(order)
+  // Answers with the order as saved: the server sets its updated date
+  async saveOrder(order: OrderRecord): Promise<OrderRecord> {
+    return parseOrderRecord(await this.#backend.saveOrder(order))
   }
 
   async removeOrder(id: string): Promise<void> {

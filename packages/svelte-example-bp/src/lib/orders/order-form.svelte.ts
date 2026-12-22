@@ -58,17 +58,11 @@ export class OrderForm {
   async save() {
     if (!this.canSave) return
     this.saving = true
-    const {user, ...order} = this.order
-    const record = {...order, user: user.id}
-    try {
-      await saveOrder(this.order)
-    } catch (error) {
-      this.saving = false
-      this.#dependencies.toasts.error(toApiError(error).message)
-      return
-    }
-    this.#saved = this.order
-    this.#dependencies.onSaved(record)
+    const saved = await this.#saveOrder()
+    if (!saved) return
+    this.#saved = saved
+    const {user, ...order} = saved
+    this.#dependencies.onSaved({...order, user: user.id})
     // The order may have been left while saving: there is nothing to close then
     if (this.#disposed) return
     if (!await this.#leave()) this.saving = false
@@ -76,6 +70,16 @@ export class OrderForm {
 
   dispose() {
     this.#disposed = true
+  }
+
+  // Answers with the order as saved, or with nothing, when saving failed
+  async #saveOrder() {
+    try {
+      return await saveOrder(this.order)
+    } catch (error) {
+      this.saving = false
+      this.#dependencies.toasts.error(toApiError(error).message)
+    }
   }
 
   async #leave() {

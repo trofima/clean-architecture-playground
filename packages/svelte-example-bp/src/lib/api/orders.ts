@@ -43,9 +43,10 @@ export const getOrder = async (id: string, options: RequestOptions = {}): Promis
   return {...order, user}
 }
 
-// The backend answers with the saved order, but only whether it is saved matters
-export const saveOrder = async ({user, ...order}: Order, options: RequestOptions = {}) => {
-  await requestJson(orderUrl(order.id), {...options, method: 'PUT', body: {...order, user: user.id}})
+// Answers with the order as saved: the backend sets its updated date
+export const saveOrder = async ({user, ...order}: Order, options: RequestOptions = {}): Promise<Order> => {
+  const saved = parseRecord('order', orderRecordSchema, await requestJson(orderUrl(order.id), {...options, method: 'PUT', body: {...order, user: user.id}}))
+  return {...saved, user}
 }
 
 export const removeOrder = async (id: string, options: RequestOptions = {}) => {

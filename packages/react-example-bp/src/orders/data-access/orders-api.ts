@@ -89,13 +89,14 @@ export const getOrder = async (id: string, getOrderUser: (id: string) => Promise
   return {...order, user: await getOrderUser(order.user)}
 }
 
-// The backend answers with the saved order, which is not read: the order sent is the order saved
-export const saveOrder = async ({user, ...order}: Order): Promise<void> => {
-  await send(`/orders/${encodeURIComponent(order.id)}`, {
+// Answers with the order as saved: the backend sets its updated date
+export const saveOrder = async ({user, ...order}: Order): Promise<Order> => {
+  const saved = read(orderDtoSchema, 'order', await send(`/orders/${encodeURIComponent(order.id)}`, {
     method: 'PUT',
     headers: {'Content-Type': 'application/json'},
     body: JSON.stringify({...order, user: user.id}),
-  })
+  }))
+  return {...saved, user}
 }
 
 export const removeOrder = async (id: string): Promise<void> => {

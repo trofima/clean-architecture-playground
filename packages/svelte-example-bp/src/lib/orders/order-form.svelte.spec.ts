@@ -39,6 +39,12 @@ const putBodies = () => {
 
 const messages = (toasts: Toasts) => toasts.items.map(({message}) => message)
 
+const savedDate = '2024-03-04T05:06:00.000Z'
+
+// The backend saves the order, answering with its updated date
+const answerSaved = (answer: (sent: object) => object = (sent) => ({...sent, updatedDate: savedDate})) =>
+  network.use(http.put('*/api/orders/:id', async ({request}) => HttpResponse.json(answer(await request.json() as object))))
+
 afterEach(() => network.events.removeAllListeners())
 
 describe('order form', () => {
@@ -196,13 +202,23 @@ describe('order form', () => {
     })
 
     it('tells the order is saved, then closes it', async () => {
+      answerSaved()
       const {form, onSaved, close} = changedForm()
 
       await form.save()
 
-      expect(onSaved).toHaveBeenCalledExactlyOnceWith({...makeOrderRecord(), shippingAddress: 'Ukraine, Lviv, Rynok Sq, 1'})
+      expect(onSaved).toHaveBeenCalledExactlyOnceWith({...makeOrderRecord(), shippingAddress: 'Ukraine, Lviv, Rynok Sq, 1', updatedDate: savedDate})
       expect(close).toHaveBeenCalledOnce()
       expect(onSaved.mock.invocationCallOrder[0]).toBeLessThan(close.mock.invocationCallOrder[0]!)
+    })
+
+    it('takes the order as saved, its updated date included', async () => {
+      answerSaved()
+      const {form} = changedForm()
+
+      await form.save()
+
+      expect(form.order).toEqual({...order, shippingAddress: 'Ukraine, Lviv, Rynok Sq, 1', updatedDate: savedDate})
     })
 
     it('leaves nothing to confirm when closing the saved order', async () => {
@@ -219,6 +235,18 @@ describe('order form', () => {
       await form.save()
 
       expect(messages(toasts)).toEqual(['Oj vej'])
+      expect(form).toMatchObject({saving: false, hasChanges: true, canSave: true})
+      expect(onSaved).not.toHaveBeenCalled()
+      expect(close).not.toHaveBeenCalled()
+    })
+
+    it('notifies an invalid saved order, keeping the changes for editing', async () => {
+      answerSaved((sent) => ({...sent, updatedDate: 'yesterday'}))
+      const {form, toasts, onSaved, close} = changedForm()
+
+      await form.save()
+
+      expect(messages(toasts)).toEqual(['Invalid order record: has invalid fields: updatedDate'])
       expect(form).toMatchObject({saving: false, hasChanges: true, canSave: true})
       expect(onSaved).not.toHaveBeenCalled()
       expect(close).not.toHaveBeenCalled()

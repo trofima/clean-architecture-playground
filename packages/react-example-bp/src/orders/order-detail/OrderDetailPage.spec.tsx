@@ -207,8 +207,10 @@ describe('OrderDetailPage', () => {
       expect(backend.orders[4]?.shippingAddress).toBe('Enter St')
     })
 
-    it('shows the saved order as it was sent when opened again', async () => {
+    it('shows the order as saved when opened again', async () => {
       const {router} = await renderApp('/orders/5')
+      answerOnce('put', '/orders/:id', () =>
+        HttpResponse.json({...backend.orders[4], shippingAddress: 'Saved St', updatedDate: '2024-03-04T05:06:00.000Z'}))
       await changeAddress('Saved St')
       await saveButton().click()
       await expect.poll(() => router.state.location.pathname).toBe('/')
@@ -217,8 +219,21 @@ describe('OrderDetailPage', () => {
       await router.navigate({to: '/orders/$id', params: {id: '5'}})
 
       await expect.element(address()).toHaveValue('Saved St')
-      await expect.element(page.getByLabelText('Updated Date')).toHaveValue('2024-01-02, 12:45')
+      await expect.element(page.getByLabelText('Updated Date')).toHaveValue('2024-03-04, 05:06')
       expect(requests).toEqual([])
+    })
+
+    it('notifies an invalid saved order and keeps the changes to save again', async () => {
+      const {router} = await renderApp('/orders/5')
+      answerOnce('put', '/orders/:id', () => HttpResponse.json({...backend.orders[4], updatedDate: 'yesterday'}))
+
+      await changeAddress('Retry Address')
+      await saveButton().click()
+
+      await expect.element(page.getByText('Invalid order record: has invalid fields: updatedDate')).toBeVisible()
+      expect(router.state.location.pathname).toBe('/orders/5')
+      await expect.element(address()).toHaveValue('Retry Address')
+      await expect.element(saveButton()).toBeEnabled()
     })
 
     it('notifies a failed save and keeps the changes to save again', async () => {

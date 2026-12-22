@@ -138,10 +138,20 @@ describe('saveOrder', () => {
       put = {body: await request.clone().json(), contentType: request.headers.get('Content-Type')}
     })
 
-    await saveOrder({...order, shippingAddress: 'Lviv', user}, {fetch})
+    const saved = await saveOrder({...order, shippingAddress: 'Lviv', user}, {fetch})
 
     expect(put).toEqual({body: {...order, shippingAddress: 'Lviv'}, contentType: 'application/json'})
     expect(backend.orders[0]?.shippingAddress).toBe('Lviv')
+    expect(saved).toEqual({...order, shippingAddress: 'Lviv', updatedDate: backend.orders[0]?.updatedDate, user})
+  })
+
+  it('fails on an invalid saved order', async () => {
+    network.use(http.put('*/api/orders/:id', () => HttpResponse.json({...order, updatedDate: 'yesterday'})))
+
+    await expect(saveOrder({...order, user}, {fetch})).rejects.toThrow(expect.objectContaining({
+      message: 'Invalid order record: has invalid fields: updatedDate',
+      code: 'invalid-record',
+    }))
   })
 })
 

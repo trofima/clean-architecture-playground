@@ -111,7 +111,7 @@ export const useSaveOrderMutation = () => {
 
   return useMutation({
     mutationFn: saveOrder,
-    onSuccess: (_, saved) => {
+    onSuccess: (saved) => {
       queryClient.setQueryData(orderKeys.detail(saved.id), saved)
       // The list shows the saved statuses, unless the order is being removed from it
       if (!isListed(queryClient, saved.id) || isRemoving(queryClient, saved.id)) return

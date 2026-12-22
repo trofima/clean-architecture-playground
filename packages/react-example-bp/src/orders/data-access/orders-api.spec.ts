@@ -126,14 +126,25 @@ describe('orders api', () => {
   })
 
   describe('saveOrder', () => {
-    it('puts the order with its user id', async () => {
+    it('puts the order with its user id, answering with it as saved', async () => {
       const order = makeOrder({id: '7', shippingAddress: 'New St'})
       const requests = recordRequests()
 
-      await expect(saveOrder(order)).resolves.toBeUndefined()
+      const saved = await saveOrder(order)
 
       expect(requests).toEqual(['PUT /api/orders/7'])
-      expect(backend.orders.find(({id}) => id === '7')).toMatchObject({...makeOrderDto({id: '7', shippingAddress: 'New St'}), updatedDate: expect.any(String)})
+      const stored = backend.orders.find(({id}) => id === '7')
+      expect(stored).toMatchObject({...makeOrderDto({id: '7', shippingAddress: 'New St'}), updatedDate: expect.any(String)})
+      expect(saved).toEqual({...order, updatedDate: stored?.updatedDate})
+    })
+
+    it('rejects an invalid saved order', async () => {
+      answerOnce('put', '/orders/:id', json({...makeOrderDto({id: '7'}), updatedDate: 'yesterday'}))
+
+      expect(await catchError(saveOrder(makeOrder({id: '7'})))).toMatchObject({
+        message: 'Invalid order record: has invalid fields: updatedDate',
+        code: 'invalid-record',
+      })
     })
   })
 

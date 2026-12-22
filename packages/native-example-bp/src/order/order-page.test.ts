@@ -204,7 +204,7 @@ describe('<order-page>', () => {
 
       expect(services.backend.getOrder).toHaveBeenCalledOnce()
       await expect.element(saveButton()).toHaveAccessibleName('Saving...')
-      saving.resolve(undefined)
+      saving.resolve(services.backend.saveOrder.mock.lastCall![0])
     })
   })
 
@@ -323,7 +323,7 @@ describe('<order-page>', () => {
       await expect.element(select('Payment Status')).toBeDisabled()
       await expect.element(select('Fulfillment Status')).toBeDisabled()
       await expect.element(textbox('Shipping Address')).toBeDisabled()
-      saving.resolve(undefined)
+      saving.resolve(services.backend.saveOrder.mock.lastCall![0])
     })
 
     it.each([
@@ -357,8 +357,9 @@ describe('<order-page>', () => {
       expect(services.backend.saveOrder).toHaveBeenCalledOnce()
     })
 
-    it('tells the app the order is saved, and closes it', async () => {
+    it('tells the app the order is saved, as the server answered, and closes it', async () => {
       const record = await mountLoaded()
+      services.backend.saveOrder.mockResolvedValue({...record, paymentStatus: 'paid', updatedDate: '2024-12-25T08:30:00.000Z'})
       const saved = vi.fn()
       services.orderEvents.onOrderSaved(({order}) => saved(order))
 
@@ -366,7 +367,34 @@ describe('<order-page>', () => {
       await saveButton().click()
 
       await expect.poll(() => services.navigation.close).toHaveBeenCalledOnce()
-      expect(saved).toHaveBeenCalledExactlyOnceWith({...record, paymentStatus: 'paid'})
+      expect(saved).toHaveBeenCalledExactlyOnceWith({...record, paymentStatus: 'paid', updatedDate: '2024-12-25T08:30:00.000Z'})
+    })
+
+    it('shows the updated date of the saved order, kept open when closing it failed', async () => {
+      const record = await mountLoaded()
+      services.backend.saveOrder.mockResolvedValue({...record, paymentStatus: 'paid', updatedDate: '2024-12-25T08:30:00.000Z'})
+      services.navigation.close.mockRejectedValue(new Error('Oj vej'))
+
+      await choose('Payment Status', 'Paid')
+      await saveButton().click()
+
+      await expect.element(textbox('Updated Date')).toHaveValue('Dec 25, 2024, 8:30 AM')
+    })
+
+    it('notifies of an invalid saved order, keeping the changes', async () => {
+      const record = await mountLoaded()
+      services.backend.saveOrder.mockResolvedValue({...record, paymentStatus: 'paid', updatedDate: 'yesterday'})
+      const saved = vi.fn()
+      services.orderEvents.onOrderSaved(saved)
+
+      await choose('Payment Status', 'Paid')
+      await saveButton().click()
+
+      await expect.poll(() => services.notifier.showError).toHaveBeenCalledExactlyOnceWith('Invalid order record: has invalid fields: updatedDate')
+      expect(valueOf('paymentStatus')).toBe('paid')
+      await expect.element(saveButton()).toBeEnabled()
+      expect(saved).not.toHaveBeenCalled()
+      expect(services.navigation.close).not.toHaveBeenCalled()
     })
 
     it.each(['Oj vej', 'Oj vavoj'])('notifies of a failure to save, keeping the changes: %s', async (message) => {
@@ -418,7 +446,7 @@ describe('<order-page>', () => {
       await saveButton().click()
 
       element.remove()
-      saving.resolve(undefined)
+      saving.resolve(services.backend.saveOrder.mock.lastCall![0])
       await settle()
 
       expect(services.backend.saveOrder).toHaveBeenCalledOnce()
@@ -478,7 +506,7 @@ describe('<order-page>', () => {
       await settle()
 
       expect(services.backend.saveOrder).toHaveBeenCalledOnce()
-      saving.resolve(undefined)
+      saving.resolve(services.backend.saveOrder.mock.lastCall![0])
     })
 
     it('saves nothing before the order is loaded', async () => {

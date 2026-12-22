@@ -35,7 +35,8 @@ export type FakeBackend = Mocked<ShopBackend>
 export const makeFakeBackend = (): FakeBackend => ({
   listOrders: vi.fn(async () => ({list: [], total: 0})),
   getOrder: vi.fn(async (id: string) => makeOrderRecord({id})),
-  saveOrder: vi.fn(async () => undefined),
+  // Saves what it is given, unless told otherwise
+  saveOrder: vi.fn(async (order: OrderRecord) => order),
   removeOrder: vi.fn(async () => undefined),
   getUser: vi.fn(async (id: string) => makeUser({id})),
   getUsers: vi.fn(async (ids: string[]) => ids.map((id) => makeUser({id}))),

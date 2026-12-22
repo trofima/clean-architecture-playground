@@ -116,19 +116,14 @@ export class OrderController implements ReactiveController {
   async save() {
     const editing = this.editing
     if (!editing || !this.canSave) return
-    const {api, navigation, notifier, orderEvents} = this.#services()
-    const record = toRecord(editing.order)
+    const {navigation, notifier, orderEvents} = this.#services()
     this.#set({...editing, saving: true})
-    try {
-      await api.saveOrder(record)
-    } catch (error) {
-      this.#set({...editing, saving: false})
-      void notifier.showError(toErrorInfo(error).message)
-      return
-    }
-    // Saved: nothing is left to confirm on leaving. Still busy until the order is closed
-    this.#set({...editing, saving: true, original: structuredClone(editing.order)})
-    orderEvents.orderSaved(record)
+    const saved = await this.#saveOrder(editing)
+    if (!saved) return
+    // Saved: the order is as the server answered, and nothing is left to confirm on leaving. Still busy until it is closed
+    const order = {...saved, user: editing.order.user}
+    this.#set({...editing, saving: true, order, original: structuredClone(order)})
+    orderEvents.orderSaved(saved)
     // Left while saving: there is nothing to close
     if (!this.#connected) return
     try {
@@ -137,6 +132,17 @@ export class OrderController implements ReactiveController {
       // Saved but still open: it can be edited or closed again
       this.#set({...this.#editing!, saving: false})
       await notifier.showError(toErrorInfo(error).message)
+    }
+  }
+
+  // Answers with the order as saved, or with nothing, when saving failed
+  async #saveOrder(editing: Editing) {
+    const {api, notifier} = this.#services()
+    try {
+      return await api.saveOrder(toRecord(editing.order))
+    } catch (error) {
+      this.#set({...editing, saving: false})
+      void notifier.showError(toErrorInfo(error).message)
     }
   }
 
