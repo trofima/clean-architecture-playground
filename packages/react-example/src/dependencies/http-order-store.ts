@@ -39,13 +39,15 @@ export class HttpOrderStore implements OrderStore {
     })
   }
 
+  // Cached as saved: reopening the order shows what the backend made of it, such as its updated date
   async saveOrder(order: OrderRecord) {
-    await send(this.#orderUrl(order.id), {
+    const saved = await send<OrderRecord>(this.#orderUrl(order.id), {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(order),
     }, OrderStoreError)
-    this.#queryClient.setQueryData(orderKey(order.id), order)
+    this.#queryClient.setQueryData(orderKey(order.id), saved)
+    return saved
   }
 
   async removeOrder(id: string) {

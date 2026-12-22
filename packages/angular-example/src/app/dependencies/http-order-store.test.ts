@@ -30,16 +30,17 @@ suite('http order store', () => {
     assert.deepEqual(await answer, { list: [order], total: 11 });
   });
 
-  test('save an order', async () => {
+  test('save an order, answering with it as saved', async () => {
     const { store, backend } = setUp();
+    const savedOrder = { ...order, updatedDate: '2024-01-01T00:00:00.000Z' };
 
     const answer = store.saveOrder(order);
     const request = backend.expectOne('https://backend.test/api/orders/5');
-    request.flush({ ...order, updatedDate: '2024-01-01T00:00:00.000Z' });
+    request.flush(savedOrder);
 
     assert.strictEqual(request.request.method, 'PUT');
     assert.deepEqual(request.request.body, order);
-    assert.isUndefined(await answer);
+    assert.deepEqual(await answer, savedOrder);
   });
 
   test('remove an order', async () => {

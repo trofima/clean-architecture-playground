@@ -24,8 +24,8 @@ export class HttpOrderStore implements OrderStore {
     return send<OrderPage>(`${this.#url}?${params}`, {signal}, OrderStoreError)
   }
 
-  async saveOrder(order: OrderRecord) {
-    await send(this.#orderUrl(order.id), {
+  saveOrder(order: OrderRecord) {
+    return send<OrderRecord>(this.#orderUrl(order.id), {
       method: 'PUT',
       headers: {'Content-Type': 'application/json'},
       body: JSON.stringify(order),

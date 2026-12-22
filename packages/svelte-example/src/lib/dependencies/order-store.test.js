@@ -20,11 +20,12 @@ suite('http order store', () => {
     assert.equal(requestsOf(fetch)[0].url, '/backend/orders?offset=10&limit=5')
   })
 
-  test('save an order as json', async () => {
-    const fetch = makeFetchMock(() => jsonResponse({...order, updatedDate: '2024-01-01T00:00:00.000Z'}))
+  test('save an order as json, answering with it as saved', async () => {
+    const savedOrder = {...order, updatedDate: '2024-01-01T00:00:00.000Z'}
+    const fetch = makeFetchMock(() => jsonResponse(savedOrder))
     const store = new HttpOrderStore(fetch, '/backend')
 
-    assert.isUndefined(await store.saveOrder(order))
+    assert.deepEqual(await store.saveOrder(order), savedOrder)
     assert.deepEqual(requestsOf(fetch), [{url: '/backend/orders/5', method: 'PUT', body: order}])
     assert.equal(fetch.mock.calls[0][1].headers['Content-Type'], 'application/json')
   })

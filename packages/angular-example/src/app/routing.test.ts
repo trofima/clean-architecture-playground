@@ -169,7 +169,7 @@ const makeInstantOrderStore = () => ({
     list: orders.slice(offset, offset + limit),
   })),
   getOrder: async (id: string) => orders.find((order) => order.id === id)!,
-  saveOrder: async () => {},
+  saveOrder: async (order: OrderRecord) => order,
   removeOrder: async () => {},
 });
 

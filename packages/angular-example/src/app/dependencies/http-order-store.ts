@@ -27,9 +27,8 @@ export class HttpOrderStore implements OrderStore {
     return send(this.#http.get<OrderPage>(this.#url, { params: { offset, limit } }), OrderStoreError, signal);
   }
 
-  // The backend answers with the saved order, but core asks only whether it is saved
   saveOrder(order: OrderRecord) {
-    return send(this.#http.put(this.#orderUrl(order.id), order).pipe(map(() => undefined)), OrderStoreError);
+    return send(this.#http.put<OrderRecord>(this.#orderUrl(order.id), order), OrderStoreError);
   }
 
   removeOrder(id: string) {

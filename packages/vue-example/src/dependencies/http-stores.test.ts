@@ -45,11 +45,12 @@ describe('HttpOrderStore', () => {
     assert.strictEqual(fetchSpy.mock.calls[0]?.[1]?.signal, signal)
   })
 
-  it('saves an order as JSON via PUT', async () => {
-    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(sampleOrder))
+  it('saves an order as JSON via PUT, answering with the order as saved', async () => {
+    const savedOrder = {...sampleOrder, updatedDate: '2024-01-01T00:00:00.000Z'}
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(json(savedOrder))
     const store = new HttpOrderStore('/backend')
 
-    assert.isUndefined(await store.saveOrder(sampleOrder))
+    assert.deepEqual(await store.saveOrder(sampleOrder), savedOrder)
     assert.equal(fetchSpy.mock.calls[0]?.[0], '/backend/orders/5')
     assert.equal(fetchSpy.mock.calls[0]?.[1]?.method, 'PUT')
     assert.deepEqual(fetchSpy.mock.calls[0]?.[1]?.headers, {'Content-Type': 'application/json'})

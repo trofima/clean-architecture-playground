@@ -16,9 +16,8 @@ export class HttpOrderStore {
     return this.#request(`${this.#url}?${new URLSearchParams({offset, limit})}`, {signal})
   }
 
-  // The backend answers with the saved order, but core asks only whether it is saved
-  async saveOrder(order) {
-    await this.#request(this.#orderUrl(order.id), {method: 'PUT', body: order})
+  saveOrder(order) {
+    return this.#request(this.#orderUrl(order.id), {method: 'PUT', body: order})
   }
 
   async removeOrder(id) {
