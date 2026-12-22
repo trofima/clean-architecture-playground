@@ -31,7 +31,8 @@ suite('order', () => {
 
       const order = Order.setLoaded(OrderStub.make({busy: true}), {orderRecord, userRecord})
 
-      assert.deepEqual(order, OrderStub.make({data: {...orderRecord, user: userRecord}}))
+      const data = {...orderRecord, user: userRecord}
+      assert.deepEqual(order, {data, originalData: data, busy: false, error: undefined, fieldErrors: {}})
       assert.notStrictEqual(order.originalData, order.data)
     })
 
@@ -46,14 +47,17 @@ suite('order', () => {
 
       const order = Order.setLoaded(previous, {orderRecord, userRecord})
 
-      assert.deepEqual(order, OrderStub.make({data: {...orderRecord, user: userRecord}}))
+      const data = {...orderRecord, user: userRecord}
+      assert.deepEqual(order, {data, originalData: data, busy: false, error: undefined, fieldErrors: {}})
     })
   })
 
   suite('set saving', () => {
     test('make editing order busy', () => {
       const order = Order.setSaving(OrderStub.make({data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'unpaid'}}))
-      assert.deepEqual(order, OrderStub.make({data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'unpaid'}, busy: true}))
+      assert.deepEqual(order, {
+        data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'unpaid'}, busy: true, error: undefined, fieldErrors: {},
+      })
     })
   })
 
@@ -87,7 +91,9 @@ suite('order', () => {
   suite('set close failed', () => {
     test('make saved order not busy', () => {
       const saved = OrderStub.make({data: {paymentStatus: 'paid'}, busy: true})
-      assert.deepEqual(Order.setCloseFailed(saved), OrderStub.make({data: {paymentStatus: 'paid'}}))
+      assert.deepEqual(Order.setCloseFailed(saved), {
+        data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'paid'}, busy: false, error: undefined, fieldErrors: {},
+      })
     })
   })
 
@@ -98,10 +104,13 @@ suite('order', () => {
         originalData: {paymentStatus: 'unpaid', shippingAddress: 'address'},
         fieldErrors: {paymentStatus: {code: 'not-allowed-value', message: 'Payment status must be one of: paid, unpaid'}},
       }))
-      assert.deepEqual(order, OrderStub.make({
+      assert.deepEqual(order, {
         data: {paymentStatus: 'unpaid', shippingAddress: 'address'},
         originalData: {paymentStatus: 'unpaid', shippingAddress: 'address'},
-      }))
+        busy: false,
+        error: undefined,
+        fieldErrors: {},
+      })
       assert.notStrictEqual(order.originalData, order.data)
     })
   })
@@ -109,7 +118,9 @@ suite('order', () => {
   suite('set failed', () => {
     test('keep only error message and code, and stop being busy', () => {
       const order = Order.setFailed(OrderStub.make({busy: true}), {message: 'Oj vej', code: 'code', stack: 'stack'})
-      assert.deepEqual(order, OrderStub.make({error: {message: 'Oj vej', code: 'code'}}))
+      assert.deepEqual(order, {
+        data: undefined, originalData: undefined, busy: false, error: {message: 'Oj vej', code: 'code'}, fieldErrors: {},
+      })
     })
   })
 
@@ -249,7 +260,9 @@ suite('order', () => {
 
       const order = Order.updateField(OrderStub.make({data}), {name: 'paymentStatus', value: 'paid'})
 
-      assert.deepEqual(order, OrderStub.make({data: {...data, paymentStatus: 'paid'}, originalData: data}))
+      assert.deepEqual(order, {
+        data: {...data, paymentStatus: 'paid'}, originalData: data, busy: false, error: undefined, fieldErrors: {},
+      })
     })
 
     ;[

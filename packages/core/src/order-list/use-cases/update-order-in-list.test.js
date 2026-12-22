@@ -22,6 +22,17 @@ suite('update order in list', () => {
     assert.deepInclude(other, {id: '2', paymentStatus: 'unpaid'})
   })
 
+  test('show values of listed order as data store saved them', async () => {
+    const listed = OrderRecordStub.make({id: '1', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})
+    const setup = await setupRenderedOrderList({orders: [listed]})
+    setup.orderStore.saveOrder.returns({...listed, paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
+
+    await saveOrder(setup, listed, {paymentStatus: 'paid'})
+
+    const [saved] = setup.presentation.get().orders
+    assert.deepInclude(saved, {id: '1', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
+  })
+
   test('keep listed order, when saving failed', async () => {
     const listed = OrderRecordStub.make({id: '1', paymentStatus: 'unpaid'})
     const setup = await setupRenderedOrderList({orders: [listed]})
