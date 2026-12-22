@@ -14,7 +14,8 @@ export type OrderQuery = {
 export interface OrderStore {
   getOrder(id: string, options?: RequestOptions): Promise<OrderRecord>
   listOrders(query: OrderQuery, options?: RequestOptions): Promise<OrderPage>
-  saveOrder(order: OrderRecord): Promise<void>
+  // Answers with the order as saved: the store owns some of its fields, such as updatedDate
+  saveOrder(order: OrderRecord): Promise<OrderRecord>
   removeOrder(id: string): Promise<void>
 }
 

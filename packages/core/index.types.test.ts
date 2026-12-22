@@ -12,7 +12,7 @@ const userRecords: UserRecord[] = UserRecord.makeList([])
 const orderStore: OrderStore = {
   getOrder: async () => orderRecord,
   listOrders: async () => orderPage,
-  saveOrder: async () => {},
+  saveOrder: async (order) => order,
   removeOrder: async () => {},
 }
 const userStore: UserStore = {getUser: async () => userRecords[0]!, getUsers: async () => userRecords}

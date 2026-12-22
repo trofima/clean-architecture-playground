@@ -4,7 +4,8 @@ import {OrderPage} from './order-page.js'
 export class OrderStoreMock {
   getOrder = new AsyncFunctionSpy()
   listOrders = new AsyncFunctionSpy()
-  saveOrder = new AsyncFunctionSpy()
+  // Saves what it is given, unless told otherwise
+  saveOrder = new AsyncFunctionSpy((order) => order)
   removeOrder = new AsyncFunctionSpy()
 }
 

@@ -18,7 +18,7 @@ suite('Save order', () => {
     const saving = order.save()
 
     assert.deepInclude(presentation.get(), {status: 'saving', canSave: false})
-    await orderStore.saveOrder.resolve(0)
+    await orderStore.saveOrder.resolve(0, orderStore.saveOrder.lastCall[0])
     await saving
   })
 
@@ -47,6 +47,44 @@ suite('Save order', () => {
     assert.deepEqual(orderStore.saveOrder.lastCall, [
       {...orderRecord, paymentStatus: 'paid', shippingAddress: 'new address'},
     ])
+  })
+
+  ;['2024-02-02T00:00:00.000Z', '2025-03-03T00:00:00.000Z'].forEach((updatedDate) => {
+    test('present updated date of saved order', async () => {
+      const {order, presentation, orderStore} = await setupChangedOrder()
+      orderStore.saveOrder.returns(OrderRecordStub.make({paymentStatus: 'paid', updatedDate}))
+
+      await order.save()
+
+      assert.equal(presentation.get().order.updatedDate, updatedDate)
+    })
+  })
+
+  test('present updated date of saved order kept open, when closing it failed', async () => {
+    const {order, presentation, orderStore, navigator} = await setupChangedOrder()
+    orderStore.saveOrder.returns(OrderRecordStub.make({paymentStatus: 'paid', updatedDate: '2024-02-02T00:00:00.000Z'}))
+    navigator.close.fails(new NavigatorError('Oj vej', {code: '001'}))
+
+    await order.save()
+
+    assert.deepInclude(presentation.get(), {status: 'editing', canSave: false, closeNeedsConfirmation: false})
+    assert.equal(presentation.get().order.updatedDate, '2024-02-02T00:00:00.000Z')
+  })
+
+  ;[
+    {saved: OrderRecordStub.makeCorrupted({updatedDate: 'yesterday'}), message: 'Invalid order record: has invalid fields: updatedDate'},
+    {saved: OrderRecordStub.makeCorrupted({sum: -1}), message: 'Invalid order record: has invalid fields: sum'},
+  ].forEach(({saved, message}) => {
+    test('show error notification and keep order unsaved, when data store answers with invalid order', async () => {
+      const {order, presentation, orderStore, navigator, notifier} = await setupChangedOrder()
+      orderStore.saveOrder.returns(saved)
+
+      await order.save()
+
+      assert.deepEqual(notifier.notify.lastCall, [{type: 'error', message}])
+      assert.deepInclude(presentation.get(), {status: 'editing', canSave: true, closeNeedsConfirmation: true})
+      assert.isFalse(navigator.close.called)
+    })
   })
 
   ;['Oj vej', 'Oj vavoj'].forEach((message) => {
@@ -98,7 +136,7 @@ suite('Save order', () => {
     const saving = order.save()
 
     order.dispose()
-    await orderStore.saveOrder.resolve(0)
+    await orderStore.saveOrder.resolve(0, orderStore.saveOrder.lastCall[0])
     await saving
 
     assert.isTrue(orderStore.saveOrder.called)
@@ -175,7 +213,7 @@ suite('Save order', () => {
     assert.instanceOf(error, InputError)
     assert.equal(error.code, 'order-not-editable')
     assert.equal(orderStore.saveOrder.callCount, 1)
-    await orderStore.saveOrder.resolve(0)
+    await orderStore.saveOrder.resolve(0, orderStore.saveOrder.lastCall[0])
     await saving
   })
 })

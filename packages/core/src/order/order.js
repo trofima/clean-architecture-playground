@@ -21,7 +21,11 @@ export const Order = {
 
   setSaveFailed: (order) => ({...order, busy: false}),
 
-  setSaved: (order) => ({...order, originalData: {...order.data}}),
+  // What the store saved is the truth: it owns fields, such as when the order was last updated
+  setSaved: (order, orderRecord) => {
+    const data = {...orderRecord, user: order.data.user}
+    return {...order, data, originalData: {...data}}
+  },
 
   setCloseFailed: (order) => ({...order, busy: false}),
 

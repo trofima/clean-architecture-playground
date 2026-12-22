@@ -68,11 +68,18 @@ suite('order', () => {
   })
 
   suite('set saved', () => {
-    test('take saved data as original data, staying busy', () => {
-      const order = Order.setSaved(OrderStub.make({
-        data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'unpaid'}, busy: true,
-      }))
-      assert.deepEqual(order, OrderStub.make({data: {paymentStatus: 'paid'}, originalData: {paymentStatus: 'paid'}, busy: true}))
+    test('take saved record as data and original data, staying busy', () => {
+      const saving = OrderStub.make({
+        data: OrderStub.makeData({order: {paymentStatus: 'paid'}}),
+        originalData: OrderStub.makeData({order: {paymentStatus: 'unpaid'}}),
+        busy: true,
+      })
+      const orderRecord = OrderRecordStub.make({paymentStatus: 'paid', updatedDate: '2024-02-02T00:00:00.000Z'})
+
+      const order = Order.setSaved(saving, orderRecord)
+
+      const data = {...orderRecord, user: saving.data.user}
+      assert.deepEqual(order, {data, originalData: data, busy: true, error: undefined, fieldErrors: {}})
       assert.notStrictEqual(order.originalData, order.data)
     })
   })
