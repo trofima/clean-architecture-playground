@@ -126,6 +126,7 @@ const onSubmit = handleSubmit((changes) => {
           <div class="detail-actions">
             <Button
               id="back"
+              label="Back"
               severity="secondary"
               outlined
               style="color: #ffffff; border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1);"
@@ -135,7 +136,6 @@ const onSubmit = handleSubmit((changes) => {
               <template #icon>
                 <ArrowLeft :size="16" />
               </template>
-              Back
             </Button>
             <Button id="save" type="submit" :disabled="!canSave">
               {{ saving ? 'Saving...' : 'Save' }}

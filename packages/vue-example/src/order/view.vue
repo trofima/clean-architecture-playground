@@ -47,6 +47,7 @@ const handleSubmit = () => {
           <div class="detail-actions">
             <Button
               id="back"
+              :label="props.viewModel.backButton.label"
               severity="secondary"
               outlined
               style="color: #ffffff; border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1);"
@@ -56,7 +57,6 @@ const handleSubmit = () => {
               <template #icon>
                 <ArrowLeft :size="16" />
               </template>
-              {{ props.viewModel.backButton.label }}
             </Button>
             <Button id="save" type="submit" :disabled="props.viewModel.saveButton.disabled">
               {{ props.viewModel.saveButton.label }}

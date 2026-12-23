@@ -34,11 +34,14 @@ useEndReached(content, {canLoad: () => props.viewModel.canLoadMore, load: () => 
           <p class="page-subtitle">Manage orders and their payment and fulfillment status</p>
         </div>
 
-        <Button :disabled="props.viewModel.loading" @click="props.controller.refresh()">
+        <Button
+          :label="props.viewModel.refreshing ? 'Refreshing...' : 'Refresh'"
+          :disabled="props.viewModel.loading"
+          @click="props.controller.refresh()"
+        >
           <template #icon>
             <RefreshCw :size="16" :class="{spin: props.viewModel.refreshing}" />
           </template>
-          {{ props.viewModel.refreshing ? 'Refreshing...' : 'Refresh' }}
         </Button>
       </header>
 

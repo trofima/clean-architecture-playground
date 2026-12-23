@@ -82,11 +82,14 @@ const handleRemove = async (order: OrderSummary) => {
           <p class="page-subtitle">Manage orders and their payment and fulfillment status</p>
         </div>
 
-        <Button :disabled="isLoading" @click="handleRefresh">
+        <Button
+          :label="isRefreshing ? 'Refreshing...' : 'Refresh'"
+          :disabled="isLoading"
+          @click="handleRefresh"
+        >
           <template #icon>
             <RefreshCw :size="16" :class="{spin: isRefreshing}" />
           </template>
-          {{ isRefreshing ? 'Refreshing...' : 'Refresh' }}
         </Button>
       </header>
 
