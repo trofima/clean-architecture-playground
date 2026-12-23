@@ -1,86 +1,83 @@
 <script setup lang="ts">
+import {computed} from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
 import Tag from 'primevue/tag'
 import {CheckCircle2, Clock, Trash2} from 'lucide-vue-next'
-import type {OrderListController, PresentedOrderListItem} from './presenter'
+import type {OrderListController} from './controller'
+import type {PresentedOrderListItem} from './presenter'
 
 const props = defineProps<{
   itemData: PresentedOrderListItem
   controller: OrderListController
 }>()
 
-const handleOpen = () => {
-  if (!props.itemData.updating) void props.controller.open(props.itemData.id)
-}
+const rowBindings = computed(() => {
+  const {itemData, controller} = props
+  if (itemData.updating) return {'aria-busy': true}
 
-const handleKeyDown = (event: KeyboardEvent) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    handleOpen()
+  return {
+    tabindex: 0,
+    onClick: () => controller.open(itemData.id),
+    onKeydown: (event: KeyboardEvent) => controller.handleKeyDown(itemData.id, event),
   }
-}
+})
 
-const handleRemove = (event: MouseEvent) => {
-  event.stopPropagation()
-  if (!props.itemData.updating) void props.controller.remove(props.itemData.id)
-}
+const statusTags = {
+  success: {severity: 'success', icon: CheckCircle2},
+  pending: {severity: 'warn', icon: Clock},
+} as const
 </script>
 
 <template>
   <tr
-    tabindex="0"
-    :aria-busy="props.itemData.updating || undefined"
-    :class="['order-row', {'order-row--updating': props.itemData.updating}]"
-    @click="handleOpen"
-    @keydown="handleKeyDown"
+    v-bind="rowBindings"
+    :class="['order-row', {'order-row--updating': itemData.updating}]"
   >
     <td>
       <div class="user-cell">
         <Avatar
-          :label="props.itemData.userInitial || '?'"
+          :label="itemData.userInitial"
           shape="circle"
           aria-hidden="true"
           style="background: linear-gradient(135deg, #10b981, #0d9488); color: #ffffff; font-weight: 700;"
         />
         <div>
-          <p class="user-name">{{ props.itemData.userName }}</p>
-          <p class="user-order-id">Order #{{ props.itemData.id }}</p>
+          <p class="user-name">{{ itemData.userName }}</p>
+          <p class="user-order-id">Order #{{ itemData.id }}</p>
         </div>
       </div>
     </td>
-    <td class="muted-cell tabular-nums">{{ props.itemData.createdDate }}</td>
-    <td class="sum-cell tabular-nums">{{ props.itemData.sum }}</td>
+    <td class="muted-cell tabular-nums">{{ itemData.createdDate }}</td>
+    <td class="sum-cell tabular-nums">{{ itemData.sum }}</td>
     <td>
       <Tag
-        :severity="props.itemData.paymentTone === 'success' ? 'success' : 'warn'"
+        :severity="statusTags[itemData.paymentTone].severity"
         rounded
         class="status-tag"
       >
         <template #icon>
-          <CheckCircle2 v-if="props.itemData.paymentTone === 'success'" :size="14" aria-hidden="true" />
-          <Clock v-else :size="14" aria-hidden="true" />
+          <component :is="statusTags[itemData.paymentTone].icon" :size="14" aria-hidden="true" />
         </template>
-        {{ props.itemData.paymentStatus }}
+        {{ itemData.paymentStatus }}
       </Tag>
     </td>
     <td>
       <Tag
-        :severity="props.itemData.fulfillmentTone === 'success' ? 'success' : 'warn'"
+        :severity="statusTags[itemData.fulfillmentTone].severity"
         rounded
         class="status-tag"
       >
         <template #icon>
-          <CheckCircle2 v-if="props.itemData.fulfillmentTone === 'success'" :size="14" aria-hidden="true" />
-          <Clock v-else :size="14" aria-hidden="true" />
+          <component :is="statusTags[itemData.fulfillmentTone].icon" :size="14" aria-hidden="true" />
         </template>
-        {{ props.itemData.fulfillmentStatus }}
+        {{ itemData.fulfillmentStatus }}
       </Tag>
     </td>
     <td class="actions-cell">
       <ProgressSpinner
-        v-if="props.itemData.updating"
+        v-if="itemData.updating"
         role="progressbar"
         aria-label="Removing order"
         style="width: 18px; height: 18px;"
@@ -92,7 +89,7 @@ const handleRemove = (event: MouseEvent) => {
         rounded
         severity="danger"
         aria-label="Delete order"
-        @click="handleRemove"
+        @click="controller.remove(itemData.id, $event)"
       >
         <template #icon>
           <Trash2 :size="16" />

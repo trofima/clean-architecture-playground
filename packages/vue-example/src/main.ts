@@ -4,7 +4,6 @@ import Aura from '@primeuix/themes/aura'
 import PrimeVue from 'primevue/config'
 import ToastService from 'primevue/toastservice'
 import {makeOrderManagement} from '@clean-architecture-playground/core'
-import {makeAppOrderList} from '@/common/app-dependencies'
 import {HttpOrderStore} from '@/dependencies/http-order-store'
 import {HttpUserStore} from '@/dependencies/http-user-store'
 import {VueNavigator} from '@/dependencies/navigator'
@@ -26,9 +25,7 @@ const orderManagement = makeOrderManagement({
   navigator,
 })
 
-const {orderList} = makeAppOrderList(orderManagement)
-
-createApp(App, {dependencies: {orderManagement, orderList, prompter}})
+createApp(App, {dependencies: {orderManagement, prompter}})
   .use(PrimeVue, {theme: {preset: Aura}})
   .use(ToastService)
   .use(router)

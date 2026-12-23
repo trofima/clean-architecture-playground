@@ -9,7 +9,8 @@ import {RefreshCw} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
 import {useEndReached} from '@/common/use-end-reached'
 import OrderListItem from './OrderListItem.vue'
-import type {OrderListController, OrderListViewModel} from './presenter'
+import type {OrderListController} from './controller'
+import type {OrderListViewModel} from './presenter'
 
 const props = defineProps<{
   viewModel: OrderListViewModel

@@ -3,53 +3,11 @@ import {mount} from '@vue/test-utils'
 import {assert, describe, it, vi} from 'vitest'
 import {
   APP_DEPENDENCIES,
-  makeAppOrderList,
   useAppDependencies,
   type AppDependencies,
   type OrderManagementInstance,
 } from './app-dependencies'
 import {VuePrompter} from '@/dependencies/prompter'
-
-describe('makeAppOrderList', () => {
-  it('renders once with pageSize 10 and keeps disposing under app control', async () => {
-    let resolveRender!: () => void
-    const renderPromise = new Promise<void>((resolve) => {
-      resolveRender = resolve
-    })
-    const renderSpy = vi.fn(() => renderPromise)
-    const disposeSpy = vi.fn()
-
-    const fakeFacade = {
-      presentation: {get: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn()},
-      render: renderSpy,
-      update: vi.fn(),
-      openOrder: vi.fn(),
-      removeOrder: vi.fn(),
-      dispose: disposeSpy,
-    }
-    const orderManagement = {
-      makeOrder: vi.fn(),
-      makeOrderList: vi.fn(() => fakeFacade),
-    } as unknown as OrderManagementInstance
-
-    const {orderList, disposeAppOrderList} = makeAppOrderList(orderManagement)
-
-    const first = orderList.renderOnce()
-    const second = orderList.renderOnce()
-    assert.strictEqual(first, second)
-    assert.equal(renderSpy.mock.calls.length, 1)
-    assert.deepEqual(renderSpy.mock.calls[0], [{pageSize: 10}])
-
-    resolveRender()
-    await first
-
-    orderList.dispose()
-    assert.equal(disposeSpy.mock.calls.length, 0)
-
-    disposeAppOrderList()
-    assert.equal(disposeSpy.mock.calls.length, 1)
-  })
-})
 
 describe('useAppDependencies', () => {
   let received: AppDependencies | undefined
@@ -64,7 +22,6 @@ describe('useAppDependencies', () => {
     received = undefined
     const dependencies: AppDependencies = {
       orderManagement: {} as OrderManagementInstance,
-      orderList: {} as AppDependencies['orderList'],
       prompter: new VuePrompter(),
     }
 

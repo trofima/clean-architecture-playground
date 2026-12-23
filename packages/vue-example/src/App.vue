@@ -11,7 +11,11 @@ provide(APP_DEPENDENCIES, props.dependencies)
 </script>
 
 <template>
-  <RouterView />
+  <RouterView v-slot="{Component}">
+    <KeepAlive include="OrderList">
+      <component :is="Component" />
+    </KeepAlive>
+  </RouterView>
   <ConfirmationHost :prompter="props.dependencies.prompter" />
   <Toast position="bottom-right" />
 </template>

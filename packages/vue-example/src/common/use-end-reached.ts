@@ -1,4 +1,4 @@
-import {watchEffect, type Ref} from 'vue'
+import {onActivated, onDeactivated, ref, watchEffect, type Ref} from 'vue'
 
 export interface EndReachedLoading {
   canLoad: () => boolean
@@ -13,10 +13,14 @@ const scrollDownKeys = new Set(['ArrowDown', 'PageDown', 'End', ' '])
 // height of the content: a load that adds nothing, a failed one, is not repeated until the user scrolls away and
 // back, or tries to scroll further down at the end. While it cannot load, the end is not taken as reached.
 export const useEndReached = (element: Ref<HTMLElement | null>, {canLoad, load, threshold = 50}: EndReachedLoading) => {
+  const active = ref(true)
+  onDeactivated(() => { active.value = false })
+  onActivated(() => { active.value = true })
+
   // After rendering, so the template ref is set
   watchEffect((onCleanup) => {
     const node = element.value
-    if (!node) return
+    if (!active.value || !node) return
     // The content's own height: the page is never shorter than the window, so only the content tells it grew
     let reachedAtHeight: number | undefined
     const atEnd = () =>

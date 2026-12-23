@@ -11,13 +11,16 @@ export class VuePrompter implements Prompter {
   readonly pending: ShallowRef<PendingConfirmation | undefined> = shallowRef(undefined)
 
   confirm(message: string, {type}: ConfirmationOptions): Promise<boolean> {
-    if (this.pending.value) this.pending.value.resolve(false)
-    return new Promise<boolean>((resolve) => {
-      const finish = (confirmed: boolean) => {
+    this.pending.value?.resolve(false)
+    const {promise, resolve} = Promise.withResolvers<boolean>()
+    this.pending.value = {
+      message,
+      type,
+      resolve: (confirmed) => {
         this.pending.value = undefined
         resolve(confirmed)
-      }
-      this.pending.value = {message, type, resolve: finish}
-    })
+      },
+    }
+    return promise
   }
 }

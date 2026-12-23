@@ -1,5 +1,5 @@
 import type {Navigator} from '@clean-architecture-playground/core'
-import {NavigationFailureType, isNavigationFailure, type Router} from 'vue-router'
+import {NavigationFailureType, isNavigationFailure, type NavigationFailure, type Router} from 'vue-router'
 
 const IN_APP_STATE = 'inApp'
 
@@ -21,39 +21,25 @@ export class VueNavigator implements Navigator {
 
   async close() {
     const state = this.#router.options.history.state as Record<string, unknown> | null
-    if (state?.[IN_APP_STATE]) {
-      await this.#goBack()
-      return
-    }
-    const failure = await this.#router.replace({name: 'order-list'})
+    const failure = state?.[IN_APP_STATE]
+      ? await goBack(this.#router)
+      : await this.#router.replace({name: 'order-list'})
     throwIfUnexpectedFailure(failure)
   }
+}
 
-  #goBack(): Promise<void> {
-    return new Promise<void>((resolve, reject) => {
-      let settled = false
-      const finish = (error?: unknown) => {
-        if (settled) return
-        settled = true
-        removeAfterEach()
-        removeOnError()
-        if (error) reject(error)
-        else resolve()
-      }
+// Unlike push and replace, router.back() reports its result through hooks.
+const goBack = async (router: Router) => {
+  const {promise, resolve, reject} = Promise.withResolvers<NavigationFailure | void>()
+  const removeAfterEach = router.afterEach((_to, _from, failure) => resolve(failure))
+  const removeOnError = router.onError(reject)
 
-      const removeAfterEach = this.#router.afterEach((_to, _from, failure) => {
-        try {
-          throwIfUnexpectedFailure(failure)
-          finish()
-        } catch (error) {
-          finish(error)
-        }
-      })
-
-      const removeOnError = this.#router.onError((error) => finish(error))
-
-      this.#router.back()
-    })
+  try {
+    router.back()
+    return await promise
+  } finally {
+    removeAfterEach()
+    removeOnError()
   }
 }
 

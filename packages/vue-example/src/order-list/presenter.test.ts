@@ -80,7 +80,7 @@ describe('presentOrderList', () => {
     assert.deepEqual(viewModel.list[1], {
       id: '2',
       userName: '',
-      userInitial: '',
+      userInitial: '?',
       createdDate: '',
       sum: '$1.13',
       paymentStatus: 'unpaid',

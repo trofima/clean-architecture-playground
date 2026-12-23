@@ -1,4 +1,4 @@
-import {defineComponent, h, ref} from 'vue'
+import {defineComponent, h, KeepAlive, nextTick, ref} from 'vue'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
 import {afterEach, assert, beforeEach, describe, it, vi} from 'vitest'
 import {useEndReached} from './use-end-reached'
@@ -73,6 +73,21 @@ describe('useEndReached', () => {
   afterEach(() => {
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
+  })
+
+  it('pauses loading while cached and resumes when activated', async () => {
+    const visible = ref(true)
+    mount(() => h(KeepAlive, () => visible.value ? h(Content) : null))
+
+    visible.value = false
+    await nextTick()
+    scrollToEnd()
+    assert.equal(loads.count, 0)
+
+    visible.value = true
+    await nextTick()
+    scrollToEnd()
+    assert.equal(loads.count, 1)
   })
 
   it('loads, when the page is scrolled near its end', () => {

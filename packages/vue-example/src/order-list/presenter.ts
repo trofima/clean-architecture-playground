@@ -36,14 +36,6 @@ export interface OrderListViewModel {
   list: PresentedOrderListItem[]
 }
 
-export interface OrderListController {
-  initialize: () => Promise<void>
-  refresh: () => Promise<void>
-  loadMore: () => Promise<void>
-  remove: (id: string) => Promise<void>
-  open: (id: string) => Promise<void>
-}
-
 export const presentOrderList = (presentation: OrderListPresentation): OrderListViewModel => {
   const isFirstLoad = presentation.loading === 'list'
 
@@ -59,13 +51,13 @@ export const presentOrderList = (presentation: OrderListPresentation): OrderList
     canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading === 'more',
     error: presentation.error,
-    list: presentation.orders.map(presentOrder),
+    list: presentation.orders.map(presentListOrder),
   }
 }
 
 const presentedOrders = new WeakMap<OrderListItem, PresentedOrderListItem>()
 
-const presentOrder = (order: OrderListItem): PresentedOrderListItem => {
+const presentListOrder = (order: OrderListItem): PresentedOrderListItem => {
   const existing = presentedOrders.get(order)
   if (existing) return existing
 
@@ -73,7 +65,7 @@ const presentOrder = (order: OrderListItem): PresentedOrderListItem => {
   const presented: PresentedOrderListItem = {
     ...rest,
     userName: userName ?? '',
-    userInitial: userName?.charAt(0).toUpperCase() ?? '',
+    userInitial: userName?.charAt(0).toUpperCase() || '?',
     createdDate: formatDate(createdDate),
     sum: formatSum(sum),
     paymentTone: presentTone(rest.paymentStatus),

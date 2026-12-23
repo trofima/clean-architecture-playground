@@ -1,19 +1,12 @@
 import {mount} from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import {afterEach, assert, describe, it, vi} from 'vitest'
-import type {OrderListController, OrderListViewModel, PresentedOrderListItem} from './presenter'
+import {makeOrderListController} from './controller'
+import type {OrderListViewModel, PresentedOrderListItem} from './presenter'
 import OrderListView from './view.vue'
 import {useEndReached} from '@/common/use-end-reached'
 
 vi.mock('@/common/use-end-reached', () => ({useEndReached: vi.fn()}))
-
-const makeController = (): OrderListController => ({
-  initialize: vi.fn().mockResolvedValue(undefined),
-  refresh: vi.fn().mockResolvedValue(undefined),
-  loadMore: vi.fn().mockResolvedValue(undefined),
-  remove: vi.fn().mockResolvedValue(undefined),
-  open: vi.fn().mockResolvedValue(undefined),
-})
 
 const makeItem = (overrides: Partial<PresentedOrderListItem> = {}): PresentedOrderListItem => ({
   id: '1',
@@ -44,13 +37,19 @@ const makeViewModel = (overrides: Partial<OrderListViewModel> = {}): OrderListVi
   ...overrides,
 })
 
-const mountView = (viewModel: OrderListViewModel, controller = makeController()) => ({
-  controller,
-  wrapper: mount(OrderListView, {
-    props: {viewModel, controller},
+const mountView = (viewModel: OrderListViewModel) => {
+  const orders = {
+    render: vi.fn(),
+    update: vi.fn(),
+    removeOrder: vi.fn(),
+    openOrder: vi.fn(),
+  }
+  const wrapper = mount(OrderListView, {
+    props: {viewModel, controller: makeOrderListController(orders)},
     global: {plugins: [PrimeVue]},
-  }),
-})
+  })
+  return {wrapper, orders}
+}
 
 describe('OrderListView', () => {
   afterEach(() => vi.clearAllMocks())
@@ -79,7 +78,7 @@ describe('OrderListView', () => {
     wrapper.unmount()
   })
 
-  it('renders rows and handles click, Enter/Space/other keys, delete stopPropagation, updating state, and refresh', async () => {
+  it('renders rows and forwards row actions and refresh', async () => {
     const normal = makeItem({
       id: '1',
       userName: 'Alice',
@@ -92,7 +91,7 @@ describe('OrderListView', () => {
     const updating = makeItem({
       id: '2',
       userName: '',
-      userInitial: '',
+      userInitial: '?',
       paymentStatus: 'unpaid',
       paymentTone: 'pending',
       fulfillmentStatus: 'pending',
@@ -100,7 +99,7 @@ describe('OrderListView', () => {
       updating: true,
     })
 
-    const {wrapper, controller} = mountView(makeViewModel({
+    const {wrapper, orders} = mountView(makeViewModel({
       displayed: 2,
       total: 10,
       currentPage: 1,
@@ -115,34 +114,48 @@ describe('OrderListView', () => {
     assert.isTrue(wrapper.find('[aria-label="Removing order"]').exists())
     assert.include(wrapper.text(), '?')
 
-    const rows = wrapper.findAll('tbody tr')
-    await rows[0]!.trigger('click')
-    await rows[0]!.trigger('keydown', {key: 'Enter'})
-    await rows[0]!.trigger('keydown', {key: ' '})
-    await rows[0]!.trigger('keydown', {key: 'a'})
-    assert.deepEqual(vi.mocked(controller.open).mock.calls, [['1'], ['1'], ['1']])
+    const row = wrapper.get('tbody tr')
+    await row.trigger('click')
+    await row.trigger('keydown', {key: 'Enter'})
+    assert.deepEqual(orders.openOrder.mock.calls, [['1'], ['1']])
 
-    await wrapper.find('[aria-label="Delete order"]').trigger('click')
-    assert.deepEqual(vi.mocked(controller.remove).mock.calls, [['1']])
-    assert.equal(vi.mocked(controller.open).mock.calls.length, 3)
-
-    // Updating row ignores click and keydown
-    await rows[1]!.trigger('click')
-    await rows[1]!.trigger('keydown', {key: 'Enter'})
-    assert.equal(vi.mocked(controller.open).mock.calls.length, 3)
+    const remove = wrapper.get('[aria-label="Delete order"]')
+    await remove.trigger('keydown', {key: 'Enter'})
+    await remove.trigger('click')
+    assert.deepEqual(orders.removeOrder.mock.calls, [['1']])
+    assert.equal(orders.openOrder.mock.calls.length, 2)
 
     await wrapper.setProps({viewModel: makeViewModel({loading: false})})
     await wrapper.find('header button').trigger('click')
-    assert.equal(vi.mocked(controller.refresh).mock.calls.length, 1)
+    assert.equal(orders.update.mock.calls.length, 1)
+    wrapper.unmount()
+  })
+
+  it('disables row interactions while an order is updating', async () => {
+    const {wrapper, orders} = mountView(makeViewModel({list: [makeItem({updating: true})]}))
+    const row = wrapper.get('tbody tr')
+
+    assert.equal(row.attributes('aria-busy'), 'true')
+    assert.isUndefined(row.attributes('tabindex'))
+    assert.isFalse(row.find('[aria-label="Delete order"]').exists())
+    await row.trigger('click')
+    await row.trigger('keydown', {key: 'Enter'})
+    await row.trigger('keydown', {key: ' '})
+    assert.isEmpty(orders.openOrder.mock.calls)
+
+    await wrapper.setProps({viewModel: makeViewModel({list: [makeItem()]})})
+    assert.equal(row.attributes('tabindex'), '0')
+    await row.trigger('click')
+    assert.deepEqual(orders.openOrder.mock.calls, [['1']])
     wrapper.unmount()
   })
 
   it('loads more when the end of the list is reached', () => {
-    const {wrapper, controller} = mountView(makeViewModel())
+    const {wrapper, orders} = mountView(makeViewModel())
 
     vi.mocked(useEndReached).mock.lastCall![1].load()
 
-    assert.equal(vi.mocked(controller.loadMore).mock.calls.length, 1)
+    assert.equal(orders.update.mock.calls.length, 1)
     wrapper.unmount()
   })
 

@@ -1,32 +1,26 @@
 <script setup lang="ts">
-import {useTitle} from '@vueuse/core'
+import {onActivated} from 'vue'
 import {useAppDependencies} from '@/common/app-dependencies'
 import {useIntegration} from '@/common/integration'
-import {presentOrderList, type OrderListController} from './presenter'
+import {makeOrderListController} from './controller'
+import {presentOrderList} from './presenter'
 import OrderListView from './view.vue'
 
-useTitle('Order List — Vue Example')
+defineOptions({name: 'OrderList'})
 
-const {orderList} = useAppDependencies()
+onActivated(() => {
+  document.title = 'Order List — Vue Example'
+})
 
-const makeOrderListIntegration = () => {
-  const controller: OrderListController = {
-    initialize: () => orderList.renderOnce(),
-    refresh: () => orderList.update({refresh: true}),
-    loadMore: () => orderList.update(),
-    remove: (id) => orderList.removeOrder(id),
-    open: (id) => orderList.openOrder(id),
-  }
+const {orderManagement} = useAppDependencies()
+const orderList = orderManagement.makeOrderList()
 
-  return {
-    controller,
-    presentation: orderList.presentation,
-    present: presentOrderList,
-    dispose: () => orderList.dispose(),
-  }
-}
-
-const {viewModel, controller} = useIntegration(makeOrderListIntegration)
+const {viewModel, controller} = useIntegration(() => ({
+  controller: makeOrderListController(orderList),
+  presentation: orderList.presentation,
+  present: presentOrderList,
+  dispose: () => orderList.dispose(),
+}))
 </script>
 
 <template>
