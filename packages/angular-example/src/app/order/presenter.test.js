@@ -95,25 +95,26 @@ suite('present order', () => {
 
   test('disable controls appropriately for loading, editing, saving, and failed states', () => {
     const loading = presentOrder({status: 'loading'})
-    assert.equal(loading.backButton.disabled, true)
+    assert.equal(loading.closeButton.disabled, true)
+    assert.equal(loading.closeButton.label, 'Close')
     assert.equal(loading.saveButton.disabled, true)
 
     const failed = presentOrder({status: 'failed', error: {message: 'boom'}})
-    assert.equal(failed.backButton.disabled, false)
+    assert.equal(failed.closeButton.disabled, false)
     assert.equal(failed.saveButton.disabled, true)
 
     const editingUnchanged = presentOrder(makeEditingPresentation({canSave: false}))
-    assert.equal(editingUnchanged.backButton.disabled, false)
+    assert.equal(editingUnchanged.closeButton.disabled, false)
     assert.equal(editingUnchanged.saveButton.disabled, true)
     assert.equal(editingUnchanged.disabled, false)
 
     const editingChanged = presentOrder(makeEditingPresentation({canSave: true}))
-    assert.equal(editingChanged.backButton.disabled, false)
+    assert.equal(editingChanged.closeButton.disabled, false)
     assert.equal(editingChanged.saveButton.disabled, false)
     assert.equal(editingChanged.saveButton.label, 'Save')
 
     const saving = presentOrder(makeEditingPresentation({status: 'saving', canSave: false}))
-    assert.equal(saving.backButton.disabled, true)
+    assert.equal(saving.closeButton.disabled, true)
     assert.equal(saving.saveButton.disabled, true)
     assert.equal(saving.saveButton.label, 'Saving...')
     assert.equal(saving.disabled, true)

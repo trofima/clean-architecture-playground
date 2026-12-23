@@ -1,7 +1,12 @@
 @let viewModel = integration.viewModel();
 @let controller = integration.controller;
 
-<main class="page" appEndReached [canLoad]="viewModel.canLoadMore" (endReached)="controller.loadMore()">
+<main
+  class="page"
+  appEndReached
+  [canLoad]="viewModel.canLoadMore && !orderOpen()"
+  (endReached)="controller.loadMore()"
+>
   <header class="page-header">
     <div>
       <h1>Orders</h1>
@@ -108,3 +113,5 @@
     </footer>
   </section>
 </main>
+
+<router-outlet (activate)="orderOpen.set(true)" (deactivate)="orderOpen.set(false)" />

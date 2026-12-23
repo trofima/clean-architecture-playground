@@ -10,6 +10,14 @@ import { AngularNavigator } from './navigator';
 class Page {}
 
 suite('angular navigator', () => {
+  test('open an order', async () => {
+    const { navigator, router } = await setUp();
+
+    await navigator.openOrder('5');
+
+    assert.strictEqual(router.url, '/orders/5');
+  });
+
   test('reject opening an order with why it failed', async () => {
     const { navigator, router, failing } = await setUp();
     failing.order = new Error('Failed to fetch dynamically imported module');

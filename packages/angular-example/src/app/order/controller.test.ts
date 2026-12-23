@@ -28,6 +28,23 @@ suite('order controller', () => {
     assert.deepEqual(order.close.mock.calls, [[]]);
   });
 
+  test('close the order on Escape without modifiers, preventing the default action', async () => {
+    const { order, controller } = setUp();
+    const escape = new KeyboardEvent('keydown', { key: 'Escape', cancelable: true });
+    const modifiedEscape = new KeyboardEvent('keydown', { key: 'Escape', ctrlKey: true, cancelable: true });
+    const enter = new KeyboardEvent('keydown', { key: 'Enter', cancelable: true });
+
+    await controller.keydown(modifiedEscape);
+    await controller.keydown(enter);
+    assert.deepEqual(order.close.mock.calls, []);
+    assert.isFalse(modifiedEscape.defaultPrevented);
+    assert.isFalse(enter.defaultPrevented);
+
+    await controller.keydown(escape);
+    assert.deepEqual(order.close.mock.calls, [[]]);
+    assert.isTrue(escape.defaultPrevented);
+  });
+
   test('confirm closing the order, answering whether it may be closed', async () => {
     const { order, controller } = setUp();
     order.confirmClose.mockResolvedValueOnce(false);

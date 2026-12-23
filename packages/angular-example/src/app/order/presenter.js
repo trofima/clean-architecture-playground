@@ -11,8 +11,8 @@ export const presentOrder = (presentation) => {
       : status === 'failed'
         ? 'error'
         : 'loading',
-    backButton: {
-      label: 'Back',
+    closeButton: {
+      label: 'Close',
       disabled: isBusy,
     },
     saveButton: {
