@@ -1,99 +1,65 @@
-import {effectScope} from 'vue'
-import {assert, describe, it} from 'vitest'
 import type {PresentationContainer} from '@clean-architecture-playground/core'
+import {effectScope} from 'vue'
+import {describe, expect, it, vi} from 'vitest'
 import {useIntegration} from './integration'
 
-interface StubPresentation<T> extends PresentationContainer<T> {
-  emit: (nextValue: T) => void
-  subscriberCount: () => number
-}
-
-const makeStubPresentation = <T, >(initial: T): StubPresentation<T> => {
-  let value = initial
-  const subscribers = new Set<(presentation: T, previous: T) => void>()
-
-  return {
-    get: ((selector?: (presentation: T, ...args: unknown[]) => unknown, ...args: unknown[]) =>
-      selector ? selector(value, ...args) : value) as PresentationContainer<T>['get'],
-    subscribe: (subscriber) => {
-      subscribers.add(subscriber)
-      return () => {
-        subscribers.delete(subscriber)
-      }
-    },
-    unsubscribe: (subscriber) => {
-      subscribers.delete(subscriber)
-    },
-    emit: (nextValue) => {
-      const previous = value
-      value = nextValue
-      subscribers.forEach((subscriber) => subscriber(value, previous))
-    },
-    subscriberCount: () => subscribers.size,
-  }
+const setup = () => {
+  const scope = effectScope()
+  const unsubscribe = vi.fn()
+  const subscribe = vi.fn<PresentationContainer<number>['subscribe']>().mockReturnValue(unsubscribe)
+  const presentation = {get: vi.fn().mockReturnValue(1), subscribe, unsubscribe: vi.fn()}
+  const controller = {initialize: vi.fn()}
+  return {scope, presentation, controller, unsubscribe}
 }
 
 describe('useIntegration', () => {
-  it('initializes controller on setup, emits presented updates, unsubscribes and disposes on cleanup', () => {
-    const presentation = makeStubPresentation({count: 1})
-    let initializedWith: string | undefined
-    let disposedWithSubscribers: number | undefined
+  it('passes arguments to the factory and initializes the controller', () => {
+    const {scope, presentation, controller} = setup()
+    const makeIntegration = vi.fn((_id: string) => ({presentation, controller}))
 
-    const makeIntegration = (initialArg: string) => ({
-      presentation,
-      present: ({count}: {count: number}) => ({label: `Count: ${count}`}),
-      controller: {
-        initialize: () => {
-          initializedWith = initialArg
-        },
-      },
-      dispose: () => {
-        disposedWithSubscribers = presentation.subscriberCount()
-      },
-    })
+    scope.run(() => useIntegration(makeIntegration, 'order-1'))
 
-    const scope = effectScope()
-    const result = scope.run(() => useIntegration(makeIntegration, 'order-1'))!
-
-    assert.equal(initializedWith, 'order-1')
-    assert.equal(presentation.subscriberCount(), 1)
-    assert.deepEqual(result.viewModel.value, {label: 'Count: 1'})
-
-    presentation.emit({count: 2})
-    assert.deepEqual(result.viewModel.value, {label: 'Count: 2'})
-
-    assert.isUndefined(disposedWithSubscribers)
+    expect(makeIntegration).toHaveBeenCalledWith('order-1')
+    expect(controller.initialize).toHaveBeenCalledOnce()
     scope.stop()
-    assert.equal(presentation.subscriberCount(), 0)
-    assert.equal(disposedWithSubscribers, 0)
-
-    presentation.emit({count: 3})
-    assert.deepEqual(result.viewModel.value, {label: 'Count: 2'})
   })
 
-  it('uses identity presentation and no-op dispose when omitted', () => {
-    const presentation = makeStubPresentation({count: 5})
-    let initialized = false
+  it('presents the initial value and subsequent updates', () => {
+    const {scope, presentation, controller} = setup()
+    const present = (value: number) => ({label: `Count: ${value}`})
+    const {viewModel} = scope.run(() => useIntegration(() => ({presentation, controller, present})))!
 
-    const makeIntegration = () => ({
-      presentation,
-      controller: {
-        initialize: () => {
-          initialized = true
-        },
-      },
-    })
+    expect(viewModel.value).toEqual({label: 'Count: 1'})
+    const [onChange] = presentation.subscribe.mock.calls[0]!
+    onChange(2, 1)
+    expect(viewModel.value).toEqual({label: 'Count: 2'})
+    scope.stop()
+  })
 
-    const scope = effectScope()
-    const result = scope.run(() => useIntegration(makeIntegration))!
+  it('unsubscribes before disposing the integration', () => {
+    const {scope, presentation, controller, unsubscribe} = setup()
+    const dispose = vi.fn()
+    scope.run(() => useIntegration(() => ({presentation, controller, dispose})))
 
-    assert.isTrue(initialized)
-    assert.deepEqual(result.viewModel.value, {count: 5})
+    expect(dispose).not.toHaveBeenCalled()
+    expect(unsubscribe).not.toHaveBeenCalled()
+    scope.stop()
 
-    presentation.emit({count: 6})
-    assert.deepEqual(result.viewModel.value, {count: 6})
+    expect(unsubscribe).toHaveBeenCalledOnce()
+    expect(dispose).toHaveBeenCalledOnce()
+    expect(unsubscribe).toHaveBeenCalledBefore(dispose)
+  })
+
+  it('uses raw values and unsubscribes without a presenter or dispose callback', () => {
+    const {scope, presentation, controller, unsubscribe} = setup()
+    const {viewModel} = scope.run(() => useIntegration(() => ({presentation, controller})))!
+
+    expect(viewModel.value).toBe(1)
+    const [onChange] = presentation.subscribe.mock.calls[0]!
+    onChange(2, 1)
+    expect(viewModel.value).toBe(2)
 
     scope.stop()
-    assert.equal(presentation.subscriberCount(), 0)
+    expect(unsubscribe).toHaveBeenCalledOnce()
   })
 })
