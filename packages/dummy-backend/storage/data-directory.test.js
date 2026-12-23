@@ -24,12 +24,14 @@ suite('data directory', () => {
     assert.deepEqual(await readData('users.json'), ['seed user'])
   })
 
-  test('keep data changed earlier', async () => {
+  test('restore both seed files on every start', async () => {
     await prepareDataDirectory({seedDirectory, dataDirectory})
     await writeJson(join(dataDirectory, 'orders.json'), ['changed order'])
+    await writeJson(join(dataDirectory, 'users.json'), ['changed user'])
 
     await prepareDataDirectory({seedDirectory, dataDirectory})
 
-    assert.deepEqual(await readData('orders.json'), ['changed order'])
+    assert.deepEqual(await readData('orders.json'), ['seed order'])
+    assert.deepEqual(await readData('users.json'), ['seed user'])
   })
 })
