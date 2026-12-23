@@ -1,16 +1,18 @@
+import { hasModifierKey } from '@angular/cdk/keycodes';
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { Component, DestroyRef, computed, inject, input, linkedSignal } from '@angular/core';
-import { rxResource } from '@angular/core/rxjs-interop';
+import { rxResource, takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, FormRoot, disabled, form, requiredError, validate } from '@angular/forms/signals';
 import { MatButtonModule } from '@angular/material/button';
 import { ErrorStateMatcher, ShowOnDirtyErrorStateMatcher } from '@angular/material/core';
+import { MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
-import { firstValueFrom } from 'rxjs';
+import { filter, firstValueFrom } from 'rxjs';
 import { AppNavigator } from '../../shared/app-navigator';
 import { Notifications } from '../../shared/notifications';
 import { type Order, type OrderChanges, fulfillmentStatuses, paymentStatuses } from '../data-access/order';
@@ -26,6 +28,7 @@ import type { HasUnsavedChanges } from './unsaved-changes.guard';
     FormField,
     FormRoot,
     MatButtonModule,
+    MatDialogModule,
     MatFormFieldModule,
     MatIconModule,
     MatInputModule,
@@ -39,7 +42,7 @@ import type { HasUnsavedChanges } from './unsaved-changes.guard';
   providers: [{ provide: ErrorStateMatcher, useClass: ShowOnDirtyErrorStateMatcher }],
 })
 export class OrderDetail implements HasUnsavedChanges {
-  /** Bound from the `:id` route param. */
+  /** Bound from the `:id` route param through OrderModal's inputBinding. */
   readonly id = input.required<string>();
 
   readonly #api = inject(OrdersApi);
@@ -80,6 +83,8 @@ export class OrderDetail implements HasUnsavedChanges {
 
   protected readonly saving = computed(() => this.orderForm().submitting());
 
+  protected readonly busy = computed(() => this.order.isLoading() || this.saving());
+
   protected readonly canSave = computed(
     () => this.hasUnsavedChanges() && this.orderForm().valid() && !this.saving(),
   );
@@ -88,9 +93,29 @@ export class OrderDetail implements HasUnsavedChanges {
     () => this.order.hasValue() && !areSame(pickChanges(this.order.value()), this.#changes()),
   );
 
+  constructor() {
+    const dialogRef = inject<MatDialogRef<OrderDetail>>(MatDialogRef);
+
+    // Backdrop clicks and Escape close through navigation so unsavedChangesGuard confirms leaving
+    dialogRef
+      .backdropClick()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => this.close());
+    dialogRef
+      .keydownEvents()
+      .pipe(
+        filter((event) => event.key === 'Escape' && !hasModifierKey(event)),
+        takeUntilDestroyed(),
+      )
+      .subscribe((event) => {
+        event.preventDefault();
+        this.close();
+      });
+  }
+
   /** Closing with unsaved changes is confirmed by the route's unsaved changes guard. */
   protected close() {
-    void this.#navigator.back();
+    if (!this.busy()) void this.#navigator.back();
   }
 
   async #save() {
@@ -99,7 +124,7 @@ export class OrderDetail implements HasUnsavedChanges {
     try {
       const saved = await firstValueFrom(this.#api.saveOrder({ ...this.order.value(), ...this.#changes() }));
       this.#orderList.applySavedOrder(saved);
-      // The user may have left the order while it was saving: the page is gone or shows another order by now
+      // The user may have left the order while it was saving: the modal is gone or shows another order by now
       if (this.#destroyRef.destroyed || this.id() !== id) return undefined;
       // The form now shows the order as saved, so leaving it loses nothing
       this.order.set(saved);

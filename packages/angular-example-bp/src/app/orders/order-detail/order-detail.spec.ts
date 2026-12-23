@@ -11,7 +11,7 @@ import { MatInputHarness } from '@angular/material/input/testing';
 import { MatProgressBarHarness } from '@angular/material/progress-bar/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
-import { Router, provideRouter, withComponentInputBinding } from '@angular/router';
+import { Router, RouterOutlet, provideRouter, withComponentInputBinding } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { type Observable, Subject, of, throwError } from 'rxjs';
 import { AppNavigator } from '../../shared/app-navigator';
@@ -19,10 +19,10 @@ import type { Order } from '../data-access/order';
 import { OrdersApi } from '../data-access/orders-api';
 import { OrderListStore } from '../order-list/order-list.store';
 import { makeOrder } from '../testing/fixtures';
-import { OrderDetail } from './order-detail';
+import { OrderModal } from './order-modal';
 import { unsavedChangesGuard } from './unsaved-changes.guard';
 
-@Component({ template: '' })
+@Component({ imports: [RouterOutlet], template: '<router-outlet />' })
 class ListPage {}
 
 describe('OrderDetail', () => {
@@ -36,8 +36,11 @@ describe('OrderDetail', () => {
       providers: [
         provideRouter(
           [
-            { path: '', component: ListPage },
-            { path: 'orders/:id', component: OrderDetail, canDeactivate: [unsavedChangesGuard] },
+            {
+              path: '',
+              component: ListPage,
+              children: [{ path: 'orders/:id', component: OrderModal, canDeactivate: [unsavedChangesGuard] }],
+            },
           ],
           withComponentInputBinding(),
         ),
@@ -50,23 +53,27 @@ describe('OrderDetail', () => {
     // Not waiting for the app to be stable: it is not while the order is loading
     await TestBed.inject(Router).navigateByUrl(url);
     TestBed.tick();
-    const loader = TestbedHarnessEnvironment.loader(harness.fixture);
     const overlays = TestbedHarnessEnvironment.documentRootLoader(harness.fixture);
-    const field = (label: string) => loader.getHarness(MatFormFieldHarness.with({ floatingLabelText: label }));
+    const orderDialog = () => overlays.getHarness(MatDialogHarness.with({ selector: '[role="dialog"]' }));
+    const confirmDialog = () => overlays.getHarness(MatDialogHarness.with({ selector: '[role="alertdialog"]' }));
+    const field = async (label: string) =>
+      (await orderDialog()).getHarness(MatFormFieldHarness.with({ floatingLabelText: label }));
 
     return {
       api,
       orderList,
       harness,
-      loader,
       overlays,
       location: TestBed.inject(Location),
-      text: () => (harness.routeNativeElement?.textContent ?? '').replace(/\s+/g, ' '),
-      button: (text: string | RegExp) => loader.getHarness(MatButtonHarness.with({ text })),
+      text: () => (document.querySelector('[role="dialog"]')?.textContent ?? '').replace(/\s+/g, ' '),
+      button: async (text: string | RegExp) => (await orderDialog()).getHarness(MatButtonHarness.with({ text })),
       input: async (label: string) => (await field(label)).getControl(MatInputHarness) as Promise<MatInputHarness>,
       select: async (label: string) => (await field(label)).getControl(MatSelectHarness) as Promise<MatSelectHarness>,
       field,
-      dialog: () => overlays.getHarness(MatDialogHarness),
+      orderDialog,
+      hasOrderDialog: () => overlays.hasHarness(MatDialogHarness.with({ selector: '[role="dialog"]' })),
+      dialog: confirmDialog,
+      hasConfirmDialog: () => overlays.hasHarness(MatDialogHarness.with({ selector: '[role="alertdialog"]' })),
       /** Lets pending work finish, then waits for the app to be stable. */
       settle: async () => {
         await new Promise((resolve) => setTimeout(resolve));
@@ -118,12 +125,12 @@ describe('OrderDetail', () => {
     expect(await (await input('Shipping Address')).isDisabled()).toBe(false);
   });
 
-  it('shows the order loading, with nothing to go back or save meanwhile', async () => {
+  it('shows the order loading, with nothing to close or save meanwhile', async () => {
     const { text, button } = await setUp({ order: new Subject<Order>() });
 
     await whilePending(async () => {
       expect(text()).toContain('Loading order...');
-      expect(await (await button(/Back/)).isDisabled()).toBe(true);
+      expect(await (await button('Close')).isDisabled()).toBe(true);
       expect(await (await button('Save')).isDisabled()).toBe(true);
     });
   });
@@ -135,7 +142,7 @@ describe('OrderDetail', () => {
     order.error(new HttpErrorResponse({ status: 404, error: { message: 'Order "5" not found', code: 'not-found' } }));
     await harness.fixture.whenStable();
 
-    expect(await (await button(/Back/)).isDisabled()).toBe(false);
+    expect(await (await button('Close')).isDisabled()).toBe(false);
     expect(text()).toContain('Order loading failed with error');
     expect(text()).toContain('Order "5" not found (not-found)');
   });
@@ -194,7 +201,7 @@ describe('OrderDetail', () => {
   });
 
   describe('saving', () => {
-    it('saves the changed order, shows it in the list and closes it', async () => {
+    it('saves the changed order, shows it in the list and closes the modal', async () => {
       const context = await setUp();
       await (await context.select('Fulfillment Status')).clickOptions({ text: 'fulfilled' });
       await changeShippingAddress(context, 'Another address');
@@ -205,20 +212,21 @@ describe('OrderDetail', () => {
       expect(context.api.saveOrder).toHaveBeenCalledWith(changed);
       expect(context.orderList.applySavedOrder).toHaveBeenCalledWith({ ...changed, updatedDate: '2025-01-01T00:00:00.000Z' });
       expect(context.location.path()).toBe('');
-      expect(await context.overlays.hasHarness(MatDialogHarness)).toBe(false);
+      expect(await context.hasOrderDialog()).toBe(false);
+      expect(await context.hasConfirmDialog()).toBe(false);
     });
 
     it('saves when the form is submitted, as by Enter in a field', async () => {
       const context = await setUp();
       await changeShippingAddress(context, 'Another address');
 
-      (context.harness.routeNativeElement!.querySelector('form') as HTMLFormElement).requestSubmit();
+      (document.querySelector('[role="dialog"] form') as HTMLFormElement).requestSubmit();
       await context.harness.fixture.whenStable();
 
       expect(context.api.saveOrder).toHaveBeenCalledTimes(1);
     });
 
-    it('shows the order saving, with nothing to edit or go back to meanwhile', async () => {
+    it('shows the order saving, with nothing to edit or close meanwhile', async () => {
       const context = await setUp();
       const saved = new Subject<Order>();
       context.api.saveOrder.mockReturnValueOnce(saved);
@@ -227,10 +235,10 @@ describe('OrderDetail', () => {
       await (await context.button('Save')).click();
 
       expect(await (await context.button('Saving...')).isDisabled()).toBe(true);
-      expect(await (await context.button(/Back/)).isDisabled()).toBe(true);
+      expect(await (await context.button('Close')).isDisabled()).toBe(true);
       expect(await (await context.input('Shipping Address')).isDisabled()).toBe(true);
       expect(await (await context.select('Payment Status')).isDisabled()).toBe(true);
-      expect(await context.loader.hasHarness(MatProgressBarHarness)).toBe(true);
+      expect(await (await context.orderDialog()).hasHarness(MatProgressBarHarness)).toBe(true);
 
       saved.next(makeOrder({ shippingAddress: 'Another address' }));
       saved.complete();
@@ -320,11 +328,27 @@ describe('OrderDetail', () => {
     it('goes back to the list at once when nothing changed', async () => {
       const context = await setUp();
 
-      await (await context.button(/Back/)).click();
+      await (await context.button('Close')).click();
       await context.settle();
 
-      expect(await context.overlays.hasHarness(MatDialogHarness)).toBe(false);
+      expect(await context.hasOrderDialog()).toBe(false);
+      expect(await context.hasConfirmDialog()).toBe(false);
       expect(context.location.path()).toBe('');
+    });
+
+    it('closes on Escape and backdrop click when nothing changed', async () => {
+      const byEscape = await setUp();
+      await (await byEscape.orderDialog()).close();
+      await byEscape.settle();
+      expect(byEscape.location.path()).toBe('');
+      expect(await byEscape.hasOrderDialog()).toBe(false);
+
+      TestBed.resetTestingModule();
+      const byBackdrop = await setUp();
+      (document.querySelector('.cdk-overlay-backdrop') as HTMLElement).click();
+      await byBackdrop.settle();
+      expect(byBackdrop.location.path()).toBe('');
+      expect(await byBackdrop.hasOrderDialog()).toBe(false);
     });
 
     it('asks before discarding changes, staying when not confirmed', async () => {
@@ -332,7 +356,7 @@ describe('OrderDetail', () => {
       await changeShippingAddress(context, 'Another address');
 
       await whilePending(async (render) => {
-        await (await context.button(/Back/)).click();
+        await (await context.button('Close')).click();
         await render();
         const dialog = await context.dialog();
         expect(await dialog.getContentText()).toBe('Changes will be lost. Are you sure you want to close this order?');
@@ -349,13 +373,14 @@ describe('OrderDetail', () => {
       await changeShippingAddress(context, 'Another address');
 
       await whilePending(async (render) => {
-        await (await context.button(/Back/)).click();
+        await (await context.button('Close')).click();
         await render();
         await (await (await context.dialog()).getHarness(MatButtonHarness.with({ text: 'Discard' }))).click();
       });
       await context.settle();
 
       expect(context.location.path()).toBe('');
+      expect(await context.hasOrderDialog()).toBe(false);
       expect(context.api.saveOrder).not.toHaveBeenCalled();
     });
   });

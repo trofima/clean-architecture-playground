@@ -4,7 +4,6 @@ import {
   TitleStrategy,
   provideRouter,
   withComponentInputBinding,
-  withInMemoryScrolling,
   withRouterConfig,
 } from '@angular/router';
 import { AppTitleStrategy } from './app-title-strategy';
@@ -17,8 +16,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(
       routes,
       withComponentInputBinding(),
-      // Coming back to the list restores where it was scrolled to
-      withInMemoryScrolling({ scrollPositionRestoration: 'enabled' }),
       withRouterConfig({
         // A back navigation cancelled by the unsaved changes guard leaves the browser history as it was
         canceledNavigationResolution: 'computed',

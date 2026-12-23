@@ -13,8 +13,8 @@ It exists to compare the two approaches on the same features: the order list (pa
 | Order loading | `rxResource` keyed by the `:id` route param (bound with `withComponentInputBinding`) |
 | Editing | [Signal Forms](https://angular.dev/guide/forms/signals) (`form`, `validate`, `disabled`, `[formField]`, `[formRoot]` submission) over a `linkedSignal` copy of the order |
 | Data | `HttpClient` against the REST API of [dummy-backend](../dummy-backend), proxied by `ng serve` ([proxy.conf.json](proxy.conf.json)) |
-| UI | Angular Material: table, form fields, select, dialog (confirmations), snack bar (errors) |
-| Navigation | Lazy routes, a `CanDeactivate` guard for unsaved changes, a custom `TitleStrategy` |
+| UI | Angular Material: table, form fields, select, dialog (order modal via `inputBinding`, confirmations), snack bar (errors) |
+| Navigation | Nested lazy routes (`OrderModal` child route over `OrderList`), a `CanDeactivate` guard for unsaved changes, a custom `TitleStrategy` |
 | Unit tests | Vitest through `ng test`, TestBed, Material component harnesses, `HttpTestingController`, `RouterTestingHarness` |
 | E2E tests | Playwright |
 | Lint | angular-eslint + typescript-eslint |
@@ -26,7 +26,7 @@ src/app/
   orders/
     data-access/      API models and the OrdersApi service
     order-list/       list page + OrderListStore (root SignalStore)
-    order-detail/     order page + unsaved changes guard
+    order-detail/     order modal route + OrderDetail dialog + unsaved changes guard
     ui/               presentational components
     testing/          test fixtures
   shared/             confirmation dialog, notifications, navigation

@@ -1,10 +1,11 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
+import { RouterOutlet } from '@angular/router';
 import { AppNavigator } from '../../shared/app-navigator';
 import { EndReached } from '../../shared/end-reached';
 import { Confirmation } from '../../shared/confirmation';
@@ -23,6 +24,7 @@ import { OrderListStore } from './order-list.store';
     MatProgressBarModule,
     MatProgressSpinnerModule,
     MatTableModule,
+    RouterOutlet,
     StatusPill,
   ],
   templateUrl: './order-list.html',
@@ -33,6 +35,7 @@ export class OrderList {
   readonly #navigator = inject(AppNavigator);
   readonly #confirmation = inject(Confirmation);
 
+  protected readonly orderOpen = signal(false);
   protected readonly columns = ['userName', 'createdDate', 'sum', 'paymentStatus', 'fulfillmentStatus', 'actions'];
   protected readonly trackById = (_index: number, order: OrderSummary) => order.id;
 

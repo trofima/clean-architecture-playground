@@ -56,9 +56,19 @@ export class OrderDialog {
       for (const field of [...this.inputs(), ...this.selects()]) field.updateErrorState();
     });
 
-    // Backdrop clicks and Escape close through the controller, so unsaved changes are confirmed
-    dialogRef.backdropClick().pipe(takeUntilDestroyed()).subscribe(() => void this.integration.controller.close());
-    dialogRef.keydownEvents().pipe(takeUntilDestroyed()).subscribe((event) => void this.integration.controller.keydown(event));
+    // Backdrop clicks and Escape close through the controller, respecting the disabled close state while busy
+    dialogRef
+      .backdropClick()
+      .pipe(takeUntilDestroyed())
+      .subscribe(() => {
+        if (!this.integration.viewModel().closeButton.disabled) void this.integration.controller.close();
+      });
+    dialogRef
+      .keydownEvents()
+      .pipe(takeUntilDestroyed())
+      .subscribe((event) => {
+        if (!this.integration.viewModel().closeButton.disabled) void this.integration.controller.keydown(event);
+      });
   }
 
   /** Asked by the route before the order is left: core asks to confirm losing changes. */
