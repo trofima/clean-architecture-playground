@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import {computed, useTemplateRef} from 'vue'
+import {computed, onActivated, useTemplateRef} from 'vue'
 import {useRouter} from 'vue-router'
-import {useTitle} from '@vueuse/core'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
@@ -12,6 +11,7 @@ import Tag from 'primevue/tag'
 import {CheckCircle2, Clock, RefreshCw, Trash2} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
 import {formatCurrency, formatDate} from '@/shared/formatters'
+import {reportNavigationError} from '@/router'
 import {notifyError} from '@/shared/notifications'
 import {useEndReached} from '@/shared/use-end-reached'
 import {useUiStore} from '@/shared/ui.store'
@@ -19,7 +19,7 @@ import type {OrderSummary} from '../data-access/order'
 import {toApiError} from '../data-access/orders-api'
 import {PAGE_SIZE, useOrdersListQuery, useRemoveOrderMutation} from '../data-access/queries'
 
-useTitle('Orders — Vue Example BP')
+onActivated(() => { document.title = 'Order List — Vue Example BP' })
 
 const router = useRouter()
 const uiStore = useUiStore()
@@ -45,7 +45,7 @@ const loadError = computed(() =>
 const canLoadMore = computed(() => Boolean(query.hasNextPage.value) && !isLoading.value && !loadError.value)
 
 const handleRefresh = async () => {
-  const result = await query.refetch()
+  const result = await query.refresh()
   if (result.isError && orders.value.length > 0) notifyError(toApiError(result.error).message)
 }
 
@@ -59,26 +59,15 @@ useEndReached(content, {canLoad: () => canLoadMore.value, load: () => void handl
 
 const openOrder = (order: OrderSummary) => {
   if (uiStore.isRemoving(order.id)) return
-  void router.push({name: 'order', params: {id: order.id}, state: {inApp: true}})
+  void router.push({name: 'order', params: {id: order.id}, state: {inApp: true}}).catch(reportNavigationError)
 }
 
-const handleRowKeyDown = (order: OrderSummary, event: KeyboardEvent) => {
-  if (event.key === 'Enter' || event.key === ' ') {
-    event.preventDefault()
-    openOrder(order)
-  }
-}
-
-const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
-  event.stopPropagation()
-  if (uiStore.isRemoving(order.id)) return
+const handleRemove = async (order: OrderSummary) => {
   const confirmed = await uiStore.ask({
-    title: 'Remove order?',
-    message: `Are you sure you want to remove order #${order.id}?`,
-    confirmLabel: 'Remove',
+    message: 'Are you sure you want to remove this order?',
     tone: 'danger',
   })
-  if (!confirmed) return
+  if (!confirmed || !orders.value.some(({id}) => id === order.id)) return
   removeOrder.mutate(order.id)
 }
 </script>
@@ -156,11 +145,11 @@ const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
                 <tr
                   v-for="order in orders"
                   :key="order.id"
-                  tabindex="0"
+                  :tabindex="uiStore.isRemoving(order.id) ? undefined : 0"
                   :aria-busy="uiStore.isRemoving(order.id) || undefined"
                   :class="['order-row', {'order-row--updating': uiStore.isRemoving(order.id)}]"
                   @click="openOrder(order)"
-                  @keydown="(event) => handleRowKeyDown(order, event)"
+                  @keydown.enter.space.self.prevent="openOrder(order)"
                 >
                   <td>
                     <div class="user-cell">
@@ -218,7 +207,7 @@ const handleRemove = async (order: OrderSummary, event: MouseEvent) => {
                       rounded
                       severity="danger"
                       aria-label="Delete order"
-                      @click="(event: MouseEvent) => handleRemove(order, event)"
+                      @click.stop="handleRemove(order)"
                     >
                       <template #icon>
                         <Trash2 :size="16" />

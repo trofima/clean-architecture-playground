@@ -18,7 +18,7 @@ import {
 } from '@/testing/fixtures'
 import type {OrderSummary, Page} from '../data-access/order'
 import {HttpApiError} from '../data-access/orders-api'
-import {ORDERS_API} from '../data-access/queries'
+import {ORDERS_API, orderKeys} from '../data-access/queries'
 
 describe('OrderListPage', () => {
   afterEach(() => vi.restoreAllMocks())
@@ -52,7 +52,7 @@ describe('OrderListPage', () => {
       })
 
       await expect.element(page.getByRole('button', {name: 'Refreshing...'})).toBeDisabled()
-      expect(document.title).toBe('Orders — Vue Example BP')
+      expect(document.title).toBe('Order List — Vue Example BP')
       expect(screen.container.querySelectorAll('tbody tr[aria-hidden="true"]').length).toBe(5)
       expect(screen.container.querySelector('[role="progressbar"]')).not.toBeNull()
 
@@ -245,6 +245,34 @@ describe('OrderListPage', () => {
   })
 
   describe('opening orders', () => {
+    it('keeps the list and reports a failed navigation', async () => {
+      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      vi.spyOn(router, 'push').mockRejectedValueOnce('Cannot open order')
+      await page.getByText('User 1').click()
+      await expect.element(page.getByText('Cannot open order')).toBeVisible()
+      expect(router.currentRoute.value.path).toBe('/')
+    })
+
+    it('reports an interrupted navigation when a second order wins the race', async () => {
+      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1', '2']))})
+      const guard = Promise.withResolvers<void>()
+      const entered = Promise.withResolvers<void>()
+      router.beforeEach(to => {
+        if (to.params.id === '1') {
+          entered.resolve()
+          return guard.promise
+        }
+      })
+      const first = router.push('/orders/1')
+      await entered.promise
+      await router.push('/orders/2')
+      guard.resolve()
+      const failure = await first
+      expect(failure).toBeInstanceOf(Error)
+      await expect.element(page.getByText((failure as Error).message)).toBeVisible()
+      expect(router.currentRoute.value.path).toBe('/orders/2')
+    })
+
     it('opens order on row click with inApp history state', async () => {
       const {router} = await renderList({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'])),
@@ -283,6 +311,27 @@ describe('OrderListPage', () => {
   })
 
   describe('removing orders', () => {
+    it.each(['{Enter}', ' '])('activates Delete with %j without opening the order', async key => {
+      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      const button = page.getByRole('button', {name: 'Delete order'})
+      await expect.element(button).toBeVisible()
+      const deleteButton = button.element() as HTMLButtonElement
+      deleteButton.focus()
+      await userEvent.keyboard(key)
+      await expect.element(page.getByRole('alertdialog')).toBeVisible()
+      expect(router.currentRoute.value.path).toBe('/')
+      await page.getByRole('button', {name: 'Cancel'}).click()
+    })
+
+    it('does not delete an order that disappeared while awaiting confirmation', async () => {
+      const {api, queryClient} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      await page.getByRole('button', {name: 'Delete order'}).click()
+      queryClient.setQueryData(orderKeys.list(), {pages: [makePage([])], pageParams: [{offset: 0, limit: 10}]})
+      await page.getByRole('button', {name: 'Confirm'}).click()
+      await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+      expect(api.removeOrder).not.toHaveBeenCalled()
+    })
+
     it('asks for confirmation without opening the row and keeps the order when cancelled', async () => {
       const {api, router} = await renderList({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'])),
@@ -291,9 +340,9 @@ describe('OrderListPage', () => {
       await expect.element(page.getByText('User 1')).toBeVisible()
       await orderRows().nth(0).getByRole('button', {name: 'Delete order'}).click()
 
-      const dialog = page.getByRole('alertdialog', {name: 'Remove order?'})
+      const dialog = page.getByRole('alertdialog', {name: 'Are you sure you want to remove this order?'})
       await expect.element(dialog).toBeVisible()
-      await expect.element(dialog).toMatchTextContent('Are you sure you want to remove order #1?')
+      await expect.element(dialog).toMatchTextContent('Are you sure you want to remove this order?')
       expect(router.currentRoute.value.fullPath).toBe('/')
 
       await dialog.getByRole('button', {name: 'Cancel'}).click()
@@ -311,12 +360,13 @@ describe('OrderListPage', () => {
 
       await expect.element(page.getByText('User 2')).toBeVisible()
       await orderRows().nth(1).getByRole('button', {name: 'Delete order'}).click()
-      await page.getByRole('button', {name: 'Remove'}).click()
+      await page.getByRole('button', {name: 'Confirm'}).click()
 
       const secondRow = orderRows().nth(1)
       await expect.element(secondRow.getByRole('progressbar', {name: 'Removing order'})).toBeVisible()
       await expect.element(secondRow).toHaveAttribute('aria-busy', 'true')
 
+      await expect.element(secondRow).not.toHaveAttribute('tabindex')
       await secondRow.click()
       expect(router.currentRoute.value.fullPath).toBe('/')
 
@@ -334,7 +384,7 @@ describe('OrderListPage', () => {
 
       await expect.element(page.getByText('User 1')).toBeVisible()
       await orderRows().nth(0).getByRole('button', {name: 'Delete order'}).click()
-      await page.getByRole('button', {name: 'Remove'}).click()
+      await page.getByRole('button', {name: 'Confirm'}).click()
 
       await expect.element(page.getByText('Forbidden')).toBeVisible()
       await expect.element(page.getByText('User 1')).toBeVisible()

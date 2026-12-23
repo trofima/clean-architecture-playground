@@ -3,7 +3,7 @@ import type {ApiError, Order, OrderDto, OrderSummary, Page, User} from './order'
 import {orderDtoSchema, orderPageSchema, userSchema, usersSchema} from './order-schemas'
 
 export class InvalidResponseError extends Error {
-  readonly code = 'invalid-response'
+  readonly code = 'invalid-record'
 }
 
 export class HttpApiError extends Error {
@@ -20,19 +20,47 @@ export class HttpApiError extends Error {
 const parse = <T>(schema: z.ZodMiniType<T>, name: string, body: unknown): T => {
   const result = z.safeParse(schema, body)
   if (result.success) return result.data
-  const fields = [...new Set(result.error.issues.map(({path}) => path.join('.') || '(root)'))]
-  throw new InvalidResponseError(`Invalid ${name}: has invalid fields: ${fields.join(', ')}`)
+  const issues = result.error.issues
+  if (name === 'order page' && issues[0]?.code === 'custom')
+    throw new InvalidResponseError('Invalid order page record: total is less than list length')
+
+  const path = issues[0]!.path
+  if (name === 'users' && !path.length)
+    throw new InvalidResponseError('Invalid user records: is not a list')
+
+  // Report only the first malformed record, with its own field names.
+  const index = path.findIndex(key => typeof key === 'number')
+  const nested = index >= 0
+  const record = nested ? (name === 'users' ? 'user' : 'order') : name
+  const fields = issues
+    .filter(issue => !nested || issue.path[index] === path[index])
+    .map(issue => issue.path[index + 1])
+    .filter(Boolean)
+  const reason = fields.length ? `has invalid fields: ${[...new Set(fields)].join(', ')}` : 'is not an object'
+  throw new InvalidResponseError(`Invalid ${record} record: ${reason}`)
 }
 
-const requestJson = async (url: string, init?: RequestInit): Promise<unknown> => {
-  const response = await fetch(url, init)
+const requestJson = async (url: string, init: RequestInit): Promise<unknown> => {
+  const {signal} = init
+  signal?.throwIfAborted()
+  let response: Response
+  try {
+    response = await fetch(url, init)
+  } catch {
+    signal?.throwIfAborted()
+    throw new HttpApiError('The backend is unreachable', 0, 'unreachable')
+  }
   if (!response.ok) {
     const body = await response.json().catch(() => undefined) as Partial<ApiError> | undefined
-    if (body?.message) throw new HttpApiError(body.message, response.status, body.code)
-    throw new HttpApiError(`Request failed with ${response.status} ${response.statusText}`, response.status)
+    if (typeof body?.message === 'string') {
+      const code = typeof body.code === 'string' ? body.code : undefined
+      throw new HttpApiError(body.message, response.status, code)
+    }
+    throw new HttpApiError(`The backend failed with ${response.status} ${response.statusText}`, response.status, 'backend-failure')
   }
   if (response.status === 204) return undefined
   const text = await response.text()
+  signal?.throwIfAborted()
   return text ? JSON.parse(text) : undefined
 }
 

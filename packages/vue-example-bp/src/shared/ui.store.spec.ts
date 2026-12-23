@@ -10,21 +10,17 @@ describe('useUiStore', () => {
   it('asks for confirmation and resolves true on confirm and false on cancel', async () => {
     const store = useUiStore()
     const first = store.ask({
-      title: 'Remove order?',
       message: 'Are you sure?',
-      confirmLabel: 'Remove',
       tone: 'danger',
     })
-    expect(store.pending?.title).toBe('Remove order?')
+    expect(store.pending?.message).toBe('Are you sure?')
 
     store.answer(true)
     expect(store.pending).toBeUndefined()
     await expect(first).resolves.toBe(true)
 
     const second = store.ask({
-      title: 'Discard changes?',
       message: 'Changes will be lost.',
-      confirmLabel: 'Discard',
       tone: 'warning',
     })
     store.answer(false)
@@ -34,20 +30,16 @@ describe('useUiStore', () => {
   it('cancels a previous pending confirmation when a new one is requested', async () => {
     const store = useUiStore()
     const first = store.ask({
-      title: 'First',
       message: 'First message',
-      confirmLabel: 'OK',
       tone: 'warning',
     })
     const second = store.ask({
-      title: 'Second',
       message: 'Second message',
-      confirmLabel: 'OK',
       tone: 'danger',
     })
 
     await expect(first).resolves.toBe(false)
-    expect(store.pending?.title).toBe('Second')
+    expect(store.pending?.message).toBe('Second message')
 
     store.answer(true)
     await expect(second).resolves.toBe(true)

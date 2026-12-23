@@ -5,6 +5,12 @@ import {orderChangesSchema, orderDtoSchema, orderPageSchema, userSchema, usersSc
 
 describe('order-schemas', () => {
   describe('orderDtoSchema', () => {
+    it.each(['2024-01-01T04:05:06+02:00', '2024-01-01 04:05:06.123456789-0500'])(
+      'accepts timestamp %s', createdDate => {
+        expect(z.safeParse(orderDtoSchema, makeOrderDto({createdDate})).success).toBe(true)
+      },
+    )
+
     it('accepts a valid order and strips unknown fields', () => {
       const dto = makeOrderDto({sum: 0, paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
       const result = z.safeParse(orderDtoSchema, {...dto, extraSecret: 'hidden'})
@@ -23,6 +29,11 @@ describe('order-schemas', () => {
       {field: 'updatedDate', value: '2024-01-01'},
       {field: 'user', value: null},
       {field: 'sum', value: -0.01},
+      {field: 'sum', value: Infinity},
+      {field: 'sum', value: NaN},
+      {field: 'createdDate', value: '2024-01-01T12:34Z'},
+      {field: 'shippingAddress', value: '   '},
+      {field: 'shippingAddress', value: ''},
       {field: 'sum', value: '10'},
       {field: 'paymentStatus', value: 'refunded'},
       {field: 'fulfillmentStatus', value: 'cancelled'},

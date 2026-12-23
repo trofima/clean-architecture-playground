@@ -1,9 +1,8 @@
-import {defineComponent, h} from 'vue'
 import {createPinia} from 'pinia'
 import Aura from '@primeuix/themes/aura'
 import PrimeVue from 'primevue/config'
 import {describe, expect, it} from 'vitest'
-import {page} from 'vitest/browser'
+import {page, userEvent} from 'vitest/browser'
 import {render} from 'vitest-browser-vue'
 import ConfirmationDialogHost from './ConfirmationDialogHost.vue'
 import {useUiStore} from './ui.store'
@@ -14,6 +13,7 @@ describe('ConfirmationDialogHost', () => {
     const screen = await render(ConfirmationDialogHost, {
       global: {
         plugins: [[PrimeVue, {theme: {preset: Aura}}], pinia],
+        stubs: {transition: false},
       },
     })
     return {screen, uiStore: useUiStore(pinia)}
@@ -29,17 +29,15 @@ describe('ConfirmationDialogHost', () => {
     const {uiStore} = await renderHost()
 
     const pending = uiStore.ask({
-      title: 'Remove order?',
-      message: 'Are you sure you want to remove order #1?',
-      confirmLabel: 'Remove',
+      message: 'Are you sure you want to remove this order?',
       tone: 'danger',
     })
 
-    const dialog = page.getByRole('alertdialog', {name: 'Remove order?'})
+    const dialog = page.getByRole('alertdialog', {name: 'Are you sure you want to remove this order?'})
     await expect.element(dialog).toBeVisible()
-    await expect.element(dialog).toMatchTextContent('Are you sure you want to remove order #1?')
+    await expect.element(dialog).toMatchTextContent('Are you sure you want to remove this order?')
 
-    await dialog.getByRole('button', {name: 'Remove'}).click()
+    await dialog.getByRole('button', {name: 'Confirm'}).click()
     await expect(pending).resolves.toBe(true)
     await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
   })
@@ -48,13 +46,11 @@ describe('ConfirmationDialogHost', () => {
     const {uiStore} = await renderHost()
 
     const pending = uiStore.ask({
-      title: 'Discard changes?',
-      message: 'Changes will be lost.',
-      confirmLabel: 'Discard',
+      message: 'Changes will be lost. Are you sure you want to close this order?',
       tone: 'warning',
     })
 
-    const dialog = page.getByRole('alertdialog', {name: 'Discard changes?'})
+    const dialog = page.getByRole('alertdialog', {name: 'Changes will be lost. Are you sure you want to close this order?'})
     await expect.element(dialog).toBeVisible()
 
     await dialog.getByRole('button', {name: 'Cancel'}).click()
@@ -62,38 +58,12 @@ describe('ConfirmationDialogHost', () => {
     await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
   })
 
-  it('resolves false only when Dialog emits update:visible false', async () => {
-    const pinia = createPinia()
-    const DialogStub = defineComponent({
-      emits: ['update:visible'],
-      setup(_props, {emit, slots}) {
-        return () => h('div', [
-          h('button', {type: 'button', onClick: () => emit('update:visible', true)}, 'KeepOpen'),
-          h('button', {type: 'button', onClick: () => emit('update:visible', false)}, 'DismissDialog'),
-          slots.default?.(),
-        ])
-      },
-    })
-    await render(ConfirmationDialogHost, {
-      global: {
-        plugins: [[PrimeVue, {theme: {preset: Aura}}], pinia],
-        stubs: {Dialog: DialogStub},
-      },
-    })
-    const uiStore = useUiStore(pinia)
-
-    const pending = uiStore.ask({
-      title: 'Discard changes?',
-      message: 'Changes will be lost.',
-      confirmLabel: 'Discard',
-      tone: 'warning',
-    })
-
-    await expect.element(page.getByRole('alertdialog', {name: 'Discard changes?'})).toBeVisible()
-    await page.getByRole('button', {name: 'KeepOpen'}).click()
-    expect(uiStore.pending).toBeDefined()
-
-    await page.getByRole('button', {name: 'DismissDialog'}).click()
+  it('cancels the pending confirmation on Escape', async () => {
+    const {uiStore} = await renderHost()
+    const pending = uiStore.ask({message: 'Discard changes?', tone: 'warning'})
+    await expect.element(page.getByRole('alertdialog')).toBeVisible()
+    await expect.element(page.getByRole('button', {name: 'Confirm'})).toHaveFocus()
+    await userEvent.keyboard('{Escape}')
     await expect(pending).resolves.toBe(false)
     await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
   })

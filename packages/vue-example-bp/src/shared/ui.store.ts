@@ -2,9 +2,7 @@ import {ref, shallowRef} from 'vue'
 import {defineStore} from 'pinia'
 
 export interface ConfirmationRequest {
-  title: string
   message: string
-  confirmLabel: string
   tone: 'danger' | 'warning'
 }
 
@@ -17,10 +15,10 @@ export const useUiStore = defineStore('ui', () => {
   const removingIds = ref<string[]>([])
 
   const ask = (request: ConfirmationRequest): Promise<boolean> => {
-    if (pending.value) pending.value.resolve(false)
-    return new Promise<boolean>((resolve) => {
-      pending.value = {...request, resolve}
-    })
+    pending.value?.resolve(false)
+    const {promise, resolve} = Promise.withResolvers<boolean>()
+    pending.value = {...request, resolve}
+    return promise
   }
 
   const answer = (confirmed: boolean) => {

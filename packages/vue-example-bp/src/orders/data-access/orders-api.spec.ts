@@ -135,6 +135,65 @@ describe('ordersApi', () => {
   })
 
   describe('error handling and validation', () => {
+    it('reports the first invalid record in a page without requesting users', async () => {
+      const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(Response.json({
+        list: [makeOrderDto({sum: -1, shippingAddress: '   '}), null], total: 2,
+      }))
+      await expect(createOrdersApi().listOrders({offset: 0, limit: 10})).rejects.toMatchObject({
+        message: 'Invalid order record: has invalid fields: sum, shippingAddress', code: 'invalid-record',
+      })
+      expect(fetch).toHaveBeenCalledOnce()
+    })
+
+    it('rejects a non-list user response', async () => {
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(Response.json({list: [makeOrderDto()], total: 1}))
+        .mockResolvedValueOnce(Response.json({}))
+      await expect(createOrdersApi().listOrders({offset: 0, limit: 10})).rejects.toThrow('Invalid user records: is not a list')
+    })
+
+    it('reports the same network failure for every request', async () => {
+      vi.spyOn(globalThis, 'fetch').mockRejectedValue(new TypeError('Fetch failed'))
+      const api = createOrdersApi()
+      const failure = {message: 'The backend is unreachable', code: 'unreachable'}
+      await expect(api.getOrder('1')).rejects.toMatchObject(failure)
+      await expect(api.listOrders({offset: 0, limit: 10})).rejects.toMatchObject(failure)
+      await expect(api.removeOrder('1')).rejects.toMatchObject(failure)
+      await expect(api.saveOrder({...makeOrderDto(), user: makeUser()})).rejects.toMatchObject(failure)
+    })
+
+    it('skips cancelled reads and preserves the reason for an in-flight cancellation', async () => {
+      const pending = Promise.withResolvers<Response>()
+      const fetch = vi.spyOn(globalThis, 'fetch').mockReturnValue(pending.promise)
+      const api = createOrdersApi()
+      const reason = new DOMException('Left editor', 'AbortError')
+      await expect(api.getOrder('1', AbortSignal.abort(reason))).rejects.toBe(reason)
+      expect(fetch).not.toHaveBeenCalled()
+      const controller = new AbortController()
+      const result = api.getOrder('1', controller.signal)
+      controller.abort(reason)
+      pending.reject(new TypeError('Request cancelled'))
+      await expect(result).rejects.toBe(reason)
+    })
+
+    it('does not request users when cancelled between responses', async () => {
+      const controller = new AbortController()
+      const fetch = vi.spyOn(globalThis, 'fetch').mockResolvedValue(Response.json(makeOrderDto()))
+      const result = createOrdersApi().getOrder('1', controller.signal)
+      controller.abort()
+      await expect(result).rejects.toBe(controller.signal.reason)
+      expect(fetch).toHaveBeenCalledOnce()
+    })
+
+    it('ignores malformed backend error codes and falls back for non-string messages', async () => {
+      vi.spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(Response.json({message: 'Conflict', code: 409}, {status: 409}))
+        .mockResolvedValueOnce(Response.json({message: {}}, {status: 500}))
+      const api = createOrdersApi()
+      await expect(api.getOrder('1')).rejects.toMatchObject({message: 'Conflict', code: undefined})
+      await expect(api.getOrder('2')).rejects.toMatchObject({code: 'backend-failure'})
+    })
+
     it('rejects malformed order pages listing unique invalid fields', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({
         total: 1.5,
@@ -145,11 +204,11 @@ describe('ordersApi', () => {
 
       expect(error).toBeInstanceOf(InvalidResponseError)
       expect((error as InvalidResponseError).message).toBe(
-        'Invalid order page: has invalid fields: total, list.1.createdDate, list.1.sum, list.1.paymentStatus',
+        'Invalid order page record: has invalid fields: total',
       )
       expect(toApiError(error)).toEqual({
-        message: 'Invalid order page: has invalid fields: total, list.1.createdDate, list.1.sum, list.1.paymentStatus',
-        code: 'invalid-response',
+        message: 'Invalid order page record: has invalid fields: total',
+        code: 'invalid-record',
       })
     })
 
@@ -160,7 +219,7 @@ describe('ordersApi', () => {
       }))
 
       await expect(createOrdersApi('/api').listOrders({offset: 0, limit: 2})).rejects.toThrow(
-        'Invalid order page: has invalid fields: total',
+        'Invalid order page record: total is less than list length',
       )
     })
 
@@ -170,21 +229,21 @@ describe('ordersApi', () => {
         .mockResolvedValueOnce(jsonResponse([{id: 'u1', name: 7}]))
 
       await expect(createOrdersApi('/api').listOrders({offset: 0, limit: 1})).rejects.toThrow(
-        'Invalid users: has invalid fields: 0.name, 0.billingAddress',
+        'Invalid user record: has invalid fields: name, billingAddress',
       )
     })
 
     it('rejects malformed order or null user (root path) on getOrder', async () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({...makeOrderDto(), fulfillmentStatus: 'lost'}))
       await expect(createOrdersApi('/api').getOrder('1')).rejects.toThrow(
-        'Invalid order: has invalid fields: fulfillmentStatus',
+        'Invalid order record: has invalid fields: fulfillmentStatus',
       )
 
       vi.spyOn(globalThis, 'fetch')
         .mockResolvedValueOnce(jsonResponse(makeOrderDto()))
         .mockResolvedValueOnce(jsonResponse(null))
       await expect(createOrdersApi('/api').getOrder('1')).rejects.toThrow(
-        'Invalid user: has invalid fields: (root)',
+        'Invalid user record: is not an object',
       )
     })
 
@@ -193,7 +252,7 @@ describe('ordersApi', () => {
       vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(jsonResponse({...fields, user: 'u1', updatedDate: 'bad'}))
 
       await expect(createOrdersApi('/api').saveOrder({...fields, user: makeUser()})).rejects.toThrow(
-        'Invalid order: has invalid fields: updatedDate',
+        'Invalid order record: has invalid fields: updatedDate',
       )
     })
 
@@ -221,8 +280,8 @@ describe('ordersApi', () => {
       const err1 = await api.getOrder('1').catch((e: unknown) => e)
       const err2 = await api.getOrder('2').catch((e: unknown) => e)
 
-      expect(toApiError(err1)).toEqual({message: 'Request failed with 502 Bad Gateway', code: undefined})
-      expect(toApiError(err2).message).toContain('Request failed with 500')
+      expect(toApiError(err1)).toEqual({message: 'The backend failed with 502 Bad Gateway', code: 'backend-failure'})
+      expect(toApiError(err2).message).toContain('The backend failed with 500')
     })
 
     it('normalizes generic Error and non-Error values via toApiError', () => {

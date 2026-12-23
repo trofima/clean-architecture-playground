@@ -1,4 +1,4 @@
-import {inject, type InjectionKey, type MaybeRefOrGetter, toValue} from 'vue'
+import {getCurrentScope, inject, type InjectionKey, type MaybeRefOrGetter, toValue} from 'vue'
 import {
   type InfiniteData,
   useInfiniteQuery,
@@ -12,6 +12,7 @@ import type {Order, OrderSummary, Page} from './order'
 import {type OrdersApiClient, ordersApi, toApiError} from './orders-api'
 
 export const PAGE_SIZE = 10
+type OrderPages = InfiniteData<Page<OrderSummary>, {offset: number, limit: number}>
 
 export const orderKeys = {
   all: ['orders'] as const,
@@ -25,19 +26,34 @@ export const useOrdersApi = () => inject(ORDERS_API, ordersApi)
 
 export const useOrdersListQuery = () => {
   const api = useOrdersApi()
-
-  return useInfiniteQuery({
+  const client = useQueryClient()
+  const query = useInfiniteQuery({
     queryKey: orderKeys.list(),
-    initialPageParam: 0,
+    initialPageParam: {offset: 0, limit: PAGE_SIZE},
     staleTime: Infinity,
-    gcTime: Infinity,
+    networkMode: 'always',
     retry: false,
-    queryFn: ({pageParam, signal}) => api.listOrders({offset: pageParam, limit: PAGE_SIZE}, signal),
+    queryFn: ({pageParam, signal}) => api.listOrders(pageParam, signal),
     getNextPageParam: (lastPage, allPages) => {
       const loaded = allPages.reduce((sum, page) => sum + page.list.length, 0)
-      return loaded < lastPage.total ? loaded : undefined
+      return loaded < lastPage.total ? {offset: loaded, limit: PAGE_SIZE} : undefined
     },
   })
+
+  // Refetch the visible range in one request, including after a deletion.
+  const refresh = () => {
+    const pages = query.data.value?.pages
+    if (pages?.length) {
+      const list = pages.flatMap(page => page.list)
+      client.setQueryData<OrderPages>(orderKeys.list(), {
+        pageParams: [{offset: 0, limit: Math.max(PAGE_SIZE, list.length)}],
+        pages: [{total: pages.at(-1)!.total, list}],
+      })
+    }
+    return query.refetch()
+  }
+
+  return {...query, refresh}
 }
 
 export const useOrderQuery = (id: MaybeRefOrGetter<string>) => {
@@ -46,19 +62,27 @@ export const useOrderQuery = (id: MaybeRefOrGetter<string>) => {
   return useQuery({
     queryKey: ['orders', 'detail', id] as const,
     retry: false,
+    gcTime: 0,
+    networkMode: 'always',
+    refetchOnReconnect: false,
     queryFn: ({signal}) => api.getOrder(toValue(id), signal),
   })
 }
 
 export const useSaveOrderMutation = () => {
+  const editor = getCurrentScope()
   const api = useOrdersApi()
   const queryClient = useQueryClient()
+  const uiStore = useUiStore()
 
   return useMutation({
+    networkMode: 'always',
     mutationFn: (order: Order) => api.saveOrder(order),
     onSuccess: (saved) => {
-      queryClient.setQueryData<Order>(orderKeys.detail(saved.id), saved)
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), (current) => {
+      // A reopened editor may already have its own draft when this save completes.
+      if (editor?.active) queryClient.setQueryData<Order>(orderKeys.detail(saved.id), saved)
+      if (uiStore.isRemoving(saved.id)) return
+      queryClient.setQueryData<OrderPages>(orderKeys.list(), (current) => {
         if (!current) return current
         return {
           ...current,
@@ -85,6 +109,7 @@ export const useRemoveOrderMutation = () => {
   const uiStore = useUiStore()
 
   return useMutation({
+    networkMode: 'always',
     mutationFn: async (id: string) => {
       uiStore.markRemoving(id)
       try {
@@ -96,7 +121,7 @@ export const useRemoveOrderMutation = () => {
     },
     onSuccess: (removedId) => {
       queryClient.removeQueries({queryKey: orderKeys.detail(removedId)})
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), (current) => {
+      queryClient.setQueryData<OrderPages>(orderKeys.list(), (current) => {
         if (!current) return current
         const existed = current.pages.some((page) => page.list.some((order) => order.id === removedId))
         if (!existed) return current

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, ref, watch} from 'vue'
+import {computed, watch} from 'vue'
 import {onBeforeRouteLeave, onBeforeRouteUpdate, useRouter} from 'vue-router'
 import {useTitle} from '@vueuse/core'
 import Button from 'primevue/button'
@@ -10,18 +10,17 @@ import ProgressBar from 'primevue/progressbar'
 import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import {ArrowLeft} from 'lucide-vue-next'
-import {useForm, type TypedSchema} from 'vee-validate'
+import {useForm} from 'vee-validate'
 import * as z from 'zod/mini'
 import VueShell from '@/components/VueShell.vue'
 import {formatCurrency, formatDate} from '@/shared/formatters'
+import {closeOrder} from '@/router'
 import {useUiStore} from '@/shared/ui.store'
 import {
   fulfillmentStatuses,
   paymentStatuses,
-  type FulfillmentStatus,
   type Order,
   type OrderChanges,
-  type PaymentStatus,
 } from '../data-access/order'
 import {orderChangesSchema} from '../data-access/order-schemas'
 import {toApiError} from '../data-access/orders-api'
@@ -35,7 +34,6 @@ const router = useRouter()
 const uiStore = useUiStore()
 const orderQuery = useOrderQuery(() => props.id)
 const saveMutation = useSaveOrderMutation()
-const skipLeaveGuard = ref(false)
 
 const pickChanges = ({paymentStatus, fulfillmentStatus, shippingAddress}: Order): OrderChanges => ({
   paymentStatus,
@@ -43,30 +41,17 @@ const pickChanges = ({paymentStatus, fulfillmentStatus, shippingAddress}: Order)
   shippingAddress,
 })
 
-const areSame = (one: OrderChanges, other: OrderChanges) =>
-  one.paymentStatus === other.paymentStatus &&
-  one.fulfillmentStatus === other.fulfillmentStatus &&
-  one.shippingAddress === other.shippingAddress
-
-const orderChangesValidation: TypedSchema<OrderChanges> = {
-  __type: 'VVTypedSchema',
-  async parse(rawValues) {
-    const result = z.safeParse(orderChangesSchema, rawValues)
-    if (result.success) return {value: result.data, errors: []}
-    const fieldErrors: Record<string, string[]> = {}
-    for (const issue of result.error.issues) {
-      const path = String(issue.path[0] ?? '')
-      fieldErrors[path] ??= []
-      fieldErrors[path].push(issue.message)
-    }
-    return {
-      errors: Object.entries(fieldErrors).map(([path, messages]) => ({path, errors: messages})),
-    }
-  },
+const validate = (schema: z.ZodMiniType) => (value: unknown) => {
+  const result = z.safeParse(schema, value)
+  return result.success || result.error.issues[0]!.message
 }
 
-const {values, errors, meta, defineField, resetForm, handleSubmit} = useForm<OrderChanges>({
-  validationSchema: orderChangesValidation,
+const {errors, meta, defineField, resetForm, handleSubmit} = useForm<OrderChanges>({
+  validationSchema: {
+    paymentStatus: validate(orderChangesSchema.shape.paymentStatus),
+    fulfillmentStatus: validate(orderChangesSchema.shape.fulfillmentStatus),
+    shippingAddress: validate(orderChangesSchema.shape.shippingAddress),
+  },
   initialValues: {
     paymentStatus: 'unpaid',
     fulfillmentStatus: 'pending',
@@ -81,54 +66,41 @@ const [shippingAddress] = defineField('shippingAddress', {validateOnModelUpdate:
 watch(
   () => orderQuery.data.value,
   (order) => {
-    if (order) {
-      skipLeaveGuard.value = false
-      resetForm({values: pickChanges(order)})
-    }
+    if (order) resetForm({values: pickChanges(order)})
   },
   {immediate: true},
 )
 
-const order = computed(() => orderQuery.data.value)
+const order = orderQuery.data
 const loadError = computed(() => (orderQuery.isError.value ? toApiError(orderQuery.error.value) : undefined))
 const saving = computed(() => saveMutation.isPending.value)
-const hasUnsavedChanges = computed(() => Boolean(order.value) && !areSame(pickChanges(order.value!), values))
+const hasUnsavedChanges = computed(() => Boolean(order.value) && meta.value.dirty)
 const canSave = computed(() => hasUnsavedChanges.value && meta.value.valid && !saving.value)
 
 const confirmDiscard = async () => {
-  if (skipLeaveGuard.value || !hasUnsavedChanges.value) return true
+  if (!hasUnsavedChanges.value) return true
   const confirmed = await uiStore.ask({
-    title: 'Discard changes?',
     message: 'Changes will be lost. Are you sure you want to close this order?',
-    confirmLabel: 'Discard',
     tone: 'warning',
   })
-  if (confirmed) skipLeaveGuard.value = true
+  if (confirmed) resetForm()
   return confirmed
 }
 
 onBeforeRouteLeave(confirmDiscard)
 onBeforeRouteUpdate(confirmDiscard)
 
-const goBack = () => {
-  const state = router.options.history.state as Record<string, unknown> | null
-  if (state?.inApp) {
-    router.back()
-    return
-  }
-  void router.replace({name: 'order-list'})
-}
+const goBack = () => closeOrder(router)
 
-const onSubmit = handleSubmit(async (changes) => {
-  if (!order.value || !hasUnsavedChanges.value) return
-  try {
-    const saved = await saveMutation.mutateAsync({...order.value, ...changes})
-    resetForm({values: pickChanges(saved)})
-    skipLeaveGuard.value = true
-    goBack()
-  } catch {
-    // Error toast is handled by useSaveOrderMutation's onError
-  }
+const onSubmit = handleSubmit((changes) => {
+  if (!order.value || !hasUnsavedChanges.value || saving.value) return
+  // Only the mounted editor should navigate. Cache updates survive unmounting.
+  saveMutation.mutate({...order.value, ...changes}, {
+    onSuccess(saved) {
+      resetForm({values: pickChanges(saved)})
+      goBack()
+    },
+  })
 })
 </script>
 
@@ -140,7 +112,7 @@ const onSubmit = handleSubmit(async (changes) => {
           <div>
             <template v-if="order">
               <span class="detail-hero__eyebrow">Order Record</span>
-              <h1 class="detail-hero__title">Order #{{ order.id }}</h1>
+              <h1 class="detail-hero__title">Order <span id="order-id">#{{ order.id }}</span></h1>
               <p class="detail-hero__subtitle">
                 {{ order.user.name }} · <strong class="tabular-nums">{{ formatCurrency(order.sum) }}</strong>
               </p>
@@ -153,6 +125,7 @@ const onSubmit = handleSubmit(async (changes) => {
 
           <div class="detail-actions">
             <Button
+              id="back"
               severity="secondary"
               outlined
               style="color: #ffffff; border-color: rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.1);"
@@ -164,7 +137,7 @@ const onSubmit = handleSubmit(async (changes) => {
               </template>
               Back
             </Button>
-            <Button type="submit" :disabled="!canSave">
+            <Button id="save" type="submit" :disabled="!canSave">
               {{ saving ? 'Saving...' : 'Save' }}
             </Button>
           </div>
@@ -173,7 +146,7 @@ const onSubmit = handleSubmit(async (changes) => {
 
       <ProgressBar v-if="saving" mode="indeterminate" style="height: 4px; margin-bottom: 1.25rem;" />
 
-      <div v-if="order" class="detail-stack">
+      <div v-if="order" id="order-data" class="detail-stack">
         <Card>
           <template #content>
             <h2 class="section-heading">Update Order</h2>
@@ -182,40 +155,41 @@ const onSubmit = handleSubmit(async (changes) => {
               <div class="form-field">
                 <label for="payment-status" class="form-label">Payment Status</label>
                 <Select
+                  v-model="paymentStatus"
                   label-id="payment-status"
                   aria-label="Payment Status"
-                  :model-value="paymentStatus"
+                  :invalid="Boolean(errors.paymentStatus)"
                   :options="[...paymentStatuses]"
                   :disabled="saving"
                   fluid
-                  @update:model-value="(value: string) => { paymentStatus = value as PaymentStatus }"
                 />
+                <p v-if="errors.paymentStatus" class="field-error">{{ errors.paymentStatus }}</p>
               </div>
 
               <div class="form-field">
                 <label for="fulfillment-status" class="form-label">Fulfillment Status</label>
                 <Select
+                  v-model="fulfillmentStatus"
                   label-id="fulfillment-status"
                   aria-label="Fulfillment Status"
-                  :model-value="fulfillmentStatus"
+                  :invalid="Boolean(errors.fulfillmentStatus)"
                   :options="[...fulfillmentStatuses]"
                   :disabled="saving"
                   fluid
-                  @update:model-value="(value: string) => { fulfillmentStatus = value as FulfillmentStatus }"
                 />
+                <p v-if="errors.fulfillmentStatus" class="field-error">{{ errors.fulfillmentStatus }}</p>
               </div>
 
               <div class="form-field form-field--full">
                 <label for="shipping-address" class="form-label">Shipping Address</label>
                 <InputText
                   id="shipping-address"
+                  v-model="shippingAddress"
                   name="shippingAddress"
                   type="text"
-                  :model-value="shippingAddress"
                   :disabled="saving"
                   :invalid="Boolean(errors.shippingAddress)"
                   fluid
-                  @update:model-value="(value) => { shippingAddress = value ?? '' }"
                 />
                 <p v-if="errors.shippingAddress" class="field-error">
                   {{ errors.shippingAddress }}

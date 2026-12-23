@@ -7,7 +7,7 @@ The same order management app as [vue-example](../vue-example), built the conven
 | Concern | Choice |
 | --- | --- |
 | Framework | Vue 3.5 + Vite 8 + TypeScript (`vue-tsc`) |
-| Styling & UI | Tailwind CSS v4 + shadcn-vue (Reka UI primitives) + Lucide icons + vue-sonner |
+| Styling & UI | PrimeVue with Aura, CSS, Lucide icons and ToastService |
 | Routing | Vue Router (lazy routes, `onBeforeRouteLeave` unsaved-changes guard) |
 | Server state | TanStack Vue Query (`useInfiniteQuery`, `useQuery`, `useMutation` with cache sync) |
 | Client UI state | Pinia (`useUiStore` for confirmation dialogs & pending removal tracking) + VueUse (`useTitle`) |

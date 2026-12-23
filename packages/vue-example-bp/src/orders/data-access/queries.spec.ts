@@ -60,6 +60,25 @@ describe('orders queries & mutations', () => {
   })
 
   describe('useOrdersListQuery', () => {
+    it('refreshes the loaded range in one request and continues from the new count', async () => {
+      const ids = Array.from({length: 15}, (_, i) => String(i + 1))
+      const api = makeOrdersApi()
+      api.listOrders
+        .mockResolvedValueOnce(makePage(ids.slice(0, 10), 15))
+        .mockResolvedValueOnce(makePage(ids.slice(10), 15))
+        .mockResolvedValueOnce(makePage(ids.slice(1), 16))
+        .mockResolvedValueOnce(makePage(['16', '17'], 16))
+      const {result} = await mountComposable(useOrdersListQuery, api, makeTestQueryClient())
+      await expect.poll(() => result.isSuccess.value).toBe(true)
+      await result.fetchNextPage()
+      await result.refresh()
+      expect(api.listOrders).toHaveBeenCalledTimes(3)
+      expect(api.listOrders).toHaveBeenLastCalledWith({offset: 0, limit: 15}, expect.any(AbortSignal))
+      expect(result.data.value?.pages).toEqual([makePage(ids.slice(1), 16)])
+      await result.fetchNextPage()
+      expect(api.listOrders).toHaveBeenLastCalledWith({offset: 14, limit: 10}, expect.any(AbortSignal))
+    })
+
     it('loads pages with PAGE_SIZE and stops once all orders are loaded', async () => {
       const api = makeOrdersApi({
         listOrders: vi.fn()
@@ -103,12 +122,22 @@ describe('orders queries & mutations', () => {
   })
 
   describe('useSaveOrderMutation', () => {
+    it('leaves a summary alone while the order is being removed', async () => {
+      const client = makeTestQueryClient()
+      const original = {pages: [makePage(['1'])], pageParams: [{offset: 0, limit: PAGE_SIZE}]}
+      client.setQueryData(orderKeys.list(), original)
+      const {result, uiStore} = await mountComposable(useSaveOrderMutation, makeOrdersApi(), client)
+      uiStore.markRemoving('1')
+      await result.mutateAsync(makeOrder({paymentStatus: 'paid'}))
+      expect(client.getQueryData(orderKeys.list())).toEqual(original)
+    })
+
     it('updates detail cache and matching order summary in list cache without touching other items', async () => {
       const savedOrder = makeOrder({id: '1', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
       const api = makeOrdersApi({saveOrder: vi.fn().mockResolvedValue(savedOrder)})
       const queryClient = makeTestQueryClient()
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), {
-        pageParams: [0],
+      queryClient.setQueryData<InfiniteData<Page<OrderSummary>>>(orderKeys.list(), {
+        pageParams: [{offset: 0, limit: PAGE_SIZE}],
         pages: [{
           total: 2,
           list: [
@@ -122,7 +151,7 @@ describe('orders queries & mutations', () => {
       await result.mutateAsync(savedOrder)
 
       expect(queryClient.getQueryData(orderKeys.detail('1'))).toEqual(savedOrder)
-      const listData = queryClient.getQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list())
+      const listData = queryClient.getQueryData<InfiniteData<Page<OrderSummary>>>(orderKeys.list())
       expect(listData?.pages[0]?.list[0]?.paymentStatus).toBe('paid')
       expect(listData?.pages[0]?.list[0]?.fulfillmentStatus).toBe('fulfilled')
       expect(listData?.pages[0]?.list[1]?.paymentStatus).toBe('unpaid')
@@ -159,8 +188,8 @@ describe('orders queries & mutations', () => {
       const api = makeOrdersApi({removeOrder: vi.fn().mockReturnValue(pending.promise)})
       const queryClient = makeTestQueryClient()
       queryClient.setQueryData(orderKeys.detail('1'), makeOrder({id: '1'}))
-      queryClient.setQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list(), {
-        pageParams: [0],
+      queryClient.setQueryData<InfiniteData<Page<OrderSummary>>>(orderKeys.list(), {
+        pageParams: [{offset: 0, limit: PAGE_SIZE}],
         pages: [{
           total: 2,
           list: [makeOrderSummary({id: '1'}), makeOrderSummary({id: '2'})],
@@ -177,7 +206,7 @@ describe('orders queries & mutations', () => {
 
       expect(uiStore.removingIds).toEqual([])
       expect(queryClient.getQueryData(orderKeys.detail('1'))).toBeUndefined()
-      const listData = queryClient.getQueryData<InfiniteData<Page<OrderSummary>, number>>(orderKeys.list())
+      const listData = queryClient.getQueryData<InfiniteData<Page<OrderSummary>>>(orderKeys.list())
       expect(listData?.pages[0]?.total).toBe(1)
       expect(listData?.pages[0]?.list.map((o) => o.id)).toEqual(['2'])
     })
@@ -191,8 +220,8 @@ describe('orders queries & mutations', () => {
       await result.mutateAsync('1')
       expect(queryClient.getQueryData(orderKeys.list())).toBeUndefined()
 
-      const initial: InfiniteData<Page<OrderSummary>, number> = {
-        pageParams: [0],
+      const initial: InfiniteData<Page<OrderSummary>> = {
+        pageParams: [{offset: 0, limit: PAGE_SIZE}],
         pages: [{total: 1, list: [makeOrderSummary({id: '2'})]}],
       }
       queryClient.setQueryData(orderKeys.list(), initial)

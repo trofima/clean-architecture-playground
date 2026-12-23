@@ -127,7 +127,7 @@ describe('OrderDetailPage', () => {
       await userEvent.type(address, 'Dirty 5')
 
       const blockedNavigation = router.push('/orders/6')
-      const dialog = page.getByRole('alertdialog', {name: 'Discard changes?'})
+      const dialog = page.getByRole('alertdialog', {name: 'Changes will be lost. Are you sure you want to close this order?'})
       await expect.element(dialog).toBeVisible()
       await dialog.getByRole('button', {name: 'Cancel'}).click()
       await blockedNavigation
@@ -135,7 +135,7 @@ describe('OrderDetailPage', () => {
 
       const confirmedNavigation = router.push('/orders/6')
       await expect.element(dialog).toBeVisible()
-      await dialog.getByRole('button', {name: 'Discard'}).click()
+      await dialog.getByRole('button', {name: 'Confirm'}).click()
       await confirmedNavigation
 
       await expect.element(page.getByRole('heading', {level: 1})).toHaveTextContent('Order #6')
@@ -210,6 +210,84 @@ describe('OrderDetailPage', () => {
       pendingSave.resolve(expectedSaved)
       await expect.poll(() => router.currentRoute.value.fullPath).toBe('/')
       await expect.element(page.getByRole('alertdialog')).not.toBeInTheDocument()
+    })
+
+    it('updates the list without overwriting a new draft when the same order is reopened', async () => {
+      const save = createDeferred<Order>()
+      const {router, queryClient} = await renderDetail({saveOrder: vi.fn().mockReturnValue(save.promise)}, '/')
+      await page.getByText('User 5').click()
+      await chooseSelect('Payment Status', 'paid')
+      await page.getByRole('button', {name: 'Save'}).click()
+      await expect.element(page.getByRole('button', {name: 'Saving...'})).toBeDisabled()
+      const leaving = router.push('/')
+      await page.getByRole('button', {name: 'Confirm'}).click()
+      await leaving
+      await page.getByText('User 5').click()
+      const address = page.getByLabelText('Shipping Address')
+      await address.fill('New draft')
+
+      save.resolve(makeOrder({id: '5', paymentStatus: 'paid'}))
+      await expect.poll(() => queryClient.isMutating()).toBe(0)
+      await expect.element(address).toHaveValue('New draft')
+      await page.getByRole('button', {name: 'Back'}).click()
+      await page.getByRole('button', {name: 'Confirm'}).click()
+      await expect.element(page.getByText('paid', {exact: true})).toBeVisible()
+    })
+
+    it('does not close a different order when an earlier save finishes', async () => {
+      const save = createDeferred<Order>()
+      const {router, queryClient} = await renderDetail({
+        getOrder: vi.fn(async (id: string) => makeOrder({id})),
+        saveOrder: vi.fn().mockReturnValue(save.promise),
+      })
+      await chooseSelect('Payment Status', 'paid')
+      await page.getByRole('button', {name: 'Save'}).click()
+      await expect.element(page.getByRole('button', {name: 'Saving...'})).toBeDisabled()
+      const leaving = router.push('/orders/6')
+      await page.getByRole('button', {name: 'Confirm'}).click()
+      await leaving
+      await expect.element(page.getByRole('heading', {name: 'Order #6'})).toBeVisible()
+      save.resolve(makeOrder({id: '5', paymentStatus: 'paid'}))
+      await expect.poll(() => queryClient.isMutating()).toBe(0)
+      expect(router.currentRoute.value.path).toBe('/orders/6')
+      await expect.element(page.getByRole('combobox', {name: 'Payment Status'})).toHaveTextContent('unpaid')
+    })
+
+    it('cancels the previous read when switching orders', async () => {
+      const getOrder = vi.fn().mockReturnValueOnce(createDeferred<Order>().promise)
+        .mockResolvedValueOnce(makeOrder({id: '6'}))
+      const {router} = await renderDetail({getOrder})
+      await router.push('/orders/6')
+      await expect.element(page.getByRole('heading', {name: 'Order #6'})).toBeVisible()
+      expect(getOrder.mock.calls[0]![1].aborted).toBe(true)
+    })
+
+    it('keeps the saved values editable if closing fails', async () => {
+      const {router} = await renderDetail({
+        saveOrder: vi.fn().mockResolvedValue(makeOrder({id: '5', shippingAddress: 'Saved address'})),
+      })
+      vi.spyOn(router, 'replace').mockRejectedValueOnce(new Error('Cannot close order'))
+      const address = page.getByLabelText('Shipping Address')
+      await address.fill('New address')
+      await page.getByRole('button', {name: 'Save'}).click()
+      await expect.element(page.getByText('Cannot close order')).toBeVisible()
+      await expect.element(address).toHaveValue('Saved address')
+      await expect.element(address).toBeEnabled()
+      await expect.element(page.getByRole('button', {name: 'Save'})).toBeDisabled()
+      await address.fill('Another change')
+      await expect.element(page.getByRole('button', {name: 'Save'})).toBeEnabled()
+    })
+
+    it('reports an in-app back navigation error and lets the user retry', async () => {
+      const {router} = await renderDetail({}, '/')
+      await page.getByText('User 5').click()
+      await expect.element(page.getByLabelText('Shipping Address')).toBeVisible()
+      const stop = router.beforeEach(() => { throw new Error('Failed to go back') })
+      await page.getByRole('button', {name: 'Back'}).click()
+      await expect.element(page.getByText('Failed to go back')).toBeVisible()
+      stop()
+      await page.getByRole('button', {name: 'Back'}).click()
+      await expect.element(page.getByText('User 5')).toBeVisible()
     })
 
     it('submits when pressing Enter in Shipping Address', async () => {
@@ -287,7 +365,7 @@ describe('OrderDetailPage', () => {
       await userEvent.type(address, 'Unsaved Change')
       await page.getByRole('button', {name: 'Back'}).click()
 
-      const dialog = page.getByRole('alertdialog', {name: 'Discard changes?'})
+      const dialog = page.getByRole('alertdialog', {name: 'Changes will be lost. Are you sure you want to close this order?'})
       await expect.element(dialog).toBeVisible()
       await expect.element(dialog).toMatchTextContent('Changes will be lost. Are you sure you want to close this order?')
       await dialog.getByRole('button', {name: 'Cancel'}).click()
@@ -296,7 +374,7 @@ describe('OrderDetailPage', () => {
       await expect.element(address).toHaveValue('Unsaved Change')
 
       await page.getByRole('button', {name: 'Back'}).click()
-      await page.getByRole('button', {name: 'Discard'}).click()
+      await page.getByRole('button', {name: 'Confirm'}).click()
 
       await expect.poll(() => router.currentRoute.value.fullPath).toBe('/')
       expect(api.saveOrder).not.toHaveBeenCalled()
