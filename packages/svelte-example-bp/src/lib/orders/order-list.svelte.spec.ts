@@ -3,6 +3,7 @@ import {afterEach, describe, expect, it} from 'vitest'
 import {backend} from '../../mocks/backend.ts'
 import {network} from '../../mocks/browser.ts'
 import {makeOrderRecord, makeOrderRecords} from '../../mocks/data.ts'
+import {deferred} from '../../test/deferred.ts'
 import {holdResponse, recordRequests} from '../../test/network.ts'
 import {Confirmation} from '../notifications/confirmation.svelte.ts'
 import {Toasts} from '../notifications/toasts.svelte.ts'
@@ -338,13 +339,18 @@ describe('order list', () => {
 
       it('without showing or notifying its failure', async () => {
         const {orderList, toasts} = await renderedOrderList()
+        const moreRequested = deferred()
+        const releaseFailure = deferred()
         network.use(http.get('*/api/orders', async () => {
-          await new Promise((resolve) => setTimeout(resolve, 50))
+          moreRequested.resolve()
+          await releaseFailure.promise
           return HttpResponse.json({message: 'Late failure'}, {status: 500})
         }, {once: true}))
 
         const loadingMore = orderList.loadMore()
+        await moreRequested.promise
         await orderList.refresh()
+        releaseFailure.resolve()
         await loadingMore
 
         expect(messages(toasts)).toEqual([])
