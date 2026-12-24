@@ -24,7 +24,8 @@ npm run web        # Expo Metro web dev server
 npm run android    # Launch on Android emulator / device
 npm run ios        # Launch on iOS simulator / device (macOS)
 npm run build:web  # Static web SPA export via Metro (dist/)
-npm test           # Vitest unit/integration tests + TypeScript check
+npm test           # Vitest unit/integration tests
+npm run typecheck      # TypeScript check
 npm run test:watch # Vitest in watch mode
 npm run lint       # ESLint
 ```

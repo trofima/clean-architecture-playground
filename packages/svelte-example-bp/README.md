@@ -27,7 +27,8 @@ The dev server proxies `/api` to the dummy backend at `http://localhost:3001`, s
 
 ```sh
 npm start              # Vite dev server
-npm test               # Vitest (client + server) and svelte-check
+npm test               # Vitest (client + server)
+npm run check          # SvelteKit sync and svelte-check
 npm run test:unit      # Vitest in watch mode
 npm run test:coverage  # Vitest with v8 coverage (fails below its thresholds)
 npm run build          # Static build in build/

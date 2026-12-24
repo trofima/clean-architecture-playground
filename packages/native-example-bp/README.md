@@ -41,7 +41,8 @@ the Vite dev server proxies `/api` to it on `http://localhost:3001` (see [vite.c
 npm start              # dev server (start dummy-backend first)
 npm run build          # typecheck + production build
 npx playwright install chromium  # once per Playwright version
-npm test               # both test projects + typecheck
+npm test               # both test projects
+npm run typecheck      # TypeScript check
 LC_ALL=en_US.UTF-8 TZ=UTC npx vitest run --project node
 npx vitest run --project browser
 npm run test:watch

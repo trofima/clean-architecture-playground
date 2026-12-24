@@ -24,7 +24,8 @@ Page tests exercise the real routes, forms, Mantine controls and TanStack Query 
 
 ```bash
 npm start          # Vite dev server (proxies /api to http://localhost:3001; start dummy-backend first)
-npm test           # Vitest unit/component tests + TypeScript check
+npm test           # Vitest unit/component tests
+npm run typecheck      # TypeScript check
 npm run test:watch    # Vitest in watch mode
 npm run test:coverage # Vitest with V8 coverage report
 npm run build      # Type-check and build

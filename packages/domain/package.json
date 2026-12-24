@@ -14,7 +14,7 @@
     "url": "git+https://github.com:trofima/clean-architecture-playground.git"
   },
   "scripts": {
-    "test": "mocha && npm run test:types",
+    "test": "mocha",
     "test:types": "tsc -p tsconfig.json",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"

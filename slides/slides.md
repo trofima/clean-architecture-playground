@@ -251,7 +251,7 @@ zoom: 0.85
 - **Use cases:** boundary to boundary through the facade, only external dependencies mocked
 - **Entities:** pure rules, so stub the state directly
 - **Integration tests:** only integrations (hooks, base classes, adapters)
-- **Types:** `npm test` type-checks a consumer against `index.d.ts`
+- **Types:** `npm run test:types` type-checks a consumer against `index.d.ts`
 - `mocha`/`chai` (if you prefer `jest`, you are my enemy)
 
 </v-clicks>

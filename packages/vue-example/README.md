@@ -9,7 +9,7 @@ All business logic, state, and validation live in [`@clean-architecture-playgrou
 - `npm start` / `npm run dev` — Start the Vite dev server (proxies `/api` to `http://localhost:3001`; start `dummy-backend` first)
 - `npm run build` — Type-check (`vue-tsc`) and build for production
 - `npm run preview` — Preview the production build
-- `npm test` — Run Vitest unit/integration tests and TypeScript checks
+- `npm test` — Run Vitest unit/integration tests
 - `npm run test:coverage` — Measure coverage of adapters, controllers, presenters, composables, routing and the confirmation host
 - `npm run test:watch` — Run Vitest in watch mode
 - `npm run typecheck` — Run `vue-tsc --noEmit`

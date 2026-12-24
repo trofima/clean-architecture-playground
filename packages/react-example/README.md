@@ -25,7 +25,7 @@ Controller and presenter tests exercise event handling and presentation without 
 - `npm start` / `npm run dev` — Start the Vite dev server (proxies `/api` to `http://localhost:3001`; start `dummy-backend` first)
 - `npm run build` — Type-check and build for production
 - `npm run preview` — Preview the production build
-- `npm test` — Run Vitest unit/integration tests and TypeScript checks
+- `npm test` — Run Vitest unit/integration tests
 - `npm run test:watch` — Run Vitest in watch mode
 - `npm run typecheck` — Run `tsc --noEmit`
 - `npm run lint` — Lint with ESLint

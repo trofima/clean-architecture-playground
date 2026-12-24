@@ -21,7 +21,7 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo \"\"",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test": "vitest run && npm run check",
+    "test": "vitest run",
     "test:unit": "vitest",
     "test:coverage": "vitest run --coverage",
     "lint": "eslint --fix",

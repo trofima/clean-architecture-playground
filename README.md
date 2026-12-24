@@ -52,7 +52,7 @@ using framework test tools, jsdom or mocks. See the [order list use case tests](
 
 Use case tests go boundary to boundary: through the facade, with only external dependencies mocked. Entities are pure rules, so their tests stub the needed state directly.
 <br>
-The public types are tested too: `npm test` in core also type-checks [index.types.test.ts](./packages/core/index.types.test.ts) against `index.d.ts`, so the types can't silently drift from the code.
+`npm test` runs the workspace test suites. Run `npm run test:types` in core or domain to check the public declarations against the package’s TypeScript consumer tests. See [core’s consumer test](./packages/core/index.types.test.ts).
 
 <br>
 

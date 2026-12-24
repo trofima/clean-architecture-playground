@@ -26,7 +26,8 @@ npm run web        # Expo Metro web dev server
 npm run android    # Launch on Android emulator / device
 npm run ios        # Launch on iOS simulator / device (macOS)
 npm run build:web  # Static web SPA export via Metro (dist/)
-npm test           # Jest component and API tests + TypeScript check
+npm test           # Jest component and API tests
+npm run typecheck      # TypeScript check
 npm run test:watch # Jest in watch mode
 npm run test:coverage # Jest coverage for application code in src
 npm run lint       # ESLint

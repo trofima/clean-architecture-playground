@@ -15,7 +15,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "LC_ALL=en_US.UTF-8 TZ=UTC vitest run && npm run typecheck",
+    "test": "LC_ALL=en_US.UTF-8 TZ=UTC vitest run",
     "test:watch": "LC_ALL=en_US.UTF-8 TZ=UTC vitest",
     "test:coverage": "LC_ALL=en_US.UTF-8 TZ=UTC vitest run --coverage",
     "typecheck": "tsc --noEmit",

@@ -19,7 +19,8 @@ The same order management app as [vue-example](../vue-example), built the conven
 
 ```bash
 npm start          # Vite dev server (proxies /api to http://localhost:3001; start dummy-backend first)
-npm test           # Vitest unit/component tests + vue-tsc type check
+npm test           # Vitest unit/component tests
+npm run typecheck      # Vue type check
 npm run test:watch    # Vitest in watch mode
 npm run test:coverage # Both Vitest projects with V8 coverage
 npm run build      # Type-check and build
