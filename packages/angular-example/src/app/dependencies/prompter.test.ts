@@ -1,9 +1,10 @@
-import { assert } from 'vitest';
+import { expect } from 'vitest';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatButtonHarness } from '@angular/material/button/testing';
 import { MATERIAL_ANIMATIONS } from '@angular/material/core';
+import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { MatDialogHarness } from '@angular/material/dialog/testing';
 import { MatSnackBarHarness } from '@angular/material/snack-bar/testing';
 import { AngularPrompter, LOAD_CONFIRMATION_DIALOG } from './prompter';
@@ -18,21 +19,24 @@ suite('angular prompter', () => {
     void prompter.confirm('Are you sure you want to remove this order?', { type: 'danger' });
 
     const dialog = await overlays.getHarness(MatDialogHarness);
-    assert.strictEqual(await dialog.getRole(), 'alertdialog');
-    assert.strictEqual(await dialog.getTitleText(), 'Are you sure you want to remove this order?');
-    assert.strictEqual(await dialog.getActionsText(), 'Cancel Confirm');
+    expect(await dialog.getRole()).toBe('alertdialog');
+    expect(await dialog.getTitleText()).toBe('Are you sure you want to remove this order?');
+    expect(await dialog.getActionsText()).toBe('Cancel Confirm');
   });
+  
+  (['danger', 'warning'] as const).forEach((type) => {
+    test(`pass the requested severity to the dialog (${type})`, async () => {
+      const { prompter, overlays } = setUp();
+      const dialogs = TestBed.inject(MatDialog);
 
-  test('mark the confirmation of a dangerous action', async () => {
-    const { prompter, overlays } = setUp();
-
-    void prompter.confirm('Are you sure you want to remove this order?', { type: 'danger' });
-    const danger = await (await confirmButton(overlays)).host();
-    assert.isTrue(await danger.hasClass('danger'));
-    await (await confirmButton(overlays)).click();
-
-    void prompter.confirm('Changes will be lost. Are you sure you want to close this order?', { type: 'warning' });
-    assert.isFalse(await (await (await confirmButton(overlays)).host()).hasClass('danger'));
+      const answer = prompter.confirm('Are you sure?', { type });
+      const dialog = await overlays.getHarness(MatDialogHarness);
+      const data = dialogs.openDialogs[0]!.componentRef!.injector.get(MAT_DIALOG_DATA);
+      
+      expect(data).toEqual({ message: 'Are you sure?', type });
+      await dialog.close();
+      await answer;
+    });
   });
 
   test('answer yes when confirmed', async () => {
@@ -41,7 +45,7 @@ suite('angular prompter', () => {
     const answer = prompter.confirm('Are you sure?', { type: 'warning' });
     await (await confirmButton(overlays)).click();
 
-    assert.isTrue(await answer);
+    expect(await answer).toBe(true);
   });
 
   test('answer no when cancelled or dismissed', async () => {
@@ -49,11 +53,11 @@ suite('angular prompter', () => {
 
     const cancelled = prompter.confirm('Are you sure?', { type: 'warning' });
     await (await (await overlays.getHarness(MatDialogHarness)).getHarness(MatButtonHarness.with({ text: 'Cancel' }))).click();
-    assert.isFalse(await cancelled);
+    expect(await cancelled).toBe(false);
 
     const dismissed = prompter.confirm('Are you sure?', { type: 'warning' });
     await (await overlays.getHarness(MatDialogHarness)).close();
-    assert.isFalse(await dismissed);
+    expect(await dismissed).toBe(false);
   });
 
   test('answer no and tell why, when the dialog cannot be loaded', async () => {
@@ -61,13 +65,10 @@ suite('angular prompter', () => {
       loadConfirmationDialog: () => Promise.reject(new TypeError('Failed to fetch dynamically imported module')),
     });
 
-    assert.isFalse(await prompter.confirm('Are you sure?', { type: 'warning' }));
+    expect(await prompter.confirm('Are you sure?', { type: 'warning' })).toBe(false);
 
-    assert.isFalse(await overlays.hasHarness(MatDialogHarness));
-    assert.strictEqual(
-      await (await overlays.getHarness(MatSnackBarHarness)).getMessage(),
-      'Failed to fetch dynamically imported module',
-    );
+    expect(await overlays.hasHarness(MatDialogHarness)).toBe(false);
+    expect(await (await overlays.getHarness(MatSnackBarHarness)).getMessage()).toBe('Failed to fetch dynamically imported module');
   });
 });
 

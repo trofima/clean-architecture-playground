@@ -1,4 +1,4 @@
-import {assert} from 'chai'
+import {expect} from 'vitest'
 import {presentOrderList} from './presenter.js'
 
 const makePresentation = (overrides = {}) => ({
@@ -35,10 +35,10 @@ suite('present order list', () => {
       total: 2,
     }))
 
-    assert.deepInclude(viewModel.list.at(0), {
+    expect(viewModel.list.at(0)).toMatchObject({
       id: '1', userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
     })
-    assert.deepInclude(viewModel.list.at(1), {
+    expect(viewModel.list.at(1)).toMatchObject({
       id: '2', userName: 'Another Name', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled',
     })
   })
@@ -49,7 +49,7 @@ suite('present order list', () => {
       orders: [makeOrder({userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending'})],
     }))
 
-    assert.deepInclude(viewModel.list.at(0), {
+    expect(viewModel.list.at(0)).toMatchObject({
       userName: 'A Name', paymentStatus: 'unpaid', fulfillmentStatus: 'pending',
     })
   })
@@ -59,77 +59,77 @@ suite('present order list', () => {
       orders: [makeOrder({userName: undefined})],
     }))
 
-    assert.equal(userName, '')
+    expect(userName).toBe('')
   })
 
   test('format date', () => {
     const {list: [{createdDate: emptyCreatedDate}]} = presentOrderList(makePresentation({
       orders: [makeOrder({createdDate: ''})],
     }))
-    assert.equal(emptyCreatedDate, '')
+    expect(emptyCreatedDate).toBe('')
 
     const {list: [{createdDate}]} = presentOrderList(makePresentation({
       orders: [makeOrder({createdDate: '2023-11-12T08:12:01.010Z'})],
     }))
-    assert.equal(createdDate, '2023-11-12, 08:12')
+    expect(createdDate).toBe('2023-11-12, 08:12')
 
     const {list: [{createdDate: anotherCreatedDate}]} = presentOrderList(makePresentation({
       orders: [makeOrder({createdDate: '2024-12-24T17:57:03.444Z'})],
     }))
-    assert.equal(anotherCreatedDate, '2024-12-24, 17:57')
+    expect(anotherCreatedDate).toBe('2024-12-24, 17:57')
   })
 
   test('format sum', () => {
     const {list: [{sum: zeroSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 0})],
     }))
-    assert.equal(zeroSum, '$0.00')
+    expect(zeroSum).toBe('$0.00')
 
     const {list: [{sum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.123})],
     }))
-    assert.equal(sum, '$1.12')
+    expect(sum).toBe('$1.12')
 
     const {list: [{sum: roundedSum}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1.125})],
     }))
-    assert.equal(roundedSum, '$1.13')
+    expect(roundedSum).toBe('$1.13')
 
     const {list: [{sum: thousands}]} = presentOrderList(makePresentation({
       orders: [makeOrder({sum: 1234.5})],
     }))
-    assert.equal(thousands, '$1,234.50')
+    expect(thousands).toBe('$1,234.50')
   })
 
   test('allow loading more, when core does', () => {
-    assert.isTrue(presentOrderList(makePresentation({canLoadMore: true})).canLoadMore)
-    assert.isFalse(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore)
+    expect(presentOrderList(makePresentation({canLoadMore: true})).canLoadMore).toBe(true)
+    expect(presentOrderList(makePresentation({canLoadMore: false})).canLoadMore).toBe(false)
   })
 
   test('show loading more only while more orders load', () => {
-    assert.isFalse(presentOrderList(makePresentation({loading: 'list'})).isLoadingMore)
-    assert.isFalse(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore)
-    assert.isFalse(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore)
-    assert.isTrue(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore)
+    expect(presentOrderList(makePresentation({loading: 'list'})).isLoadingMore).toBe(false)
+    expect(presentOrderList(makePresentation({orders: [makeOrder()]})).isLoadingMore).toBe(false)
+    expect(presentOrderList(makePresentation({loading: 'refresh', orders: [makeOrder()]})).isLoadingMore).toBe(false)
+    expect(presentOrderList(makePresentation({loading: 'more', orders: [makeOrder()]})).isLoadingMore).toBe(true)
   })
 
   test('present displayed orders count in view model', () => {
-    assert.equal(presentOrderList(makePresentation({orders: []})).displayed, 0)
-    assert.equal(presentOrderList(makePresentation({
+    expect(presentOrderList(makePresentation({orders: []})).displayed).toBe(0)
+    expect(presentOrderList(makePresentation({
       orders: [makeOrder({id: '1'}), makeOrder({id: '2'})],
       total: 10,
-    })).displayed, 2)
-    assert.equal(presentOrderList(makePresentation({
+    })).displayed).toBe(2)
+    expect(presentOrderList(makePresentation({
       orders: [makeOrder({id: '1'}), makeOrder({id: '2'}), makeOrder({id: '3'}), makeOrder({id: '4'}), makeOrder({id: '5'})],
       total: 10,
-    })).displayed, 5)
+    })).displayed).toBe(5)
   })
 
   test('present current page and total pages in view model', () => {
-    assert.deepInclude(presentOrderList(makePresentation({page: 0, totalPages: 0})), {
+    expect(presentOrderList(makePresentation({page: 0, totalPages: 0}))).toMatchObject({
       currentPage: 0, totalPages: 0,
     })
-    assert.deepInclude(presentOrderList(makePresentation({page: 2, totalPages: 10})), {
+    expect(presentOrderList(makePresentation({page: 2, totalPages: 10}))).toMatchObject({
       currentPage: 2, totalPages: 10,
     })
   })
@@ -142,9 +142,9 @@ suite('present order list', () => {
     const first = presentOrderList(makePresentation({orders: [unchanged, before]}))
     const second = presentOrderList(makePresentation({orders: [unchanged, after]}))
 
-    assert.strictEqual(second.list[0], first.list[0])
-    assert.notStrictEqual(second.list[1], first.list[1])
-    assert.equal(second.list[1].updating, true)
+    expect(second.list[0]).toBe(first.list[0])
+    expect(second.list[1]).not.toBe(first.list[1])
+    expect(second.list[1].updating).toBe(true)
   })
 
   test('tone paid and fulfilled statuses as success and the rest as pending', () => {
@@ -155,8 +155,8 @@ suite('present order list', () => {
       ],
     }))
 
-    assert.deepInclude(viewModel.list.at(0), {paymentTone: 'success', fulfillmentTone: 'pending'})
-    assert.deepInclude(viewModel.list.at(1), {paymentTone: 'pending', fulfillmentTone: 'success'})
+    expect(viewModel.list.at(0)).toMatchObject({paymentTone: 'success', fulfillmentTone: 'pending'})
+    expect(viewModel.list.at(1)).toMatchObject({paymentTone: 'pending', fulfillmentTone: 'success'})
   })
 
   test('present the user initial for the avatar, or nothing when the user name is missing', () => {
@@ -164,8 +164,8 @@ suite('present order list', () => {
       orders: [makeOrder({id: '1', userName: 'evan Gutmann'}), makeOrder({id: '2', userName: undefined})],
     }))
 
-    assert.equal(viewModel.list.at(0).userInitial, 'E')
-    assert.equal(viewModel.list.at(1).userInitial, '')
+    expect(viewModel.list.at(0).userInitial).toBe('E')
+    expect(viewModel.list.at(1).userInitial).toBe('')
   })
 
   ;[
@@ -175,7 +175,7 @@ suite('present order list', () => {
     {description: 'not while nothing loads', loading: undefined, refreshing: false},
   ].forEach(({description, loading, refreshing}) => {
     test(`show refreshing ${description}`, () => {
-      assert.equal(presentOrderList(makePresentation({loading})).refreshing, refreshing)
+      expect(presentOrderList(makePresentation({loading})).refreshing).toBe(refreshing)
     })
   })
 })

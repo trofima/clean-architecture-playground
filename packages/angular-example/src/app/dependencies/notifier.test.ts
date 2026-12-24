@@ -1,4 +1,4 @@
-import { assert } from 'vitest';
+import { expect } from 'vitest';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
@@ -16,8 +16,8 @@ suite('angular notifier', () => {
     await notifier.notify({ type: 'error', message: 'Order "5" not found' });
 
     const snackBar = await overlays.getHarness(MatSnackBarHarness);
-    assert.strictEqual(await snackBar.getMessage(), 'Order "5" not found');
-    assert.strictEqual(await snackBar.getActionDescription(), 'Dismiss');
+    expect(await snackBar.getMessage()).toBe('Order "5" not found');
+    expect(await snackBar.getActionDescription()).toBe('Dismiss');
   });
 });
 

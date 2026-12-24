@@ -1,4 +1,4 @@
-import { assert } from 'vitest';
+import { expect } from 'vitest';
 import { Location } from '@angular/common';
 import { SpyLocation, provideLocationMocks } from '@angular/common/testing';
 import { Component } from '@angular/core';
@@ -15,7 +15,7 @@ suite('angular navigator', () => {
 
     await navigator.openOrder('5');
 
-    assert.strictEqual(router.url, '/orders/5');
+    expect(router.url).toBe('/orders/5');
   });
 
   test('reject opening an order with why it failed', async () => {
@@ -24,8 +24,8 @@ suite('angular navigator', () => {
 
     const error = await navigator.openOrder('5').catch((error: unknown) => error);
 
-    assert.strictEqual((error as Error).message, 'Failed to fetch dynamically imported module');
-    assert.strictEqual(router.url, '/');
+    expect((error as Error).message).toBe('Failed to fetch dynamically imported module');
+    expect(router.url).toBe('/');
   });
 
   test('reject going back to where the order was opened from with why it failed', async () => {
@@ -35,8 +35,8 @@ suite('angular navigator', () => {
 
     const error = await navigator.close().catch((error: unknown) => error);
 
-    assert.strictEqual((error as Error).message, 'Failed to fetch dynamically imported module');
-    assert.strictEqual(router.url, '/orders/5');
+    expect((error as Error).message).toBe('Failed to fetch dynamically imported module');
+    expect(router.url).toBe('/orders/5');
   });
 
   test('reject replacing an order opened by a direct link with the list with why it failed', async () => {
@@ -45,8 +45,8 @@ suite('angular navigator', () => {
 
     const error = await navigator.close().catch((error: unknown) => error);
 
-    assert.strictEqual((error as Error).message, 'Failed to fetch dynamically imported module');
-    assert.strictEqual(router.url, '/orders/5');
+    expect((error as Error).message).toBe('Failed to fetch dynamically imported module');
+    expect(router.url).toBe('/orders/5');
   });
 
   test('close without failing, when leaving the order is not confirmed', async () => {
@@ -56,7 +56,7 @@ suite('angular navigator', () => {
 
     await navigator.close();
 
-    assert.strictEqual(router.url, '/orders/5');
+    expect(router.url).toBe('/orders/5');
   });
 });
 

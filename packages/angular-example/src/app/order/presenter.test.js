@@ -1,4 +1,4 @@
-import {assert} from 'chai'
+import {expect} from 'vitest'
 import {presentOrder} from './presenter.js'
 
 const makeOrderDetails = (overrides = {}) => ({
@@ -22,8 +22,8 @@ const makeEditingPresentation = ({order = {}, canSave = false, fieldErrors = {},
 
 suite('present order', () => {
   test('render loading state when status is undefined or loading', () => {
-    assert.equal(presentOrder({status: undefined}).state, 'loading')
-    assert.equal(presentOrder({status: 'loading'}).state, 'loading')
+    expect(presentOrder({status: undefined}).state).toBe('loading')
+    expect(presentOrder({status: 'loading'}).state).toBe('loading')
   })
 
   test('render error state when loading failed', () => {
@@ -32,8 +32,8 @@ suite('present order', () => {
       error: {message: 'Order not found', code: 'not-found'},
     })
 
-    assert.equal(viewModel.state, 'error')
-    assert.deepEqual(viewModel.error, {
+    expect(viewModel.state).toBe('error')
+    expect(viewModel.error).toEqual({
       title: 'Order loading failed with error',
       description: 'Order not found (not-found)',
     })
@@ -45,12 +45,12 @@ suite('present order', () => {
       error: {message: 'Network error'},
     })
 
-    assert.equal(viewModel.error.description, 'Network error')
+    expect(viewModel.error.description).toBe('Network error')
   })
 
   test('render content when editing or saving', () => {
-    assert.equal(presentOrder(makeEditingPresentation({status: 'editing'})).state, 'content')
-    assert.equal(presentOrder(makeEditingPresentation({status: 'saving'})).state, 'content')
+    expect(presentOrder(makeEditingPresentation({status: 'editing'})).state).toBe('content')
+    expect(presentOrder(makeEditingPresentation({status: 'saving'})).state).toBe('content')
   })
 
   test('present content data', () => {
@@ -64,7 +64,7 @@ suite('present order', () => {
       },
     }))
 
-    assert.deepInclude(viewModel.data, {
+    expect(viewModel.data).toMatchObject({
       id: '1',
       user: 'A Name',
       paymentStatus: 'unpaid',
@@ -82,48 +82,48 @@ suite('present order', () => {
       },
     }))
 
-    assert.equal(data.createdDate, '2023-11-12, 08:12')
-    assert.equal(data.updatedDate, '2024-12-24, 17:57')
+    expect(data.createdDate).toBe('2023-11-12, 08:12')
+    expect(data.updatedDate).toBe('2024-12-24, 17:57')
   })
 
   test('format sum', () => {
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum, '$0.00')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum, '$1.12')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum, '$1.13')
-    assert.equal(presentOrder(makeEditingPresentation({order: {sum: 1234.5}})).data.sum, '$1,234.50')
+    expect(presentOrder(makeEditingPresentation({order: {sum: 0}})).data.sum).toBe('$0.00')
+    expect(presentOrder(makeEditingPresentation({order: {sum: 1.123}})).data.sum).toBe('$1.12')
+    expect(presentOrder(makeEditingPresentation({order: {sum: 1.125}})).data.sum).toBe('$1.13')
+    expect(presentOrder(makeEditingPresentation({order: {sum: 1234.5}})).data.sum).toBe('$1,234.50')
   })
 
   test('disable controls appropriately for loading, editing, saving, and failed states', () => {
     const loading = presentOrder({status: 'loading'})
-    assert.equal(loading.closeButton.disabled, true)
-    assert.equal(loading.closeButton.label, 'Close')
-    assert.equal(loading.saveButton.disabled, true)
+    expect(loading.closeButton.disabled).toBe(true)
+    expect(loading.closeButton.label).toBe('Close')
+    expect(loading.saveButton.disabled).toBe(true)
 
     const failed = presentOrder({status: 'failed', error: {message: 'boom'}})
-    assert.equal(failed.closeButton.disabled, false)
-    assert.equal(failed.saveButton.disabled, true)
+    expect(failed.closeButton.disabled).toBe(false)
+    expect(failed.saveButton.disabled).toBe(true)
 
     const editingUnchanged = presentOrder(makeEditingPresentation({canSave: false}))
-    assert.equal(editingUnchanged.closeButton.disabled, false)
-    assert.equal(editingUnchanged.saveButton.disabled, true)
-    assert.equal(editingUnchanged.disabled, false)
+    expect(editingUnchanged.closeButton.disabled).toBe(false)
+    expect(editingUnchanged.saveButton.disabled).toBe(true)
+    expect(editingUnchanged.disabled).toBe(false)
 
     const editingChanged = presentOrder(makeEditingPresentation({canSave: true}))
-    assert.equal(editingChanged.closeButton.disabled, false)
-    assert.equal(editingChanged.saveButton.disabled, false)
-    assert.equal(editingChanged.saveButton.label, 'Save')
+    expect(editingChanged.closeButton.disabled).toBe(false)
+    expect(editingChanged.saveButton.disabled).toBe(false)
+    expect(editingChanged.saveButton.label).toBe('Save')
 
     const saving = presentOrder(makeEditingPresentation({status: 'saving', canSave: false}))
-    assert.equal(saving.closeButton.disabled, true)
-    assert.equal(saving.saveButton.disabled, true)
-    assert.equal(saving.saveButton.label, 'Saving...')
-    assert.equal(saving.disabled, true)
+    expect(saving.closeButton.disabled).toBe(true)
+    expect(saving.saveButton.disabled).toBe(true)
+    expect(saving.saveButton.label).toBe('Saving...')
+    expect(saving.disabled).toBe(true)
   })
 
   test('expose field errors when editing', () => {
     const fieldErrors = {shippingAddress: {code: 'required', message: 'Shipping address is required'}}
     const viewModel = presentOrder(makeEditingPresentation({fieldErrors}))
 
-    assert.deepEqual(viewModel.fieldErrors, fieldErrors)
+    expect(viewModel.fieldErrors).toEqual(fieldErrors)
   })
 })

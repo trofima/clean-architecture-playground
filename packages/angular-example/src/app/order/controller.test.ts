@@ -1,4 +1,4 @@
-import { assert, vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { makeOrderController } from './controller';
 
 suite('order controller', () => {
@@ -7,7 +7,7 @@ suite('order controller', () => {
 
     controller.change('shippingAddress', 'Another address');
 
-    assert.deepEqual(order.changeField.mock.calls, [['shippingAddress', 'Another address']]);
+    expect(order.changeField).toHaveBeenCalledExactlyOnceWith('shippingAddress', 'Another address');
   });
 
   test('save the order when its form is submitted, instead of posting it', async () => {
@@ -16,8 +16,8 @@ suite('order controller', () => {
 
     await controller.submit(event);
 
-    assert.deepEqual(order.save.mock.calls, [[]]);
-    assert.isTrue(event.defaultPrevented);
+    expect(order.save).toHaveBeenCalledExactlyOnceWith();
+    expect(event.defaultPrevented).toBe(true);
   });
 
   test('close the order', async () => {
@@ -25,7 +25,7 @@ suite('order controller', () => {
 
     await controller.close();
 
-    assert.deepEqual(order.close.mock.calls, [[]]);
+    expect(order.close).toHaveBeenCalledExactlyOnceWith();
   });
 
   test('close the order on Escape without modifiers, preventing the default action', async () => {
@@ -36,20 +36,20 @@ suite('order controller', () => {
 
     await controller.keydown(modifiedEscape);
     await controller.keydown(enter);
-    assert.deepEqual(order.close.mock.calls, []);
-    assert.isFalse(modifiedEscape.defaultPrevented);
-    assert.isFalse(enter.defaultPrevented);
+    expect(order.close).not.toHaveBeenCalled();
+    expect(modifiedEscape.defaultPrevented).toBe(false);
+    expect(enter.defaultPrevented).toBe(false);
 
     await controller.keydown(escape);
-    assert.deepEqual(order.close.mock.calls, [[]]);
-    assert.isTrue(escape.defaultPrevented);
+    expect(order.close).toHaveBeenCalledExactlyOnceWith();
+    expect(escape.defaultPrevented).toBe(true);
   });
 
   test('confirm closing the order, answering whether it may be closed', async () => {
     const { order, controller } = setUp();
     order.confirmClose.mockResolvedValueOnce(false);
 
-    assert.isFalse(await controller.confirmClose());
+    expect(await controller.confirmClose()).toBe(false);
   });
 });
 

@@ -1,8 +1,7 @@
 import { ChangeDetectionStrategy, Component, effect, inject, viewChildren } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ErrorStateMatcher } from '@angular/material/core';
-import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInput, MatInputModule } from '@angular/material/input';
@@ -13,6 +12,7 @@ import type { EditableOrderField, OrderPresentation } from '@clean-architecture-
 import { IntegrationParts, injectIntegration } from '../common/inject-integration';
 import { ORDER_MANAGEMENT, OrderManagementInstance } from '../dependencies/order-management';
 import { OrderController, makeOrderController } from './controller';
+import { bindDialogClose } from './bind-dialog-close';
 import { presentOrder } from './presenter';
 
 export interface OrderDialogData {
@@ -47,7 +47,7 @@ export class OrderDialog {
   protected readonly errorMatcher = (error: unknown): ErrorStateMatcher => (error ? invalidState : validState);
 
   constructor() {
-    const dialogRef = inject<MatDialogRef<OrderDialog>>(MatDialogRef);
+    bindDialogClose(this.integration.controller, () => this.integration.viewModel().closeButton.disabled);
 
     // MatInput re-checks its error state by itself only for Angular forms controls,
     // and these fields are bound to the view model instead
@@ -55,20 +55,6 @@ export class OrderDialog {
       this.integration.viewModel();
       for (const field of [...this.inputs(), ...this.selects()]) field.updateErrorState();
     });
-
-    // Backdrop clicks and Escape close through the controller, respecting the disabled close state while busy
-    dialogRef
-      .backdropClick()
-      .pipe(takeUntilDestroyed())
-      .subscribe(() => {
-        if (!this.integration.viewModel().closeButton.disabled) void this.integration.controller.close();
-      });
-    dialogRef
-      .keydownEvents()
-      .pipe(takeUntilDestroyed())
-      .subscribe((event) => {
-        if (!this.integration.viewModel().closeButton.disabled) void this.integration.controller.keydown(event);
-      });
   }
 
   /** Asked by the route before the order is left: core asks to confirm losing changes. */

@@ -1,4 +1,4 @@
-import { assert, onTestFinished } from 'vitest';
+import { expect, onTestFinished } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -14,8 +14,8 @@ suite('http user store', () => {
     const request = backend.expectOne('https://backend.test/api/users/1');
     request.flush(users[0]);
 
-    assert.strictEqual(request.request.method, 'GET');
-    assert.deepEqual(await answer, users[0]);
+    expect(request.request.method).toBe('GET');
+    expect(await answer).toEqual(users[0]);
   });
 
   test('get users by their ids', async () => {
@@ -25,8 +25,8 @@ suite('http user store', () => {
     const request = backend.expectOne((req) => req.url === 'https://backend.test/api/users');
     request.flush(users);
 
-    assert.strictEqual(request.request.urlWithParams, 'https://backend.test/api/users?ids=1,2');
-    assert.deepEqual(await answer, users);
+    expect(request.request.urlWithParams).toBe('https://backend.test/api/users?ids=1,2');
+    expect(await answer).toEqual(users);
   });
 
   test('fail as the backend tells', async () => {
@@ -37,9 +37,9 @@ suite('http user store', () => {
       .flush({ message: 'User "11" is not found', code: 'not-found' }, { status: 404, statusText: 'Not Found' });
 
     const error = await answer.catch((reason: unknown) => reason);
-    assert.instanceOf(error, UserStoreError);
-    assert.strictEqual((error as UserStoreError).message, 'User "11" is not found');
-    assert.strictEqual((error as UserStoreError).code, 'not-found');
+    expect(error).toBeInstanceOf(UserStoreError);
+    expect((error as UserStoreError).message).toBe('User "11" is not found');
+    expect((error as UserStoreError).code).toBe('not-found');
   });
 
   test('cancel the request when aborted', async () => {
@@ -50,8 +50,8 @@ suite('http user store', () => {
     const request = backend.expectOne((req) => req.url === 'https://backend.test/api/users');
     abortController.abort();
 
-    assert.isTrue(request.cancelled);
-    assert.strictEqual(((await answer.catch((reason: unknown) => reason)) as DOMException).name, 'AbortError');
+    expect(request.cancelled).toBe(true);
+    expect(((await answer.catch((reason: unknown) => reason)) as DOMException).name).toBe('AbortError');
   });
 });
 

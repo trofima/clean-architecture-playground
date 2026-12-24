@@ -1,4 +1,4 @@
-import { assert, vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { Component, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { EndReached } from './end-reached';
@@ -93,11 +93,11 @@ suite('end reached', () => {
   test('load, when the page is scrolled near its end', async () => {
     const fixture = await render();
     scrollToEnd({ before: threshold + 1 });
-    assert.equal(fixture.componentInstance.count, 0);
+    expect(fixture.componentInstance.count).toBe(0);
 
     scrollToEnd({ before: threshold });
 
-    assert.equal(fixture.componentInstance.count, 1);
+    expect(fixture.componentInstance.count).toBe(1);
   });
 
   test('load, when the content does not fill the window', async () => {
@@ -105,17 +105,17 @@ suite('end reached', () => {
 
     resizeContent(300);
 
-    assert.equal(fixture.componentInstance.count, 1);
+    expect(fixture.componentInstance.count).toBe(1);
   });
 
   test('load, when the window grows to show the end', async () => {
     const fixture = await render();
     resizeWindow(page.contentHeight - threshold - 1);
-    assert.equal(fixture.componentInstance.count, 0);
+    expect(fixture.componentInstance.count).toBe(0);
 
     resizeWindow(page.contentHeight - threshold);
 
-    assert.equal(fixture.componentInstance.count, 1);
+    expect(fixture.componentInstance.count).toBe(1);
   });
 
   test('load again, when the content grows and its end is still near', async () => {
@@ -124,7 +124,7 @@ suite('end reached', () => {
 
     resizeContent(600);
 
-    assert.equal(fixture.componentInstance.count, 2);
+    expect(fixture.componentInstance.count).toBe(2);
   });
 
   test('do not load again, while the page stays at its end without growing', async () => {
@@ -134,7 +134,7 @@ suite('end reached', () => {
     scrollToEnd({ before: threshold - 10 });
     resizeContent(3000);
 
-    assert.equal(fixture.componentInstance.count, 1);
+    expect(fixture.componentInstance.count).toBe(1);
   });
 
   test('load again, once the page is scrolled away from its end and back', async () => {
@@ -144,19 +144,19 @@ suite('end reached', () => {
     scrollToEnd({ before: threshold + 1 });
     scrollToEnd();
 
-    assert.equal(fixture.componentInstance.count, 2);
+    expect(fixture.componentInstance.count).toBe(2);
   });
 
   test('do not take the end as reached, while it cannot load', async () => {
     const fixture = await render();
     setPossible(fixture, false);
     scrollToEnd();
-    assert.equal(fixture.componentInstance.count, 0);
+    expect(fixture.componentInstance.count).toBe(0);
     setPossible(fixture, true);
 
     scrollToEnd({ before: threshold - 10 });
 
-    assert.equal(fixture.componentInstance.count, 1);
+    expect(fixture.componentInstance.count).toBe(1);
   });
 
   test('load again, once for each press of a key that scrolls down at the end, but not a held one', async () => {
@@ -171,7 +171,7 @@ suite('end reached', () => {
     press('ArrowUp');
     press('a');
 
-    assert.equal(fixture.componentInstance.count, 5);
+    expect(fixture.componentInstance.count).toBe(5);
   });
 
   test('load again, once for a wheel turn down at the end, until the mouse moves', async () => {
@@ -185,7 +185,7 @@ suite('end reached', () => {
     turnWheel(-100);
     turnWheel();
 
-    assert.equal(fixture.componentInstance.count, 3);
+    expect(fixture.componentInstance.count).toBe(3);
   });
 
   test('load again, once for each upward swipe at the end', async () => {
@@ -196,7 +196,7 @@ suite('end reached', () => {
     swipe({ up: false });
     swipe({ up: true });
 
-    assert.equal(fixture.componentInstance.count, 3);
+    expect(fixture.componentInstance.count).toBe(3);
   });
 
   test('do not load on a try to scroll further down, away from the end or while it cannot load', async () => {
@@ -211,7 +211,7 @@ suite('end reached', () => {
     turnWheel();
     swipe({ up: true });
 
-    assert.equal(fixture.componentInstance.count, 2);
+    expect(fixture.componentInstance.count).toBe(2);
   });
 
   test('stop loading, once destroyed', async () => {
@@ -220,7 +220,7 @@ suite('end reached', () => {
     fixture.destroy();
     scrollToEnd();
 
-    assert.equal(fixture.componentInstance.count, 0);
-    assert.equal(vi.mocked(ResizeObserver).mock.results[0]!.value.disconnect.mock.calls.length, 1);
+    expect(fixture.componentInstance.count).toBe(0);
+    expect(vi.mocked(ResizeObserver).mock.results[0]!.value.disconnect).toHaveBeenCalledTimes(1);
   });
 });

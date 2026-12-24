@@ -58,4 +58,4 @@ npm run lint
 - `OrderListStore` is tested against a stubbed `OrdersApi`, using Subjects to control when responses arrive.
 - Components are tested with real collaborators and a stubbed `OrdersApi`. Material harnesses drive the UI: tables, selects, inputs, dialogs and snack bars. The order page is mounted through `RouterTestingHarness`, so the route param binding and the guard run as wired.
 - In-progress states (loading, a guard waiting on its dialog) are asserted inside `manualChangeDetection`. Harnesses otherwise wait for the app to become stable, which it does not do while a resource or a navigation is pending.
-- `app.spec.ts` runs the real app config, answering its requests with `HttpTestingController`, including a list → edit → save → list flow.
+- `app.routes.spec.ts` runs the real app config, answering its requests with `HttpTestingController`, including a list → edit → save → list flow.

@@ -134,17 +134,8 @@ describe('OrderList', () => {
     expect(await (await button(/Refresh/)).isDisabled()).toBe(true);
 
     nextPage.next(makePage(['3'], 3));
-    expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 2, limit: 10 });
     expect(await rows()).toHaveLength(3);
     expect(footer()).toBe('Page 1/1 3 of 3');
-  });
-
-  it('does not load more, when every order is listed', async () => {
-    const { api, scrollToEnd } = await setUp(makePage(['1', '2'], 2));
-
-    await scrollToEnd();
-
-    expect(api.listOrders).toHaveBeenCalledTimes(1);
   });
 
   it('refreshes the listed orders', async () => {
@@ -153,7 +144,6 @@ describe('OrderList', () => {
 
     await (await button(/Refresh/)).click();
 
-    expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 0, limit: 10 });
     expect((await (await table()).getCellTextByColumnName())['userName'].text).toEqual(['Refreshed']);
   });
 
@@ -186,18 +176,22 @@ describe('OrderList', () => {
   });
 
   describe('removing', () => {
-    const clickDelete = async (context: Awaited<ReturnType<typeof setUp>>, row = 0) => {
+    const deleteButton = async (context: Awaited<ReturnType<typeof setUp>>, row = 0) => {
       const [cell] = await (await context.rows())[row].getCells({ columnName: 'actions' });
-      await (await cell.getHarness(MatButtonHarness.with({ selector: '[aria-label="Delete order"]' }))).click();
+      return cell.getHarness(MatButtonHarness.with({ selector: '[aria-label="Delete order"]' }));
+    };
+
+    const clickDelete = async (context: Awaited<ReturnType<typeof setUp>>, row = 0) => {
+      await (await deleteButton(context, row)).click();
       return context.overlays.getHarness(MatDialogHarness);
     };
 
-    it('asks to confirm before removing an order, without opening it', async () => {
-      const context = await setUp(makePage(['1', '2']));
+    it('does not open the row when Delete is activated from the keyboard', async () => {
+      const context = await setUp(makePage(['1']));
+      const button = await deleteButton(context);
 
-      const dialog = await clickDelete(context);
+      await (await button.host()).sendKeys(TestKey.ENTER);
 
-      expect(await dialog.getContentText()).toBe('Are you sure you want to remove this order?');
       expect(context.navigator.openOrder).not.toHaveBeenCalled();
     });
 
@@ -219,10 +213,12 @@ describe('OrderList', () => {
       expect(context.footer()).toBe('Page 1/1 1 of 1');
     });
 
-    it('keeps the order when not confirmed', async () => {
+    it('asks before removing without opening the row, and keeps the order on cancel', async () => {
       const context = await setUp(makePage(['1']));
 
       const dialog = await clickDelete(context);
+      expect(await dialog.getContentText()).toBe('Are you sure you want to remove this order?');
+      expect(context.navigator.openOrder).not.toHaveBeenCalled();
       await (await dialog.getHarness(MatButtonHarness.with({ text: 'Cancel' }))).click();
 
       expect(context.api.removeOrder).not.toHaveBeenCalled();

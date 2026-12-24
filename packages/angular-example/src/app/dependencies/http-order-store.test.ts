@@ -1,4 +1,4 @@
-import { assert, onTestFinished, suite, test } from 'vitest';
+import { expect, onTestFinished, suite, test } from 'vitest';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
@@ -14,8 +14,8 @@ suite('http order store', () => {
     const request = backend.expectOne('https://backend.test/api/orders/5');
     request.flush(order);
 
-    assert.strictEqual(request.request.method, 'GET');
-    assert.deepEqual(await answer, order);
+    expect(request.request.method).toBe('GET');
+    expect(await answer).toEqual(order);
   });
 
   test('list a page of orders', async () => {
@@ -25,9 +25,9 @@ suite('http order store', () => {
     const request = backend.expectOne((req) => req.url === 'https://backend.test/api/orders');
     request.flush({ list: [order], total: 11 });
 
-    assert.strictEqual(request.request.method, 'GET');
-    assert.strictEqual(request.request.urlWithParams, 'https://backend.test/api/orders?offset=10&limit=5');
-    assert.deepEqual(await answer, { list: [order], total: 11 });
+    expect(request.request.method).toBe('GET');
+    expect(request.request.urlWithParams).toBe('https://backend.test/api/orders?offset=10&limit=5');
+    expect(await answer).toEqual({ list: [order], total: 11 });
   });
 
   test('save an order, answering with it as saved', async () => {
@@ -38,9 +38,9 @@ suite('http order store', () => {
     const request = backend.expectOne('https://backend.test/api/orders/5');
     request.flush(savedOrder);
 
-    assert.strictEqual(request.request.method, 'PUT');
-    assert.deepEqual(request.request.body, order);
-    assert.deepEqual(await answer, savedOrder);
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual(order);
+    expect(await answer).toEqual(savedOrder);
   });
 
   test('remove an order', async () => {
@@ -50,8 +50,8 @@ suite('http order store', () => {
     const request = backend.expectOne('https://backend.test/api/orders/5');
     request.flush(null, { status: 204, statusText: 'No Content' });
 
-    assert.strictEqual(request.request.method, 'DELETE');
-    assert.isUndefined(await answer);
+    expect(request.request.method).toBe('DELETE');
+    expect(await answer).toBeUndefined();
   });
 
   test('fail as the backend tells', async () => {
@@ -62,9 +62,9 @@ suite('http order store', () => {
       .flush({ message: 'Order "5" is not found', code: 'not-found' }, { status: 404, statusText: 'Not Found' });
 
     const error = await answer.catch((reason: unknown) => reason);
-    assert.instanceOf(error, OrderStoreError);
-    assert.strictEqual((error as OrderStoreError).message, 'Order "5" is not found');
-    assert.strictEqual((error as OrderStoreError).code, 'not-found');
+    expect(error).toBeInstanceOf(OrderStoreError);
+    expect((error as OrderStoreError).message).toBe('Order "5" is not found');
+    expect((error as OrderStoreError).code).toBe('not-found');
   });
 
   test('fail when the backend cannot be reached', async () => {
@@ -74,9 +74,9 @@ suite('http order store', () => {
     backend.expectOne('https://backend.test/api/orders/5').error(new ProgressEvent('error'), { status: 0 });
 
     const error = await answer.catch((reason: unknown) => reason);
-    assert.instanceOf(error, OrderStoreError);
-    assert.strictEqual((error as OrderStoreError).message, 'The backend is unreachable');
-    assert.strictEqual((error as OrderStoreError).code, 'unreachable');
+    expect(error).toBeInstanceOf(OrderStoreError);
+    expect((error as OrderStoreError).message).toBe('The backend is unreachable');
+    expect((error as OrderStoreError).code).toBe('unreachable');
   });
 
   test('fail when the backend answers without telling why', async () => {
@@ -86,8 +86,8 @@ suite('http order store', () => {
     backend.expectOne('https://backend.test/api/orders/5').flush('Bad Gateway', { status: 502, statusText: 'Bad Gateway' });
 
     const error = await answer.catch((reason: unknown) => reason);
-    assert.instanceOf(error, OrderStoreError);
-    assert.strictEqual((error as OrderStoreError).message, 'The backend failed with 502 Bad Gateway');
+    expect(error).toBeInstanceOf(OrderStoreError);
+    expect((error as OrderStoreError).message).toBe('The backend failed with 502 Bad Gateway');
   });
 
   test('cancel the request when aborted', async () => {
@@ -98,8 +98,8 @@ suite('http order store', () => {
     const request = backend.expectOne((req) => req.url === 'https://backend.test/api/orders');
     abortController.abort(new DOMException('Left the page', 'AbortError'));
 
-    assert.isTrue(request.cancelled);
-    assert.strictEqual(((await answer.catch((reason: unknown) => reason)) as DOMException).message, 'Left the page');
+    expect(request.cancelled).toBe(true);
+    expect(((await answer.catch((reason: unknown) => reason)) as DOMException).message).toBe('Left the page');
   });
 
   test('send nothing when already aborted', async () => {
@@ -107,7 +107,7 @@ suite('http order store', () => {
 
     const answer = store.getOrder('5', { signal: AbortSignal.abort() });
 
-    assert.strictEqual(((await answer.catch((reason: unknown) => reason)) as DOMException).name, 'AbortError');
+    expect(((await answer.catch((reason: unknown) => reason)) as DOMException).name).toBe('AbortError');
     backend.expectNone('https://backend.test/api/orders/5');
   });
 });

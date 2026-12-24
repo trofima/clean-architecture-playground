@@ -12,7 +12,9 @@ export const makeOrderListController = (
     event.stopPropagation();
     return orderList.removeOrder(orderIdOf(event));
   },
-  open: (event) => {
+  open: async (event) => {
+    // A key pressed on the nested delete button belongs to that button.
+    if (event.type === 'keydown' && event.target !== event.currentTarget) return;
     // Opening by Space would also scroll the page
     event.preventDefault();
     return orderList.openOrder(orderIdOf(event));

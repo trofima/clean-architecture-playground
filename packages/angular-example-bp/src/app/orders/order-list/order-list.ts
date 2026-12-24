@@ -44,6 +44,8 @@ export class OrderList {
   }
 
   protected open(order: OrderSummary, event: Event) {
+    // A key pressed on the nested delete button belongs to that button.
+    if (event.type === 'keydown' && event.target !== event.currentTarget) return;
     // Opening by Space would also scroll the page
     event.preventDefault();
     if (!this.store.isRemoving(order.id)) void this.#navigator.openOrder(order.id);

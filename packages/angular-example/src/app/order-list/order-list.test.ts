@@ -1,4 +1,4 @@
-import { assert, vi } from 'vitest';
+import { expect, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
 import { ORDER_MANAGEMENT } from '../dependencies/order-management';
 import { ORDER_LIST } from './order-list';
@@ -12,8 +12,8 @@ suite('order list of the app', () => {
     const second = appOrderList.renderOnce();
     await first;
 
-    assert.deepEqual(orderList.render.mock.calls, [[{ pageSize: 10 }]]);
-    assert.strictEqual(second, first);
+    expect(orderList.render).toHaveBeenCalledExactlyOnceWith({ pageSize: 10 });
+    expect(second).toBe(first);
   });
 
   test('keep the list, when a page disposes it', () => {
@@ -21,7 +21,7 @@ suite('order list of the app', () => {
 
     TestBed.inject(ORDER_LIST).dispose();
 
-    assert.strictEqual(orderList.dispose.mock.calls.length, 0);
+    expect(orderList.dispose).toHaveBeenCalledTimes(0);
   });
 
   test('dispose the list with the app', () => {
@@ -30,7 +30,7 @@ suite('order list of the app', () => {
 
     TestBed.resetTestingModule();
 
-    assert.strictEqual(orderList.dispose.mock.calls.length, 1);
+    expect(orderList.dispose).toHaveBeenCalledTimes(1);
   });
 });
 

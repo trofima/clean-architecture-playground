@@ -1,4 +1,4 @@
-import { assert } from 'vitest';
+import { expect } from 'vitest';
 import { EnvironmentInjector, createEnvironmentInjector, runInInjectionContext } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import type { PresentationContainer } from '@clean-architecture-playground/core';
@@ -24,20 +24,20 @@ suite('injectIntegration', () => {
       },
     })));
 
-    assert.strictEqual(integration.controller, controller);
-    assert.deepEqual(integration.viewModel(), { label: 'Count: 1' });
-    assert.strictEqual(initCount, 1);
-    assert.strictEqual(presentation.subscriberCount(), 1);
+    expect(integration.controller).toBe(controller);
+    expect(integration.viewModel()).toEqual({ label: 'Count: 1' });
+    expect(initCount).toBe(1);
+    expect(presentation.subscriberCount()).toBe(1);
 
     presentation.emit({ count: 2 });
-    assert.deepEqual(integration.viewModel(), { label: 'Count: 2' });
+    expect(integration.viewModel()).toEqual({ label: 'Count: 2' });
 
     scope.destroy();
-    assert.strictEqual(presentation.subscriberCount(), 0);
-    assert.strictEqual(disposedWithSubscribers, 0, 'unsubscribed before disposing');
+    expect(presentation.subscriberCount()).toBe(0);
+    expect(disposedWithSubscribers, 'unsubscribed before disposing').toBe(0);
 
     presentation.emit({ count: 3 });
-    assert.deepEqual(integration.viewModel(), { label: 'Count: 2' });
+    expect(integration.viewModel()).toEqual({ label: 'Count: 2' });
   });
 });
 

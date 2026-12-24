@@ -107,19 +107,7 @@ describe('OrderListStore', () => {
       expect(api.listOrders).toHaveBeenLastCalledWith({ offset: 0, limit: 15 });
     });
 
-    it('cancels loading a page when refreshed', () => {
-      const { store, api } = setUpListed(['1'], 20);
-      const nextPage = new Subject<Page<OrderSummary>>();
-      api.listOrders.mockReturnValueOnce(nextPage).mockReturnValueOnce(of(makePage(['1'], 20)));
-
-      store.loadMore();
-      store.refresh();
-
-      expect(nextPage.observed).toBe(false);
-      expect(store.loading()).toBeUndefined();
-    });
-
-    it('ignores the cancelled page and its failure, whenever they arrive', () => {
+    it('cancels an in-flight page on refresh and ignores late results and errors', () => {
       const { store, api, notifications } = setUpListed(['1'], 20);
       const nextPage = new Subject<Page<OrderSummary>>();
       const refreshed = new Subject<Page<OrderSummary>>();
@@ -127,6 +115,7 @@ describe('OrderListStore', () => {
       store.loadMore();
       store.refresh();
 
+      expect(nextPage.observed).toBe(false);
       nextPage.next(makePage(['before'], 20));
       refreshed.next(makePage(['refreshed'], 20));
       nextPage.next(makePage(['after'], 20));
@@ -190,18 +179,6 @@ describe('OrderListStore', () => {
   });
 
   describe('load failure', () => {
-    it('is the error of the list when nothing is listed', () => {
-      const { store, api, notifications } = setUp();
-      api.listOrders.mockReturnValueOnce(throwError(() => new Error('Network error')));
-
-      store.initialize();
-
-      expect(store.error()).toEqual({ message: 'Network error' });
-      expect(store.loading()).toBeUndefined();
-      expect(store.canLoadMore()).toBe(false);
-      expect(notifications.error).not.toHaveBeenCalled();
-    });
-
     it('is a notification when orders are listed, keeping them', () => {
       const { store, api, notifications } = setUpListed(['1'], 2);
       api.listOrders.mockReturnValueOnce(throwError(() => new Error('Network error')));
@@ -213,10 +190,14 @@ describe('OrderListStore', () => {
       expect(notifications.error).toHaveBeenCalledWith('Network error');
     });
 
-    it('is cleared by loading again', () => {
-      const { store, api } = setUp();
+    it('reports an initial failure inline and clears it on retry', () => {
+      const { store, api, notifications } = setUp();
       api.listOrders.mockReturnValueOnce(throwError(() => new Error('Network error')));
       store.initialize();
+      expect(store.error()).toEqual({ message: 'Network error' });
+      expect(store.loading()).toBeUndefined();
+      expect(store.canLoadMore()).toBe(false);
+      expect(notifications.error).not.toHaveBeenCalled();
 
       api.listOrders.mockReturnValueOnce(of(makePage(['1'])));
       store.refresh();
