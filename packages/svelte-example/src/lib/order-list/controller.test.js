@@ -1,4 +1,4 @@
-import {assert, suite, test, vi} from 'vitest'
+import {expect, suite, test, vi} from 'vitest'
 import {makeOrderListController} from './controller.js'
 
 suite('order list controller', () => {
@@ -7,7 +7,7 @@ suite('order list controller', () => {
 
     controller.initialize()
 
-    assert.equal(orderList.renderOnce.mock.calls.length, 1)
+    expect(orderList.renderOnce).toHaveBeenCalledOnce()
   })
 
   test('refresh the list', () => {
@@ -15,7 +15,7 @@ suite('order list controller', () => {
 
     controller.refresh()
 
-    assert.deepEqual(orderList.update.mock.calls, [[{refresh: true}]])
+    expect(orderList.update).toHaveBeenCalledExactlyOnceWith({refresh: true})
   })
 
   test('load the next page of the list', () => {
@@ -23,7 +23,7 @@ suite('order list controller', () => {
 
     controller.loadMore()
 
-    assert.deepEqual(orderList.update.mock.calls, [[]])
+    expect(orderList.update).toHaveBeenCalledExactlyOnceWith()
   })
 
   test('open the order of the clicked row', () => {
@@ -31,7 +31,7 @@ suite('order list controller', () => {
 
     controller.open(makeEvent({orderId: '2'}))
 
-    assert.deepEqual(orderList.openOrder.mock.calls, [['2']])
+    expect(orderList.openOrder).toHaveBeenCalledExactlyOnceWith('2')
   })
 
   test('open the order of the row on Enter or Space, without the default action', () => {
@@ -42,9 +42,9 @@ suite('order list controller', () => {
     controller.openByKey(enter)
     controller.openByKey(space)
 
-    assert.deepEqual(orderList.openOrder.mock.calls, [['1'], ['2']])
-    assert.isTrue(enter.defaultPrevented)
-    assert.isTrue(space.defaultPrevented)
+    expect(orderList.openOrder.mock.calls).toEqual([['1'], ['2']])
+    expect(enter.defaultPrevented).toBe(true)
+    expect(space.defaultPrevented).toBe(true)
   })
 
   test('ignore other keys, and keys pressed on controls nested in the row', () => {
@@ -55,9 +55,9 @@ suite('order list controller', () => {
     controller.openByKey(otherKey)
     controller.openByKey(nested)
 
-    assert.deepEqual(orderList.openOrder.mock.calls, [])
-    assert.isFalse(otherKey.defaultPrevented)
-    assert.isFalse(nested.defaultPrevented)
+    expect(orderList.openOrder).not.toHaveBeenCalled()
+    expect(otherKey.defaultPrevented).toBe(false)
+    expect(nested.defaultPrevented).toBe(false)
   })
 
   test('remove the order of the clicked button, without the click reaching its row', () => {
@@ -66,8 +66,8 @@ suite('order list controller', () => {
 
     controller.remove(click)
 
-    assert.deepEqual(orderList.removeOrder.mock.calls, [['1']])
-    assert.isTrue(click.propagationStopped)
+    expect(orderList.removeOrder).toHaveBeenCalledExactlyOnceWith('1')
+    expect(click.propagationStopped).toBe(true)
   })
 })
 

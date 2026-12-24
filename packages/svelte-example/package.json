@@ -15,6 +15,7 @@
     "preview": "vite preview",
     "prepare": "svelte-kit sync || echo \"\"",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
   },
@@ -30,6 +31,7 @@
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/vite-plugin-svelte": "^7.3.2",
     "@tailwindcss/vite": "^4.3.5",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "tailwindcss": "^4.3.5",
     "vite": "^8.4.1",

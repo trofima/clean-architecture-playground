@@ -1,4 +1,4 @@
-import {assert, suite, test, vi} from 'vitest'
+import {expect, suite, test, vi} from 'vitest'
 import {makeOrderController} from './controller.js'
 
 suite('order controller', () => {
@@ -7,7 +7,7 @@ suite('order controller', () => {
 
     controller.initialize()
 
-    assert.deepEqual(order.render.mock.calls, [['7']])
+    expect(order.render).toHaveBeenCalledExactlyOnceWith('7')
   })
 
   test('change a field of the order', () => {
@@ -15,7 +15,7 @@ suite('order controller', () => {
 
     controller.change('shippingAddress', 'Svelte Street, 5')
 
-    assert.deepEqual(order.changeField.mock.calls, [['shippingAddress', 'Svelte Street, 5']])
+    expect(order.changeField).toHaveBeenCalledExactlyOnceWith('shippingAddress', 'Svelte Street, 5')
   })
 
   test('save the order when its form is submitted, instead of posting it', () => {
@@ -24,8 +24,8 @@ suite('order controller', () => {
 
     controller.submit(event)
 
-    assert.deepEqual(order.save.mock.calls, [[]])
-    assert.isTrue(event.defaultPrevented)
+    expect(order.save).toHaveBeenCalledExactlyOnceWith()
+    expect(event.defaultPrevented).toBe(true)
   })
 
   test('close the order', () => {
@@ -33,14 +33,14 @@ suite('order controller', () => {
 
     controller.close()
 
-    assert.deepEqual(order.close.mock.calls, [[]])
+    expect(order.close).toHaveBeenCalledExactlyOnceWith()
   })
 
   test('confirm leaving the order, answering whether it may be left', async () => {
     const {order, controller} = setUp()
     order.confirmClose.mockResolvedValueOnce(false)
 
-    assert.isFalse(await controller.confirmLeaving())
+    expect(await controller.confirmLeaving()).toBe(false)
   })
 })
 

@@ -1,4 +1,4 @@
-import {assert, suite, test} from 'vitest'
+import {expect, suite, test} from 'vitest'
 import {OrderStoreError} from '@clean-architecture-playground/core'
 import {HttpOrderStore} from './order-store.js'
 import {jsonResponse, makeFetchMock, requestsOf} from './test-fixtures.js'
@@ -8,16 +8,16 @@ suite('http order store', () => {
     const fetch = makeFetchMock(() => jsonResponse(order))
     const store = new HttpOrderStore(fetch, '/backend')
 
-    assert.deepEqual(await store.getOrder('a b'), order)
-    assert.deepEqual(requestsOf(fetch), [{url: '/backend/orders/a%20b', method: 'GET', body: undefined}])
+    expect(await store.getOrder('a b')).toEqual(order)
+    expect(requestsOf(fetch)).toEqual([{url: '/backend/orders/a%20b', method: 'GET', body: undefined}])
   })
 
   test('list a page of orders', async () => {
     const fetch = makeFetchMock(() => jsonResponse({list: [order], total: 11}))
     const store = new HttpOrderStore(fetch, '/backend')
 
-    assert.deepEqual(await store.listOrders({offset: 10, limit: 5}), {list: [order], total: 11})
-    assert.equal(requestsOf(fetch)[0].url, '/backend/orders?offset=10&limit=5')
+    expect(await store.listOrders({offset: 10, limit: 5})).toEqual({list: [order], total: 11})
+    expect(requestsOf(fetch)[0].url).toBe('/backend/orders?offset=10&limit=5')
   })
 
   test('save an order as json, answering with it as saved', async () => {
@@ -25,17 +25,17 @@ suite('http order store', () => {
     const fetch = makeFetchMock(() => jsonResponse(savedOrder))
     const store = new HttpOrderStore(fetch, '/backend')
 
-    assert.deepEqual(await store.saveOrder(order), savedOrder)
-    assert.deepEqual(requestsOf(fetch), [{url: '/backend/orders/5', method: 'PUT', body: order}])
-    assert.equal(fetch.mock.calls[0][1].headers['Content-Type'], 'application/json')
+    expect(await store.saveOrder(order)).toEqual(savedOrder)
+    expect(requestsOf(fetch)).toEqual([{url: '/backend/orders/5', method: 'PUT', body: order}])
+    expect(fetch.mock.calls[0][1].headers['Content-Type']).toBe('application/json')
   })
 
   test('remove an order', async () => {
     const fetch = makeFetchMock(() => new Response(null, {status: 204}))
     const store = new HttpOrderStore(fetch, '/backend')
 
-    assert.isUndefined(await store.removeOrder('5'))
-    assert.deepEqual(requestsOf(fetch), [{url: '/backend/orders/5', method: 'DELETE', body: undefined}])
+    expect(await store.removeOrder('5')).toBeUndefined()
+    expect(requestsOf(fetch)).toEqual([{url: '/backend/orders/5', method: 'DELETE', body: undefined}])
   })
 
   test('ask the dummy backend at /api by default', async () => {
@@ -43,7 +43,7 @@ suite('http order store', () => {
 
     await new HttpOrderStore(fetch).getOrder('5')
 
-    assert.equal(requestsOf(fetch)[0].url, '/api/orders/5')
+    expect(requestsOf(fetch)[0].url).toBe('/api/orders/5')
   })
 
   test('fail as the backend tells', async () => {
@@ -52,9 +52,9 @@ suite('http order store', () => {
 
     const error = await store.getOrder('5').catch((reason) => reason)
 
-    assert.instanceOf(error, OrderStoreError)
-    assert.equal(error.message, 'Order "5" is not found')
-    assert.equal(error.code, 'not-found')
+    expect(error).toBeInstanceOf(OrderStoreError)
+    expect(error.message).toBe('Order "5" is not found')
+    expect(error.code).toBe('not-found')
   })
 
   test('fail when the backend answers without telling why', async () => {
@@ -63,9 +63,9 @@ suite('http order store', () => {
 
     const error = await store.removeOrder('5').catch((reason) => reason)
 
-    assert.instanceOf(error, OrderStoreError)
-    assert.equal(error.message, 'The backend failed with 502 Bad Gateway')
-    assert.equal(error.code, 'backend-failure')
+    expect(error).toBeInstanceOf(OrderStoreError)
+    expect(error.message).toBe('The backend failed with 502 Bad Gateway')
+    expect(error.code).toBe('backend-failure')
   })
 
   test('fail when the backend cannot be reached', async () => {
@@ -73,9 +73,9 @@ suite('http order store', () => {
 
     const error = await store.saveOrder(order).catch((reason) => reason)
 
-    assert.instanceOf(error, OrderStoreError)
-    assert.equal(error.message, 'The backend is unreachable')
-    assert.equal(error.code, 'unreachable')
+    expect(error).toBeInstanceOf(OrderStoreError)
+    expect(error.message).toBe('The backend is unreachable')
+    expect(error.code).toBe('unreachable')
   })
 
   test('let fetch cancel the request when aborted, failing with the abort reason', async () => {
@@ -87,7 +87,7 @@ suite('http order store', () => {
     const answer = store.listOrders({offset: 0, limit: 10}, {signal: abortController.signal})
     abortController.abort(new DOMException('Left the page', 'AbortError'))
 
-    assert.equal((await answer.catch((reason) => reason)).message, 'Left the page')
+    await expect(answer).rejects.toBe(abortController.signal.reason)
   })
 })
 

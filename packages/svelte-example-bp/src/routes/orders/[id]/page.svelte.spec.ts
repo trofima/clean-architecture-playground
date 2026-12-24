@@ -6,8 +6,9 @@ import {backend} from '../../../mocks/backend.ts'
 import {network} from '../../../mocks/browser.ts'
 import {makeOrderRecord, makeUser} from '../../../mocks/data.ts'
 import {kit, navigate, resetKit} from '../../../test/kit-mocks.ts'
-import {holdResponse} from '../../../test/network.ts'
+import {holdResponse, recordRequests} from '../../../test/network.ts'
 import WithLayout from '../../../test/WithLayout.svelte'
+import OrderListPage from '../../+page.svelte'
 import OrderPage from './+page.svelte'
 import {load} from './+page.ts'
 
@@ -145,6 +146,25 @@ describe('order page', () => {
 
       await vi.waitFor(() => expect(history.back).toHaveBeenCalledOnce())
       expect(backend.orders[0]).toMatchObject({fulfillmentStatus: 'fulfilled', shippingAddress: 'Ukraine, Kyiv, Khreshchatyk St, 1'})
+    })
+
+    it('updates the shared list with the saved statuses without fetching it again', async () => {
+      const requests = recordRequests(network)
+      const view = await render(WithLayout, {page: OrderListPage})
+      await expect.element(page.getByRole('cell', {name: 'unpaid'})).toBeVisible()
+
+      const params = {id: '5'}
+      const data = await load({params, fetch} as Parameters<typeof load>[0])
+      await view.rerender({page: OrderPage, data, params})
+      await field('Payment Status').selectOptions('Paid')
+      await field('Fulfillment Status').selectOptions('Fulfilled')
+      await saveButton().click()
+      await vi.waitFor(() => expect(kit.goto).toHaveBeenCalledWith('/', {replace: true}))
+
+      await view.rerender({page: OrderListPage})
+      await expect.element(page.getByRole('cell', {name: 'paid', exact: true})).toBeVisible()
+      await expect.element(page.getByRole('cell', {name: 'fulfilled'})).toBeVisible()
+      expect(requests.filter(request => request.startsWith('GET /api/orders?'))).toHaveLength(1)
     })
 
     it('saves on Enter in a field', async () => {

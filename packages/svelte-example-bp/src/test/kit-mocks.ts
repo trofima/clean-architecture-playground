@@ -26,7 +26,7 @@ export const resetKit = () => {
 }
 
 // Navigates as SvelteKit would, through the callbacks: answers whether it was cancelled
-export const navigate = ({to, ...navigation}: {type: BeforeNavigate['type'], to?: string, willUnload?: boolean}) => {
+export const navigate = ({to, ...navigation}: {type: BeforeNavigate['type'], to?: string, delta?: number, willUnload?: boolean}) => {
   const cancel = vi.fn()
   const target = to ? {url: new URL(to, location.href), params: {}, route: {id: null}} : null
   for (const callback of kit.beforeNavigateCallbacks)

@@ -1,4 +1,4 @@
-import {assert, suite, test, vi} from 'vitest'
+import {expect, suite, test, vi} from 'vitest'
 import {makeAppOrderList} from './order-list.js'
 
 suite('app order list', () => {
@@ -9,16 +9,16 @@ suite('app order list', () => {
     const second = appOrderList.renderOnce()
     await first
 
-    assert.deepEqual(orderList.render.mock.calls, [[]])
-    assert.strictEqual(second, first)
+    expect(orderList.render).toHaveBeenCalledExactlyOnceWith()
+    expect(second).toBe(first)
   })
 
   test('keep the use cases and the presentation of the list', () => {
     const {orderList, appOrderList} = setUp()
 
-    assert.strictEqual(appOrderList.presentation, orderList.presentation)
-    assert.strictEqual(appOrderList.update, orderList.update)
-    assert.strictEqual(appOrderList.dispose, orderList.dispose)
+    expect(appOrderList.presentation).toBe(orderList.presentation)
+    expect(appOrderList.update).toBe(orderList.update)
+    expect(appOrderList.dispose).toBe(orderList.dispose)
   })
 })
 

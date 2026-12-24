@@ -14,6 +14,12 @@ export default defineConfig({
   server: {proxy},
   preview: {proxy},
   test: {
+    coverage: {
+      provider: 'v8',
+      // Include the Flowbite hosts that connect the prompter and notifier to the UI.
+      include: ['src/lib/**/*.js', 'src/lib/notifications/*.svelte'],
+      exclude: ['src/lib/**/*.test.js', '**/test-fixtures.js'],
+    },
     projects: [{
       // Run client-side effects in jsdom
       extends: true,

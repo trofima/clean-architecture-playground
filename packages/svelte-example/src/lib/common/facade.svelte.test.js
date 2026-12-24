@@ -1,5 +1,5 @@
 import {flushSync} from 'svelte'
-import {assert, suite, test, vi} from 'vitest'
+import {expect, suite, test, vi} from 'vitest'
 import {connectFacade} from './facade.svelte.js'
 
 suite('connect facade', () => {
@@ -7,11 +7,11 @@ suite('connect facade', () => {
     const {facade, mount} = setUp({count: 1})
 
     const {connection} = mount()
-    assert.deepEqual(connection.viewModel, {label: 'Count: 1'})
-    assert.equal(facade.initialize.mock.calls.length, 0, 'not before mounting')
+    expect(connection.viewModel).toEqual({label: 'Count: 1'})
+    expect(facade.initialize, 'not before mounting').not.toHaveBeenCalled()
 
     flushSync()
-    assert.equal(facade.initialize.mock.calls.length, 1)
+    expect(facade.initialize).toHaveBeenCalledOnce()
   })
 
   test('present changes of the presentation as state', () => {
@@ -28,7 +28,7 @@ suite('connect facade', () => {
     facade.emit({count: 2})
     flushSync()
 
-    assert.deepEqual(labels, ['Count: 1', 'Count: 2'])
+    expect(labels).toEqual(['Count: 1', 'Count: 2'])
     stopWatching()
   })
 
@@ -39,7 +39,7 @@ suite('connect facade', () => {
     facade.emit({count: 2})
     flushSync()
 
-    assert.deepEqual(connection.viewModel, {label: 'Count: 2'})
+    expect(connection.viewModel).toEqual({label: 'Count: 2'})
   })
 
   test('unsubscribe, then dispose the facade once unmounted', () => {
@@ -50,9 +50,9 @@ suite('connect facade', () => {
     unmount()
     facade.emit({count: 2})
 
-    assert.equal(facade.subscriberCount(), 0)
-    assert.deepEqual(facade.dispose.mock.results.map(({value}) => value), [0], 'disposed with no subscribers left')
-    assert.deepEqual(connection.viewModel, {label: 'Count: 1'})
+    expect(facade.subscriberCount()).toBe(0)
+    expect(facade.dispose.mock.results.map(({value}) => value), 'disposed with no subscribers left').toEqual([0])
+    expect(connection.viewModel).toEqual({label: 'Count: 1'})
   })
 
   test('leave a facade it does not own undisposed', () => {
@@ -62,8 +62,8 @@ suite('connect facade', () => {
 
     unmount()
 
-    assert.equal(facade.subscriberCount(), 0)
-    assert.equal(facade.dispose.mock.calls.length, 0)
+    expect(facade.subscriberCount()).toBe(0)
+    expect(facade.dispose).not.toHaveBeenCalled()
   })
 })
 

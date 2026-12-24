@@ -1,4 +1,4 @@
-import {assert, suite, test} from 'vitest'
+import {expect, suite, test} from 'vitest'
 import {UserStoreError} from '@clean-architecture-playground/core'
 import {HttpUserStore} from './user-store.js'
 import {jsonResponse, makeFetchMock, requestsOf} from './test-fixtures.js'
@@ -8,16 +8,16 @@ suite('http user store', () => {
     const fetch = makeFetchMock(() => jsonResponse(users[0]))
     const store = new HttpUserStore(fetch, '/backend')
 
-    assert.deepEqual(await store.getUser('1'), users[0])
-    assert.deepEqual(requestsOf(fetch), [{url: '/backend/users/1', method: 'GET', body: undefined}])
+    expect(await store.getUser('1')).toEqual(users[0])
+    expect(requestsOf(fetch)).toEqual([{url: '/backend/users/1', method: 'GET', body: undefined}])
   })
 
   test('get users by their ids', async () => {
     const fetch = makeFetchMock(() => jsonResponse(users))
     const store = new HttpUserStore(fetch, '/backend')
 
-    assert.deepEqual(await store.getUsers(['1', '2']), users)
-    assert.equal(requestsOf(fetch)[0].url, '/backend/users?ids=1%2C2')
+    expect(await store.getUsers(['1', '2'])).toEqual(users)
+    expect(requestsOf(fetch)[0].url).toBe('/backend/users?ids=1%2C2')
   })
 
   test('fail as the backend tells', async () => {
@@ -26,9 +26,9 @@ suite('http user store', () => {
 
     const error = await store.getUser('11').catch((reason) => reason)
 
-    assert.instanceOf(error, UserStoreError)
-    assert.equal(error.message, 'User "11" is not found')
-    assert.equal(error.code, 'not-found')
+    expect(error).toBeInstanceOf(UserStoreError)
+    expect(error.message).toBe('User "11" is not found')
+    expect(error.code).toBe('not-found')
   })
 
   test('pass the abort signal to fetch', async () => {
@@ -37,7 +37,7 @@ suite('http user store', () => {
 
     await new HttpUserStore(fetch).getUsers(['1'], {signal})
 
-    assert.strictEqual(fetch.mock.calls[0][1].signal, signal)
+    expect(fetch.mock.calls[0][1].signal).toBe(signal)
   })
 })
 

@@ -1,4 +1,4 @@
-import {afterEach, assert, suite, test, vi} from 'vitest'
+import {afterEach, expect, suite, test, vi} from 'vitest'
 import {onEndReached} from './on-end-reached.js'
 
 suite('on end reached', () => {
@@ -11,17 +11,17 @@ suite('on end reached', () => {
 
   test('load, when the page is scrolled near its end', () => {
     const {loads} = setUp({height: 3 * window.innerHeight})
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
 
     scrollTo(document.documentElement.scrollHeight - window.innerHeight - 100)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   test('load right away, when the content does not fill the page', () => {
     const {loads} = setUp({height: 100})
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   test('load again, when the content grows and its end is still near', () => {
@@ -29,7 +29,7 @@ suite('on end reached', () => {
 
     resize(200)
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   test('not load again, while the page stays at its end without growing', () => {
@@ -40,7 +40,7 @@ suite('on end reached', () => {
     scrollToEnd()
     resize(3 * window.innerHeight)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   test('load again, once the page is scrolled away from its end and back', () => {
@@ -50,18 +50,18 @@ suite('on end reached', () => {
     scrollTo(0)
     scrollToEnd()
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   test('not take the end as reached, while it cannot load', () => {
     const {loads} = setUp({height: 3 * window.innerHeight, canLoad: false})
     scrollToEnd()
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
     loads.possible = true
 
     scrollTo(window.scrollY - 50)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   test('load again, once for each press of a key that scrolls down at the end, but not a held one', () => {
@@ -76,7 +76,7 @@ suite('on end reached', () => {
     press('ArrowUp')
     press('a')
 
-    assert.equal(loads.count, 5)
+    expect(loads.count).toBe(5)
   })
 
   test('load again, once for a wheel turn down at the end, until the mouse moves', () => {
@@ -90,7 +90,7 @@ suite('on end reached', () => {
     turnWheel(-100)
     turnWheel()
 
-    assert.equal(loads.count, 3)
+    expect(loads.count).toBe(3)
   })
 
   test('load again, once for each upward swipe at the end', () => {
@@ -101,7 +101,7 @@ suite('on end reached', () => {
     swipe({up: false})
     swipe({up: true})
 
-    assert.equal(loads.count, 3)
+    expect(loads.count).toBe(3)
   })
 
   test('not load on a try to scroll further down, away from the end or while it cannot load', () => {
@@ -116,7 +116,7 @@ suite('on end reached', () => {
     turnWheel()
     swipe({up: true})
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   test('stop loading, once detached', () => {
@@ -125,7 +125,7 @@ suite('on end reached', () => {
     detach()
     scrollToEnd()
 
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
   })
 })
 

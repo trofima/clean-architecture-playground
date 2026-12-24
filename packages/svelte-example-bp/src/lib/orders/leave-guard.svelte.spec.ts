@@ -23,7 +23,7 @@ const setUp = ({needsConfirming = true} = {}) => {
       // Once confirmed, there is nothing left to confirm
       if (confirmed) state.needsConfirming = false
       answer.resolve(confirmed)
-      await vi.waitFor(() => {})
+      await answer.promise
     },
   }
 }
@@ -61,6 +61,22 @@ describe('leave guard', () => {
     navigate({type: 'link', to})
     await answer(true)
     await vi.waitFor(() => expect(kit.goto).toHaveBeenCalledExactlyOnceWith(new URL(to, location.href)))
+  })
+
+  it('repeats confirmed Back only after SvelteKit undoes the cancelled traversal', async () => {
+    const {answer} = setUp()
+    const go = vi.spyOn(history, 'go').mockImplementation(() => {})
+    try {
+      expect(navigate({type: 'popstate', delta: -2, to: '/'}).cancelled).toBe(true)
+      await answer(true)
+      expect(go).not.toHaveBeenCalled()
+
+      window.dispatchEvent(new PopStateEvent('popstate'))
+      await vi.waitFor(() => expect(go).toHaveBeenCalledExactlyOnceWith(-2))
+      expect(kit.goto).not.toHaveBeenCalled()
+    } finally {
+      go.mockRestore()
+    }
   })
 
   it('asks once for navigations made while asking, making the first again', async () => {
