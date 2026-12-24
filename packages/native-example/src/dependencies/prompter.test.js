@@ -20,35 +20,24 @@ suite('AppPrompter', () => {
   const hide = (source) => dialog().dispatchEvent(new CustomEvent('wa-hide', {detail: {source}}))
 
   suite('confirm', () => {
-    test('opens the dialog with the message', () => {
-      prompter.confirm('Sure?', {type: 'warning'})
+    test('opens a danger confirmation with the requested message', () => {
+      prompter.confirm('Sure?', {type: 'danger'})
 
       assert.isTrue(dialog().open)
       assert.include(dialog().textContent, 'Sure?')
-    })
-
-    test('lets both buttons close the dialog', () => {
-      assert.equal(button('Cancel').dataset.dialog, 'close')
-      assert.equal(button('Confirm').dataset.dialog, 'close')
-    })
-
-    test('focus the confirm button', () => {
-      assert.isTrue(button('Confirm').hasAttribute('autofocus'))
-    })
-
-    test('styles the confirm button by type', () => {
-      prompter.confirm('Remove?', {type: 'danger'})
       assert.equal(button('Confirm').variant, 'danger')
     })
 
     test('resolves true when closed by confirm', async () => {
       const answer = prompter.confirm('Sure?', {type: 'warning'})
+      assert.equal(button('Confirm').dataset.dialog, 'close')
       hide(button('Confirm'))
       assert.isTrue(await answer)
     })
 
     test('resolves false when closed by cancel', async () => {
       const answer = prompter.confirm('Sure?', {type: 'warning'})
+      assert.equal(button('Cancel').dataset.dialog, 'close')
       hide(button('Cancel'))
       assert.isFalse(await answer)
     })

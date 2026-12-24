@@ -9,7 +9,7 @@ describe('HttpBackend', () => {
   })
 
   const answer = (response: () => Response | Promise<Response>) =>
-    vi.spyOn(window, 'fetch').mockImplementation(async () => response())
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => response())
 
   const sent = (fetch: ReturnType<typeof answer>) => {
     const [url, init] = fetch.mock.calls[0]
@@ -87,7 +87,7 @@ describe('HttpBackend', () => {
   it('lets fetch cancel an aborted request, failing with the abort reason', async () => {
     const controller = new AbortController()
     const reason = new DOMException('The page is gone', 'AbortError')
-    vi.spyOn(window, 'fetch').mockImplementation((_, init) => new Promise((_, reject) =>
+    vi.spyOn(globalThis, 'fetch').mockImplementation((_, init) => new Promise((_, reject) =>
       init?.signal?.addEventListener('abort', () => reject(init.signal?.reason))))
 
     const listing = new HttpBackend().listOrders({offset: 0, limit: 10}, {signal: controller.signal})

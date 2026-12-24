@@ -32,38 +32,6 @@ describe('<app-notifier>', () => {
   })
 
   describe('confirmations', () => {
-    it('ask the question in a dialog', async () => {
-      void notifier.confirm('Sure?', {variant: 'warning'})
-
-      await expect.element(dialog()).toBeVisible()
-      await expect.element(question('Sure?')).toBeVisible()
-    })
-
-    it('style the confirm button by the variant and focus it', async () => {
-      void notifier.confirm('Remove?', {variant: 'danger'})
-
-      await expect.poll(confirmFocused).toBe(true)
-      expect(notifier.shadowRoot!.querySelector('wa-button[data-confirm]')!.getAttribute('variant')).toBe('danger')
-    })
-
-    it('resolve true, when confirmed', async () => {
-      const answer = notifier.confirm('Sure?', {variant: 'warning'})
-
-      await confirmButton().click()
-
-      await expect(answer).resolves.toBe(true)
-      await expect.element(dialog()).not.toBeInTheDocument()
-    })
-
-    it('resolve false, when cancelled', async () => {
-      const answer = notifier.confirm('Sure?', {variant: 'warning'})
-
-      await cancelButton().click()
-
-      await expect(answer).resolves.toBe(false)
-      await expect.element(dialog()).not.toBeInTheDocument()
-    })
-
     it('resolve false, when dismissed with Escape', async () => {
       const answer = notifier.confirm('Sure?', {variant: 'warning'})
       await expect.poll(confirmFocused).toBe(true)
@@ -73,10 +41,13 @@ describe('<app-notifier>', () => {
       await expect(answer).resolves.toBe(false)
     })
 
-    it('ask questions one at a time, in order', async () => {
+    it('shows queued questions in order and resolves each with its own answer', async () => {
       const first = notifier.confirm('First?', {variant: 'danger'})
       const second = notifier.confirm('Second?', {variant: 'warning'})
+      await expect.element(dialog()).toBeVisible()
       await expect.element(question('First?')).toBeVisible()
+      await expect.poll(confirmFocused).toBe(true)
+      expect(notifier.shadowRoot!.querySelector('[data-confirm]')!.getAttribute('variant')).toBe('danger')
 
       await cancelButton().click()
       await expect(first).resolves.toBe(false)
@@ -86,6 +57,7 @@ describe('<app-notifier>', () => {
       await expect.poll(() => notifier.shadowRoot!.querySelector('wa-button[data-confirm]')!.getAttribute('variant')).toBe('warning')
       await confirmButton().click()
       await expect(second).resolves.toBe(true)
+      await expect.element(dialog()).not.toBeInTheDocument()
     })
   })
 })

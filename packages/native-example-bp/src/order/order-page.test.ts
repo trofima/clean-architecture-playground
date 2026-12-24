@@ -89,16 +89,12 @@ describe('<order-page>', () => {
       await expect.element(textbox('Updated Date')).toHaveValue('Dec 24, 2024, 5:57 PM')
       await expect.element(textbox('Shipping Address')).toHaveValue('Template Ln, 3')
       await expect.element(textbox('Billing Address')).toHaveValue('Part Pl, 4')
+      for (const label of ['User Name', 'Sum', 'Created Date', 'Updated Date', 'Billing Address'])
+        await expect.element(textbox(label)).toHaveAttribute('readonly')
       expect(valueOf('paymentStatus')).toBe('paid')
       expect(valueOf('fulfillmentStatus')).toBe('fulfilled')
       await expect.element(backButton()).toBeEnabled()
       await expect.element(saveButton()).toBeDisabled()
-    })
-
-    it.each(['User Name', 'Sum', 'Created Date', 'Updated Date', 'Billing Address'])('shows %s read-only', async (name) => {
-      await mountLoaded()
-
-      await expect.element(textbox(name)).toHaveAttribute('readonly')
     })
 
     it.each([

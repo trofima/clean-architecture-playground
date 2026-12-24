@@ -29,6 +29,8 @@ export class FacadeController {
     })
     this.#controller = this.#control(this.#facade)
     this.#controller.initialize()
+    // Reconnecting a Lit host does not schedule another initial render.
+    this.#host.requestUpdate()
   }
 
   hostDisconnected() {

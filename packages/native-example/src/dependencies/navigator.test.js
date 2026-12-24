@@ -32,12 +32,14 @@ suite('AppNavigator', () => {
     assert.equal(navigation.currentEntry.index, 1, 'replacing the unknown entry')
   })
 
-  test('emit current route on subscribe and routes of further navigations', async () => {
+  test('send the current route and subsequent changes only until the subscriber disconnects', async () => {
     const navigator = new AppNavigator(makeFakeNavigation('/'))
     const routes = []
-    navigator.subscribe(({name, params}) => routes.push({name, params}))
+    const unsubscribe = navigator.subscribe(({name, params}) => routes.push({name, params}))
 
     await navigator.openOrder('a b')
+    unsubscribe()
+    await navigator.close()
     assert.deepEqual(routes, [{name: 'orderList', params: {}}, {name: 'order', params: {id: 'a b'}}])
   })
 

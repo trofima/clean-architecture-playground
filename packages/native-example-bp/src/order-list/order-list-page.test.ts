@@ -46,10 +46,6 @@ describe('<order-list-page>', () => {
   const alert = () => page.getByRole('alert')
   const signalOf = (call: number) => services.backend.listOrders.mock.calls[call][1]!.signal!
 
-
-
-
-
   describe('loading', () => {
     it('shows skeleton rows and a busy refresh button while the first page loads', async () => {
       const firstPage = hold(services.backend.listOrders)
@@ -231,21 +227,10 @@ describe('<order-list-page>', () => {
       expect(skeletonRows()).toBe(0)
       expect(paging()).toBe('Page 1/3 · 5 of 11')
 
-      nextPage.resolve({list: [], total: 5})
-      await expect.element(page.getByText('Loading more orders...')).not.toBeInTheDocument()
-    })
-
-    it('loads nothing more, while loading', async () => {
-      services.backend.listOrders.mockImplementationOnce(async () => ({list: orders.slice(0, 5), total: 11}))
-      const nextPage = hold(services.backend.listOrders)
-      await mount()
-      await expect.poll(() => services.backend.listOrders.mock.calls.length).toBe(2)
-
-      await settle()
-      await element.updateComplete
-
+      window.dispatchEvent(new KeyboardEvent('keydown', {key: 'End'}))
       expect(services.backend.listOrders).toHaveBeenCalledTimes(2)
       nextPage.resolve({list: [], total: 5})
+      await expect.element(page.getByText('Loading more orders...')).not.toBeInTheDocument()
     })
 
     it('loads nothing more, when all orders are listed', async () => {
@@ -468,11 +453,14 @@ describe('<order-list-page>', () => {
       expect(services.navigation.openOrder).not.toHaveBeenCalled()
     })
 
-    it('opens nothing, when deleting', async () => {
+    it('pressing Enter on Delete removes the confirmed order without opening its row', async () => {
       await mount()
+      await expect.element(deleteButton('1')).toBeVisible()
 
-      await deleteButton('1').click()
+      deleteButton('1').element().focus()
+      await userEvent.keyboard('{Enter}')
 
+      await expect.poll(() => services.backend.removeOrder).toHaveBeenCalledExactlyOnceWith('1')
       expect(services.navigation.openOrder).not.toHaveBeenCalled()
     })
 
@@ -503,21 +491,14 @@ describe('<order-list-page>', () => {
   })
 
   describe('removing an order', () => {
-    it('asks to confirm the removal', async () => {
-      serve(makeOrderRecords('1'))
-      await mount()
-
-      await deleteButton('1').click()
-
-      expect(services.notifier.confirm).toHaveBeenCalledExactlyOnceWith('Are you sure you want to remove this order?', {variant: 'danger'})
-    })
-
-    it('removes the order, when confirmed', async () => {
+    it('clicking Delete asks for confirmation and removes the order without opening it', async () => {
       serve(makeOrderRecords('1', '2'), 2)
       await mount()
 
       await deleteButton('1').click()
 
+      expect(services.navigation.openOrder).not.toHaveBeenCalled()
+      expect(services.notifier.confirm).toHaveBeenCalledExactlyOnceWith('Are you sure you want to remove this order?', {variant: 'danger'})
       expect(services.backend.removeOrder).toHaveBeenCalledExactlyOnceWith('1')
       await expect.poll(listed).toEqual(['2'])
       expect(paging()).toBe('Page 1/1 · 1 of 1')

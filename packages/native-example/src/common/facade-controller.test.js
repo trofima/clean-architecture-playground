@@ -60,6 +60,21 @@ suite('facade controller', () => {
     assert.equal(host.facadeController.controller, viewController)
   })
 
+  test('show the new facade’s current presentation when the same host reconnects', async () => {
+    const first = makeManagement({count: 1})
+    const second = makeManagement({count: 2})
+    const host = await mount(first.management)
+    host.remove()
+    first.management.make = () => second.facade
+
+    document.body.append(host)
+    await host.updateComplete
+
+    assert.equal(textOf(host), 'Count: 2')
+    assert.equal(first.facade.subscriberCount(), 0)
+    assert.equal(second.facade.subscriberCount(), 1)
+  })
+
   test('unsubscribe from and dispose the facade once disconnected', async () => {
     const {management, facade} = makeManagement({count: 1})
     const host = await mount(management)

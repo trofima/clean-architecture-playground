@@ -1,7 +1,7 @@
 import {describe, expect, it} from 'vitest'
 import {formatDate, formatSum} from './formatters.js'
 
-// The browser runs in the en-US locale and UTC time zone (see vite.config.ts)
+// The test scripts run in the en-US locale and UTC time zone (see package.json)
 describe('formatters', () => {
   it.each([
     ['2023-11-12T08:12:01.010Z', 'Nov 12, 2023, 8:12 AM'],

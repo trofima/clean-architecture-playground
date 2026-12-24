@@ -10,8 +10,9 @@ Order management as a web component developer builds it, with no shared core. It
 - **@lit/task** to load the order page's order: it reruns when the id changes, aborting the load in progress
 - **zod** to check every server answer before the app uses it
 - The platform's **Navigation API + URLPattern** for routing, with leave guards for unsaved changes
-- **Vitest Browser Mode** (Playwright, Chromium) with **vitest-browser-lit**: components are tested in a real browser,
-  with real Web Awesome components, through accessible locators
+- **Vitest** runs API, schema, routing and formatting tests in Node. Component and scrolling tests use
+  **Vitest Browser Mode** with **Playwright**, headless Chromium and **vitest-browser-lit**. They exercise
+  real Web Awesome controls with a fake backend and in-memory navigation.
 
 ## Structure
 
@@ -39,7 +40,10 @@ the Vite dev server proxies `/api` to it on `http://localhost:3001` (see [vite.c
 ```sh
 npm start              # dev server (start dummy-backend first)
 npm run build          # typecheck + production build
-npm test               # browser tests + typecheck
+npx playwright install chromium  # once per Playwright version
+npm test               # both test projects + typecheck
+LC_ALL=en_US.UTF-8 TZ=UTC npx vitest run --project node
+npx vitest run --project browser
 npm run test:watch
 npm run test:coverage
 npm run lint
