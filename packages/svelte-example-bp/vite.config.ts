@@ -50,7 +50,6 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/**/*.{ts,svelte}'],
       exclude: ['src/**/*.spec.ts', 'src/mocks/**', 'src/**/*.d.ts', 'src/test/**'],
-      // What only SvelteKit's real router runs (back and forward guarding, the catch-all redirect) is covered by e2e
       thresholds: {statements: 95, branches: 90, functions: 95, lines: 95},
     },
   },

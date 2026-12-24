@@ -9,6 +9,6 @@ export default [
       globals: Object.fromEntries(runes.map((rune) => [rune, 'readonly'])),
     },
   }, {
-    ignores: ['**/.svelte-kit/*', 'build/*', 'test-results/*', 'playwright-report/*'],
+    ignores: ['**/.svelte-kit/*', 'build/*'],
   },
 ]

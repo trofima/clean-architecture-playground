@@ -28,11 +28,7 @@ npm run build
 
 ### Run Tests
 
-[Vitest](https://vitest.dev): plain modules (`*.test.js`) run in Node, components and runes (`*.svelte.test.js`) in Chromium through Playwright.
-
-[Playwright Test](https://playwright.dev): the navigator (`*.spec.js`) runs over SvelteKit's real router, in a small app of its own ([test/navigator-app](./test/navigator-app)) that its dev server starts.
-
-Install Chromium for both once, with `npx playwright install chromium`.
+Vitest runs the adapters in Node and the Svelte integration tests in jsdom. The navigator uses a simulated router and history.
 
 ```sh
 npm test

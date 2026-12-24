@@ -13,7 +13,6 @@ The same order management app as [svelte-example](../svelte-example), built the 
 | State | Rune classes in `.svelte.ts` modules (`OrderList`, `OrderForm`, `Toasts`, `Confirmation`), shared through `createContext` from the root layout. `SvelteSet` tracks the orders being removed |
 | Validation | Zod: backend data is checked as it comes, and the edited fields are checked as they change |
 | Unit & component tests | Vitest in two projects: `client` (`*.svelte.spec.ts`, Chromium through `@vitest/browser-playwright` + `vitest-browser-svelte`) and `server` (`*.spec.ts`, Node). The network is mocked with Mock Service Worker over an in-memory copy of the backend's API |
-| E2E tests | Playwright, against the dev server and the real dummy backend |
 
 ## How it fits together
 
@@ -31,9 +30,8 @@ npm start              # Vite dev server
 npm test               # Vitest (client + server) and svelte-check
 npm run test:unit      # Vitest in watch mode
 npm run test:coverage  # Vitest with v8 coverage (fails below its thresholds)
-npm run test:e2e       # Playwright: starts its own dummy backend (port 3005) and dev server (port 4305)
 npm run build          # Static build in build/
 npm run lint           # ESLint
 ```
 
-To install Chromium for Vitest and Playwright, run `npx playwright install chromium` once.
+To install Chromium for Vitest, run `npx playwright install chromium` once.

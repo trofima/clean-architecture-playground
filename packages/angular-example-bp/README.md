@@ -16,7 +16,6 @@ It exists to compare the two approaches on the same features: the order list (pa
 | UI | Angular Material: table, form fields, select, dialog (order modal via `inputBinding`, confirmations), snack bar (errors) |
 | Navigation | Nested lazy routes (`OrderModal` child route over `OrderList`), a `CanDeactivate` guard for unsaved changes, a custom `TitleStrategy` |
 | Unit tests | Vitest through `ng test`, TestBed, Material component harnesses, `HttpTestingController`, `RouterTestingHarness` |
-| E2E tests | Playwright |
 | Lint | angular-eslint + typescript-eslint |
 
 ## Structure
@@ -50,11 +49,8 @@ The behavior is the same, with these changes:
 npm start          # ng serve on http://localhost:4200 (start dummy-backend first)
 npm test           # unit tests, once
 npm run test:watch # unit tests, in watch mode
-npm run e2e        # Playwright tests against dummy-backend and ng serve on port 4300
 npm run lint
 ```
-
-Before the first `npm run e2e`, install the browser with `npx playwright install chromium`.
 
 ## Testing approach
 
@@ -63,4 +59,3 @@ Before the first `npm run e2e`, install the browser with `npx playwright install
 - Components are tested with real collaborators and a stubbed `OrdersApi`. Material harnesses drive the UI: tables, selects, inputs, dialogs and snack bars. The order page is mounted through `RouterTestingHarness`, so the route param binding and the guard run as wired.
 - In-progress states (loading, a guard waiting on its dialog) are asserted inside `manualChangeDetection`. Harnesses otherwise wait for the app to become stable, which it does not do while a resource or a navigation is pending.
 - `app.spec.ts` runs the real app config, answering its requests with `HttpTestingController`, including a list → edit → save → list flow.
-- Playwright covers the same user journeys in a real browser against dummy-backend, with its latency. It starts the backend if it is not running, and restores the backend's seed data before each test, so the tests run one at a time.

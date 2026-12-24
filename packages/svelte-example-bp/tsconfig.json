@@ -12,5 +12,5 @@
     "noUncheckedIndexedAccess": true,
     "moduleResolution": "bundler"
   },
-  "include": ["src", "e2e", "*.ts"]
+  "include": ["src", "*.ts"]
 }

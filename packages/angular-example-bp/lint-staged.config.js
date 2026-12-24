@@ -1,3 +1,3 @@
 export default {
-  '{src,e2e}/**/*.{ts,html}': ['eslint --fix'],
+  'src/**/*.{ts,html}': ['eslint --fix'],
 }

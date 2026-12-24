@@ -1,71 +1,72 @@
-import {afterEach, assert, suite, test} from 'vitest'
+import {afterEach, assert, suite, test, vi} from 'vitest'
 import {onEndReached} from './on-end-reached.js'
 
 suite('on end reached', () => {
   afterEach(() => {
     detach?.()
     content?.remove()
-    window.scrollTo(0, 0)
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
   })
 
-  test('load, when the page is scrolled near its end', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
+  test('load, when the page is scrolled near its end', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
     assert.equal(loads.count, 0)
 
-    await scrollTo(document.documentElement.scrollHeight - window.innerHeight - 100)
+    scrollTo(document.documentElement.scrollHeight - window.innerHeight - 100)
 
     assert.equal(loads.count, 1)
   })
 
-  test('load right away, when the content does not fill the page', async () => {
-    const {loads} = await setUp({height: 100})
+  test('load right away, when the content does not fill the page', () => {
+    const {loads} = setUp({height: 100})
 
     assert.equal(loads.count, 1)
   })
 
-  test('load again, when the content grows and its end is still near', async () => {
-    const {loads} = await setUp({height: 100})
+  test('load again, when the content grows and its end is still near', () => {
+    const {loads} = setUp({height: 100})
 
-    await resize(200)
+    resize(200)
 
     assert.equal(loads.count, 2)
   })
 
-  test('not load again, while the page stays at its end without growing', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
-    await scrollToEnd()
+  test('not load again, while the page stays at its end without growing', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
+    scrollToEnd()
 
-    await scrollTo(window.scrollY - 50)
-    await scrollToEnd()
-    await resize(3 * window.innerHeight)
+    scrollTo(window.scrollY - 50)
+    scrollToEnd()
+    resize(3 * window.innerHeight)
 
     assert.equal(loads.count, 1)
   })
 
-  test('load again, once the page is scrolled away from its end and back', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
-    await scrollToEnd()
+  test('load again, once the page is scrolled away from its end and back', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
+    scrollToEnd()
 
-    await scrollTo(0)
-    await scrollToEnd()
+    scrollTo(0)
+    scrollToEnd()
 
     assert.equal(loads.count, 2)
   })
 
-  test('not take the end as reached, while it cannot load', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight, canLoad: false})
-    await scrollToEnd()
+  test('not take the end as reached, while it cannot load', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight, canLoad: false})
+    scrollToEnd()
     assert.equal(loads.count, 0)
     loads.possible = true
 
-    await scrollTo(window.scrollY - 50)
+    scrollTo(window.scrollY - 50)
 
     assert.equal(loads.count, 1)
   })
 
-  test('load again, once for each press of a key that scrolls down at the end, but not a held one', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
-    await scrollToEnd()
+  test('load again, once for each press of a key that scrolls down at the end, but not a held one', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
+    scrollToEnd()
 
     press('ArrowDown')
     press('PageDown')
@@ -78,9 +79,9 @@ suite('on end reached', () => {
     assert.equal(loads.count, 5)
   })
 
-  test('load again, once for a wheel turn down at the end, until the mouse moves', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
-    await scrollToEnd()
+  test('load again, once for a wheel turn down at the end, until the mouse moves', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
+    scrollToEnd()
 
     turnWheel()
     turnWheel()
@@ -92,9 +93,9 @@ suite('on end reached', () => {
     assert.equal(loads.count, 3)
   })
 
-  test('load again, once for each upward swipe at the end', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
-    await scrollToEnd()
+  test('load again, once for each upward swipe at the end', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
+    scrollToEnd()
 
     swipe({up: true})
     swipe({up: false})
@@ -103,12 +104,12 @@ suite('on end reached', () => {
     assert.equal(loads.count, 3)
   })
 
-  test('not load on a try to scroll further down, away from the end or while it cannot load', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
+  test('not load on a try to scroll further down, away from the end or while it cannot load', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
     press('End')
-    await scrollToEnd()
-    await scrollTo(0)
-    await scrollToEnd()
+    scrollToEnd()
+    scrollTo(0)
+    scrollToEnd()
     loads.possible = false
 
     press('End')
@@ -118,11 +119,11 @@ suite('on end reached', () => {
     assert.equal(loads.count, 2)
   })
 
-  test('stop loading, once detached', async () => {
-    const {loads} = await setUp({height: 3 * window.innerHeight})
+  test('stop loading, once detached', () => {
+    const {loads} = setUp({height: 3 * window.innerHeight})
 
     detach()
-    await scrollToEnd()
+    scrollToEnd()
 
     assert.equal(loads.count, 0)
   })
@@ -131,30 +132,39 @@ suite('on end reached', () => {
 let content
 let detach
 
-const setUp = async ({height, canLoad = true}) => {
+// jsdom dispatches DOM events but does not calculate layout or observe resizes.
+let notifyResize
+const setUp = ({height, canLoad = true}) => {
   content = document.createElement('div')
-  content.style.height = `${height}px`
   document.body.append(content)
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockImplementation(() =>
+    Math.max(window.innerHeight, content.offsetHeight))
+  vi.stubGlobal('ResizeObserver', class {
+    constructor(callback) {
+      notifyResize = callback
+    }
+    observe() {}
+    disconnect() {
+      notifyResize = undefined
+    }
+  })
   const loads = {count: 0, possible: canLoad}
   detach = onEndReached({canLoad: () => loads.possible, load: () => loads.count++})(content)
-  await nextFrames()
+  resize(height)
   return {loads}
 }
 
-const resize = async (height) => {
-  content.style.height = `${height}px`
-  await nextFrames()
+const resize = (height) => {
+  Object.defineProperty(content, 'offsetHeight', {configurable: true, value: height})
+  notifyResize?.()
 }
 
-const scrollTo = async (top) => {
-  window.scrollTo(0, top)
-  await nextFrames()
+const scrollTo = (top) => {
+  vi.stubGlobal('scrollY', Math.min(top, document.documentElement.scrollHeight - window.innerHeight))
+  window.dispatchEvent(new Event('scroll'))
 }
 
 const scrollToEnd = () => scrollTo(document.documentElement.scrollHeight)
-
-// Scroll events and resize observations are delivered by the next frames
-const nextFrames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
 
 const press = (key, {repeat = false} = {}) => window.dispatchEvent(new KeyboardEvent('keydown', {key, repeat}))
 

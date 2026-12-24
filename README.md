@@ -43,16 +43,13 @@ The project contains the [core](./packages/core) module and its integrations wit
 
 <img width="180" alt="image" align="right" src="https://github.com/user-attachments/assets/b82b3ec7-b576-4dc9-9f3e-849614a85bfb" />
 
-Regarding **tests**. 
-<br>
-Such an architectural approach allows you to implement the classical testing pyramid:
-many unit tests, some integration, few e2e.
-<br>
-**Whole application logic is tested with fast and simple unit tests**, like [here](./packages/core/src/order-list/use-cases/update-order-list.test.js).
-<br>
-Integration tests should test only... **integrations, not application logic**! 
-These are things like custom [hooks](./packages/react-example/src/common/hooks.it.test.jsx), base classes, inverted dependencies etc.
-<br>
+**Testing the Clean Architecture examples**
+
+Unit tests cover the domain and core. Integration tests exercise framework boundaries such as
+[hooks](./packages/react-example/src/common/integration.test.tsx) and
+[navigation adapters](./packages/svelte-example/src/lib/dependencies/navigator.test.js)
+using framework test tools, jsdom or mocks. See the [order list use case tests](./packages/core/src/order-list/use-cases/update-order-list.test.js) for an example.
+
 Use case tests go boundary to boundary: through the facade, with only external dependencies mocked. Entities are pure rules, so their tests stub the needed state directly.
 <br>
 The public types are tested too: `npm test` in core also type-checks [index.types.test.ts](./packages/core/index.types.test.ts) against `index.d.ts`, so the types can't silently drift from the code.

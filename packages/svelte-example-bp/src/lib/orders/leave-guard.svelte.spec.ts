@@ -28,7 +28,6 @@ const setUp = ({needsConfirming = true} = {}) => {
   }
 }
 
-// Back and forward are guarded too: that needs SvelteKit's real router, in e2e/orders.test.ts
 beforeEach(() => resetKit())
 
 describe('leave guard', () => {

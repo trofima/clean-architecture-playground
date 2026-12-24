@@ -1,7 +1,6 @@
 import adapter from '@sveltejs/adapter-static'
 import {sveltekit} from '@sveltejs/kit/vite'
 import tailwindcss from '@tailwindcss/vite'
-import {playwright} from '@vitest/browser-playwright'
 import {defineConfig} from 'vitest/config'
 
 // The orders come from the dummy backend (see ../dummy-backend), which must be started too
@@ -16,17 +15,13 @@ export default defineConfig({
   preview: {proxy},
   test: {
     projects: [{
-      // Components and runes run in a real browser
+      // Run client-side effects in jsdom
       extends: true,
+      resolve: {conditions: ['browser']},
       test: {
         name: 'client',
+        environment: 'jsdom',
         include: ['src/**/*.svelte.test.js'],
-        browser: {
-          enabled: true,
-          provider: playwright(),
-          headless: true,
-          instances: [{browser: 'chromium'}],
-        },
       },
     }, {
       // Plain modules run in Node

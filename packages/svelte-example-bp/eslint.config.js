@@ -23,6 +23,6 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['.svelte-kit/*', 'build/*', 'test-results/*', 'playwright-report/*', 'coverage/*', '.vitest/*'],
+    ignores: ['.svelte-kit/*', 'build/*', 'coverage/*', '.vitest/*'],
   },
 )

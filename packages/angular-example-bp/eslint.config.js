@@ -6,7 +6,7 @@ import angular from 'angular-eslint'
 
 export default defineConfig([
   {
-    ignores: ['.angular/**', 'dist/**', 'out-tsc/**', 'test-results/**', 'playwright-report/**'],
+    ignores: ['.angular/**', 'dist/**', 'out-tsc/**'],
   },
   {
     files: ['**/*.ts'],
