@@ -8,10 +8,10 @@ export class AppPrompter {
   confirm(message, {type}) {
     // Core asks one thing at a time: a question left unanswered is taken as not confirmed
     this.#answer?.(false)
-    return new Promise((resolve) => {
-      this.#answer = resolve
-      this.#confirmation = {message, type}
-    })
+    const {promise, resolve} = Promise.withResolvers()
+    this.#answer = resolve
+    this.#confirmation = {message, type}
+    return promise
   }
 
   answer(confirmed) {
