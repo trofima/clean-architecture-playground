@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import {onActivated} from 'vue'
+import {onActivated, shallowRef, type VNodeRef} from 'vue'
+import {useEndReached} from '@/common/use-end-reached'
 import {useAppDependencies} from '@/common/app-dependencies'
 import {useIntegration} from '@/common/integration'
 import {makeOrderListController} from './controller'
@@ -21,8 +22,12 @@ const {viewModel, controller} = useIntegration(() => ({
   present: presentOrderList,
   dispose: () => orderList.dispose(),
 }))
+
+const content = shallowRef<HTMLElement | null>(null)
+const setContent: VNodeRef = node => { content.value = node instanceof HTMLElement ? node : null }
+useEndReached(content, {canLoad: () => viewModel.value.canLoadMore, load: controller.loadMore})
 </script>
 
 <template>
-  <OrderListView :view-model="viewModel" :controller="controller" />
+  <OrderListView :view-model="viewModel" :controller="controller" :content-ref="setContent" />
 </template>

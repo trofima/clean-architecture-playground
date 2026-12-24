@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import {computed} from 'vue'
 import Avatar from 'primevue/avatar'
 import Button from 'primevue/button'
 import ProgressSpinner from 'primevue/progressspinner'
@@ -8,21 +7,10 @@ import {CheckCircle2, Clock, Trash2} from 'lucide-vue-next'
 import type {OrderListController} from './controller'
 import type {PresentedOrderListItem} from './presenter'
 
-const props = defineProps<{
+defineProps<{
   itemData: PresentedOrderListItem
   controller: OrderListController
 }>()
-
-const rowBindings = computed(() => {
-  const {itemData, controller} = props
-  if (itemData.updating) return {'aria-busy': true}
-
-  return {
-    tabindex: 0,
-    onClick: () => controller.open(itemData.id),
-    onKeydown: (event: KeyboardEvent) => controller.handleKeyDown(itemData.id, event),
-  }
-})
 
 const statusTags = {
   success: {severity: 'success', icon: CheckCircle2},
@@ -32,8 +20,11 @@ const statusTags = {
 
 <template>
   <tr
-    v-bind="rowBindings"
     :class="['order-row', {'order-row--updating': itemData.updating}]"
+    :aria-busy="itemData.updating || undefined"
+    :tabindex="itemData.updating ? undefined : 0"
+    @click="!itemData.updating && controller.open(itemData.id)"
+    @keydown="!itemData.updating && controller.handleKeyDown(itemData.id, $event)"
   >
     <td>
       <div class="user-cell">

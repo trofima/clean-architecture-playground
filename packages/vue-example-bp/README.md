@@ -13,7 +13,7 @@ The same order management app as [vue-example](../vue-example), built the conven
 | Client UI state | Pinia (`useUiStore` for confirmation dialogs & pending removal tracking) + VueUse (`useTitle`) |
 | Forms & validation | VeeValidate + Zod (`zod/mini`) |
 | Data | `fetch` against [dummy-backend](../dummy-backend) proxied via `/api`, validated at runtime with Zod |
-| Unit / Component tests | Vitest Browser Mode (Playwright Chromium) + `vitest-browser-vue` + V8 coverage |
+| Unit / Component tests | Vitest in Node for API, schema, formatting and Pinia tests. Vitest Browser Mode with `vitest-browser-vue` (Vue Test Utils) and Chromium for component tests. |
 
 ## Scripts
 
@@ -21,7 +21,7 @@ The same order management app as [vue-example](../vue-example), built the conven
 npm start          # Vite dev server (proxies /api to http://localhost:3001; start dummy-backend first)
 npm test           # Vitest unit/component tests + vue-tsc type check
 npm run test:watch    # Vitest in watch mode
-npm run test:coverage # Vitest Browser Mode with V8 coverage report
+npm run test:coverage # Both Vitest projects with V8 coverage
 npm run build      # Type-check and build
 npm run lint       # ESLint
 ```

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref} from 'vue'
+import type {VNodeRef} from 'vue'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
 import ProgressBar from 'primevue/progressbar'
@@ -7,7 +7,6 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Skeleton from 'primevue/skeleton'
 import {RefreshCw} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
-import {useEndReached} from '@/common/use-end-reached'
 import OrderListItem from './OrderListItem.vue'
 import type {OrderListController} from './controller'
 import type {OrderListViewModel} from './presenter'
@@ -15,18 +14,15 @@ import type {OrderListViewModel} from './presenter'
 const props = defineProps<{
   viewModel: OrderListViewModel
   controller: OrderListController
+  contentRef: VNodeRef
 }>()
 
 const skeletonRows = [0, 1, 2, 3, 4]
-const content = ref<HTMLElement | null>(null)
-
-// Scrolling to the end loads more orders, when more can be loaded
-useEndReached(content, {canLoad: () => props.viewModel.canLoadMore, load: () => props.controller.loadMore()})
 </script>
 
 <template>
   <VueShell badge="Clean Architecture" :total-count="props.viewModel.total">
-    <main ref="content" class="page-container">
+    <main :ref="props.contentRef" class="page-container">
       <header class="page-header">
         <div>
           <span class="eyebrow">Store Back Office</span>
@@ -57,7 +53,7 @@ useEndReached(content, {canLoad: () => props.viewModel.canLoadMore, load: () => 
             <div>
               <strong>Failed to load orders</strong>
               <div>
-                {{ props.viewModel.error.message }}{{ props.viewModel.error.code ? ` (${props.viewModel.error.code})` : '' }}
+                {{ props.viewModel.error }}
               </div>
             </div>
           </Message>

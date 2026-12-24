@@ -1,8 +1,9 @@
+// @vitest-environment jsdom
 import {nextTick} from 'vue'
 import {mount} from '@vue/test-utils'
 import PrimeVue from 'primevue/config'
 import Dialog from 'primevue/dialog'
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {VuePrompter} from '@/dependencies/prompter'
 import ConfirmationHost from './ConfirmationHost.vue'
 
@@ -17,32 +18,32 @@ describe('ConfirmationHost', () => {
       },
     })
 
-    assert.isFalse(wrapper.find('[role="alertdialog"]').exists())
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
 
     const confirmPromise = prompter.confirm('Remove this order?', {type: 'danger'})
     await nextTick()
 
     const dialog = wrapper.find('[role="alertdialog"]')
-    assert.isTrue(dialog.exists())
-    assert.include(dialog.text(), 'Remove this order?')
+    expect(dialog.exists()).toBe(true)
+    expect(dialog.text()).toContain('Remove this order?')
     const confirmBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Confirm')!
     await confirmBtn.trigger('click')
-    assert.isTrue(await confirmPromise)
+    expect(await confirmPromise).toBe(true)
     await nextTick()
-    assert.isFalse(wrapper.find('[role="alertdialog"]').exists())
+    expect(wrapper.find('[role="alertdialog"]').exists()).toBe(false)
 
     const cancelPromise = prompter.confirm('Discard changes?', {type: 'warning'})
     await nextTick()
     const cancelBtn = wrapper.findAll('button').find((b) => b.text().trim() === 'Cancel')!
     await cancelBtn.trigger('click')
-    assert.isFalse(await cancelPromise)
+    expect(await cancelPromise).toBe(false)
 
     const dismissPromise = prompter.confirm('Leave page?', {type: 'warning'})
     await nextTick()
     wrapper.findComponent(Dialog).vm.$emit('update:visible', true)
-    assert.isDefined(prompter.pending.value)
+    expect(prompter.pending.value).toBeDefined()
     wrapper.findComponent(Dialog).vm.$emit('update:visible', false)
-    assert.isFalse(await dismissPromise)
+    expect(await dismissPromise).toBe(false)
 
     wrapper.unmount()
   })

@@ -1,4 +1,4 @@
-import {afterEach, assert, describe, expect, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {createMemoryHistory, createRouter, type NavigationFailure} from 'vue-router'
 import {VueNavigator} from './navigator'
 
@@ -33,10 +33,10 @@ describe('VueNavigator', () => {
     const navigator = new VueNavigator(router)
 
     await navigator.openOrder('5')
-    assert.equal(router.currentRoute.value.fullPath, '/orders/5')
+    expect(router.currentRoute.value.fullPath).toBe('/orders/5')
 
     await navigator.close()
-    assert.equal(router.currentRoute.value.fullPath, '/')
+    expect(router.currentRoute.value.fullPath).toBe('/')
   })
 
   it('replaces directly opened order with root on close', async () => {
@@ -44,7 +44,7 @@ describe('VueNavigator', () => {
     const navigator = new VueNavigator(router)
 
     await navigator.close()
-    assert.equal(router.currentRoute.value.fullPath, '/')
+    expect(router.currentRoute.value.fullPath).toBe('/')
   })
 
   it('resolves cleanly when leaving is cancelled by a guard or duplicated', async () => {
@@ -56,7 +56,7 @@ describe('VueNavigator', () => {
 
     setAllowLeave(false)
     await navigator.close()
-    assert.equal(router.currentRoute.value.fullPath, '/orders/5')
+    expect(router.currentRoute.value.fullPath).toBe('/orders/5')
   })
 
   it('propagates unexpected errors when opening an order', async () => {

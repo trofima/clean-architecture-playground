@@ -1,4 +1,4 @@
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import type {
   EditableOrderField,
   FieldError,
@@ -39,8 +39,8 @@ const makeEditingPresentation = ({
 
 describe('presentOrder', () => {
   it('renders loading state when status is undefined or loading', () => {
-    assert.equal(presentOrder({status: undefined}).state, 'loading')
-    assert.equal(presentOrder({status: 'loading'}).state, 'loading')
+    expect(presentOrder({status: undefined}).state).toBe('loading')
+    expect(presentOrder({status: 'loading'}).state).toBe('loading')
   })
 
   it('renders error state with and without error code', () => {
@@ -48,8 +48,8 @@ describe('presentOrder', () => {
       status: 'failed',
       error: {message: 'Order not found', code: 'not-found'},
     })
-    assert.equal(withCode.state, 'error')
-    assert.deepEqual(withCode.error, {
+    expect(withCode.state).toBe('error')
+    expect(withCode.error).toEqual({
       title: 'Order loading failed with error',
       description: 'Order not found (not-found)',
     })
@@ -58,7 +58,7 @@ describe('presentOrder', () => {
       status: 'failed',
       error: {message: 'Network error'},
     })
-    assert.equal(withoutCode.error?.description, 'Network error')
+    expect(withoutCode.error?.description).toBe('Network error')
   })
 
   it('renders content data, formatted dates, and currency sum', () => {
@@ -67,7 +67,7 @@ describe('presentOrder', () => {
       order: {
         id: '1',
         createdDate: '2023-11-12T08:12:01.010Z',
-        updatedDate: '2024-12-24T17:57:03.444Z',
+        updatedDate: '2024-12-24 17:57:03.444Z',
         sum: 1234.5,
         user: {id: 'u1', name: 'A Name', billingAddress: 'billing address'},
         paymentStatus: 'paid',
@@ -76,9 +76,9 @@ describe('presentOrder', () => {
       },
     }))
 
-    assert.equal(editing.state, 'content')
-    assert.equal(editing.saving, false)
-    assert.deepEqual(editing.data, {
+    expect(editing.state).toBe('content')
+    expect(editing.saving).toBe(false)
+    expect(editing.data).toEqual({
       id: '1',
       user: 'A Name',
       billingAddress: 'billing address',
@@ -93,29 +93,29 @@ describe('presentOrder', () => {
 
   it('disables controls appropriately across loading, failed, editing, and saving states', () => {
     const loading = presentOrder({status: 'loading'})
-    assert.equal(loading.backButton.disabled, true)
-    assert.equal(loading.saveButton.disabled, true)
+    expect(loading.backButton.disabled).toBe(true)
+    expect(loading.saveButton.disabled).toBe(true)
 
     const failed = presentOrder({status: 'failed', error: {message: 'boom'}})
-    assert.equal(failed.backButton.disabled, false)
-    assert.equal(failed.saveButton.disabled, true)
+    expect(failed.backButton.disabled).toBe(false)
+    expect(failed.saveButton.disabled).toBe(true)
 
     const unchanged = presentOrder(makeEditingPresentation({canSave: false}))
-    assert.equal(unchanged.backButton.disabled, false)
-    assert.equal(unchanged.saveButton.disabled, true)
-    assert.equal(unchanged.disabled, false)
+    expect(unchanged.backButton.disabled).toBe(false)
+    expect(unchanged.saveButton.disabled).toBe(true)
+    expect(unchanged.disabled).toBe(false)
 
     const changed = presentOrder(makeEditingPresentation({canSave: true}))
-    assert.equal(changed.saveButton.disabled, false)
-    assert.equal(changed.saveButton.label, 'Save')
+    expect(changed.saveButton.disabled).toBe(false)
+    expect(changed.saveButton.label).toBe('Save')
 
     const fieldErrors = {shippingAddress: {code: 'required', message: 'Shipping address is required'}}
     const saving = presentOrder(makeEditingPresentation({status: 'saving', canSave: false, fieldErrors}))
-    assert.equal(saving.saving, true)
-    assert.equal(saving.backButton.disabled, true)
-    assert.equal(saving.saveButton.disabled, true)
-    assert.equal(saving.saveButton.label, 'Saving...')
-    assert.equal(saving.disabled, true)
-    assert.deepEqual(saving.fieldErrors, fieldErrors)
+    expect(saving.saving).toBe(true)
+    expect(saving.backButton.disabled).toBe(true)
+    expect(saving.saveButton.disabled).toBe(true)
+    expect(saving.saveButton.label).toBe('Saving...')
+    expect(saving.disabled).toBe(true)
+    expect(saving.fieldErrors).toEqual(fieldErrors)
   })
 })

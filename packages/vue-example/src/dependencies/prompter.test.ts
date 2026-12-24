@@ -1,4 +1,4 @@
-import {assert, describe, it} from 'vitest'
+import {describe, expect, it} from 'vitest'
 import {VuePrompter} from './prompter'
 
 describe('VuePrompter', () => {
@@ -6,14 +6,14 @@ describe('VuePrompter', () => {
     const prompter = new VuePrompter()
 
     const first = prompter.confirm('Delete?', {type: 'danger'})
-    assert.equal(prompter.pending.value?.message, 'Delete?')
+    expect(prompter.pending.value?.message).toBe('Delete?')
 
     const second = prompter.confirm('Discard?', {type: 'warning'})
-    assert.isFalse(await first)
-    assert.equal(prompter.pending.value?.message, 'Discard?')
+    expect(await first).toBe(false)
+    expect(prompter.pending.value?.message).toBe('Discard?')
 
     prompter.pending.value?.resolve(true)
-    assert.isTrue(await second)
-    assert.isUndefined(prompter.pending.value)
+    expect(await second).toBe(true)
+    expect(prompter.pending.value).toBeUndefined()
   })
 })

@@ -1,49 +1,25 @@
-import {createPinia} from 'pinia'
-import Aura from '@primeuix/themes/aura'
-import PrimeVue from 'primevue/config'
-import ToastService from 'primevue/toastservice'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {page, userEvent} from 'vitest/browser'
-import {render} from 'vitest-browser-vue'
-import App from '@/App.vue'
-import {createMemoryHistory, makeAppRouter} from '@/router'
+import {renderApp} from '@/testing/render-app'
 import {
   createDeferred,
   makeOrder,
-  makeOrdersApi,
   makePage,
   makeUser,
   type MockOrdersApi,
 } from '@/testing/fixtures'
 import type {Order} from '../data-access/order'
 import {HttpApiError} from '../data-access/orders-api'
-import {ORDERS_API} from '../data-access/queries'
 
 describe('OrderDetailPage', () => {
   afterEach(() => vi.restoreAllMocks())
 
-  const renderDetail = async (apiOverrides?: Partial<MockOrdersApi>, initialUrl = '/orders/5') => {
-    const api = makeOrdersApi({
+  const renderDetail = (apiOverrides?: Partial<MockOrdersApi>, initialUrl = '/orders/5') =>
+    renderApp({
       listOrders: vi.fn().mockResolvedValue(makePage(['5'])),
       getOrder: vi.fn().mockResolvedValue(makeOrder({id: '5'})),
       ...apiOverrides,
-    })
-    const router = makeAppRouter(createMemoryHistory())
-    await router.push(initialUrl)
-    await router.isReady()
-    const pinia = createPinia()
-    const queryClient = new QueryClient({
-      defaultOptions: {queries: {retry: false, refetchOnWindowFocus: false}},
-    })
-    const screen = await render(App, {
-      global: {
-        plugins: [[PrimeVue, {theme: {preset: Aura}}], ToastService, pinia, [VueQueryPlugin, {queryClient}], router],
-        provide: {[ORDERS_API as symbol]: api},
-      },
-    })
-    return {api, router, pinia, queryClient, screen}
-  }
+    }, initialUrl)
 
   const chooseSelect = async (label: string, option: string) => {
     await page.getByRole('combobox', {name: label}).click()
@@ -69,7 +45,7 @@ describe('OrderDetailPage', () => {
       const order = makeOrder({
         id: '7',
         createdDate: '2023-11-12T08:12:01.010Z',
-        updatedDate: '2024-12-24T17:57:03.444Z',
+        updatedDate: '2024-12-24 17:57:03.444Z',
         sum: 1.125,
         paymentStatus: 'paid',
         fulfillmentStatus: 'fulfilled',

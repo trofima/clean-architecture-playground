@@ -1,5 +1,4 @@
 import type {
-  Failure,
   FulfillmentStatus,
   OrderListItem,
   OrderListPresentation,
@@ -32,11 +31,12 @@ export interface OrderListViewModel {
   isFirstLoad: boolean
   canLoadMore: boolean
   isLoadingMore: boolean
-  error: Failure | undefined
+  error: string | undefined
   list: PresentedOrderListItem[]
 }
 
 export const presentOrderList = (presentation: OrderListPresentation): OrderListViewModel => {
+  const {error} = presentation
   const isFirstLoad = presentation.loading === 'list'
 
   return {
@@ -50,7 +50,7 @@ export const presentOrderList = (presentation: OrderListPresentation): OrderList
     isFirstLoad,
     canLoadMore: presentation.canLoadMore,
     isLoadingMore: presentation.loading === 'more',
-    error: presentation.error,
+    error: error?.code ? `${error.message} (${error.code})` : error?.message,
     list: presentation.orders.map(presentListOrder),
   }
 }

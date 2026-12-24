@@ -1,4 +1,4 @@
-import {afterEach, assert, describe, it, vi} from 'vitest'
+import {afterEach, describe, expect, it, vi} from 'vitest'
 import {UserStoreError} from '@clean-architecture-playground/core'
 import {HttpUserStore} from './http-user-store'
 
@@ -12,12 +12,12 @@ describe('HttpUserStore', () => {
     const {signal} = new AbortController()
     const store = new HttpUserStore()
 
-    assert.deepEqual(await store.getUser('a b'), users[0])
-    assert.equal(fetchSpy.mock.calls[0]?.[0], '/api/users/a%20b')
+    expect(await store.getUser('a b')).toEqual(users[0])
+    expect(fetchSpy.mock.calls[0]?.[0]).toBe('/api/users/a%20b')
 
-    assert.deepEqual(await store.getUsers(['1', '2'], {signal}), users)
-    assert.equal(fetchSpy.mock.calls[1]?.[0], '/api/users?ids=1%2C2')
-    assert.strictEqual(fetchSpy.mock.calls[1]?.[1]?.signal, signal)
+    expect(await store.getUsers(['1', '2'], {signal})).toEqual(users)
+    expect(fetchSpy.mock.calls[1]?.[0]).toBe('/api/users?ids=1%2C2')
+    expect(fetchSpy.mock.calls[1]?.[1]?.signal).toBe(signal)
   })
 
   it('converts backend and network failures into UserStoreError', async () => {
@@ -27,13 +27,13 @@ describe('HttpUserStore', () => {
     const store = new HttpUserStore('/api')
 
     const notFound = await store.getUser('99').catch((caught: unknown) => caught) as UserStoreError
-    assert.instanceOf(notFound, UserStoreError)
-    assert.equal(notFound.message, 'User missing')
-    assert.equal(notFound.code, 'not-found')
+    expect(notFound).toBeInstanceOf(UserStoreError)
+    expect(notFound.message).toBe('User missing')
+    expect(notFound.code).toBe('not-found')
 
     const netErr = await store.getUsers(['1']).catch((caught: unknown) => caught) as UserStoreError
-    assert.instanceOf(netErr, UserStoreError)
-    assert.equal(netErr.code, 'unreachable')
+    expect(netErr).toBeInstanceOf(UserStoreError)
+    expect(netErr.code).toBe('unreachable')
   })
 })
 

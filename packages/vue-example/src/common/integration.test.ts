@@ -1,5 +1,7 @@
+// @vitest-environment jsdom
 import type {PresentationContainer} from '@clean-architecture-playground/core'
-import {effectScope} from 'vue'
+import {defineComponent, effectScope, h, KeepAlive, nextTick, ref} from 'vue'
+import {mount} from '@vue/test-utils'
 import {describe, expect, it, vi} from 'vitest'
 import {useIntegration} from './integration'
 
@@ -34,6 +36,33 @@ describe('useIntegration', () => {
     onChange(2, 1)
     expect(viewModel.value).toEqual({label: 'Count: 2'})
     scope.stop()
+  })
+
+  it('keeps a cached list subscribed without reinitializing it on return', async () => {
+    const {presentation, controller, unsubscribe} = setup()
+    const dispose = vi.fn()
+    const visible = ref(true)
+    const List = defineComponent({
+      setup() {
+        const {viewModel} = useIntegration(() => ({presentation, controller, dispose}))
+        return () => h('span', String(viewModel.value))
+      },
+    })
+    const wrapper = mount(() => h(KeepAlive, () => visible.value ? h(List) : null))
+    visible.value = false
+    await nextTick()
+    expect(unsubscribe).not.toHaveBeenCalled()
+    expect(dispose).not.toHaveBeenCalled()
+
+    const [onChange] = presentation.subscribe.mock.calls[0]!
+    onChange(2, 1)
+    visible.value = true
+    await nextTick()
+    expect(wrapper.text()).toBe('2')
+    expect(controller.initialize).toHaveBeenCalledOnce()
+    wrapper.unmount()
+    expect(unsubscribe).toHaveBeenCalledOnce()
+    expect(dispose).toHaveBeenCalledOnce()
   })
 
   it('unsubscribes before disposing the integration', () => {

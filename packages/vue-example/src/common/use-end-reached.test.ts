@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 import {defineComponent, h, KeepAlive, nextTick, ref} from 'vue'
 import {enableAutoUnmount, mount} from '@vue/test-utils'
-import {afterEach, assert, beforeEach, describe, it, vi} from 'vitest'
+import {afterEach, beforeEach, describe, expect, it, vi} from 'vitest'
 import {useEndReached} from './use-end-reached'
 
 // jsdom lays nothing out: the page's measures are made up, the window is 800px tall
@@ -82,22 +83,22 @@ describe('useEndReached', () => {
     visible.value = false
     await nextTick()
     scrollToEnd()
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
 
     visible.value = true
     await nextTick()
     scrollToEnd()
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads, when the page is scrolled near its end', () => {
     mount(Content)
     scrollToEnd({before: threshold + 1})
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
 
     scrollToEnd({before: threshold})
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads, when the content does not fill the window', () => {
@@ -105,17 +106,17 @@ describe('useEndReached', () => {
 
     resizeContent(300)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads, when the window grows to show the end', () => {
     mount(Content)
     resizeWindow(page.contentHeight - threshold - 1)
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
 
     resizeWindow(page.contentHeight - threshold)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads again, when the content grows and its end is still near', () => {
@@ -124,7 +125,7 @@ describe('useEndReached', () => {
 
     resizeContent(600)
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   it('does not load again, while the page stays at its end without growing', () => {
@@ -134,7 +135,7 @@ describe('useEndReached', () => {
     scrollToEnd({before: threshold - 10})
     resizeContent(3000)
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads again, once the page is scrolled away from its end and back', () => {
@@ -144,19 +145,19 @@ describe('useEndReached', () => {
     scrollToEnd({before: threshold + 1})
     scrollToEnd()
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   it('does not take the end as reached, while it cannot load', () => {
     mount(Content)
     loads.possible = false
     scrollToEnd()
-    assert.equal(loads.count, 0)
+    expect(loads.count).toBe(0)
     loads.possible = true
 
     scrollToEnd({before: threshold - 10})
 
-    assert.equal(loads.count, 1)
+    expect(loads.count).toBe(1)
   })
 
   it('loads again, once for each press of a key that scrolls down at the end, but not a held one', () => {
@@ -171,7 +172,7 @@ describe('useEndReached', () => {
     press('ArrowUp')
     press('a')
 
-    assert.equal(loads.count, 5)
+    expect(loads.count).toBe(5)
   })
 
   it('loads again, once for a wheel turn down at the end, until the mouse moves', () => {
@@ -185,7 +186,7 @@ describe('useEndReached', () => {
     turnWheel(-100)
     turnWheel()
 
-    assert.equal(loads.count, 3)
+    expect(loads.count).toBe(3)
   })
 
   it('loads again, once for each upward swipe at the end', () => {
@@ -196,7 +197,7 @@ describe('useEndReached', () => {
     swipe({up: false})
     swipe({up: true})
 
-    assert.equal(loads.count, 3)
+    expect(loads.count).toBe(3)
   })
 
   it('does not load on a try to scroll further down, away from the end or while it cannot load', () => {
@@ -211,7 +212,7 @@ describe('useEndReached', () => {
     turnWheel()
     swipe({up: true})
 
-    assert.equal(loads.count, 2)
+    expect(loads.count).toBe(2)
   })
 
   it('stops loading, once unmounted', () => {
@@ -220,7 +221,7 @@ describe('useEndReached', () => {
     wrapper.unmount()
     scrollToEnd()
 
-    assert.equal(loads.count, 0)
-    assert.equal(vi.mocked(ResizeObserver).mock.results[0]!.value.disconnect.mock.calls.length, 1)
+    expect(loads.count).toBe(0)
+    expect(vi.mocked(ResizeObserver).mock.results[0]!.value.disconnect.mock.calls.length).toBe(1)
   })
 })

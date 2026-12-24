@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import {describe, expect, it, vi} from 'vitest'
 import {makeOrderListController} from './controller'
 
@@ -51,6 +52,16 @@ describe('OrderListController', () => {
     const event = new KeyboardEvent('keydown', {key: 'a', cancelable: true})
     controller.handleKeyDown(id, event)
     expect(event.defaultPrevented).toBe(false)
+    expect(orders.openOrder).not.toHaveBeenCalled()
+  })
+
+  it('ignores Enter from the nested delete button', () => {
+    const {controller, orders} = setup()
+    const row = document.createElement('tr')
+    const button = document.createElement('button')
+    row.append(button)
+    row.addEventListener('keydown', event => controller.handleKeyDown(id, event))
+    button.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true}))
     expect(orders.openOrder).not.toHaveBeenCalled()
   })
 

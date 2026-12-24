@@ -8,7 +8,8 @@ import ProgressSpinner from 'primevue/progressspinner'
 import Select from 'primevue/select'
 import {ArrowLeft} from 'lucide-vue-next'
 import VueShell from '@/components/VueShell.vue'
-import type {OrderController, OrderViewModel} from './presenter'
+import type {OrderController} from './controller'
+import type {OrderViewModel} from './presenter'
 
 const props = defineProps<{
   viewModel: OrderViewModel
@@ -17,15 +18,11 @@ const props = defineProps<{
 
 const paymentOptions = ['unpaid', 'paid']
 const fulfillmentOptions = ['pending', 'fulfilled']
-
-const handleSubmit = () => {
-  void props.controller.save()
-}
 </script>
 
 <template>
   <VueShell badge="Clean Architecture">
-    <form class="page-container page-container--narrow" @submit.prevent="handleSubmit">
+    <form class="page-container page-container--narrow" @submit.prevent="props.controller.save()">
       <header class="detail-hero">
         <div class="detail-hero__inner">
           <div>
@@ -121,7 +118,7 @@ const handleSubmit = () => {
                   :disabled="props.viewModel.disabled"
                   :invalid="Boolean(props.viewModel.fieldErrors.shippingAddress)"
                   fluid
-                  @update:model-value="(value) => props.controller.change('shippingAddress', value ?? '')"
+                  @update:model-value="(value) => props.controller.change('shippingAddress', value)"
                 />
                 <p v-if="props.viewModel.fieldErrors.shippingAddress" class="field-error">
                   {{ props.viewModel.fieldErrors.shippingAddress.message }}

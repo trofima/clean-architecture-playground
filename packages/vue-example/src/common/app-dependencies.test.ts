@@ -1,6 +1,7 @@
+// @vitest-environment jsdom
 import {defineComponent, h} from 'vue'
 import {mount} from '@vue/test-utils'
-import {assert, describe, it, vi} from 'vitest'
+import {describe, expect, it, vi} from 'vitest'
 import {
   APP_DEPENDENCIES,
   useAppDependencies,
@@ -28,14 +29,14 @@ describe('useAppDependencies', () => {
     const wrapper = mount(Consumer, {
       global: {provide: {[APP_DEPENDENCIES as symbol]: dependencies}},
     })
-    assert.strictEqual(received, dependencies)
+    expect(received).toBe(dependencies)
     wrapper.unmount()
   })
 
   it('throws when APP_DEPENDENCIES is not provided', () => {
     const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
 
-    assert.throws(() => mount(Consumer), 'APP_DEPENDENCIES is not provided')
+    expect(() => mount(Consumer)).toThrow('APP_DEPENDENCIES is not provided')
     warnSpy.mockRestore()
   })
 })

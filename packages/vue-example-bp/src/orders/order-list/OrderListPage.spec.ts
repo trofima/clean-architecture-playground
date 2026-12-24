@@ -1,45 +1,18 @@
-import {createPinia} from 'pinia'
-import Aura from '@primeuix/themes/aura'
-import PrimeVue from 'primevue/config'
-import ToastService from 'primevue/toastservice'
-import {QueryClient, VueQueryPlugin} from '@tanstack/vue-query'
 import {afterEach, describe, expect, it, vi} from 'vitest'
 import {page, userEvent} from 'vitest/browser'
-import {render} from 'vitest-browser-vue'
-import App from '@/App.vue'
-import {createMemoryHistory, makeAppRouter} from '@/router'
+import {renderApp} from '@/testing/render-app'
 import {
   createDeferred,
   makeOrder,
-  makeOrdersApi,
   makeOrderSummary,
   makePage,
-  type MockOrdersApi,
 } from '@/testing/fixtures'
 import type {OrderSummary, Page} from '../data-access/order'
 import {HttpApiError} from '../data-access/orders-api'
-import {ORDERS_API, orderKeys} from '../data-access/queries'
+import {orderKeys} from '../data-access/queries'
 
 describe('OrderListPage', () => {
   afterEach(() => vi.restoreAllMocks())
-
-  const renderList = async (apiOverrides?: Partial<MockOrdersApi>) => {
-    const api = makeOrdersApi(apiOverrides)
-    const router = makeAppRouter(createMemoryHistory())
-    await router.push('/')
-    await router.isReady()
-    const pinia = createPinia()
-    const queryClient = new QueryClient({
-      defaultOptions: {queries: {retry: false, refetchOnWindowFocus: false}},
-    })
-    const screen = await render(App, {
-      global: {
-        plugins: [[PrimeVue, {theme: {preset: Aura}}], ToastService, pinia, [VueQueryPlugin, {queryClient}], router],
-        provide: {[ORDERS_API as symbol]: api},
-      },
-    })
-    return {api, router, pinia, queryClient, screen}
-  }
 
   const orderRows = () => page.getByRole('region', {name: 'Order list'}).getByRole('rowgroup').nth(1).getByRole('row')
   const footer = () => page.getByRole('region', {name: 'Order list'}).element().querySelector('footer')!
@@ -47,7 +20,7 @@ describe('OrderListPage', () => {
   describe('loading & rendering', () => {
     it('sets document title and renders skeleton rows with disabled Refresh while first page loads', async () => {
       const firstPage = createDeferred<Page<OrderSummary>>()
-      const {screen} = await renderList({
+      const {screen} = await renderApp({
         listOrders: vi.fn().mockReturnValue(firstPage.promise),
       })
 
@@ -81,7 +54,7 @@ describe('OrderListPage', () => {
         }),
       ]
       const nextPage = createDeferred<Page<OrderSummary>>()
-      await renderList({
+      await renderApp({
         listOrders: vi.fn()
           .mockResolvedValueOnce({total: 12, list: orders})
           .mockReturnValueOnce(nextPage.promise),
@@ -111,7 +84,7 @@ describe('OrderListPage', () => {
     })
 
     it('renders empty state cleanly with 0/0 paging and no error alert', async () => {
-      await renderList({
+      await renderApp({
         listOrders: vi.fn().mockResolvedValue({total: 0, list: []}),
       })
 
@@ -125,7 +98,7 @@ describe('OrderListPage', () => {
       {error: new HttpApiError('Server down', 503, 'unavailable'), expected: 'Server down (unavailable)'},
       {error: new Error('Network error'), expected: 'Network error'},
     ])('shows full-page error message when initial load fails: $expected', async ({error, expected}) => {
-      await renderList({
+      await renderApp({
         listOrders: vi.fn().mockRejectedValue(error),
       })
 
@@ -142,7 +115,7 @@ describe('OrderListPage', () => {
       const listOrders = vi.fn()
         .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Before'})]})
         .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '2', userName: 'After'})]})
-      await renderList({listOrders})
+      await renderApp({listOrders})
 
       await expect.element(page.getByText('Before')).toBeVisible()
       await page.getByRole('button', {name: 'Refresh'}).click()
@@ -156,7 +129,7 @@ describe('OrderListPage', () => {
       const listOrders = vi.fn()
         .mockResolvedValueOnce({total: 1, list: [makeOrderSummary({id: '1', userName: 'Alice'})]})
         .mockRejectedValueOnce(new Error('Refresh failed'))
-      await renderList({listOrders})
+      await renderApp({listOrders})
 
       await expect.element(page.getByText('Alice')).toBeVisible()
       await page.getByRole('button', {name: 'Refresh'}).click()
@@ -171,7 +144,7 @@ describe('OrderListPage', () => {
       const listOrders = vi.fn()
         .mockResolvedValueOnce(makePage(firstBatch, 12))
         .mockReturnValueOnce(nextPage.promise)
-      await renderList({listOrders})
+      await renderApp({listOrders})
 
       await expect.element(page.getByText('User 10')).toBeVisible()
       window.scrollTo(0, document.documentElement.scrollHeight)
@@ -190,7 +163,7 @@ describe('OrderListPage', () => {
       const listOrders = vi.fn()
         .mockResolvedValueOnce(makePage(['1'], 2))
         .mockRejectedValueOnce(new Error('Next page failed'))
-      await renderList({listOrders})
+      await renderApp({listOrders})
 
       await expect.element(page.getByText('User 1')).toBeVisible()
       window.scrollTo(0, document.documentElement.scrollHeight)
@@ -208,7 +181,7 @@ describe('OrderListPage', () => {
         .mockResolvedValueOnce(makePage(firstBatch, 30))
         .mockRejectedValueOnce(new Error('Next page failed'))
         .mockResolvedValueOnce(makePage(secondBatch, 30))
-      await renderList({listOrders})
+      await renderApp({listOrders})
       await expect.element(page.getByText('User 10')).toBeVisible()
 
       window.scrollTo(0, document.documentElement.scrollHeight)
@@ -231,7 +204,7 @@ describe('OrderListPage', () => {
       const listOrders = vi.fn()
         .mockRejectedValueOnce(new HttpApiError('Server down', 500, 'server-down'))
         .mockReturnValueOnce(retry.promise)
-      const {screen} = await renderList({listOrders})
+      const {screen} = await renderApp({listOrders})
       await expect.element(page.getByText('Failed to load orders')).toBeVisible()
 
       await page.getByRole('button', {name: 'Refresh'}).click()
@@ -246,7 +219,7 @@ describe('OrderListPage', () => {
 
   describe('opening orders', () => {
     it('keeps the list and reports a failed navigation', async () => {
-      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      const {router} = await renderApp({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
       vi.spyOn(router, 'push').mockRejectedValueOnce('Cannot open order')
       await page.getByText('User 1').click()
       await expect.element(page.getByText('Cannot open order')).toBeVisible()
@@ -254,7 +227,7 @@ describe('OrderListPage', () => {
     })
 
     it('reports an interrupted navigation when a second order wins the race', async () => {
-      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1', '2']))})
+      const {router} = await renderApp({listOrders: vi.fn().mockResolvedValue(makePage(['1', '2']))})
       const guard = Promise.withResolvers<void>()
       const entered = Promise.withResolvers<void>()
       router.beforeEach(to => {
@@ -274,7 +247,7 @@ describe('OrderListPage', () => {
     })
 
     it('opens order on row click with inApp history state', async () => {
-      const {router} = await renderList({
+      const {router} = await renderApp({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'])),
         getOrder: vi.fn().mockResolvedValue(makeOrder({id: '2'})),
       })
@@ -287,7 +260,7 @@ describe('OrderListPage', () => {
     })
 
     it('opens order on Enter and Space keys and ignores other keys', async () => {
-      const {router} = await renderList({
+      const {router} = await renderApp({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'])),
         getOrder: vi.fn().mockImplementation(async (id) => makeOrder({id})),
       })
@@ -312,7 +285,7 @@ describe('OrderListPage', () => {
 
   describe('removing orders', () => {
     it.each(['{Enter}', ' '])('activates Delete with %j without opening the order', async key => {
-      const {router} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      const {router} = await renderApp({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
       const button = page.getByRole('button', {name: 'Delete order'})
       await expect.element(button).toBeVisible()
       const deleteButton = button.element() as HTMLButtonElement
@@ -324,7 +297,7 @@ describe('OrderListPage', () => {
     })
 
     it('does not delete an order that disappeared while awaiting confirmation', async () => {
-      const {api, queryClient} = await renderList({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
+      const {api, queryClient} = await renderApp({listOrders: vi.fn().mockResolvedValue(makePage(['1']))})
       await page.getByRole('button', {name: 'Delete order'}).click()
       queryClient.setQueryData(orderKeys.list(), {pages: [makePage([])], pageParams: [{offset: 0, limit: 10}]})
       await page.getByRole('button', {name: 'Confirm'}).click()
@@ -333,7 +306,7 @@ describe('OrderListPage', () => {
     })
 
     it('asks for confirmation without opening the row and keeps the order when cancelled', async () => {
-      const {api, router} = await renderList({
+      const {api, router} = await renderApp({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'])),
       })
 
@@ -353,7 +326,7 @@ describe('OrderListPage', () => {
 
     it('shows removing progress, ignores clicks while removing, and removes order on success', async () => {
       const removal = createDeferred<void>()
-      const {api, router} = await renderList({
+      const {api, router} = await renderApp({
         listOrders: vi.fn().mockResolvedValue(makePage(['1', '2'], 2)),
         removeOrder: vi.fn().mockReturnValue(removal.promise),
       })
@@ -377,7 +350,7 @@ describe('OrderListPage', () => {
     })
 
     it('notifies error and keeps order when removal fails', async () => {
-      await renderList({
+      await renderApp({
         listOrders: vi.fn().mockResolvedValue(makePage(['1'], 1)),
         removeOrder: vi.fn().mockRejectedValue(new HttpApiError('Forbidden', 403)),
       })

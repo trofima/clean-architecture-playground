@@ -12,8 +12,8 @@ describe('formatters', () => {
       expect(formatDate('')).toBe('')
     })
 
-    it('handles date strings without time part gracefully', () => {
-      expect(formatDate('2024-01-15')).toBe('2024-01-15, :undefined')
+    it('leaves a date without a time unchanged', () => {
+      expect(formatDate('2024-01-15')).toBe('2024-01-15')
     })
   })
 

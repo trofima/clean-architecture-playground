@@ -32,14 +32,6 @@ export interface OrderViewModel {
   error: {title: string, description: string} | undefined
 }
 
-export interface OrderController {
-  initialize: () => Promise<void>
-  change: (field: EditableOrderField, value: string) => void
-  close: () => Promise<void>
-  confirmClose: () => Promise<boolean>
-  save: () => Promise<void>
-}
-
 export const presentOrder = (presentation: OrderPresentation): OrderViewModel => {
   const {status} = presentation
   const isBusy = status === 'loading' || status === 'saving'
