@@ -1,5 +1,5 @@
 import {http, HttpResponse, type JsonBodyType, type UnhandledFrameHandle} from 'msw'
-import {setupWorker} from 'msw/browser'
+import {setupServer} from 'msw/node'
 import type {OrderDto, User} from '@/orders/data-access/order'
 import {createDeferred, makeOrderDtos, users} from './fixtures'
 
@@ -53,7 +53,7 @@ const handlers = [
   }),
 ]
 
-export const network = setupWorker(...handlers)
+export const network = setupServer(...handlers)
 
 // A request to the backend that no handler answers fails the test: anything else (the app's own modules) goes on
 export const onUnhandledFrame: UnhandledFrameHandle = ({frame, defaults}) => {

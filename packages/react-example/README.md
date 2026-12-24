@@ -1,6 +1,6 @@
 # React Example
 
-Clean Architecture Playground integration for React 19 with Vite, TypeScript, Tailwind CSS v4, shadcn/ui, TanStack Router, and Vitest.
+Clean Architecture Playground integration for React 19 with Vite, TypeScript, Mantine, TanStack Router, and Vitest.
 
 All business logic, state, and validation live in [`@clean-architecture-playground/core`](../core). This package provides the React view layer, presenters, TanStack Router navigator, Mantine notifier (notifications) and prompter (confirmation modal), and HTTP stores talking to [`dummy-backend`](../dummy-backend).
 
@@ -15,6 +15,10 @@ What the stores get from it:
 - **Cache updates on writes** — a saved order replaces the cached one, a removed one is dropped.
 
 List pages and user batches (`listOrders`, `getUsers`) are never served from the cache: core requests them to load or refresh the list, so they must be fresh. Cancellation stays core's: the request is sent with core's `AbortSignal`, so when core aborts, the query fails with core's reason and data core gave up on never gets into the cache. The `QueryClient` is created in the composition root, [`src/main.tsx`](src/main.tsx), and given to both stores.
+
+## Testing
+
+Controller and presenter tests exercise event handling and presentation without mounting application views. React Testing Library and jsdom cover hook lifecycles, navigation guards and UI adapters. The HTTP store tests use a mocked transport.
 
 ## Scripts
 

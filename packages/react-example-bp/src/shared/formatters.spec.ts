@@ -13,7 +13,7 @@ describe('formatters', () => {
     })
 
     it('handles date strings without time part gracefully', () => {
-      expect(formatDate('2024-01-15')).toBe('2024-01-15, :undefined')
+      expect(formatDate('2024-01-15')).toBe('2024-01-15')
     })
   })
 

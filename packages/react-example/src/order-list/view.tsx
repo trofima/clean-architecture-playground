@@ -19,7 +19,8 @@ import {
 import {AlertCircle, RefreshCw} from 'lucide-react'
 import reactLogo from '@/assets/react-logo.svg'
 import {useEndReached} from '@/common/use-end-reached'
-import {OrderListItem, type OrderListController} from './OrderListItem'
+import type {OrderListController} from './controller'
+import {OrderListItem} from './OrderListItem'
 import type {OrderListViewModel} from './presenter'
 
 const SKELETON_ROWS = [0, 1, 2, 3, 4]

@@ -73,6 +73,7 @@ export const OrderListPage = () => {
   }
 
   const handleRowKeyDown = (order: OrderSummary, event: KeyboardEvent<HTMLTableRowElement>) => {
+    if (event.target !== event.currentTarget) return
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault()
       openOrder(order)

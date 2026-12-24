@@ -15,9 +15,9 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run && npm run typecheck",
-    "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test": "LC_ALL=en_US.UTF-8 TZ=UTC vitest run && npm run typecheck",
+    "test:watch": "LC_ALL=en_US.UTF-8 TZ=UTC vitest",
+    "test:coverage": "LC_ALL=en_US.UTF-8 TZ=UTC vitest run --coverage",
     "typecheck": "tsc --noEmit",
     "lint": "eslint --fix",
     "lint-staged": "lint-staged"
@@ -42,20 +42,22 @@
   "devDependencies": {
     "@rolldown/plugin-babel": "^0.2.3",
     "@tanstack/router-plugin": "^1.170.1",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.1",
     "@types/react": "^19.1.0",
     "@types/react-dom": "^19.1.0",
     "@vitejs/plugin-react": "^6.3.1",
-    "@vitest/browser-playwright": "^5.1.2",
     "@vitest/coverage-v8": "^5.1.2",
     "babel-plugin-react-compiler": "^1.0.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
+    "jsdom": "^31.0.1",
     "msw": "^3.0.9",
-    "playwright": "^1.65.2",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2",
-    "vitest-browser-react": "^2.3.0"
+    "vitest": "^5.1.2"
   }
 }

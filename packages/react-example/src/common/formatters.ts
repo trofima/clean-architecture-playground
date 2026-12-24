@@ -1,7 +1,8 @@
 export const formatDate = (isoDate: string) => {
   if (!isoDate) return ''
   const [date, time] = isoDate.split('T')
-  const [hours, minutes] = (time ?? '').split(':')
+  if (!time) return date ?? ''
+  const [hours, minutes] = time.split(':')
   return `${date}, ${hours}:${minutes}`
 }
 

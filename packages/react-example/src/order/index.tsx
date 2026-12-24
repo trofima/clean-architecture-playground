@@ -1,9 +1,11 @@
 import {useEffect} from 'react'
-import {useBlocker, useParams} from '@tanstack/react-router'
+import {useParams} from '@tanstack/react-router'
 import {useAppDependencies} from '@/common/app-context'
 import {useIntegration} from '@/common/integration'
 import {presentOrder} from './presenter'
-import {OrderView, type OrderController} from './view'
+import {makeOrderController} from './controller'
+import {useOrderBlocker} from './use-order-blocker'
+import {OrderView} from './view'
 
 const OrderScreen = ({orderId}: {orderId: string}) => {
   const {orderManagement} = useAppDependencies()
@@ -15,16 +17,8 @@ const OrderScreen = ({orderId}: {orderId: string}) => {
   const makeOrderIntegration = (id: string) => {
     const order = orderManagement.makeOrder()
 
-    const controller: OrderController = {
-      initialize: () => order.render(id),
-      change: (field, value) => order.changeField(field, value),
-      close: () => order.close(),
-      confirmClose: () => order.confirmClose(),
-      save: () => order.save(),
-    }
-
     return {
-      controller,
+      controller: makeOrderController(order, id),
       presentation: order.presentation,
       present: presentOrder,
       dispose: () => order.dispose(),
@@ -33,15 +27,7 @@ const OrderScreen = ({orderId}: {orderId: string}) => {
 
   const {viewModel, controller} = useIntegration(makeOrderIntegration, orderId)
 
-  // Ask core to confirm leaving however the user leaves (Back button, browser back, or link)
-  useBlocker({
-    shouldBlockFn: async () => {
-      if (!controller) return false
-      const canLeave = await controller.confirmClose()
-      return !canLeave
-    },
-    enableBeforeUnload: false,
-  })
+  useOrderBlocker(controller)
 
   return viewModel && controller ? <OrderView viewModel={viewModel} controller={controller} /> : null
 }

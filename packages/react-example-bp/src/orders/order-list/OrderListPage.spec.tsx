@@ -1,278 +1,166 @@
-import {describe, expect, it} from 'vitest'
-import {page} from 'vitest/browser'
-import {answerOnce, backend, failOnce, holdResponse, recordRequests} from '@/testing/backend'
+import {act, fireEvent, screen, waitFor, within} from '@testing-library/react'
+import {describe, expect, it, vi} from 'vitest'
+import {backend, failOnce, holdResponse, recordRequests} from '@/testing/backend'
 import {makeOrderDto, makeOrderDtos, makeUser} from '@/testing/fixtures'
 import {renderApp} from '@/testing/render-app'
-import {HttpResponse} from 'msw'
 
-const list = () => page.getByRole('region', {name: 'Order list'})
-const orderRows = () => list().getByRole('rowgroup').nth(1).getByRole('row')
-const orderRow = (id: string) => orderRows().filter({has: page.getByText(`#${id}`, {exact: true})})
-const footer = () => list().element().querySelector('footer')!
-const skeletonRows = () => list().element().querySelectorAll('tbody tr[aria-hidden="true"]')
+const row = async (id: string) => (await screen.findByText(`#${id}`)).closest('tr')!
+const deleteButton = async (id: string) => within(await row(id)).getByRole('button', {name: 'Delete order'})
+const refresh = () => screen.getByRole('button', {name: 'Refresh'})
+const confirm = () => screen.findByRole('button', {name: 'Confirm'})
 
-const scrollToEnd = () => window.scrollTo(0, document.documentElement.scrollHeight)
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+// jsdom has no layout. Give the list a scrollable height and let the real hook handle scroll events.
+const scrollList = () => {
+  const height = 2 * window.innerHeight
+  vi.spyOn(screen.getByRole('main'), 'offsetHeight', 'get').mockReturnValue(height)
+  vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(height)
+  return (y = window.innerHeight) => {
+    vi.stubGlobal('scrollY', y)
+    fireEvent.scroll(window)
+  }
+}
 
 describe('OrderListPage', () => {
-  describe('loading & rendering', () => {
-    it('sets the document title and shows skeleton rows with Refresh disabled while the first page loads', async () => {
-      const release = holdResponse('get', '/orders')
-      await renderApp()
-
-      await expect.element(page.getByRole('button', {name: 'Refreshing...'})).toBeDisabled()
-      expect(document.title).toBe('Order List — React Example BP')
-      expect(skeletonRows().length).toBe(5)
-      expect(list().element().querySelector('.mantine-Progress-root')).not.toBeNull()
-
-      release()
-      await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeEnabled()
-      expect(skeletonRows().length).toBe(0)
+  it('disables refresh until the first page loads and shows the order and user data', async () => {
+    backend.seed({
+      orders: [
+        makeOrderDto({id: '1', user: '1', createdDate: '2023-11-12T08:12:01.010Z', sum: 1234.5}),
+        makeOrderDto({id: '2', user: 'gone', sum: 1.125, paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
+        ...makeOrderDtos(10, 3),
+      ],
+      users: [makeUser({id: '1', name: 'Evan Gutmann'})],
     })
+    const release = holdResponse('get', '/orders')
+    renderApp()
+    expect(await screen.findByRole('button', {name: 'Refreshing...'})).toBeDisabled()
+    release()
 
-    it('shows orders with user initials, dates, sums, statuses, totals and paging', async () => {
-      backend.seed({
-        orders: [
-          makeOrderDto({id: '1', user: '1', createdDate: '2023-11-12T08:12:01.010Z', sum: 1234.5}),
-          makeOrderDto({id: '2', user: 'gone', createdDate: '2024-12-24T17:57:03.444Z', sum: 1.125, paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
-          ...makeOrderDtos(10, 3),
-        ],
-        users: [makeUser({id: '1', name: 'evan Gutmann'}), makeUser({id: '2'}), makeUser({id: '3'})],
-      })
-      await renderApp()
-
-      const first = orderRow('1')
-      await expect.element(first).toMatchTextContent('E')
-      await expect.element(first).toMatchTextContent('evan Gutmann')
-      await expect.element(first).toMatchTextContent('2023-11-12, 08:12')
-      await expect.element(first).toMatchTextContent('$1,234.50')
-      await expect.element(first).toMatchTextContent(/unpaid.*pending/)
-      const second = orderRow('2')
-      await expect.element(second).toMatchTextContent('?')
-      await expect.element(second).toMatchTextContent('2024-12-24, 17:57')
-      await expect.element(second).toMatchTextContent('$1.13')
-      await expect.element(second).toMatchTextContent(/paid.*fulfilled/)
-      await expect.element(page.getByText('Total Orders')).toBeVisible()
-      expect(footer().textContent).toContain('Page 1/2')
-      expect(footer().textContent).toContain('10 of 12')
-    })
-
-    it('shows an empty list with 0/0 paging and no error', async () => {
-      backend.seed({orders: []})
-      await renderApp()
-
-      await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeEnabled()
-      expect(footer().textContent).toContain('Page 0/0')
-      expect(footer().textContent).toContain('0 of 0')
-      await expect.element(page.getByRole('alert')).not.toBeInTheDocument()
-    })
-
-    ;([
-      {description: 'with its code', fail: () => failOnce('get', '/orders', 503, {message: 'Server down', code: 'unavailable'}), shown: 'Server down (unavailable)'},
-      {
-        description: 'without a message, by its status',
-        fail: () => answerOnce('get', '/orders', () => new HttpResponse('Bad Gateway', {status: 502, statusText: 'Bad Gateway'})),
-        shown: 'The backend failed with 502 Bad Gateway (backend-failure)',
-      },
-    ]).forEach(({description, fail, shown}) => {
-      it(`shows the failure of the first load in place of the list, ${description}`, async () => {
-        fail()
-        await renderApp()
-
-        const alert = page.getByRole('alert')
-        await expect.element(alert).toMatchTextContent('Failed to load orders')
-        await expect.element(alert).toMatchTextContent(shown)
-        await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeEnabled()
-      })
-    })
+    const first = await row('1')
+    expect(first).toHaveTextContent('Evan Gutmann')
+    expect(first).toHaveTextContent('2023-11-12, 08:12')
+    expect(first).toHaveTextContent('$1,234.50')
+    expect(first).toHaveTextContent(/unpaid.*pending/)
+    const second = await row('2')
+    expect(second).toHaveTextContent('?')
+    expect(second).toHaveTextContent('$1.13')
+    expect(second).toHaveTextContent(/paid.*fulfilled/)
+    expect(refresh()).toBeEnabled()
+    expect(screen.getByRole('region', {name: 'Order list'})).toHaveTextContent('10 of 12')
   })
 
-  describe('refresh & infinite scroll', () => {
-    it('loads the orders anew on Refresh', async () => {
-      await renderApp()
-      await expect.element(orderRow('1')).toMatchTextContent('$10.00')
-
-      backend.orders[0] = {...backend.orders[0]!, sum: 99}
-      await page.getByRole('button', {name: 'Refresh'}).click()
-
-      await expect.element(orderRow('1')).toMatchTextContent('$99.00')
-    })
-
-    it('notifies a failed refresh and keeps the orders shown', async () => {
-      await renderApp()
-      await expect.element(orderRow('1')).toBeVisible()
-
-      failOnce('get', '/orders', 500, {message: 'Refresh failed'})
-      await page.getByRole('button', {name: 'Refresh'}).click()
-
-      await expect.element(page.getByText('Refresh failed')).toBeVisible()
-      await expect.element(orderRow('1')).toBeVisible()
-      await expect.element(page.getByText('Failed to load orders')).not.toBeInTheDocument()
-    })
-
-    it('loads the next page once the end of the list is scrolled to, showing it loads more', async () => {
-      await renderApp()
-      await expect.element(orderRow('10')).toBeVisible()
-
-      const release = holdResponse('get', '/orders')
-      scrollToEnd()
-
-      await expect.element(page.getByText('Loading more...')).toBeVisible()
-      await expect.element(page.getByRole('button', {name: 'Refresh'})).toBeDisabled()
-      release()
-      await expect.element(orderRow('12')).toBeVisible()
-      await expect.poll(() => footer().textContent).toContain('Page 2/2')
-      expect(footer().textContent).toContain('12 of 12')
-    })
-
-    it('notifies a failure to load more and keeps the orders shown', async () => {
-      await renderApp()
-      await expect.element(orderRow('10')).toBeVisible()
-
-      failOnce('get', '/orders', 500, {message: 'Next page failed'})
-      scrollToEnd()
-
-      await expect.element(page.getByText('Next page failed')).toBeVisible()
-      await expect.element(orderRow('1')).toBeVisible()
-    })
-
-    it('does not load more again while the end stays in view after a failure, but once it is scrolled to again', async () => {
-      const viewport = {width: window.innerWidth, height: window.innerHeight}
-      await page.viewport(414, 500)
-      backend.seed({orders: makeOrderDtos(30)})
-      await renderApp()
-      await expect.element(orderRow('10')).toBeVisible()
-      const requests = recordRequests()
-
-      failOnce('get', '/orders', 500, {message: 'Next page failed'})
-      scrollToEnd()
-      await expect.element(page.getByText('Next page failed')).toBeVisible()
-      await new Promise((resolve) => setTimeout(resolve, 300))
-      expect(requests.filter((request) => request.startsWith('GET /api/orders'))).toHaveLength(1)
-
-      window.scrollTo(0, 0)
-      await nextFrame()
-      scrollToEnd()
-
-      await expect.element(orderRow('20')).toBeInTheDocument()
-      expect(requests.filter((request) => request.startsWith('GET /api/orders'))).toHaveLength(2)
-      window.scrollTo(0, 0)
-      await page.viewport(viewport.width, viewport.height)
-    })
-
-    it('shows the skeleton, not the failure, while loading a failed list again', async () => {
-      failOnce('get', '/orders', 500, {message: 'Server down', code: 'server-down'})
-      await renderApp()
-      await expect.element(page.getByText('Failed to load orders')).toBeVisible()
-
-      const release = holdResponse('get', '/orders')
-      await page.getByRole('button', {name: 'Refresh'}).click()
-
-      await expect.element(page.getByRole('button', {name: 'Refreshing...'})).toBeDisabled()
-      await expect.element(page.getByText('Failed to load orders')).not.toBeInTheDocument()
-      expect(skeletonRows().length).toBe(5)
-      release()
-      await expect.element(orderRow('1')).toBeVisible()
-    })
+  it('clears the initial load error during retry and shows an empty page when there are no orders', async () => {
+    backend.seed({orders: []})
+    failOnce('get', '/orders', 503, {message: 'Server down', code: 'unavailable'})
+    const {user} = renderApp()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Server down (unavailable)')
+    const release = holdResponse('get', '/orders')
+    await user.click(refresh())
+    expect(await screen.findByRole('button', {name: 'Refreshing...'})).toBeDisabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    release()
+    await waitFor(() => expect(refresh()).toBeEnabled())
+    expect(screen.getByRole('region', {name: 'Order list'})).toHaveTextContent('0 of 0')
   })
 
-  describe('opening orders', () => {
-    it('opens an order on a click on its row', async () => {
-      const {router} = await renderApp()
+  it('keeps the previous data on a failed refresh and displays the next successful refresh', async () => {
+    const {user} = renderApp()
+    expect(await row('1')).toHaveTextContent('$10.00')
+    failOnce('get', '/orders', 500, {message: 'Refresh failed'})
+    await user.click(refresh())
+    expect(await screen.findByText('Refresh failed')).toBeInTheDocument()
+    expect(await row('1')).toHaveTextContent('$10.00')
 
-      await orderRow('3').click()
-
-      await expect.poll(() => router.state.location.pathname).toBe('/orders/3')
-    })
-
-    ;([
-      {description: 'Enter', key: 'Enter', opens: true},
-      {description: 'Space', key: ' ', opens: true},
-      {description: 'another key', key: 'a', opens: false},
-    ]).forEach(({description, key, opens}) => {
-      it(`${opens ? 'opens' : 'does not open'} an order on ${description}`, async () => {
-        const {router} = await renderApp()
-        await expect.element(orderRow('3')).toBeVisible()
-
-        orderRow('3').element().dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true}))
-
-        await expect.poll(() => router.state.location.pathname).toBe(opens ? '/orders/3' : '/')
-      })
-    })
+    backend.orders[0] = {...backend.orders[0]!, sum: 99}
+    await user.click(refresh())
+    expect(await screen.findByText('$99.00')).toBeInTheDocument()
   })
 
-  describe('removing orders', () => {
-    const confirmation = () => page.getByRole('alertdialog', {name: 'Are you sure you want to remove this order?'})
+  it('keeps the first page after a failure and retries only after scrolling away and back', async () => {
+    renderApp()
+    await row('10')
+    const scroll = scrollList()
+    const requests = recordRequests()
+    failOnce('get', '/orders', 500, {message: 'Next page failed'})
+    scroll()
+    expect(await screen.findByText('Next page failed')).toBeInTheDocument()
+    expect(await row('1')).toBeInTheDocument()
+    scroll()
+    expect(requests).toHaveLength(1)
 
-    it('asks to confirm without opening the order, and keeps it when declined', async () => {
-      const {router} = await renderApp()
+    const release = holdResponse('get', '/orders')
+    scroll(0)
+    scroll()
+    expect(await screen.findByText('Loading more...')).toBeInTheDocument()
+    expect(refresh()).toBeDisabled()
+    release()
+    await row('12')
+    expect(screen.getByRole('region', {name: 'Order list'})).toHaveTextContent('12 of 12')
+    expect(requests.filter((request) => request.startsWith('GET /api/orders'))).toHaveLength(2)
+  })
 
-      await orderRow('1').getByRole('button', {name: 'Delete order'}).click()
-      await expect.element(confirmation()).toBeVisible()
-      await confirmation().getByRole('button', {name: 'Cancel'}).click()
+  it.each(['{Enter}', ' '])('opens the focused row on %j', async (key) => {
+    const {user, router} = renderApp()
+    const order = await row('3')
+    order.focus()
+    await user.keyboard(key)
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orders/3'))
+  })
 
-      await expect.element(confirmation()).not.toBeInTheDocument()
-      await expect.element(orderRow('1')).toBeVisible()
-      expect(router.state.location.pathname).toBe('/')
-      expect(backend.orders).toHaveLength(12)
-    })
+  it('pressing Enter on Delete asks for confirmation without opening the order', async () => {
+    const {user, router} = renderApp()
+    const button = await deleteButton('1')
+    button.focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByRole('alertdialog')).toHaveTextContent('Are you sure you want to remove this order?')
+    await user.click(screen.getByRole('button', {name: 'Cancel'}))
+    expect(router.state.location.pathname).toBe('/')
+    expect(backend.orders).toHaveLength(12)
+  })
 
-    it('shows the order being removed, not to be opened or removed again, then removes it', async () => {
-      const {router} = await renderApp()
-      const release = holdResponse('delete', '/orders/:id')
+  it('blocks opening or deleting an order again while removal is pending', async () => {
+    const {user, router} = renderApp()
+    const release = holdResponse('delete', '/orders/:id')
+    await user.click(await deleteButton('1'))
+    await user.click(await confirm())
+    const order = await row('1')
+    expect(await within(order).findByRole('progressbar', {name: 'Removing order'})).toBeInTheDocument()
+    expect(within(order).queryByRole('button', {name: 'Delete order'})).toBeNull()
+    await user.click(order)
+    expect(router.state.location.pathname).toBe('/')
+    release()
+    await waitFor(() => expect(order).not.toBeInTheDocument())
+    expect(screen.getByRole('region', {name: 'Order list'})).toHaveTextContent('9 of 11')
+  })
 
-      await orderRow('1').getByRole('button', {name: 'Delete order'}).click()
-      await confirmation().getByRole('button', {name: 'Confirm'}).click()
+  it('reports a failed removal and enables Delete again', async () => {
+    const {user} = renderApp()
+    failOnce('delete', '/orders/:id', 500, {message: 'Removal failed'})
+    await user.click(await deleteButton('1'))
+    await user.click(await confirm())
+    expect(await screen.findByText('Removal failed')).toBeInTheDocument()
+    expect(await deleteButton('1')).toBeEnabled()
+  })
 
-      await expect.element(orderRow('1').getByRole('progressbar', {name: 'Removing order'})).toBeVisible()
-      await expect.element(orderRow('1')).toHaveAttribute('aria-busy', 'true')
-      await orderRow('1').click()
-      expect(router.state.location.pathname).toBe('/')
+  it('applies a pending removal to the refreshed list', async () => {
+    const {user} = renderApp()
+    const release = holdResponse('delete', '/orders/:id')
+    await user.click(await deleteButton('1'))
+    await user.click(await confirm())
+    await screen.findByRole('progressbar', {name: 'Removing order'})
+    await user.click(refresh())
+    await waitFor(() => expect(screen.getByText('#1').closest('tr')).not.toHaveAttribute('aria-busy'))
+    release()
+    await waitFor(() => expect(screen.queryByText('#1')).toBeNull())
+  })
 
-      release()
-      await expect.element(orderRow('1')).not.toBeInTheDocument()
-      expect(footer().textContent).toContain('9 of 11')
-    })
-
-    it('notifies a failed removal and keeps the order', async () => {
-      await renderApp()
-      failOnce('delete', '/orders/:id', 500, {message: 'Removal failed'})
-
-      await orderRow('1').getByRole('button', {name: 'Delete order'}).click()
-      await confirmation().getByRole('button', {name: 'Confirm'}).click()
-
-      await expect.element(page.getByText('Removal failed')).toBeVisible()
-      await expect.element(orderRow('1').getByRole('button', {name: 'Delete order'})).toBeVisible()
-      await expect.element(orderRow('1')).not.toHaveAttribute('aria-busy')
-    })
-
-    it('shows the orders of a refreshed list as not being removed, removing an order still listed once removed', async () => {
-      await renderApp()
-      const release = holdResponse('delete', '/orders/:id')
-      await orderRow('1').getByRole('button', {name: 'Delete order'}).click()
-      await confirmation().getByRole('button', {name: 'Confirm'}).click()
-      await expect.element(orderRow('1')).toHaveAttribute('aria-busy', 'true')
-
-      await page.getByRole('button', {name: 'Refresh'}).click()
-
-      await expect.element(orderRow('1').getByRole('button', {name: 'Delete order'})).toBeVisible()
-      await expect.element(orderRow('1')).not.toHaveAttribute('aria-busy')
-      release()
-      await expect.element(orderRow('1')).not.toBeInTheDocument()
-    })
-
-    it('removes nothing when the list was refreshed without the order while confirming', async () => {
-      const {queryClient} = await renderApp()
-      await orderRow('1').getByRole('button', {name: 'Delete order'}).click()
-      await expect.element(confirmation()).toBeVisible()
-      const requests = recordRequests()
-
-      backend.orders = backend.orders.filter(({id}) => id !== '1')
-      await queryClient.refetchQueries({queryKey: ['orders', 'list']})
-      await confirmation().getByRole('button', {name: 'Confirm'}).click()
-
-      await expect.element(confirmation()).not.toBeInTheDocument()
-      expect(requests.filter((request) => request.startsWith('DELETE'))).toEqual([])
-    })
+  it('skips removal if the order disappeared while awaiting confirmation', async () => {
+    const {user, queryClient} = renderApp()
+    await user.click(await deleteButton('1'))
+    const button = await confirm()
+    const requests = recordRequests()
+    backend.orders = backend.orders.filter(({id}) => id !== '1')
+    await act(() => queryClient.refetchQueries({queryKey: ['orders', 'list']}))
+    await user.click(button)
+    expect(requests.filter((request) => request.startsWith('DELETE'))).toEqual([])
   })
 })

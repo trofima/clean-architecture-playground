@@ -1,15 +1,7 @@
-import type {KeyboardEvent, MouseEvent} from 'react'
+import type {OrderListController} from './controller'
 import {ActionIcon, Avatar, Badge, Group, Loader, Table, Text} from '@mantine/core'
 import {Trash2} from 'lucide-react'
 import type {PresentedOrderListItem} from './presenter'
-
-export interface OrderListController {
-  initialize: () => Promise<void>
-  refresh: () => Promise<void>
-  loadMore: () => Promise<void>
-  remove: (id: string) => Promise<void>
-  open: (id: string) => Promise<void>
-}
 
 interface OrderListItemProps {
   itemData: PresentedOrderListItem
@@ -28,29 +20,13 @@ const StatusBadge = ({label, tone}: {label: string, tone: 'success' | 'pending'}
 )
 
 export const OrderListItem = ({itemData, controller}: OrderListItemProps) => {
-  const handleOpen = () => {
-    if (!itemData.updating) void controller.open(itemData.id)
-  }
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLTableRowElement>) => {
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault()
-      handleOpen()
-    }
-  }
-
-  const handleRemove = (event: MouseEvent<HTMLButtonElement>) => {
-    event.stopPropagation()
-    if (!itemData.updating) void controller.remove(itemData.id)
-  }
-
   return (
     <Table.Tr
       tabIndex={0}
       aria-busy={itemData.updating || undefined}
       style={{cursor: itemData.updating ? 'default' : 'pointer', opacity: itemData.updating ? 0.6 : 1}}
-      onClick={handleOpen}
-      onKeyDown={handleKeyDown}
+      onClick={() => void controller.open(itemData)}
+      onKeyDown={(event) => void controller.openByKey(itemData, event)}
     >
       <Table.Td>
         <Group gap="sm" wrap="nowrap">
@@ -85,7 +61,7 @@ export const OrderListItem = ({itemData, controller}: OrderListItemProps) => {
             variant="subtle"
             color="red"
             aria-label="Delete order"
-            onClick={handleRemove}
+            onClick={(event) => void controller.remove(itemData, event)}
           >
             <Trash2 size={16} />
           </ActionIcon>

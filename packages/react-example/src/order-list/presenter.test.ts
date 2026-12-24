@@ -27,6 +27,14 @@ const makeOrder = (overrides: Partial<OrderListItem> = {}): OrderListItem => ({
 })
 
 describe('presentOrderList', () => {
+  it('keeps date-only values intact and formats zero as currency', () => {
+    const orders = [makeOrder({createdDate: '2024-01-15', sum: 0})]
+    const [item] = presentOrderList(makePresentation({orders})).list
+
+    assert.equal(item?.createdDate, '2024-01-15')
+    assert.equal(item?.sum, '$0.00')
+  })
+
   it('flags first load when loading with no orders', () => {
     const viewModel = presentOrderList(makePresentation({loading: 'list', orders: []}))
 

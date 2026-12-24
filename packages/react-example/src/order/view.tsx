@@ -1,4 +1,3 @@
-import type {FormEvent} from 'react'
 import {
   Alert,
   Badge,
@@ -18,17 +17,9 @@ import {
   Title,
 } from '@mantine/core'
 import {AlertCircle, ArrowLeft} from 'lucide-react'
-import type {EditableOrderField} from '@clean-architecture-playground/core'
+import type {OrderController} from './controller'
 import reactLogo from '@/assets/react-logo.svg'
 import type {OrderViewModel} from './presenter'
-
-export interface OrderController {
-  initialize: () => Promise<void>
-  change: (field: EditableOrderField, value: string) => void
-  close: () => Promise<void>
-  confirmClose: () => Promise<boolean>
-  save: () => Promise<void>
-}
 
 interface OrderViewProps {
   viewModel: OrderViewModel
@@ -51,11 +42,6 @@ const InspectorField = ({id, label, value, mono = false}: {
 )
 
 export const OrderView = ({viewModel, controller}: OrderViewProps) => {
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    void controller.save()
-  }
-
   return (
     <Box mih="100vh">
       <Box
@@ -91,7 +77,7 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
       </Box>
 
       <Container size="md" py="xl">
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={controller.save}>
           <Group
             component="header"
             justify="space-between"
@@ -167,7 +153,7 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
                         allowDeselect={false}
                         error={viewModel.fieldErrors.paymentStatus?.message}
                         // allowDeselect={false}: the value is never null
-                        onChange={(value) => controller.change('paymentStatus', value!)}
+                        onChange={(value) => controller.change('paymentStatus', value)}
                       />
 
                       <Select
@@ -179,7 +165,7 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
                         allowDeselect={false}
                         error={viewModel.fieldErrors.fulfillmentStatus?.message}
                         // allowDeselect={false}: the value is never null
-                        onChange={(value) => controller.change('fulfillmentStatus', value!)}
+                        onChange={(value) => controller.change('fulfillmentStatus', value)}
                       />
                     </SimpleGrid>
 

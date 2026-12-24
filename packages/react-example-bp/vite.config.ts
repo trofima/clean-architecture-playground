@@ -1,19 +1,15 @@
 import {fileURLToPath, URL} from 'node:url'
 import {defineConfig} from 'vitest/config'
-import {playwright} from '@vitest/browser-playwright'
 import babel from '@rolldown/plugin-babel'
 import {tanstackRouter} from '@tanstack/router-plugin/vite'
 import react, {reactCompilerPreset} from '@vitejs/plugin-react'
-import {msw} from 'msw/vite'
 
-export default defineConfig(({mode}) => ({
+export default defineConfig({
   plugins: [
     // Routes come from src/routes, each page in a chunk of its own
     tanstackRouter({target: 'react', autoCodeSplitting: true}),
     react(),
     babel({presets: [reactCompilerPreset()]}),
-    // Tests run in a real browser, with the network mocked by Mock Service Worker
-    mode === 'test' && msw({mode: 'worker-only'}),
   ],
   resolve: {
     alias: {
@@ -26,15 +22,10 @@ export default defineConfig(({mode}) => ({
     },
   },
   test: {
-    browser: {
-      enabled: true,
-      headless: true,
-      provider: playwright({
-        contextOptions: {locale: 'en-US', timezoneId: 'UTC'},
-      }),
-      instances: [{browser: 'chromium'}],
-      screenshotFailures: false,
-    },
+    environment: 'jsdom',
+    globals: true,
+    restoreMocks: true,
+    unstubGlobals: true,
     setupFiles: ['./src/test-setup.ts'],
     include: ['src/**/*.spec.{ts,tsx}'],
     coverage: {
@@ -50,4 +41,4 @@ export default defineConfig(({mode}) => ({
       ],
     },
   },
-}))
+})

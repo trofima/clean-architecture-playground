@@ -18,3 +18,4 @@ if (typeof globalThis.ResizeObserver === 'undefined')
     disconnect() {}
   }
 
+window.scrollTo = () => {}
