@@ -38,6 +38,10 @@ describe('presentOrderList', () => {
     expect(first.list[0]?.paymentTone).toBe('success')
     expect(first.list[0]?.fulfillmentTone).toBe('pending')
     expect(first.list[0]).toBe(second.list[0])
+    const missing = makeItem({userName: undefined, updating: true, createdDate: ''})
+    expect(presentOrderList({...base, orders: [missing]}).list[0]).toMatchObject({
+      userName: '', userInitial: '?', updating: true, createdDate: '',
+    })
   })
 
   it('identifies first load vs loading more', () => {

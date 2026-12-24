@@ -1,6 +1,7 @@
 {
   "compilerOptions": {
     "target": "ES2022",
+    "types": ["jest", "node"],
     "lib": [
       "ES2022",
       "DOM",
@@ -26,8 +27,6 @@
   "include": [
     "app",
     "src",
-    "vitest.config.mts",
-    "vitest.setup.ts",
     ".expo/types/**/*.ts",
     "expo-env.d.ts"
   ],

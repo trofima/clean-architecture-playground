@@ -2,6 +2,7 @@ node_modules/
 vendor/
 .expo/
 dist/
+coverage/
 web-build/
 android/
 ios/

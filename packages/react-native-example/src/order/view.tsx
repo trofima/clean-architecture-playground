@@ -11,26 +11,18 @@ import {
   Surface,
   Text,
   TextInput,
-  useTheme,
+  type MD3Theme,
 } from 'react-native-paper'
-import type {EditableOrderField} from '@clean-architecture-playground/core'
+import type {OrderController} from './controller'
 import type {OrderViewModel} from './presenter'
-
-export interface OrderController {
-  initialize: () => Promise<void>
-  change: (field: EditableOrderField, value: string) => void
-  close: () => Promise<void>
-  confirmClose: () => Promise<boolean>
-  save: () => Promise<void>
-}
 
 interface OrderViewProps {
   viewModel: OrderViewModel
   controller: OrderController
+  theme: MD3Theme
 }
 
-const InspectorRow = ({label, value}: {label: string, value: string}) => {
-  const theme = useTheme()
+const InspectorRow = ({label, value, theme}: {label: string, value: string, theme: MD3Theme}) => {
   return (
     <View style={styles.inspectorRow}>
       <Text variant="labelMedium" style={{color: theme.colors.onSurfaceVariant}}>
@@ -41,9 +33,7 @@ const InspectorRow = ({label, value}: {label: string, value: string}) => {
   )
 }
 
-export const OrderView = ({viewModel, controller}: OrderViewProps) => {
-  const theme = useTheme()
-
+export const OrderView = ({viewModel, controller, theme}: OrderViewProps) => {
   return (
     <View style={[styles.screen, {backgroundColor: theme.colors.background}]}>
       <Appbar.Header elevated>
@@ -135,15 +125,15 @@ export const OrderView = ({viewModel, controller}: OrderViewProps) => {
             <Card mode="outlined">
               <Card.Title title="Order Inspector" subtitle={`#${viewModel.data.id}`} />
               <Card.Content style={styles.inspectorContent}>
-                <InspectorRow label="User Name" value={viewModel.data.user} />
+                <InspectorRow theme={theme} label="User Name" value={viewModel.data.user} />
                 <Divider />
-                <InspectorRow label="Sum" value={viewModel.data.sum} />
+                <InspectorRow theme={theme} label="Sum" value={viewModel.data.sum} />
                 <Divider />
-                <InspectorRow label="Created Date" value={viewModel.data.createdDate} />
+                <InspectorRow theme={theme} label="Created Date" value={viewModel.data.createdDate} />
                 <Divider />
-                <InspectorRow label="Updated Date" value={viewModel.data.updatedDate} />
+                <InspectorRow theme={theme} label="Updated Date" value={viewModel.data.updatedDate} />
                 <Divider />
-                <InspectorRow label="Billing Address" value={viewModel.data.billingAddress} />
+                <InspectorRow theme={theme} label="Billing Address" value={viewModel.data.billingAddress} />
               </Card.Content>
             </Card>
           </View>

@@ -34,7 +34,15 @@ describe('ExpoNavigator', () => {
     expect(directLink.replace).toHaveBeenCalledWith('/')
   })
 
-  it('wraps router errors in NavigatorError', async () => {
+  it('reports a failed Back action to core as a navigation error', async () => {
+    const cause = new Error('Back failed')
+    const router = makeRouter({back: () => { throw cause }})
+    const failure = new ExpoNavigator(router).close()
+    await expect(failure).rejects.toBeInstanceOf(NavigatorError)
+    await expect(failure).rejects.toMatchObject({cause})
+  })
+
+  it('wraps errors opening an order in NavigatorError', async () => {
     const failing = makeRouter({
       push: vi.fn(() => {
         throw new Error('boom')

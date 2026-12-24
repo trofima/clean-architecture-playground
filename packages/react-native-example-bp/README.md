@@ -13,7 +13,7 @@ The same order management app as [react-native-example](../react-native-example)
 | Client UI state | Zustand (confirmation dialog, pending removal tracking, error snackbar) |
 | Forms & validation | React Hook Form + Zod (`zod/mini`) |
 | Data | `fetch` against [dummy-backend](../dummy-backend), validated at runtime with Zod |
-| Unit / Integration tests | Vitest + Testing Library (`jsdom` + `react-native-web`) + `tsc --noEmit` |
+| Unit / Integration tests | Jest (jest-expo) + React Native Testing Library + `tsc --noEmit` |
 
 ## Configuration
 
@@ -26,7 +26,10 @@ npm run web        # Expo Metro web dev server
 npm run android    # Launch on Android emulator / device
 npm run ios        # Launch on iOS simulator / device (macOS)
 npm run build:web  # Static web SPA export via Metro (dist/)
-npm test           # Vitest unit/integration tests + TypeScript check
-npm run test:watch # Vitest in watch mode
+npm test           # Jest component and API tests + TypeScript check
+npm run test:watch # Jest in watch mode
+npm run test:coverage # Jest coverage for application code in src
 npm run lint       # ESLint
 ```
+
+Screen tests render React Native Paper with the app’s query client, forms and confirmation store. They substitute the orders API and Expo Router, including the callback for blocked navigation. API tests mock fetch. No device, browser or running backend is required.

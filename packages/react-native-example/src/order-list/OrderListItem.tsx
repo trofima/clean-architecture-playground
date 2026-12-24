@@ -1,24 +1,17 @@
 import {memo} from 'react'
 import {StyleSheet, View} from 'react-native'
-import {ActivityIndicator, Avatar, Card, Chip, IconButton, Text, useTheme} from 'react-native-paper'
+import {ActivityIndicator, Avatar, Card, Chip, IconButton, Text, type MD3Theme} from 'react-native-paper'
 import {statusColors} from '@/common/theme'
+import type {OrderListController} from './controller'
 import type {PresentedOrderListItem} from './presenter'
-
-export interface OrderListController {
-  initialize: () => Promise<void>
-  refresh: () => Promise<void>
-  loadMore: () => Promise<void>
-  remove: (id: string) => Promise<void>
-  open: (id: string) => Promise<void>
-}
 
 interface OrderListItemProps {
   order: PresentedOrderListItem
   controller: OrderListController
+  theme: MD3Theme
 }
 
-export const OrderListItemCard = memo(({order, controller}: OrderListItemProps) => {
-  const theme = useTheme()
+export const OrderListItemCard = memo(({order, controller, theme}: OrderListItemProps) => {
   const paymentStyle = statusColors[order.paymentTone]
   const fulfillmentStyle = statusColors[order.fulfillmentTone]
 

@@ -1,32 +1,19 @@
-import {useCallback, useState} from 'react'
 import {FlatList, RefreshControl, StyleSheet, View} from 'react-native'
-import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
+import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, type MD3Theme} from 'react-native-paper'
 import {ReactNativeLogo} from '@/common/ReactNativeLogo'
-import {OrderListItemCard, type OrderListController} from './OrderListItem'
+import type {OrderListController} from './controller'
+import {OrderListItemCard} from './OrderListItem'
 import type {OrderListViewModel} from './presenter'
 
 interface OrderListViewProps {
   viewModel: OrderListViewModel
+  refreshing: boolean
+  onRefresh: () => void
   controller: OrderListController
+  theme: MD3Theme
 }
 
-export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
-  const theme = useTheme()
-  const [refreshing, setRefreshing] = useState(false)
-
-  const handleRefresh = useCallback(async () => {
-    setRefreshing(true)
-    try {
-      await controller.refresh()
-    } finally {
-      setRefreshing(false)
-    }
-  }, [controller])
-
-  const handleEndReached = useCallback(() => {
-    if (viewModel.canLoadMore) void controller.loadMore()
-  }, [controller, viewModel.canLoadMore])
-
+export const OrderListView = ({viewModel, controller, theme, refreshing, onRefresh}: OrderListViewProps) => {
   const listHeader = (
     <View style={styles.headerContent}>
       <View style={styles.kpiRow}>
@@ -123,17 +110,17 @@ export const OrderListView = ({viewModel, controller}: OrderListViewProps) => {
       <FlatList
         data={viewModel.list}
         keyExtractor={(item) => item.id}
-        renderItem={({item}) => <OrderListItemCard order={item} controller={controller} />}
+        renderItem={({item}) => <OrderListItemCard order={item} controller={controller} theme={theme} />}
         ListHeaderComponent={listHeader}
         ListEmptyComponent={listEmpty}
         ListFooterComponent={listFooter}
         contentContainerStyle={styles.listContent}
-        onEndReached={handleEndReached}
+        onEndReached={viewModel.canLoadMore ? controller.loadMore : undefined}
         onEndReachedThreshold={0.2}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
-            onRefresh={() => void handleRefresh()}
+            onRefresh={onRefresh}
           />
         }
       />

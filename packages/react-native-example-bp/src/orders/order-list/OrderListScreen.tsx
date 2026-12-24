@@ -1,5 +1,5 @@
 import {useCallback, useState} from 'react'
-import {FlatList, RefreshControl, StyleSheet, View} from 'react-native'
+import {FlatList, StyleSheet, View} from 'react-native'
 import {router} from 'expo-router'
 import {ActivityIndicator, Appbar, Chip, ProgressBar, Surface, Text, useTheme} from 'react-native-paper'
 import {notifyError, useUiStore} from '@/shared/confirmation-store'
@@ -165,6 +165,7 @@ export const OrderListScreen = () => {
       {isLoading && <ProgressBar indeterminate />}
 
       <FlatList
+        testID="orders-list"
         data={orders}
         keyExtractor={(item) => item.id}
         renderItem={({item}) => (
@@ -181,12 +182,8 @@ export const OrderListScreen = () => {
         contentContainerStyle={styles.listContent}
         onEndReached={handleEndReached}
         onEndReachedThreshold={0.2}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => void handlePullToRefresh()}
-          />
-        }
+        refreshing={refreshing}
+        onRefresh={() => void handlePullToRefresh()}
       />
     </View>
   )

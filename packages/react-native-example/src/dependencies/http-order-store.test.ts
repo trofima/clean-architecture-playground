@@ -44,6 +44,30 @@ describe('HttpOrderStore', () => {
     }))
   })
 
+  it('encodes the order ID and accepts an empty deletion response', async () => {
+    const fetch = vi.fn().mockResolvedValue(new Response(null, {status: 204}))
+    vi.stubGlobal('fetch', fetch)
+    await new HttpOrderStore('/api').removeOrder('a/b')
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/orders/a%2Fb', {method: 'DELETE'})
+  })
+
+  it('passes the signal to fetch and preserves the cancellation reason', async () => {
+    const abort = new AbortController()
+    const fetch = vi.fn().mockRejectedValue(new Error('aborted'))
+    vi.stubGlobal('fetch', fetch)
+    const result = new HttpOrderStore('/api').getOrder('7', {signal: abort.signal})
+    abort.abort(new Error('Left order'))
+    await expect(result).rejects.toBe(abort.signal.reason)
+    expect(fetch).toHaveBeenCalledWith('/api/orders/7', {signal: abort.signal})
+  })
+
+  it('reports the HTTP status when the server sends no error details', async () => {
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('Offline', {status: 502, statusText: 'Bad Gateway'})))
+    await expect(new HttpOrderStore().getOrder('7')).rejects.toMatchObject({
+      code: 'backend-failure', message: 'The backend failed with 502 Bad Gateway',
+    })
+  })
+
   it('turns HTTP error payloads into OrderStoreError with code', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
       new Response(JSON.stringify({message: 'Order "999" is not found', code: 'not-found'}), {status: 404}),

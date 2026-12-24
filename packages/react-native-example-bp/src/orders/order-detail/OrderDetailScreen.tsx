@@ -130,16 +130,16 @@ export const OrderDetailScreen = ({id}: {id: string}) => {
     leaveScreen()
   }
 
-  const onSubmit = handleSubmit(async (changes) => {
+  const onSubmit = handleSubmit((changes) => {
     if (!orderQuery.data || !hasUnsavedChanges) return
-    try {
-      const saved = await saveMutation.mutateAsync({...orderQuery.data, ...changes})
-      reset(pickChanges(saved))
-      disablePrevention()
-      leaveScreen()
-    } catch {
-      // Error snackbar is shown by useSaveOrderMutation's onError
-    }
+    saveMutation.mutate({...orderQuery.data, ...changes}, {
+      // Only the mounted screen should navigate. The mutation always updates the cache.
+      onSuccess: (saved) => {
+        reset(pickChanges(saved))
+        disablePrevention()
+        leaveScreen()
+      },
+    })
   })
 
   const order = orderQuery.data

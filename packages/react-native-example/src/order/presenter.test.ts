@@ -16,7 +16,7 @@ describe('presentOrder', () => {
       status: 'editing',
       canSave: true,
       closeNeedsConfirmation: true,
-      fieldErrors: {},
+      fieldErrors: {shippingAddress: {message: 'Required', code: 'required'}},
       order: {
         id: '7',
         createdDate: '2024-01-01T10:00:00.000Z',
@@ -36,6 +36,13 @@ describe('presentOrder', () => {
     expect(vm.closeNeedsConfirmation).toBe(true)
     expect(vm.data?.sum).toBe('$1,234.50')
     expect(vm.data?.user).toBe('Alice')
+    expect(vm.fieldErrors.shippingAddress?.message).toBe('Required')
+
+    const saving = presentOrder({...presentation, status: 'saving', canSave: false})
+    expect(saving.disabled).toBe(true)
+    expect(saving.saveButton).toEqual({disabled: true, label: 'Saving...'})
+    expect(saving.backButton.disabled).toBe(true)
+    expect(saving.data).toEqual(vm.data)
   })
 
   it('presents error state with code suffix', () => {
@@ -46,5 +53,6 @@ describe('presentOrder', () => {
     expect(vm.state).toBe('error')
     expect(vm.error?.title).toBe('Order loading failed with error')
     expect(vm.error?.description).toBe('Order "999" is not found (not-found)')
+    expect(presentOrder({status: 'failed', error: {message: 'Offline'}}).error?.description).toBe('Offline')
   })
 })
