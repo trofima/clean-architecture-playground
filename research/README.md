@@ -1,9 +1,26 @@
 # Test benchmarks
 
-Run these commands from the repository root with the workspace dependencies installed.
-The timing scripts use Hyperfine 2, a POSIX shell and the same browser dependencies as the test suites.
+## How Clean Architecture helps
+
+**Clean Architecture (CA) test suites ran faster and used less peak memory in all six examples**, even with the shared domain and core tests included in every CA run. The table compares [medians from ten runs](results/bench-compare.md) against each framework’s conventional implementation (BP).
+
+| Example | CA time | BP time | CA speedup | Peak memory saved with CA |
+| --- | ---: | ---: | ---: | ---: |
+| Native | 0.97 s | 5.63 s | 5.80× | 68.4% |
+| React | 1.82 s | 2.85 s | 1.56× | 29.1% |
+| Vue | 1.48 s | 5.26 s | 3.56× | 70.9% |
+| Angular | 2.94 s | 3.44 s | 1.17× | 5.0% |
+| Svelte | 2.65 s | 4.48 s | 1.69× | 33.4% |
+| React Native | 1.95 s | 3.36 s | 1.72× | 38.5% |
+
+CA lets developers test business rules in the core and much of the controller and presenter logic without rendering a UI. Across all six apps, CA used [66% fewer lines of test fixtures](results/bench-loc.txt) (237 vs. 696), even though total test and fixture code was about 5% larger.
+
+As the app grows, adding tests at these layers could keep the cost of testing each new feature low. How much the advantage grows depends on how many new tests need the full UI framework.
 
 ## Reproduce the reports
+
+Run these commands from the repository root with the workspace dependencies installed.
+The timing scripts use Hyperfine 2, a POSIX shell and the same browser dependencies as the test suites.
 
 Run the scripts sequentially so they don't compete for CPU or memory.
 
