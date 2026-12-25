@@ -1,0 +1,25 @@
+research/results/bench-cold.json
+Node + Mocha (core)            median=266.3ms  mean=270.5ms  CV=2.7%  IQR=9.3ms
+Mocha + happy-dom (native)     median=421.5ms  mean=420.8ms  CV=0.5%  IQR=0.8ms
+Vitest + jsdom (react)         median=642.6ms  mean=640.6ms  CV=2.3%  IQR=13.5ms
+Vitest + TestBed (angular-bp)  median=2195.4ms  mean=2200.0ms  CV=2.5%  IQR=36.8ms
+Vitest Browser (svelte-bp)     median=2340.2ms  mean=2340.8ms  CV=0.6%  IQR=2.6ms
+Jest (rn-bp)                   median=1330.5ms  mean=1356.5ms  CV=5.5%  IQR=129.3ms
+research/results/bench-pairs.json
+core+domain                    median=470.7ms  mean=469.5ms  CV=1.0%  IQR=9.3ms
+native (CA)                    median=1009.8ms  mean=1008.0ms  CV=7.6%  IQR=74.2ms
+native (BP)                    median=5697.8ms  mean=5729.8ms  CV=3.1%  IQR=123.4ms
+react (CA)                     median=1940.5ms  mean=1935.5ms  CV=12.7%  IQR=211.6ms
+react (BP)                     median=2588.0ms  mean=2631.3ms  CV=5.4%  IQR=196.0ms
+vue (CA)                       median=1383.2ms  mean=1377.6ms  CV=2.1%  IQR=23.0ms
+vue (BP)                       median=5213.3ms  mean=5250.5ms  CV=1.9%  IQR=133.3ms
+angular (CA)                   median=2824.2ms  mean=3014.4ms  CV=14.6%  IQR=126.4ms
+angular (BP)                   median=3390.1ms  mean=3415.9ms  CV=3.9%  IQR=41.5ms
+svelte (CA)                    median=2614.1ms  mean=2620.5ms  CV=2.4%  IQR=42.0ms
+svelte (BP)                    median=4446.5ms  mean=4438.7ms  CV=1.2%  IQR=97.0ms
+rn (CA)                        median=2161.0ms  mean=2179.2ms  CV=5.1%  IQR=72.9ms
+rn (BP)                        median=3351.9ms  mean=3357.6ms  CV=2.5%  IQR=103.1ms
+research/results/bench-scale.json
+1k                             median=356.3ms  mean=361.9ms  CV=6.5%  IQR=42.5ms
+5k                             median=624.6ms  mean=627.3ms  CV=2.5%  IQR=8.6ms
+20k                            median=1738.9ms  mean=1742.7ms  CV=0.8%  IQR=13.3ms
