@@ -29,3 +29,38 @@ M is a size proxy. Actual migrations may reuse adapter code or require changes t
 - Skip tests, setup, mocks, fixtures, declarations, alternatives, generated route trees, assets and standalone styles. Strip Vue and Svelte style blocks, Angular styles templates, Lit CSS declarations and React Native StyleSheet declarations in temporary copies. These patterns match the current examples. Theme objects, imports, inline style props and style references remain.
 - Use cloc's language-specific code counts, excluding blanks and comments. Count each path once, even when two files have identical contents. Only domain and core count as shared. Copied code in separate apps still contributes to each app's size.
 - Classify each CA adapter file once. Presenter modules go to presenters. Component templates, JSX/TSX, Vue, Svelte, Angular components, Lit elements and Lit rendering helpers go to UI. React bootstrap and router files go to glue along with controllers, stores, services and other integration code. Mixed files take one label, so the UI split is approximate. Changing labels affects CRR excluding UI but leaves CRR, M and Rₙ unchanged.
+
+## Static analysis
+
+The [paired report](results/bench-static.md) compares domain + core + one adapter with the matching BP application. The [JSON](results/bench-static.json) contains individual functions, internal edges, external imports, cycle paths, package lists and per-comparison Ca, Ce and I.
+
+Use Node 22, 24 or 26+, the installed workspace dependencies (ESLint and the TypeScript, Vue and Svelte parsers), and cloc. Install dependency-cruiser separately in this folder. From the repository root run
+
+```sh
+npm ci --prefix research/architecture
+node research/architecture/scripts/bench-crr.mjs
+node research/architecture/scripts/bench-static.mjs
+node --test research/architecture/scripts/static.test.mjs
+```
+
+Both analyses call the same production inventory and LOC counter. Angular HTML contributes LOC to its same-stem TypeScript component. Each Vue and Svelte component counts as one module. The shared code appears in every CA comparison, so a shared finding should only be counted once across the repository.
+
+### Complexity
+
+ESLint's classic complexity rule runs with a threshold of zero to retain functions with CC = 1. Count explicit functions, methods and callbacks, excluding implicit class field initializers, static blocks and top-level code. Parser errors stop the run. Template syntax is framework-specific. For example, Svelte's parser exposes inline arrow handlers, while Angular HTML is outside ESLint's function analysis. CC describes the functions visible to these parsers. It does not measure all UI branching.
+
+The median averages both middle observations for even samples. The risk count uses strictly CC > 10. The report lists all ties for the maximum with source locations.
+
+### Coupling and instability
+
+Dependency-cruiser resolves dependencies with TypeScript pre-compilation information. The original ESLint syntax trees identify explicit imports, re-exports and literal dynamic imports, avoiding compiler-injected dependencies. Local aliases and extensionless paths resolve against the production inventory. Named workspace value imports resolve through the public barrels to their defining source modules. Type-only imports count when their targets are in scope. Workspace declaration-only types, generated routes, SvelteKit generated types and assets are outside the graph.
+
+- Ca counts distinct internal modules importing a module. Ce counts distinct internal modules it imports. Every edge contributes once to each total, so their graph means are equal.
+- I = Ce / (Ca + Ce). An isolated module has no defined I. It remains in the module count and Ca/Ce summaries. High I indicates predominantly outgoing dependencies. It does not by itself establish poor quality.
+- Each simple directed cycle counts once regardless of starting point. Lazy and type-only edges can participate in static cycles without causing runtime initialization failures. Framework routing conventions without explicit imports create no edges.
+
+### Framework dependence
+
+The direct-import metric counts modules with no explicit imports from the framework, UI library, router, state, forms, reactive or query packages listed in [the classifier](scripts/static-metrics.mjs). Type-only framework imports count. General utilities and validation packages are neutral. Unknown packages require classification. The LOC percentage weights each qualifying module by its full production LOC.
+
+This measure cannot detect all indirect coupling or implicit framework use such as JSX, Vue macros and Svelte runes. The separate boundary test checks the actual domain and core edges for outward dependencies. Runtime package counts use the union of external names in the included package manifests' `dependencies`, excluding workspace packages and counting shared declarations once. They do not measure installed transitive packages or bundle size.
