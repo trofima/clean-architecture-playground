@@ -17,6 +17,16 @@ CA lets developers test business rules in the core and much of the controller an
 
 As the app grows, adding tests at these layers could keep the cost of testing each new feature low. How much the advantage grows depends on how many new tests need the full UI framework.
 
+## Presenter vs. component tests
+
+At 10 tests, the presenter suite ran **1.28× faster**. At 1,000 tests it ran **12× faster** (0.70 s vs. 8.44 s). This is where a separate presenter helps. Teams can check many state combinations directly and use component tests to verify the UI bindings.
+
+The [React benchmark](results/bench-levels.md) compares two ways to check the same five order states. Both paths use the same presenter, inputs, assertions, imports and Vitest/jsdom environment. The component path also mounts the production order view, reads the DOM and unmounts it. This checks that the UI actually reflects the presenter's output.
+
+![React presenter and component test times by suite size](results/bench-levels.svg)
+
+Each point repeats those five cases equally often. Timings include process startup. These results apply to this view and runner. They measure the cost of adding rendering to a presentation check, which neither the full-suite comparison nor the core scaling benchmark isolates.
+
 ## Reproduce the reports
 
 Run these commands from the repository root with the workspace dependencies installed.
@@ -28,12 +38,14 @@ Run the scripts sequentially so they don't compete for CPU or memory.
 node research/scripts/bench-pairs.mjs &&
 node research/scripts/bench-cold.mjs &&
 node research/scripts/bench-scale.mjs &&
+node research/scripts/bench-levels.mjs &&
+node research/scripts/bench-levels-report.mjs &&
 node research/scripts/bench-loc.mjs > research/results/bench-loc.txt &&
 node research/scripts/bench-stats.mjs research/results/bench-*.json > research/results/bench-stats.txt &&
 node research/scripts/bench-compare.mjs > research/results/bench-compare.md
 ```
 
-The pairs benchmark runs two warmups and ten measurements per case. Cold and scale each run one warmup and five measurements. A successful timing command replaces its matching JSON report in [results](results/). Regenerate the statistics and comparison after changing their source reports. Append `--smoke` to a timing command to run each case once with test output visible and leave reports unchanged. The [previous](results/previous/) folder preserves the five-run pairs report and its statistics. To compare with that run, use `node research/scripts/bench-compare.mjs research/results/previous/bench-pairs.json`.
+Pairs and levels run two warmups and ten measurements per case. Levels alternates which test level runs first in each round. Cold and scale each run one warmup and five measurements. A successful timing command replaces its matching JSON report in [results](results/). Regenerate the statistics and comparison after changing their source reports. Append `--smoke` to a timing command to check the setup without replacing reports. For levels this runs ten tests at each level once. The [previous](results/previous/) folder preserves the five-run pairs report and its statistics. To compare with that run, use `node research/scripts/bench-compare.mjs research/results/previous/bench-pairs.json`.
 
 ## What the reports measure
 
@@ -43,6 +55,7 @@ The pairs benchmark runs two warmups and ten measurements per case. Cold and sca
 | [Pairs](results/bench-pairs.json) | Domain and core together, then each CA app with both shared suites and each BP app on its own |
 | [Cold](results/bench-cold.json) | A fresh test process running one selected file per runner, including startup time. Filesystem caches stay warm. |
 | [Scale](results/bench-scale.json) | 1k, 5k and 20k repetitions of the same core order test in temporary Mocha suites |
+| [Levels](results/bench-levels.md) | Presenter vs. rendered React view at 10, 100, 500 and 1,000 tests, with [raw measurements](results/bench-levels.json) |
 | [LOC](results/bench-loc.txt) | Approximate production, test and fixture lines per package and across apps |
 | [Statistics](results/bench-stats.txt) | Sample size, median and mean wall time, coefficient of variation (CV), interquartile range (IQR) and median peak resident memory |
 

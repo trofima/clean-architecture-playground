@@ -5,6 +5,15 @@ Vitest + jsdom (react)         n=5  median=642.6ms  mean=640.6ms  CV=2.3%  IQR=1
 Vitest + TestBed (angular-bp)  n=5  median=2195.4ms  mean=2200.0ms  CV=2.5%  IQR=36.8ms  medianPeakRSS=575.3MiB
 Vitest Browser (svelte-bp)     n=5  median=2340.2ms  mean=2340.8ms  CV=0.6%  IQR=2.6ms  medianPeakRSS=383.2MiB
 Jest (rn-bp)                   n=5  median=1330.5ms  mean=1356.5ms  CV=5.5%  IQR=129.3ms  medianPeakRSS=155.3MiB
+research/results/bench-levels.json
+React unit (10)                n=10  median=651.9ms  mean=652.9ms  CV=3.4%  IQR=32.5ms  medianPeakRSS=217.1MiB
+React component (10)           n=10  median=835.3ms  mean=849.9ms  CV=6.1%  IQR=54.5ms  medianPeakRSS=241.0MiB
+React unit (100)               n=10  median=649.2ms  mean=669.9ms  CV=8.4%  IQR=38.2ms  medianPeakRSS=217.1MiB
+React component (100)          n=10  median=1627.8ms  mean=1658.8ms  CV=4.1%  IQR=109.5ms  medianPeakRSS=288.3MiB
+React unit (500)               n=10  median=691.4ms  mean=691.1ms  CV=3.6%  IQR=36.0ms  medianPeakRSS=224.5MiB
+React component (500)          n=10  median=4784.4ms  mean=4970.0ms  CV=11.1%  IQR=432.5ms  medianPeakRSS=541.0MiB
+React unit (1000)              n=10  median=703.2ms  mean=717.3ms  CV=7.0%  IQR=31.7ms  medianPeakRSS=226.3MiB
+React component (1000)         n=10  median=8440.4ms  mean=8532.4ms  CV=2.9%  IQR=382.0ms  medianPeakRSS=943.7MiB
 research/results/bench-pairs.json
 core+domain                    n=10  median=485.1ms  mean=489.0ms  CV=3.6%  IQR=32.1ms  medianPeakRSS=89.3MiB
 native (CA)                    n=10  median=970.8ms  mean=982.9ms  CV=4.4%  IQR=88.7ms  medianPeakRSS=118.0MiB

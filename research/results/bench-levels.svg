@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 410" font-family="system-ui, sans-serif" font-size="14" fill="#183047">
+<title>React test suite wall time in seconds</title>
+<rect width="800" height="410" fill="white"/>
+<text x="34" y="34" font-size="21" font-weight="bold">React test suite time (seconds)</text>
+<text x="34" y="61">Median and middle 50% of runs</text>
+<path d="M70 346H740" stroke="#dce4ea"/><text x="56" y="351" text-anchor="end">0</text>
+<path d="M70 296H740" stroke="#dce4ea"/><text x="56" y="301" text-anchor="end">2</text>
+<path d="M70 246H740" stroke="#dce4ea"/><text x="56" y="251" text-anchor="end">4</text>
+<path d="M70 196H740" stroke="#dce4ea"/><text x="56" y="201" text-anchor="end">6</text>
+<path d="M70 146H740" stroke="#dce4ea"/><text x="56" y="151" text-anchor="end">8</text>
+<path d="M70 96H740" stroke="#dce4ea"/><text x="56" y="101" text-anchor="end">10</text>
+<text x="76.5" y="369" text-anchor="middle">10</text>
+<text x="135" y="369" text-anchor="middle">100</text>
+<text x="395" y="369" text-anchor="middle">500</text>
+<text x="720" y="369" text-anchor="middle">1000</text>
+<text x="395" y="397" text-anchor="middle">Tests per process</text>
+<text x="460" y="60" font-weight="bold" fill="#ab4616">● Component</text>
+<polyline points="76.5,325.11695221175 135,305.304767494 395,226.38973112375 720,134.99106608875" fill="none" stroke="#ab4616" stroke-width="3"/>
+<path d="M76.5 325.773879879V324.4112142715" stroke="#ab4616" stroke-width="8" opacity=".4"/>
+<circle cx="76.5" cy="325.11695221175" r="4" fill="#ab4616"/>
+<path d="M135 305.649173647V302.9122466465" stroke="#ab4616" stroke-width="8" opacity=".4"/>
+<circle cx="135" cy="305.304767494" r="4" fill="#ab4616"/>
+<path d="M395 230.960565228V220.14913759300003" stroke="#ab4616" stroke-width="8" opacity=".4"/>
+<circle cx="395" cy="226.38973112375" r="4" fill="#ab4616"/>
+<path d="M720 136.67397673300002V127.12328939900004" stroke="#ab4616" stroke-width="8" opacity=".4"/>
+<circle cx="720" cy="134.99106608875" r="4" fill="#ab4616"/>
+<text x="625" y="60" font-weight="bold" fill="#006c78">● Unit</text>
+<polyline points="76.5,329.70301239175 135,329.76983216375 395,328.715645812 720,328.42071255025" fill="none" stroke="#006c78" stroke-width="3"/>
+<path d="M76.5 330.1810890565V329.369190081" stroke="#006c78" stroke-width="8" opacity=".4"/>
+<circle cx="76.5" cy="329.70301239175" r="4" fill="#006c78"/>
+<path d="M135 330.012729304V329.057573036" stroke="#006c78" stroke-width="8" opacity=".4"/>
+<circle cx="135" cy="329.76983216375" r="4" fill="#006c78"/>
+<path d="M395 329.28471585249997V328.3839390405" stroke="#006c78" stroke-width="8" opacity=".4"/>
+<circle cx="395" cy="328.715645812" r="4" fill="#006c78"/>
+<path d="M720 328.7628829375V327.97082575" stroke="#006c78" stroke-width="8" opacity=".4"/>
+<circle cx="720" cy="328.42071255025" r="4" fill="#006c78"/>
+</svg>

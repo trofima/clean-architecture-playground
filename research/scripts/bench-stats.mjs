@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
+import {levelResults} from './level-results.mjs'
 
 const files = process.argv.slice(2)
 if (!files.length) files.push(join(import.meta.dirname, '..', 'results', 'bench-pairs.json'))
@@ -7,7 +8,8 @@ const ms = seconds => (seconds * 1000).toFixed(1) + 'ms'
 
 for (const file of files) {
   console.log(file)
-  const {results} = JSON.parse(readFileSync(file, 'utf8'))
+  const data = JSON.parse(readFileSync(file, 'utf8'))
+  const results = data.results ?? levelResults(data)
   for (const result of results) {
     const times = result.measurements.map(m => m.time_wall_clock.value).sort((a, b) => a - b)
     const {mean, median, stddev} = result.summary.time_wall_clock
