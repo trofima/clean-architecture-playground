@@ -1,0 +1,197 @@
+diff --git a/packages/core/package.json b/packages/core/package.json
+index cd55ab2..02d8079 100644
+--- a/packages/core/package.json
++++ b/packages/core/package.json
+@@ -24,8 +24,7 @@
+   ],
+   "dependencies": {
+     "@borshch/utilities": "^4.3.0",
+-    "@clean-architecture-playground/domain": "file:../domain",
+-    "valibot": "^1.6.0"
++    "@clean-architecture-playground/domain": "file:../domain"
+   },
+   "devDependencies": {
+     "chai": "^6.3.0",
+diff --git a/packages/core/src/dependencies/order-store/order-page.js b/packages/core/src/dependencies/order-store/order-page.js
+index d133b3c..2ed2752 100644
+--- a/packages/core/src/dependencies/order-store/order-page.js
++++ b/packages/core/src/dependencies/order-store/order-page.js
+@@ -1,13 +1,16 @@
+-import * as v from 'valibot'
+ import {OrderRecord} from '@clean-architecture-playground/domain'
+ import {OrderStoreError} from './order-store.js'
+ import {readRecord} from '../read-record.js'
+ 
+ export const OrderPage = {
+   make: (page) => {
+-    const result = v.safeParse(schema, page)
+-    if (!result.success) throw OrderStoreError.invalidRecord('order page', describeIssues(result.issues))
+-    const {list, total} = result.output
++    if (page === null || typeof page !== 'object')
++      throw OrderStoreError.invalidRecord('order page', 'is not an object')
++    const {list, total} = page
++    const invalid = []
++    if (!Array.isArray(list)) invalid.push('list')
++    if (!Number.isInteger(total) || total < 0) invalid.push('total')
++    if (invalid.length) throw OrderStoreError.invalidRecord('order page', `has invalid fields: ${invalid.join(', ')}`)
+     if (total < list.length) throw OrderStoreError.invalidRecord('order page', 'total is less than list length')
+     return {list: list.map((order) => readRecord(OrderRecord.make, order, OrderStoreError)), total}
+   },
+@@ -24,13 +27,3 @@ export const OrderPage = {
+ 
+   isEmpty: ({list}) => list.length === 0,
+ }
+-
+-const schema = v.object({
+-  list: v.array(v.unknown()),
+-  total: v.pipe(v.number(), v.integer(), v.minValue(0)),
+-})
+-
+-const describeIssues = (issues) => {
+-  const invalidFields = [...new Set(issues.flatMap(({path}) => path?.[0]?.key ?? []))]
+-  return invalidFields.length ? `has invalid fields: ${invalidFields.join(', ')}` : 'is not an object'
+-}
+diff --git a/packages/core/src/order-list/order-list.js b/packages/core/src/order-list/order-list.js
+index 57862a2..05f2690 100644
+--- a/packages/core/src/order-list/order-list.js
++++ b/packages/core/src/order-list/order-list.js
+@@ -1,11 +1,10 @@
+-import * as v from 'valibot'
+ import {OrderRecord} from '@clean-architecture-playground/domain'
+ import {InputError} from '../errors/input-error.js'
+ import {OrderPage} from '../dependencies/order-store/order-page.js'
+ 
+ export const OrderList = {
+   make: ({limit = defaultLimit} = {}) => {
+-    if (!v.is(pageSizeSchema, limit)) throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
++    if (!Number.isInteger(limit) || limit < 1) throw new InputError('Page size must be a positive integer', {code: 'invalid-page-size'})
+     return {loading: undefined, error: undefined, list: [], offset: 0, limit, total: 0}
+   },
+ 
+@@ -53,7 +52,7 @@ export const OrderList = {
+     if (!OrderList.hasOrder(orderList, id)) throw makeOrderNotInListError(id)
+     if (OrderList.isOrderUpdating(orderList, id))
+       throw new InputError(`Order "${id}" is being updated`, {code: 'order-is-updating'})
+-    if (!v.is(updatesSchema, updates)) throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
++    if (updates === null || typeof updates !== 'object') throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
+ 
+     const notUpdatableFields = Object.keys(updates).filter((name) => !updatableFields.includes(name))
+     if (notUpdatableFields.length) throw new InputError(
+@@ -115,9 +114,5 @@ const makeOrder = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus
+   updating: false,
+ })
+ 
+-const pageSizeSchema = v.pipe(v.number(), v.integer(), v.minValue(1))
+-
+-const updatesSchema = v.looseObject({})
+-
+ // Their values follow the order record's rules
+ const updatableFields = ['paymentStatus', 'fulfillmentStatus']
+diff --git a/packages/domain/package.json b/packages/domain/package.json
+index 301ac1e..db536eb 100644
+--- a/packages/domain/package.json
++++ b/packages/domain/package.json
+@@ -27,7 +27,5 @@
+     "mocha": "^12.0.3",
+     "typescript": "^7.0.2"
+   },
+-  "dependencies": {
+-    "valibot": "^1.6.0"
+-  }
++  "dependencies": {}
+ }
+diff --git a/packages/domain/src/order-record/order-record.js b/packages/domain/src/order-record/order-record.js
+index 46508a2..8e7de14 100644
+--- a/packages/domain/src/order-record/order-record.js
++++ b/packages/domain/src/order-record/order-record.js
+@@ -1,28 +1,29 @@
+-import * as v from 'valibot'
+ import {parseRecord} from '../parse-record.js'
+ 
+ const paymentStatuses = ['paid', 'unpaid']
+ const fulfillmentStatuses = ['pending', 'fulfilled']
+ 
++const string = value => typeof value === 'string'
++const timestamp = value => string(value) &&
++  /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[ T]([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,9})?(Z| ?[+-]([01]\d|2[0-3])(:?[0-5]\d)?)$/.test(value)
++
+ const fields = {
+-  id: v.string(),
+-  createdDate: v.pipe(v.string(), v.isoTimestamp()),
+-  updatedDate: v.pipe(v.string(), v.isoTimestamp()),
+-  user: v.string(),
+-  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
+-  paymentStatus: v.picklist(paymentStatuses),
+-  fulfillmentStatus: v.picklist(fulfillmentStatuses),
+-  shippingAddress: v.pipe(v.string(), v.regex(/\S/)),
++  id: string,
++  createdDate: timestamp,
++  updatedDate: timestamp,
++  user: string,
++  sum: value => Number.isFinite(value) && value >= 0,
++  paymentStatus: value => paymentStatuses.includes(value),
++  fulfillmentStatus: value => fulfillmentStatuses.includes(value),
++  shippingAddress: value => string(value) && /\S/.test(value),
+ }
+ 
+-const schema = v.object(fields)
+-
+ export const OrderRecord = {
+   paymentStatuses,
+ 
+   fulfillmentStatuses,
+ 
+-  make: (record) => parseRecord('order', schema, record),
++  make: (record) => parseRecord('order', fields, record),
+ 
+-  isValidField: (name, value) => Object.hasOwn(fields, name) && v.is(fields[name], value),
++  isValidField: (name, value) => Object.hasOwn(fields, name) && fields[name](value),
+ }
+diff --git a/packages/domain/src/parse-record.js b/packages/domain/src/parse-record.js
+index 9e18245..8fd5141 100644
+--- a/packages/domain/src/parse-record.js
++++ b/packages/domain/src/parse-record.js
+@@ -1,9 +1,14 @@
+-import * as v from 'valibot'
+ import {DomainError} from './errors/domain-error.js'
+ 
+-export const parseRecord = (name, schema, record) => {
+-  const result = v.safeParse(schema, record)
+-  if (result.success) return result.output
+-  const invalidFields = [...new Set(result.issues.flatMap(({path}) => path?.[0]?.key ?? []))]
+-  throw DomainError.invalidRecord(name, invalidFields)
++export const parseRecord = (name, fields, record) => {
++  if (record === null || typeof record !== 'object') throw DomainError.invalidRecord(name, [])
++  const invalid = []
++  const output = {}
++  for (const [key, valid] of Object.entries(fields)) {
++    const value = record[key]
++    if (!valid(value)) invalid.push(key)
++    else output[key] = value
++  }
++  if (invalid.length) throw DomainError.invalidRecord(name, invalid)
++  return output
+ }
+diff --git a/packages/domain/src/user-record/user-record.js b/packages/domain/src/user-record/user-record.js
+index 11ab994..a21dd6c 100644
+--- a/packages/domain/src/user-record/user-record.js
++++ b/packages/domain/src/user-record/user-record.js
+@@ -1,15 +1,11 @@
+-import * as v from 'valibot'
+ import {DomainError} from '../errors/domain-error.js'
+ import {parseRecord} from '../parse-record.js'
+ 
+-const schema = v.object({
+-  id: v.string(),
+-  name: v.string(),
+-  billingAddress: v.string(),
+-})
++const string = value => typeof value === 'string'
++const fields = {id: string, name: string, billingAddress: string}
+ 
+ export const UserRecord = {
+-  make: (record) => parseRecord('user', schema, record),
++  make: (record) => parseRecord('user', fields, record),
+ 
+   makeList: (records) => {
+     if (!Array.isArray(records))

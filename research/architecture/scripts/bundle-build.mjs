@@ -4,8 +4,8 @@ import {createRequire} from 'node:module'
 import {dirname, join} from 'node:path'
 import {packages} from './production.mjs'
 
-export function buildClient(pkg, dest) {
-  const cwd = join(packages, pkg)
+export function buildClient(pkg, dest, source = packages) {
+  const cwd = join(source, pkg)
   const svelte = pkg.startsWith('svelte-')
   const expo = pkg.startsWith('react-native-')
   const out = join(cwd, svelte ? 'build' : 'dist')

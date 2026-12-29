@@ -1,0 +1,913 @@
+diff --git a/packages/angular-example-bp/package.json b/packages/angular-example-bp/package.json
+index 7e9e912..b4bcd7f 100644
+--- a/packages/angular-example-bp/package.json
++++ b/packages/angular-example-bp/package.json
+@@ -34,7 +34,7 @@
+     "@ngrx/signals": "^22.0.1",
+     "rxjs": "~7.8.0",
+     "tslib": "^2.3.0",
+-    "zod": "^4.6.7"
++    "valibot": "^1.6.0"
+   },
+   "devDependencies": {
+     "@angular/build": "^22.3.0",
+diff --git a/packages/angular-example-bp/src/app/orders/data-access/order-schemas.ts b/packages/angular-example-bp/src/app/orders/data-access/order-schemas.ts
+index 23aa248..fdb3083 100644
+--- a/packages/angular-example-bp/src/app/orders/data-access/order-schemas.ts
++++ b/packages/angular-example-bp/src/app/orders/data-access/order-schemas.ts
+@@ -1,33 +1,39 @@
+-import * as z from 'zod/mini';
++import * as v from 'valibot';
+ import { type OrderDto, type Page, type User, fulfillmentStatuses, paymentStatuses } from './order';
+ 
++const isoDate = v.pipe(v.string(), v.check(value => {
++  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/.exec(value)
++  if (!match) return false
++  const day = new Date(match[1]! + 'T00:00:00Z')
++  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === match[1]
++}))
++
+ // What the REST API must answer with. Its responses are checked against these at runtime:
+ // TypeScript types only describe what the app expects, not what arrives.
+ 
+-export const orderDtoSchema = z.object({
+-  id: z.string(),
+-  createdDate: z.iso.datetime(),
+-  updatedDate: z.iso.datetime(),
+-  user: z.string(),
+-  sum: z.number().check(z.nonnegative()),
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
+-  shippingAddress: z.string(),
+-}) satisfies z.ZodMiniType<OrderDto>;
++export const orderDtoSchema = v.object({
++  id: v.string(),
++  createdDate: isoDate,
++  updatedDate: isoDate,
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
++  shippingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, OrderDto>;
+ 
+-export const orderPageSchema = z
+-  .object({
+-    total: z.int().check(z.nonnegative()),
+-    list: z.array(orderDtoSchema),
+-  })
+-  .check(
+-    z.refine(({ total, list }) => total >= list.length, { message: 'is less than the list length', path: ['total'] }),
+-  ) satisfies z.ZodMiniType<Page<OrderDto>>;
++export const orderPageSchema = v.pipe(
++  v.object({
++    total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
++    list: v.array(orderDtoSchema),
++  }),
++  v.forward(v.check(({total, list}) => total >= list.length, 'is less than the list length'), ['total']),
++) satisfies v.GenericSchema<unknown, Page<OrderDto>>;
+ 
+-export const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
+-}) satisfies z.ZodMiniType<User>;
++export const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, User>;
+ 
+-export const usersSchema = z.array(userSchema);
++export const usersSchema = v.array(userSchema);
+diff --git a/packages/angular-example-bp/src/app/orders/data-access/orders-api.ts b/packages/angular-example-bp/src/app/orders/data-access/orders-api.ts
+index 16e4702..1a9ed5a 100644
+--- a/packages/angular-example-bp/src/app/orders/data-access/orders-api.ts
++++ b/packages/angular-example-bp/src/app/orders/data-access/orders-api.ts
+@@ -1,7 +1,7 @@
+ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+ import { Injectable, inject } from '@angular/core';
+ import { Observable, map, of, switchMap } from 'rxjs';
+-import * as z from 'zod/mini';
++import * as v from 'valibot';
+ import type { ApiError, Order, OrderDto, OrderSummary, Page, User } from './order';
+ import { orderDtoSchema, orderPageSchema, userSchema, usersSchema } from './order-schemas';
+ 
+@@ -59,11 +59,11 @@ export class InvalidResponseError extends Error {
+ 
+ /** Checks a response body against what the API must answer with. */
+ const parse =
+-  <T>(schema: z.ZodMiniType<T>, name: string) =>
++  <T>(schema: v.GenericSchema<unknown, T>, name: string) =>
+   (body: unknown): T => {
+-    const result = z.safeParse(schema, body);
+-    if (result.success) return result.data;
+-    const fields = [...new Set(result.error.issues.map(({ path }) => path.join('.') || '(root)'))];
++    const result = v.safeParse(schema, body);
++    if (result.success) return result.output;
++    const fields = [...new Set(result.issues.map(({ path }) => path?.map(item => item.key).join('.') || '(root)'))];
+     throw new InvalidResponseError(`Invalid ${name}: has invalid fields: ${fields.join(', ')}`);
+   };
+ 
+diff --git a/packages/native-example-bp/package.json b/packages/native-example-bp/package.json
+index 2be129d..bcb3555 100644
+--- a/packages/native-example-bp/package.json
++++ b/packages/native-example-bp/package.json
+@@ -30,7 +30,7 @@
+     "@lit/context": "^1.1.6",
+     "@lit/task": "^1.0.3",
+     "lit": "^3.3.3",
+-    "zod": "^4.6.7"
++    "valibot": "^1.6.0"
+   },
+   "devDependencies": {
+     "@vitest/browser-playwright": "5.1.2",
+diff --git a/packages/native-example-bp/src/api/schemas.ts b/packages/native-example-bp/src/api/schemas.ts
+index 78505d2..2ec11b1 100644
+--- a/packages/native-example-bp/src/api/schemas.ts
++++ b/packages/native-example-bp/src/api/schemas.ts
+@@ -1,43 +1,43 @@
+-import {z} from 'zod'
++import * as v from 'valibot'
+ import {ApiError} from './api-error.js'
+ import {fulfillmentStatuses, paymentStatuses, type OrderPage, type OrderRecord, type User} from './types.js'
+ 
+ // Only full ISO strings, as the server writes them (no date-only or offset forms)
+-const isoDate = z.string().refine((value) => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value)
++const isoDate = v.pipe(v.string(), v.check((value) => !Number.isNaN(Date.parse(value)) && new Date(value).toISOString() === value))
+ 
+ // Unknown fields are stripped: the app only keeps what it knows
+-const orderRecordSchema = z.object({
+-  id: z.string(),
++const orderRecordSchema = v.object({
++  id: v.string(),
+   createdDate: isoDate,
+   updatedDate: isoDate,
+-  user: z.string(),
+-  sum: z.number().nonnegative(),
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
+-  shippingAddress: z.string(),
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
++  shippingAddress: v.string(),
+ })
+ 
+-const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
++const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
+ })
+ 
+-const orderPageSchema = z.object({
+-  list: z.array(z.unknown()),
+-  total: z.number().int().nonnegative(),
+-}).refine(({list, total}) => total >= list.length, {message: 'total is less than list length', path: []})
++const orderPageSchema = v.pipe(v.object({
++  list: v.array(v.unknown()),
++  total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
++}), v.check(({list, total}) => total >= list.length, 'total is less than list length'))
+ 
+ const isPlainObject = (value: unknown): value is object =>
+   value !== null && typeof value === 'object' && !Array.isArray(value)
+ 
+-const parseRecord = <T>(schema: z.ZodType<T>, name: string, value: unknown): T => {
++const parseRecord = <T>(schema: v.GenericSchema<unknown, T>, name: string, value: unknown): T => {
+   if (!isPlainObject(value)) throw ApiError.invalidRecord(name, 'is not an object')
+-  const result = schema.safeParse(value)
+-  if (result.success) return result.data
+-  const fieldIssues = result.error.issues.filter(({path}) => path.length)
+-  if (!fieldIssues.length) throw ApiError.invalidRecord(name, result.error.issues[0].message)
+-  const fields = [...new Set(fieldIssues.map(({path}) => String(path[0])))]
++  const result = v.safeParse(schema, value)
++  if (result.success) return result.output
++  const fieldIssues = result.issues.filter(({path}) => path?.length)
++  if (!fieldIssues.length) throw ApiError.invalidRecord(name, result.issues[0].message)
++  const fields = [...new Set(fieldIssues.map(({path}) => String(path![0].key)))]
+   throw ApiError.invalidRecord(name, `has invalid fields: ${fields.join(', ')}`)
+ }
+ 
+diff --git a/packages/react-example-bp/package.json b/packages/react-example-bp/package.json
+index 583b9e0..51391f8 100644
+--- a/packages/react-example-bp/package.json
++++ b/packages/react-example-bp/package.json
+@@ -36,7 +36,7 @@
+     "react": "^19.3.1",
+     "react-dom": "^19.3.1",
+     "react-hook-form": "^7.56.4",
+-    "zod": "^4.6.7",
++    "valibot": "^1.6.0",
+     "zustand": "^5.0.5"
+   },
+   "devDependencies": {
+diff --git a/packages/react-example-bp/src/orders/data-access/order-schemas.ts b/packages/react-example-bp/src/orders/data-access/order-schemas.ts
+index dc9a6c6..6bdf806 100644
+--- a/packages/react-example-bp/src/orders/data-access/order-schemas.ts
++++ b/packages/react-example-bp/src/orders/data-access/order-schemas.ts
+@@ -1,33 +1,40 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {type OrderChanges, type OrderDto, type User, fulfillmentStatuses, paymentStatuses} from './order'
+ 
+-const shippingAddress = z.string().check(z.regex(/\S/, 'Shipping address is required'))
++const isoDate = v.pipe(v.string(), v.check(value => {
++  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value)
++  if (!match) return false
++  const day = new Date(match[1]! + 'T00:00:00Z')
++  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === match[1]
++}))
+ 
+-export const orderDtoSchema = z.object({
+-  id: z.string(),
+-  createdDate: z.iso.datetime({offset: true}),
+-  updatedDate: z.iso.datetime({offset: true}),
+-  user: z.string(),
+-  sum: z.number().check(z.nonnegative()),
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
++const shippingAddress = v.pipe(v.string(), v.regex(/\S/, 'Shipping address is required'))
++
++export const orderDtoSchema = v.object({
++  id: v.string(),
++  createdDate: isoDate,
++  updatedDate: isoDate,
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
+   shippingAddress,
+-}) satisfies z.ZodMiniType<OrderDto>
++}) satisfies v.GenericSchema<unknown, OrderDto>
+ 
+ // The orders of a page are read one by one, as orders
+-export const orderPageSchema = z.object({
+-  total: z.int().check(z.nonnegative()),
+-  list: z.array(z.unknown()),
++export const orderPageSchema = v.object({
++  total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
++  list: v.array(v.unknown()),
+ })
+ 
+-export const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
+-}) satisfies z.ZodMiniType<User>
++export const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, User>
+ 
+-export const orderChangesSchema = z.object({
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
++export const orderChangesSchema = v.object({
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
+   shippingAddress,
+-}) satisfies z.ZodMiniType<OrderChanges>
++}) satisfies v.GenericSchema<unknown, OrderChanges>
+diff --git a/packages/react-example-bp/src/orders/data-access/orders-api.ts b/packages/react-example-bp/src/orders/data-access/orders-api.ts
+index a6192e7..9b54b9c 100644
+--- a/packages/react-example-bp/src/orders/data-access/orders-api.ts
++++ b/packages/react-example-bp/src/orders/data-access/orders-api.ts
+@@ -1,4 +1,4 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import type {Order, OrderDto, OrderSummary, Page, User} from './order'
+ import {orderDtoSchema, orderPageSchema, userSchema} from './order-schemas'
+ 
+@@ -18,10 +18,10 @@ export const isUnreachable = (error: unknown) => error instanceof BackendError &
+ const BASE_URL = '/api'
+ 
+ // Data that breaks the record's rules is named by its top-level fields
+-const read = <T>(schema: z.ZodMiniType<T>, name: string, data: unknown): T => {
+-  const result = z.safeParse(schema, data)
+-  if (result.success) return result.data
+-  const fields = [...new Set(result.error.issues.flatMap(({path}) => path.length ? [String(path[0])] : []))]
++const read = <T>(schema: v.GenericSchema<unknown, T>, name: string, data: unknown): T => {
++  const result = v.safeParse(schema, data)
++  if (result.success) return result.output
++  const fields = [...new Set(result.issues.flatMap(({path}) => path?.length ? [String(path[0].key)] : []))]
+   const reason = fields.length ? `has invalid fields: ${fields.join(', ')}` : 'is not an object'
+   throw new BackendError(`Invalid ${name} record: ${reason}`, {code: 'invalid-record'})
+ }
+diff --git a/packages/react-example-bp/src/orders/order-detail/OrderDetailPage.tsx b/packages/react-example-bp/src/orders/order-detail/OrderDetailPage.tsx
+index f40d85e..9a7ba23 100644
+--- a/packages/react-example-bp/src/orders/order-detail/OrderDetailPage.tsx
++++ b/packages/react-example-bp/src/orders/order-detail/OrderDetailPage.tsx
+@@ -1,5 +1,5 @@
+ import {useEffect, useRef, type FormEvent} from 'react'
+-import {zodResolver} from '@hookform/resolvers/zod'
++import {valibotResolver} from '@hookform/resolvers/valibot'
+ import {Controller, useForm} from 'react-hook-form'
+ import {
+   Alert,
+@@ -74,7 +74,7 @@ export const OrderDetailPage = ({id}: {id: string}) => {
+     handleSubmit,
+     formState: {errors, isValid, isDirty},
+   } = useForm<OrderChanges>({
+-    resolver: zodResolver(orderChangesSchema),
++    resolver: valibotResolver(orderChangesSchema),
+     mode: 'onChange',
+     defaultValues: {
+       paymentStatus: 'unpaid',
+diff --git a/packages/react-native-example-bp/package.json b/packages/react-native-example-bp/package.json
+index 914c6d8..d03f450 100644
+--- a/packages/react-native-example-bp/package.json
++++ b/packages/react-native-example-bp/package.json
+@@ -42,7 +42,7 @@
+     "react-native-safe-area-context": "~5.11.1",
+     "react-native-screens": "~4.31.0",
+     "react-native-web": "^0.22.0",
+-    "zod": "^4.6.7",
++    "valibot": "^1.6.0",
+     "zustand": "^5.0.5"
+   },
+   "devDependencies": {
+diff --git a/packages/react-native-example-bp/src/orders/data-access/order-schemas.ts b/packages/react-native-example-bp/src/orders/data-access/order-schemas.ts
+index 43cd271..9e1dd89 100644
+--- a/packages/react-native-example-bp/src/orders/data-access/order-schemas.ts
++++ b/packages/react-native-example-bp/src/orders/data-access/order-schemas.ts
+@@ -1,43 +1,42 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {type OrderDto, type Page, type User, fulfillmentStatuses, paymentStatuses} from './order'
+ 
+-export const orderDtoSchema = z.object({
+-  id: z.string(),
+-  createdDate: z.iso.datetime(),
+-  updatedDate: z.iso.datetime(),
+-  user: z.string(),
+-  sum: z.number().check(z.nonnegative()),
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
+-  shippingAddress: z.string(),
+-}) satisfies z.ZodMiniType<OrderDto>
++const isoDate = v.pipe(v.string(), v.check(value => {
++  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?Z$/.exec(value)
++  if (!match) return false
++  const day = new Date(match[1]! + 'T00:00:00Z')
++  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === match[1]
++}))
+ 
+-export const orderPageSchema = z
+-  .object({
+-    total: z.int().check(z.nonnegative()),
+-    list: z.array(orderDtoSchema),
+-  })
+-  .check(
+-    z.refine(({total, list}) => total >= list.length, {
+-      message: 'is less than the list length',
+-      path: ['total'],
+-    }),
+-  ) satisfies z.ZodMiniType<Page<OrderDto>>
++export const orderDtoSchema = v.object({
++  id: v.string(),
++  createdDate: isoDate,
++  updatedDate: isoDate,
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
++  shippingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, OrderDto>
+ 
+-export const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
+-}) satisfies z.ZodMiniType<User>
++export const orderPageSchema = v.pipe(
++  v.object({
++    total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
++    list: v.array(orderDtoSchema),
++  }),
++  v.forward(v.check(({total, list}) => total >= list.length, 'is less than the list length'), ['total']),
++) satisfies v.GenericSchema<unknown, Page<OrderDto>>
+ 
+-export const usersSchema = z.array(userSchema)
++export const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, User>
+ 
+-export const orderChangesSchema = z.object({
+-  paymentStatus: z.enum(paymentStatuses),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses),
+-  shippingAddress: z.string().check(
+-    z.refine((value) => value.trim().length > 0, {
+-      message: 'Shipping address is required',
+-    }),
+-  ),
++export const usersSchema = v.array(userSchema)
++
++export const orderChangesSchema = v.object({
++  paymentStatus: v.picklist(paymentStatuses),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses),
++  shippingAddress: v.pipe(v.string(), v.regex(/\S/, 'Shipping address is required')),
+ })
+diff --git a/packages/react-native-example-bp/src/orders/data-access/orders-api.ts b/packages/react-native-example-bp/src/orders/data-access/orders-api.ts
+index b49b9b5..a902fb9 100644
+--- a/packages/react-native-example-bp/src/orders/data-access/orders-api.ts
++++ b/packages/react-native-example-bp/src/orders/data-access/orders-api.ts
+@@ -1,4 +1,4 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {BACKEND_URL} from '@/shared/backend'
+ import type {ApiError, Order, OrderDto, OrderSummary, Page, User} from './order'
+ import {orderDtoSchema, orderPageSchema, userSchema, usersSchema} from './order-schemas'
+@@ -18,10 +18,10 @@ export class HttpApiError extends Error {
+   }
+ }
+ 
+-const parse = <T>(schema: z.ZodMiniType<T>, name: string, body: unknown): T => {
+-  const result = z.safeParse(schema, body)
+-  if (result.success) return result.data
+-  const fields = [...new Set(result.error.issues.map(({path}) => path.join('.') || '(root)'))]
++const parse = <T>(schema: v.GenericSchema<unknown, T>, name: string, body: unknown): T => {
++  const result = v.safeParse(schema, body)
++  if (result.success) return result.output
++  const fields = [...new Set(result.issues.map(({path}) => path?.map(item => item.key).join('.') || '(root)'))]
+   throw new InvalidResponseError(`Invalid ${name}: has invalid fields: ${fields.join(', ')}`)
+ }
+ 
+diff --git a/packages/react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx b/packages/react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx
+index efc5eee..4251795 100644
+--- a/packages/react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx
++++ b/packages/react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx
+@@ -16,7 +16,7 @@ import {
+   TextInput,
+   useTheme,
+ } from 'react-native-paper'
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {useUiStore} from '@/shared/confirmation-store'
+ import {formatCurrency, formatDate} from '@/shared/formatters'
+ import {fulfillmentStatuses, paymentStatuses, type Order, type OrderChanges} from '../data-access/order'
+@@ -25,13 +25,13 @@ import {toApiError} from '../data-access/orders-api'
+ import {useOrderQuery, useSaveOrderMutation} from '../data-access/queries'
+ 
+ const orderChangesResolver: Resolver<OrderChanges> = async (values) => {
+-  const result = z.safeParse(orderChangesSchema, values)
+-  if (result.success) return {values: result.data, errors: {}}
++  const result = v.safeParse(orderChangesSchema, values)
++  if (result.success) return {values: result.output, errors: {}}
+ 
+   const errors: Record<string, {type: string, message: string}> = {}
+-  for (const issue of result.error.issues) {
+-    const field = String(issue.path[0] ?? 'root')
+-    if (!errors[field]) errors[field] = {type: issue.code, message: issue.message}
++  for (const issue of result.issues) {
++    const field = String(issue.path?.[0]?.key ?? 'root')
++    if (!errors[field]) errors[field] = {type: issue.type, message: issue.message}
+   }
+   return {values: {}, errors}
+ }
+diff --git a/packages/svelte-example-bp/package.json b/packages/svelte-example-bp/package.json
+index 906add9..05d27f8 100644
+--- a/packages/svelte-example-bp/package.json
++++ b/packages/svelte-example-bp/package.json
+@@ -36,7 +36,7 @@
+     "flowbite-svelte": "^1.33.1",
+     "flowbite-svelte-icons": "^3.1.0",
+     "svelte": "^5.60.0",
+-    "zod": "^4.6.7"
++    "valibot": "^1.6.0"
+   },
+   "devDependencies": {
+     "@sveltejs/adapter-static": "^4.0.1",
+diff --git a/packages/svelte-example-bp/src/lib/api/schemas.ts b/packages/svelte-example-bp/src/lib/api/schemas.ts
+index 6dd486f..73912ac 100644
+--- a/packages/svelte-example-bp/src/lib/api/schemas.ts
++++ b/packages/svelte-example-bp/src/lib/api/schemas.ts
+@@ -1,56 +1,62 @@
+-import * as z from 'zod'
++import * as v from 'valibot'
+ import {ApiError} from './api-error.ts'
+ 
++const isoDate = v.pipe(v.string(), v.check(value => {
++  const match = /^(\d{4}-\d{2}-\d{2})T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(value)
++  if (!match) return false
++  const day = new Date(match[1]! + 'T00:00:00Z')
++  return Number.isFinite(day.getTime()) && day.toISOString().slice(0, 10) === match[1]
++}))
++
+ export const paymentStatuses = ['paid', 'unpaid'] as const
+ export const fulfillmentStatuses = ['pending', 'fulfilled'] as const
+ 
+ // The editable fields, with how a broken rule reads to the user
+ const editableFields = {
+-  paymentStatus: z.enum(paymentStatuses, {error: `Payment status must be one of: ${paymentStatuses.join(', ')}`}),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses, {
+-    error: `Fulfillment status must be one of: ${fulfillmentStatuses.join(', ')}`,
+-  }),
+-  shippingAddress: z.string().regex(/\S/, {error: 'Shipping address is required'}),
++  paymentStatus: v.picklist(paymentStatuses, `Payment status must be one of: ${paymentStatuses.join(', ')}`),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses, `Fulfillment status must be one of: ${fulfillmentStatuses.join(', ')}`),
++  shippingAddress: v.pipe(v.string(), v.regex(/\S/, 'Shipping address is required')),
+ }
+ 
+-const isoTimestamp = z.iso.datetime({offset: true})
++const isoTimestamp = isoDate
+ 
+-export const orderRecordSchema = z.object({
+-  id: z.string(),
++export const orderRecordSchema = v.object({
++  id: v.string(),
+   createdDate: isoTimestamp,
+   updatedDate: isoTimestamp,
+-  user: z.string(),
+-  sum: z.number().nonnegative(),
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
+   ...editableFields,
+ })
+ 
+-export const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
++export const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
+ })
+ 
+-export const orderChangesSchema = z.object(editableFields)
++export const orderChangesSchema = v.object(editableFields)
+ 
+-const orderPageSchema = z.object({
+-  list: z.array(z.unknown()),
+-  total: z.int().nonnegative(),
++const orderPageSchema = v.object({
++  list: v.array(v.unknown()),
++  total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
+ })
+ 
+ export type PaymentStatus = (typeof paymentStatuses)[number]
+ export type FulfillmentStatus = (typeof fulfillmentStatuses)[number]
+-export type OrderRecord = z.infer<typeof orderRecordSchema>
+-export type User = z.infer<typeof userSchema>
++export type OrderRecord = v.InferOutput<typeof orderRecordSchema>
++export type User = v.InferOutput<typeof userSchema>
+ export type Order = Omit<OrderRecord, 'user'> & {user: User}
+-export type OrderChanges = z.infer<typeof orderChangesSchema>
++export type OrderChanges = v.InferOutput<typeof orderChangesSchema>
+ export type EditableField = keyof OrderChanges
+ export type FieldErrors = Partial<Record<EditableField, string>>
+ 
+ // The backend's data is checked as it comes: data breaking the rules fails as an invalid record, naming its invalid fields
+-export const parseRecord = <T>(name: string, schema: z.ZodType<T>, data: unknown): T => {
+-  const result = schema.safeParse(data)
+-  if (result.success) return result.data
+-  const invalidFields = [...new Set(result.error.issues.flatMap(({path}) => path.length ? [String(path[0])] : []))]
++export const parseRecord = <T>(name: string, schema: v.GenericSchema<unknown, T>, data: unknown): T => {
++  if (Array.isArray(data)) throw invalidRecord(name, 'is not an object')
++  const result = v.safeParse(schema, data)
++  if (result.success) return result.output
++  const invalidFields = [...new Set(result.issues.flatMap(({path}) => path?.length ? [String(path[0].key)] : []))]
+   throw invalidRecord(name, invalidFields.length ? `has invalid fields: ${invalidFields.join(', ')}` : 'is not an object')
+ }
+ 
+@@ -67,9 +73,9 @@ export const parseUsers = (data: unknown) => {
+ 
+ // The errors of the fields breaking their rules, by field
+ export const validateChanges = (changes: OrderChanges): FieldErrors => {
+-  const result = orderChangesSchema.safeParse(changes)
++  const result = v.safeParse(orderChangesSchema, changes)
+   if (result.success) return {}
+-  return Object.fromEntries(result.error.issues.map(({path: [field], message}) => [field, message]))
++  return Object.fromEntries(result.issues.map(({path, message}) => [String(path?.[0]?.key), message]))
+ }
+ 
+ const invalidRecord = (name: string, reason: string) =>
+diff --git a/packages/vue-example-bp/package.json b/packages/vue-example-bp/package.json
+index bf810fc..da4ba65 100644
+--- a/packages/vue-example-bp/package.json
++++ b/packages/vue-example-bp/package.json
+@@ -35,7 +35,7 @@
+     "vee-validate": "^4.15.0",
+     "vue": "^3.5.47",
+     "vue-router": "^4.5.1",
+-    "zod": "^4.6.7"
++    "valibot": "^1.6.0"
+   },
+   "devDependencies": {
+     "@vitejs/plugin-vue": "^6.1.1",
+diff --git a/packages/vue-example-bp/src/orders/data-access/order-schemas.spec.ts b/packages/vue-example-bp/src/orders/data-access/order-schemas.spec.ts
+index 8556c14..f337bf4 100644
+--- a/packages/vue-example-bp/src/orders/data-access/order-schemas.spec.ts
++++ b/packages/vue-example-bp/src/orders/data-access/order-schemas.spec.ts
+@@ -1,5 +1,5 @@
+ import {describe, expect, it} from 'vitest'
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {makeOrderDto, makeUser} from '@/testing/fixtures'
+ import {orderChangesSchema, orderDtoSchema, orderPageSchema, userSchema, usersSchema} from './order-schemas'
+ 
+@@ -7,20 +7,20 @@ describe('order-schemas', () => {
+   describe('orderDtoSchema', () => {
+     it.each(['2024-01-01T04:05:06+02:00', '2024-01-01 04:05:06.123456789-0500'])(
+       'accepts timestamp %s', createdDate => {
+-        expect(z.safeParse(orderDtoSchema, makeOrderDto({createdDate})).success).toBe(true)
++        expect(v.safeParse(orderDtoSchema, makeOrderDto({createdDate})).success).toBe(true)
+       },
+     )
+ 
+     it('accepts a valid order and strips unknown fields', () => {
+       const dto = makeOrderDto({sum: 0, paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'})
+-      const result = z.safeParse(orderDtoSchema, {...dto, extraSecret: 'hidden'})
++      const result = v.safeParse(orderDtoSchema, {...dto, extraSecret: 'hidden'})
+ 
+       expect(result.success).toBe(true)
+-      if (result.success) expect(result.data).toEqual(dto)
++      if (result.success) expect(result.output).toEqual(dto)
+     })
+ 
+     it.each([null, undefined, 'order', 42, []])('rejects non-object value: %o', (value) => {
+-      expect(z.safeParse(orderDtoSchema, value).success).toBe(false)
++      expect(v.safeParse(orderDtoSchema, value).success).toBe(false)
+     })
+ 
+     it.each([
+@@ -39,57 +39,57 @@ describe('order-schemas', () => {
+       {field: 'fulfillmentStatus', value: 'cancelled'},
+       {field: 'shippingAddress', value: 99},
+     ])('rejects invalid $field: $value', ({field, value}) => {
+-      const result = z.safeParse(orderDtoSchema, {...makeOrderDto(), [field]: value})
++      const result = v.safeParse(orderDtoSchema, {...makeOrderDto(), [field]: value})
+ 
+       expect(result.success).toBe(false)
+-      if (!result.success) expect(result.error.issues[0]?.path).toEqual([field])
++      if (!result.success) expect(result.issues[0]?.path?.map(item => item.key)).toEqual([field])
+     })
+   })
+ 
+   describe('orderPageSchema', () => {
+     it('accepts a valid page and an empty page', () => {
+-      const nonEmpty = z.safeParse(orderPageSchema, {total: 2, list: [makeOrderDto({id: '1'})]})
+-      const empty = z.safeParse(orderPageSchema, {total: 0, list: []})
++      const nonEmpty = v.safeParse(orderPageSchema, {total: 2, list: [makeOrderDto({id: '1'})]})
++      const empty = v.safeParse(orderPageSchema, {total: 0, list: []})
+ 
+       expect(nonEmpty.success).toBe(true)
+       expect(empty.success).toBe(true)
+     })
+ 
+     it.each([-1, 1.5, '1', null])('rejects invalid total: %o', (total) => {
+-      expect(z.safeParse(orderPageSchema, {total, list: []}).success).toBe(false)
++      expect(v.safeParse(orderPageSchema, {total, list: []}).success).toBe(false)
+     })
+ 
+     it('rejects total smaller than list length and points to total', () => {
+-      const result = z.safeParse(orderPageSchema, {
++      const result = v.safeParse(orderPageSchema, {
+         total: 1,
+         list: [makeOrderDto({id: '1'}), makeOrderDto({id: '2'})],
+       })
+ 
+       expect(result.success).toBe(false)
+       if (!result.success) {
+-        expect(result.error.issues[0]?.path).toEqual(['total'])
+-        expect(result.error.issues[0]?.message).toBe('is less than the list length')
++        expect(result.issues[0]?.path?.map(item => item.key)).toEqual(['total'])
++        expect(result.issues[0]?.message).toBe('is less than the list length')
+       }
+     })
+ 
+     it('rejects invalid order items inside list', () => {
+-      const result = z.safeParse(orderPageSchema, {
++      const result = v.safeParse(orderPageSchema, {
+         total: 1,
+         list: [{...makeOrderDto(), sum: -5}],
+       })
+ 
+       expect(result.success).toBe(false)
+-      if (!result.success) expect(result.error.issues[0]?.path).toEqual(['list', 0, 'sum'])
++      if (!result.success) expect(result.issues[0]?.path?.map(item => item.key)).toEqual(['list', 0, 'sum'])
+     })
+   })
+ 
+   describe('userSchema & usersSchema', () => {
+     it('accepts a valid user and strips unknown fields', () => {
+       const user = makeUser()
+-      const result = z.safeParse(userSchema, {...user, password: 'secret'})
++      const result = v.safeParse(userSchema, {...user, password: 'secret'})
+ 
+       expect(result.success).toBe(true)
+-      if (result.success) expect(result.data).toEqual(user)
++      if (result.success) expect(result.output).toEqual(user)
+     })
+ 
+     it.each([
+@@ -97,14 +97,14 @@ describe('order-schemas', () => {
+       {field: 'name', value: null},
+       {field: 'billingAddress', value: undefined},
+     ])('rejects invalid user $field', ({field, value}) => {
+-      expect(z.safeParse(userSchema, {...makeUser(), [field]: value}).success).toBe(false)
++      expect(v.safeParse(userSchema, {...makeUser(), [field]: value}).success).toBe(false)
+     })
+ 
+     it('accepts empty and populated user arrays and rejects non-arrays', () => {
+-      expect(z.safeParse(usersSchema, []).success).toBe(true)
+-      expect(z.safeParse(usersSchema, [makeUser()]).success).toBe(true)
+-      expect(z.safeParse(usersSchema, {list: []}).success).toBe(false)
+-      expect(z.safeParse(usersSchema, [{...makeUser(), name: 7}]).success).toBe(false)
++      expect(v.safeParse(usersSchema, []).success).toBe(true)
++      expect(v.safeParse(usersSchema, [makeUser()]).success).toBe(true)
++      expect(v.safeParse(usersSchema, {list: []}).success).toBe(false)
++      expect(v.safeParse(usersSchema, [{...makeUser(), name: 7}]).success).toBe(false)
+     })
+   })
+ 
+@@ -113,11 +113,11 @@ describe('order-schemas', () => {
+       {paymentStatus: 'unpaid', fulfillmentStatus: 'pending', shippingAddress: 'Main St 1'},
+       {paymentStatus: 'paid', fulfillmentStatus: 'fulfilled', shippingAddress: '  Main St 2  '},
+     ])('accepts valid changes: %o', (changes) => {
+-      expect(z.safeParse(orderChangesSchema, changes).success).toBe(true)
++      expect(v.safeParse(orderChangesSchema, changes).success).toBe(true)
+     })
+ 
+     it.each(['', '   ', '\t\n'])('rejects blank shipping address: %j', (shippingAddress) => {
+-      const result = z.safeParse(orderChangesSchema, {
++      const result = v.safeParse(orderChangesSchema, {
+         paymentStatus: 'paid',
+         fulfillmentStatus: 'pending',
+         shippingAddress,
+@@ -125,19 +125,19 @@ describe('order-schemas', () => {
+ 
+       expect(result.success).toBe(false)
+       if (!result.success) {
+-        expect(result.error.issues[0]?.path).toEqual(['shippingAddress'])
+-        expect(result.error.issues[0]?.message).toBe('Shipping address is required')
++        expect(result.issues[0]?.path?.map(item => item.key)).toEqual(['shippingAddress'])
++        expect(result.issues[0]?.message).toBe('Shipping address is required')
+       }
+     })
+ 
+     it('rejects unknown payment or fulfillment statuses', () => {
+-      expect(z.safeParse(orderChangesSchema, {
++      expect(v.safeParse(orderChangesSchema, {
+         paymentStatus: 'refunded',
+         fulfillmentStatus: 'pending',
+         shippingAddress: 'Main St',
+       }).success).toBe(false)
+ 
+-      expect(z.safeParse(orderChangesSchema, {
++      expect(v.safeParse(orderChangesSchema, {
+         paymentStatus: 'paid',
+         fulfillmentStatus: 'shipped',
+         shippingAddress: 'Main St',
+diff --git a/packages/vue-example-bp/src/orders/data-access/order-schemas.ts b/packages/vue-example-bp/src/orders/data-access/order-schemas.ts
+index e0e82f4..81d531d 100644
+--- a/packages/vue-example-bp/src/orders/data-access/order-schemas.ts
++++ b/packages/vue-example-bp/src/orders/data-access/order-schemas.ts
+@@ -1,47 +1,43 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import {type OrderDto, type Page, type User, fulfillmentStatuses, paymentStatuses} from './order'
+ 
+-export const orderChangesSchema = z.object({
+-  paymentStatus: z.enum(paymentStatuses, 'Payment status must be one of: paid, unpaid'),
+-  fulfillmentStatus: z.enum(fulfillmentStatuses, 'Fulfillment status must be one of: pending, fulfilled'),
+-  shippingAddress: z.string().check(z.regex(/\S/, 'Shipping address is required')),
++export const orderChangesSchema = v.object({
++  paymentStatus: v.picklist(paymentStatuses, 'Payment status must be one of: paid, unpaid'),
++  fulfillmentStatus: v.picklist(fulfillmentStatuses, 'Fulfillment status must be one of: pending, fulfilled'),
++  shippingAddress: v.pipe(v.string(), v.regex(/\S/, 'Shipping address is required')),
+ })
+ 
+ // The backend accepts a space or T separator, fractional seconds and numeric UTC offsets.
+-const timestamp = z.string().check(z.regex(
++const timestamp = v.pipe(v.string(), v.regex(
+   /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[ T]([01]\d|2[0-3]):[0-5]\d:[0-5]\d(\.\d{1,9})?(Z| ?[+-]([01]\d|2[0-3])(:?[0-5]\d)?)$/,
+ ))
+ 
+-export const orderDtoSchema = z.object({
+-  id: z.string(),
++export const orderDtoSchema = v.object({
++  id: v.string(),
+   createdDate: timestamp,
+   updatedDate: timestamp,
+-  user: z.string(),
+-  sum: z.number().check(z.nonnegative()),
+-  ...orderChangesSchema.shape,
+-}) satisfies z.ZodMiniType<OrderDto>
++  user: v.string(),
++  sum: v.pipe(v.number(), v.finite(), v.minValue(0)),
++  ...orderChangesSchema.entries,
++}) satisfies v.GenericSchema<unknown, OrderDto>
+ 
+-const pageEnvelope = z
+-  .object({
+-    list: z.array(z.unknown()),
+-    total: z.int().check(z.nonnegative()),
+-  })
+-  .check(
+-    z.refine(({total, list}) => total >= list.length, {
+-      message: 'is less than the list length',
+-      path: ['total'],
+-    }),
+-  )
++const pageEnvelope = v.pipe(
++  v.object({
++    list: v.array(v.unknown()),
++    total: v.pipe(v.number(), v.safeInteger(), v.minValue(0)),
++  }),
++  v.forward(v.check(({total, list}) => total >= list.length, 'is less than the list length'), ['total']),
++)
+ 
+-export const orderPageSchema = z.pipe(pageEnvelope, z.object({
+-  list: z.array(orderDtoSchema),
+-  total: z.number(),
+-})) satisfies z.ZodMiniType<Page<OrderDto>>
++export const orderPageSchema = v.pipe(pageEnvelope, v.object({
++  list: v.array(orderDtoSchema),
++  total: v.number(),
++})) satisfies v.GenericSchema<unknown, Page<OrderDto>>
+ 
+-export const userSchema = z.object({
+-  id: z.string(),
+-  name: z.string(),
+-  billingAddress: z.string(),
+-}) satisfies z.ZodMiniType<User>
++export const userSchema = v.object({
++  id: v.string(),
++  name: v.string(),
++  billingAddress: v.string(),
++}) satisfies v.GenericSchema<unknown, User>
+ 
+-export const usersSchema = z.array(userSchema)
++export const usersSchema = v.array(userSchema)
+diff --git a/packages/vue-example-bp/src/orders/data-access/orders-api.ts b/packages/vue-example-bp/src/orders/data-access/orders-api.ts
+index 7bc41b9..d263eae 100644
+--- a/packages/vue-example-bp/src/orders/data-access/orders-api.ts
++++ b/packages/vue-example-bp/src/orders/data-access/orders-api.ts
+@@ -1,4 +1,4 @@
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import type {ApiError, Order, OrderDto, OrderSummary, Page, User} from './order'
+ import {orderDtoSchema, orderPageSchema, userSchema, usersSchema} from './order-schemas'
+ 
+@@ -17,11 +17,11 @@ export class HttpApiError extends Error {
+   }
+ }
+ 
+-const parse = <T>(schema: z.ZodMiniType<T>, name: string, body: unknown): T => {
+-  const result = z.safeParse(schema, body)
+-  if (result.success) return result.data
+-  const issues = result.error.issues
+-  if (name === 'order page' && issues[0]?.code === 'custom')
++const parse = <T>(schema: v.GenericSchema<unknown, T>, name: string, body: unknown): T => {
++  const result = v.safeParse(schema, body)
++  if (result.success) return result.output
++  const issues = result.issues.map(issue => ({type: issue.type, path: issue.path?.map(item => item.key) ?? []}))
++  if (name === 'order page' && issues[0]?.type === 'check')
+     throw new InvalidResponseError('Invalid order page record: total is less than list length')
+ 
+   const path = issues[0]!.path
+diff --git a/packages/vue-example-bp/src/orders/order-detail/OrderDetailPage.vue b/packages/vue-example-bp/src/orders/order-detail/OrderDetailPage.vue
+index f86bb43..96b7217 100644
+--- a/packages/vue-example-bp/src/orders/order-detail/OrderDetailPage.vue
++++ b/packages/vue-example-bp/src/orders/order-detail/OrderDetailPage.vue
+@@ -11,7 +11,7 @@ import ProgressSpinner from 'primevue/progressspinner'
+ import Select from 'primevue/select'
+ import {ArrowLeft} from 'lucide-vue-next'
+ import {useForm} from 'vee-validate'
+-import * as z from 'zod/mini'
++import * as v from 'valibot'
+ import VueShell from '@/components/VueShell.vue'
+ import {formatCurrency, formatDate} from '@/shared/formatters'
+ import {closeOrder} from '@/router'
+@@ -41,16 +41,16 @@ const pickChanges = ({paymentStatus, fulfillmentStatus, shippingAddress}: Order)
+   shippingAddress,
+ })
+ 
+-const validate = (schema: z.ZodMiniType) => (value: unknown) => {
+-  const result = z.safeParse(schema, value)
+-  return result.success || result.error.issues[0]!.message
++const validate = (schema: v.GenericSchema) => (value: unknown) => {
++  const result = v.safeParse(schema, value)
++  return result.success || result.issues[0]!.message
+ }
+ 
+ const {errors, meta, defineField, resetForm, handleSubmit} = useForm<OrderChanges>({
+   validationSchema: {
+-    paymentStatus: validate(orderChangesSchema.shape.paymentStatus),
+-    fulfillmentStatus: validate(orderChangesSchema.shape.fulfillmentStatus),
+-    shippingAddress: validate(orderChangesSchema.shape.shippingAddress),
++    paymentStatus: validate(orderChangesSchema.entries.paymentStatus),
++    fulfillmentStatus: validate(orderChangesSchema.entries.fulfillmentStatus),
++    shippingAddress: validate(orderChangesSchema.entries.shippingAddress),
+   },
+   initialValues: {
+     paymentStatus: 'unpaid',

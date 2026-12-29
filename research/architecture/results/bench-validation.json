@@ -1,0 +1,357 @@
+{
+  "changes": [
+    {
+      "path": "packages/core/package.json",
+      "pkg": "core",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 2
+    },
+    {
+      "path": "packages/core/src/dependencies/order-store/order-page.js",
+      "pkg": "core",
+      "kind": "production",
+      "added": 7,
+      "deleted": 14
+    },
+    {
+      "path": "packages/core/src/order-list/order-list.js",
+      "pkg": "core",
+      "kind": "production",
+      "added": 2,
+      "deleted": 7
+    },
+    {
+      "path": "packages/domain/package.json",
+      "pkg": "domain",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 3
+    },
+    {
+      "path": "packages/domain/src/order-record/order-record.js",
+      "pkg": "domain",
+      "kind": "production",
+      "added": 14,
+      "deleted": 13
+    },
+    {
+      "path": "packages/domain/src/parse-record.js",
+      "pkg": "domain",
+      "kind": "production",
+      "added": 11,
+      "deleted": 6
+    },
+    {
+      "path": "packages/domain/src/user-record/user-record.js",
+      "pkg": "domain",
+      "kind": "production",
+      "added": 3,
+      "deleted": 7
+    },
+    {
+      "path": "packages/angular-example-bp/package.json",
+      "pkg": "angular-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/angular-example-bp/src/app/orders/data-access/order-schemas.ts",
+      "pkg": "angular-example-bp",
+      "kind": "production",
+      "added": 31,
+      "deleted": 25
+    },
+    {
+      "path": "packages/angular-example-bp/src/app/orders/data-access/orders-api.ts",
+      "pkg": "angular-example-bp",
+      "kind": "production",
+      "added": 5,
+      "deleted": 5
+    },
+    {
+      "path": "packages/native-example-bp/package.json",
+      "pkg": "native-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/native-example-bp/src/api/schemas.ts",
+      "pkg": "native-example-bp",
+      "kind": "production",
+      "added": 23,
+      "deleted": 23
+    },
+    {
+      "path": "packages/react-example-bp/package.json",
+      "pkg": "react-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/react-example-bp/src/orders/data-access/order-schemas.ts",
+      "pkg": "react-example-bp",
+      "kind": "production",
+      "added": 30,
+      "deleted": 23
+    },
+    {
+      "path": "packages/react-example-bp/src/orders/data-access/orders-api.ts",
+      "pkg": "react-example-bp",
+      "kind": "production",
+      "added": 5,
+      "deleted": 5
+    },
+    {
+      "path": "packages/react-example-bp/src/orders/order-detail/OrderDetailPage.tsx",
+      "pkg": "react-example-bp",
+      "kind": "production",
+      "added": 2,
+      "deleted": 2
+    },
+    {
+      "path": "packages/react-native-example-bp/package.json",
+      "pkg": "react-native-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/react-native-example-bp/src/orders/data-access/order-schemas.ts",
+      "pkg": "react-native-example-bp",
+      "kind": "production",
+      "added": 35,
+      "deleted": 36
+    },
+    {
+      "path": "packages/react-native-example-bp/src/orders/data-access/orders-api.ts",
+      "pkg": "react-native-example-bp",
+      "kind": "production",
+      "added": 5,
+      "deleted": 5
+    },
+    {
+      "path": "packages/react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx",
+      "pkg": "react-native-example-bp",
+      "kind": "production",
+      "added": 6,
+      "deleted": 6
+    },
+    {
+      "path": "packages/svelte-example-bp/package.json",
+      "pkg": "svelte-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/svelte-example-bp/src/lib/api/schemas.ts",
+      "pkg": "svelte-example-bp",
+      "kind": "production",
+      "added": 34,
+      "deleted": 28
+    },
+    {
+      "path": "packages/vue-example-bp/package.json",
+      "pkg": "vue-example-bp",
+      "kind": "manifest",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "packages/vue-example-bp/src/orders/data-access/order-schemas.spec.ts",
+      "pkg": "vue-example-bp",
+      "kind": "test",
+      "added": 28,
+      "deleted": 28
+    },
+    {
+      "path": "packages/vue-example-bp/src/orders/data-access/order-schemas.ts",
+      "pkg": "vue-example-bp",
+      "kind": "production",
+      "added": 29,
+      "deleted": 33
+    },
+    {
+      "path": "packages/vue-example-bp/src/orders/data-access/orders-api.ts",
+      "pkg": "vue-example-bp",
+      "kind": "production",
+      "added": 6,
+      "deleted": 6
+    },
+    {
+      "path": "packages/vue-example-bp/src/orders/order-detail/OrderDetailPage.vue",
+      "pkg": "vue-example-bp",
+      "kind": "production",
+      "added": 7,
+      "deleted": 7
+    }
+  ],
+  "before": [
+    {
+      "pkg": "domain",
+      "passed": 18
+    },
+    {
+      "pkg": "core",
+      "passed": 297
+    },
+    {
+      "pkg": "native-example",
+      "passed": 90,
+      "jsGzip": 86395,
+      "initialGzip": 86395
+    },
+    {
+      "pkg": "native-example-bp",
+      "passed": 210,
+      "jsGzip": 106538,
+      "initialGzip": 106538
+    },
+    {
+      "pkg": "react-example",
+      "passed": 70,
+      "jsGzip": 190347,
+      "initialGzip": 170809
+    },
+    {
+      "pkg": "react-example-bp",
+      "passed": 64,
+      "jsGzip": 210975,
+      "initialGzip": 176356
+    },
+    {
+      "pkg": "vue-example",
+      "passed": 68,
+      "jsGzip": 139205,
+      "initialGzip": 117110
+    },
+    {
+      "pkg": "vue-example-bp",
+      "passed": 139,
+      "jsGzip": 165459,
+      "initialGzip": 132064
+    },
+    {
+      "pkg": "angular-example",
+      "passed": 79,
+      "jsGzip": 198107,
+      "initialGzip": 155177
+    },
+    {
+      "pkg": "angular-example-bp",
+      "passed": 99,
+      "jsGzip": 219416,
+      "initialGzip": 173562
+    },
+    {
+      "pkg": "svelte-example",
+      "passed": 88,
+      "jsGzip": 128855,
+      "initialGzip": 124440
+    },
+    {
+      "pkg": "svelte-example-bp",
+      "passed": 219,
+      "jsGzip": 148398,
+      "initialGzip": 143530
+    },
+    {
+      "pkg": "react-native-example",
+      "passed": 46,
+      "jsGzip": 482920,
+      "initialGzip": 480503
+    },
+    {
+      "pkg": "react-native-example-bp",
+      "passed": 29,
+      "jsGzip": 579633,
+      "initialGzip": 560688
+    }
+  ],
+  "after": [
+    {
+      "pkg": "domain",
+      "passed": 18
+    },
+    {
+      "pkg": "core",
+      "passed": 297
+    },
+    {
+      "pkg": "native-example",
+      "passed": 90,
+      "jsGzip": 84642,
+      "initialGzip": 84642
+    },
+    {
+      "pkg": "native-example-bp",
+      "passed": 210,
+      "jsGzip": 84559,
+      "initialGzip": 84559
+    },
+    {
+      "pkg": "react-example",
+      "passed": 70,
+      "jsGzip": 188743,
+      "initialGzip": 169204
+    },
+    {
+      "pkg": "react-example-bp",
+      "passed": 64,
+      "jsGzip": 206257,
+      "initialGzip": 172088
+    },
+    {
+      "pkg": "vue-example",
+      "passed": 68,
+      "jsGzip": 137536,
+      "initialGzip": 115441
+    },
+    {
+      "pkg": "vue-example-bp",
+      "passed": 139,
+      "jsGzip": 161076,
+      "initialGzip": 127686
+    },
+    {
+      "pkg": "angular-example",
+      "passed": 79,
+      "jsGzip": 196014,
+      "initialGzip": 153085
+    },
+    {
+      "pkg": "angular-example-bp",
+      "passed": 99,
+      "jsGzip": 214527,
+      "initialGzip": 168675
+    },
+    {
+      "pkg": "svelte-example",
+      "passed": 88,
+      "jsGzip": 127184,
+      "initialGzip": 122769
+    },
+    {
+      "pkg": "svelte-example-bp",
+      "passed": 219,
+      "jsGzip": 126550,
+      "initialGzip": 121683
+    },
+    {
+      "pkg": "react-native-example",
+      "passed": 46,
+      "jsGzip": 463537,
+      "initialGzip": 461121
+    },
+    {
+      "pkg": "react-native-example-bp",
+      "passed": 29,
+      "jsGzip": 504806,
+      "initialGzip": 485857
+    }
+  ]
+}

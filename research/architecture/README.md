@@ -107,3 +107,25 @@ The benchmark uses each web package's `npm run build` and invokes each installed
 - The delta is CA minus BP, divided by BP for the percentage. Core share uses standalone full-core gzip divided by CA total JS gzip. It is an estimate because production tree shaking, shared compression and chunk boundaries change the marginal cost.
 
 For the recorded run, both Expo Web apps resolved the same shared versions and emitted six matching JS chunk roles. The local installation contained Expo 58.1.2, Expo Router 58.0.35, React Native 0.89.0 and React Native Web 0.21.4. These differ from the versions requested by the manifests. Use the JSON version inventory when comparing future runs.
+
+## Replacing validation dependencies
+
+The [validation experiment](results/bench-validation.md) measures two questions separately. [Raw results](results/bench-validation.json) contain gzip bytes, passing test counts and file-level additions and deletions.
+
+1. **How sensitive is the bundle comparison to the validation library?** Keep the original Valibot CA and compare it with each [BP migration to Valibot](experiments/validation/valibot.patch). All other libraries stay in place. The React form switches from the Zod resolver to the Valibot resolver. This measures the effect of replacing validation in these apps, including the code needed to preserve each app's existing rules. The rules still differ between apps.
+2. **How far does a shared validator replacement propagate?** Replace Valibot in domain and core with [custom validation](experiments/validation/custom.patch). Keep their public contracts intact and exercise all six clients. Compare these builds with the original CA builds. This experiment is separate from the Valibot parity comparison.
+
+Run from the repository root with Git, workspace dependencies and Playwright Chromium installed.
+
+```sh
+node --test research/architecture/scripts/validation.test.mjs
+node research/architecture/scripts/bench-validation.mjs
+```
+
+The runner copies tracked working files into a temporary workspace, links installed dependencies and resolves the local domain and core from the copy. It runs all 14 package suites and 12 production builds before and after applying the patches. Each client must reach the orders endpoint in Chromium. It uses the [bundle protocol](#client-bundle-size) and measures a fresh baseline in the same workspace to account for path-sensitive chunking. The recorded versions are Valibot 1.6.0 and Zod 4.6.7. No package install, dependency upgrade or lockfile rewrite is part of the migration.
+
+The separate differential test compares acceptance and parsed output for 75 order inputs against each implementation's own original behavior. It covers extra fields, incorrect types, dates, status values, amounts and blank addresses. The package suites cover additional cases including user records, pages, errors and UI behavior. Passing these checks does not prove equivalence for all inputs.
+
+Changes are Git numstat physical lines, including formatting. Production file counts exclude manifests and tests. UI files are changed TSX, Vue or Svelte components. A schema test that invokes the library directly counts as a changed test file. The same shared change counts once across the six CA clients. One developer maintaining a single app faces a different scope. The two migrations have different targets, and file counts do not measure hours, implementation difficulty or ongoing maintenance of custom code.
+
+In the recorded run, nine baseline JS totals matched the original bundle study byte for byte. The isolated build differed by +9 bytes for Angular CA, +3 bytes for Expo Web BP and +4,114 bytes for Expo Web CA. Both isolated baseline runs reproduced those differences. Use the paired results within this experiment for deltas, particularly for Expo Web. The benchmark gives each app a private Vite cache. If Vite reloads the browser while optimizing a new import and interrupts the suite, the runner logs the reload and reruns that entire suite once.
