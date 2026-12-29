@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {join} from 'node:path'
-import {coupling, distribution, frameworkImports} from './static-metrics.mjs'
+import {coupling, distribution, frameworkImports, frameworkPaths} from './static-metrics.mjs'
 import {platforms, results} from './production.mjs'
 
 test('medians include both middle observations and retain CC 1', () => {
@@ -52,9 +52,42 @@ test('each comparison reconciles with the reuse inventory', () => {
 
 test('domain and core keep their inward dependency direction', () => {
   for (const m of modules.filter(m => /^(domain|core)\//.test(m.name))) {
-    assert.deepEqual(m.framework, [], m.name)
+    assert.equal(m.frameworkPath, null, m.name)
     for (const target of m.internal) {
       assert.ok(target.startsWith('domain/') || (m.name.startsWith('core/') && target.startsWith('core/')), m.name)
     }
+  }
+})
+
+test('framework reachability propagates through cycles only towards importers', () => {
+  const node = (name, internal, implicit = []) => ({name, internal, implicit, framework: []})
+  const paths = frameworkPaths([
+    node('a', ['b']), node('b', ['a', 'c']), node('c', ['d'], ['JSX']),
+    node('d', ['e']), node('e', ['d']),
+  ])
+  assert.deepEqual(paths.get('a'), ['a', 'b', 'c'])
+  assert.equal(paths.has('d'), false)
+  assert.equal(paths.has('e'), false)
+})
+
+test('import-free components and indirect dependencies are excluded from independence', () => {
+  const byName = new Map(modules.map(m => [m.name, m]))
+  for (const [source, target] of [
+    ['react-native-example-bp/src/orders/data-access/orders-api.ts', 'react-native-example-bp/src/shared/backend.ts'],
+    ['native-example/src/main.js', 'native-example/src/app.js'],
+  ]) {
+    assert.deepEqual(byName.get(source).framework, [])
+    assert.deepEqual(byName.get(source).frameworkPath, [source, target])
+    assert.ok(byName.get(target).framework.length)
+  }
+  for (const name of [
+    'svelte-example/src/lib/common/PageHeader.svelte',
+    'svelte-example/src/lib/dependencies/notifier.svelte.js',
+    'svelte-example-bp/src/lib/orders/order-form.svelte.ts',
+    'svelte-example-bp/src/routes/+layout.ts',
+    'react-native-example/app/index.tsx',
+  ]) {
+    assert.ok(byName.get(name).implicit.length)
+    assert.deepEqual(byName.get(name).frameworkPath, [name])
   }
 })

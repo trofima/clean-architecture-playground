@@ -11,6 +11,29 @@ export function frameworkImports(external) {
   })
 }
 
+// A reverse breadth-first traversal records one shortest path to framework use.
+// Each module enters the queue once, including when its import graph is cyclic.
+export function frameworkPaths(modules) {
+  const importers = new Map(modules.map(m => [m.name, []]))
+  const paths = new Map()
+  const queue = []
+  for (const m of modules) {
+    for (const target of m.internal) importers.get(target).push(m.name)
+    if (m.framework.length || m.implicit.length) {
+      paths.set(m.name, [m.name])
+      queue.push(m.name)
+    }
+  }
+  for (const name of queue) {
+    for (const importer of importers.get(name)) {
+      if (paths.has(importer)) continue
+      paths.set(importer, [importer, ...paths.get(name)])
+      queue.push(importer)
+    }
+  }
+  return paths
+}
+
 export function distribution(values) {
   if (!values.length) return {mean: null, median: null}
   const sorted = [...values].sort((a, b) => a - b)

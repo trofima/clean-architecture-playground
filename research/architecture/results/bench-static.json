@@ -12,6 +12,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -22,12 +23,16 @@
         "@angular/core",
         "@angular/platform-browser",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/app-title-strategy.ts"
       ]
     },
     {
       "name": "angular-example-bp/src/app/app.config.ts",
       "loc": 27,
       "functions": [],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/app-title-strategy.ts",
         "angular-example-bp/src/app/app.routes.ts",
@@ -42,6 +47,9 @@
         "@angular/common",
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/app.config.ts"
       ]
     },
     {
@@ -79,6 +87,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/order-detail/order-modal.ts",
         "angular-example-bp/src/app/orders/order-detail/unsaved-changes.guard.ts",
@@ -89,12 +98,16 @@
       ],
       "framework": [
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/app.routes.ts"
       ]
     },
     {
       "name": "angular-example-bp/src/app/app.ts",
       "loc": 8,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -103,6 +116,9 @@
       "framework": [
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/app.ts"
       ]
     },
     {
@@ -116,21 +132,25 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order.ts"
       ],
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example-bp/src/app/orders/data-access/order.ts",
       "loc": 39,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example-bp/src/app/orders/data-access/orders-api.ts",
@@ -245,6 +265,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order-schemas.ts",
         "angular-example-bp/src/app/orders/data-access/order.ts"
@@ -259,6 +280,9 @@
         "@angular/common",
         "@angular/core",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/data-access/orders-api.ts"
       ]
     },
     {
@@ -392,6 +416,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Angular template"
+      ],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order.ts",
         "angular-example-bp/src/app/orders/data-access/orders-api.ts",
@@ -416,6 +443,9 @@
         "@angular/forms",
         "@angular/material",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/order-detail/order-detail.ts"
       ]
     },
     {
@@ -441,6 +471,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/order-detail/order-detail.ts",
         "angular-example-bp/src/app/orders/order-detail/unsaved-changes.guard.ts"
@@ -452,6 +483,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/order-detail/order-modal.ts"
       ]
     },
     {
@@ -465,6 +499,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/shared/confirmation.ts"
       ],
@@ -475,6 +510,9 @@
       "framework": [
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/order-detail/unsaved-changes.guard.ts"
       ]
     },
     {
@@ -656,6 +694,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order.ts",
         "angular-example-bp/src/app/orders/data-access/orders-api.ts",
@@ -670,6 +709,9 @@
         "@angular/core",
         "@ngrx/signals",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/order-list/order-list.store.ts"
       ]
     },
     {
@@ -701,6 +743,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Angular template"
+      ],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order.ts",
         "angular-example-bp/src/app/orders/order-list/order-list.store.ts",
@@ -721,6 +766,9 @@
         "@angular/core",
         "@angular/material",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/order-list/order-list.ts"
       ]
     },
     {
@@ -734,6 +782,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/orders/data-access/order.ts"
       ],
@@ -742,6 +791,9 @@
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/orders/ui/status-pill.ts"
       ]
     },
     {
@@ -761,6 +813,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/common",
@@ -771,6 +824,9 @@
         "@angular/common",
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/shared/app-navigator.ts"
       ]
     },
     {
@@ -784,6 +840,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -794,6 +851,9 @@
         "@angular/core",
         "@angular/material",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/shared/confirmation.ts"
       ]
     },
     {
@@ -903,12 +963,16 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core"
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/shared/end-reached.ts"
       ]
     },
     {
@@ -928,6 +992,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/shared/notifications.ts"
       ],
@@ -938,6 +1003,9 @@
       "framework": [
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/shared/navigation-errors.ts"
       ]
     },
     {
@@ -951,6 +1019,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -959,6 +1028,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/app/shared/notifications.ts"
       ]
     },
     {
@@ -972,6 +1044,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example-bp/src/app/app.config.ts",
         "angular-example-bp/src/app/app.ts"
@@ -981,12 +1054,16 @@
       ],
       "framework": [
         "@angular/platform-browser"
+      ],
+      "frameworkPath": [
+        "angular-example-bp/src/main.ts"
       ]
     },
     {
       "name": "angular-example/src/app/app.config.ts",
       "loc": 18,
       "functions": [],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/app.routes.ts"
       ],
@@ -999,6 +1076,9 @@
         "@angular/common",
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/app.config.ts"
       ]
     },
     {
@@ -1036,6 +1116,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/order-list/order-list-page.ts",
         "angular-example/src/app/order/confirm-close.guard.ts",
@@ -1046,12 +1127,18 @@
       ],
       "framework": [
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/app.routes.ts"
       ]
     },
     {
       "name": "angular-example/src/app/app.ts",
       "loc": 11,
       "functions": [],
+      "implicit": [
+        "Angular template"
+      ],
       "internal": [],
       "external": [
         "@angular/core",
@@ -1061,12 +1148,16 @@
       "framework": [
         "@angular/core",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/app.ts"
       ]
     },
     {
       "name": "angular-example/src/app/common/confirmation-dialog.ts",
       "loc": 24,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -1075,6 +1166,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/common/confirmation-dialog.ts"
       ]
     },
     {
@@ -1184,12 +1278,16 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core"
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/common/end-reached.ts"
       ]
     },
     {
@@ -1209,9 +1307,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example/src/app/common/inject-integration.ts",
@@ -1236,12 +1336,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core"
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/common/inject-integration.ts"
       ]
     },
     {
@@ -1267,6 +1371,7 @@
           "cc": 5
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/common",
@@ -1277,6 +1382,9 @@
         "@angular/common",
         "@angular/core",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/backend.ts"
       ]
     },
     {
@@ -1320,6 +1428,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/dependencies/backend.ts",
         "core/src/dependencies/order-store/order-store.js"
@@ -1333,6 +1442,9 @@
         "@angular/common",
         "@angular/core",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/http-order-store.ts"
       ]
     },
     {
@@ -1352,6 +1464,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/dependencies/backend.ts",
         "core/src/dependencies/user-store/user-store.js"
@@ -1363,6 +1476,9 @@
       "framework": [
         "@angular/common",
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/http-user-store.ts"
       ]
     },
     {
@@ -1412,6 +1528,7 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/common",
@@ -1424,6 +1541,9 @@
         "@angular/core",
         "@angular/router",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/navigator.ts"
       ]
     },
     {
@@ -1437,6 +1557,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/core",
@@ -1445,6 +1566,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/notifier.ts"
       ]
     },
     {
@@ -1458,6 +1582,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/dependencies/http-order-store.ts",
         "angular-example/src/app/dependencies/http-user-store.ts",
@@ -1471,6 +1596,9 @@
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/order-management.ts"
       ]
     },
     {
@@ -1502,6 +1630,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/common/confirmation-dialog.ts",
         "angular-example/src/app/dependencies/notifier.ts"
@@ -1515,6 +1644,9 @@
         "@angular/core",
         "@angular/material",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/dependencies/prompter.ts"
       ]
     },
     {
@@ -1558,9 +1690,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example/src/app/order-list/order-list-page.ts",
@@ -1579,6 +1713,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Angular template"
+      ],
       "internal": [
         "angular-example/src/app/common/end-reached.ts",
         "angular-example/src/app/common/inject-integration.ts",
@@ -1596,6 +1733,9 @@
         "@angular/core",
         "@angular/material",
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order-list/order-list-page.ts"
       ]
     },
     {
@@ -1621,6 +1761,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/dependencies/order-management.ts"
       ],
@@ -1629,6 +1770,9 @@
       ],
       "framework": [
         "@angular/core"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order-list/order-list.ts"
       ]
     },
     {
@@ -1654,11 +1798,13 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example/src/app/order/bind-dialog-close.ts",
@@ -1683,6 +1829,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/order/controller.ts"
       ],
@@ -1693,6 +1840,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order/bind-dialog-close.ts"
       ]
     },
     {
@@ -1706,12 +1856,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@angular/router"
       ],
       "framework": [
         "@angular/router"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order/confirm-close.guard.ts"
       ]
     },
     {
@@ -1761,9 +1915,11 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example/src/app/order/order-dialog.ts",
@@ -1842,6 +1998,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Angular template"
+      ],
       "internal": [
         "angular-example/src/app/common/inject-integration.ts",
         "angular-example/src/app/dependencies/order-management.ts",
@@ -1857,6 +2016,9 @@
       "framework": [
         "@angular/core",
         "@angular/material"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order/order-dialog.ts"
       ]
     },
     {
@@ -1894,6 +2056,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/order/order-dialog.ts"
       ],
@@ -1908,6 +2071,9 @@
         "@angular/material",
         "@angular/router",
         "rxjs"
+      ],
+      "frameworkPath": [
+        "angular-example/src/app/order/order-modal.ts"
       ]
     },
     {
@@ -1933,11 +2099,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "angular-example/src/main.ts",
@@ -1950,6 +2118,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "angular-example/src/app/app.config.ts",
         "angular-example/src/app/app.ts"
@@ -1959,6 +2128,9 @@
       ],
       "framework": [
         "@angular/platform-browser"
+      ],
+      "frameworkPath": [
+        "angular-example/src/main.ts"
       ]
     },
     {
@@ -1984,6 +2156,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/order-list-facade.js",
         "core/src/order/order-facade.js"
@@ -1991,17 +2164,20 @@
       "external": [
         "@borshch/utilities"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/dependencies/navigator/navigator.js",
       "loc": 2,
       "functions": [],
+      "implicit": [],
       "internal": [
         "core/src/errors/core-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/dependencies/order-store/order-page.js",
@@ -2062,6 +2238,7 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "core/src/dependencies/read-record.js",
@@ -2070,7 +2247,8 @@
       "external": [
         "valibot"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/dependencies/order-store/order-store.js",
@@ -2083,11 +2261,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/errors/core-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/dependencies/read-record.js",
@@ -2100,21 +2280,25 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "domain/src/errors/domain-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/dependencies/user-store/user-store.js",
       "loc": 2,
       "functions": [],
+      "implicit": [],
       "internal": [
         "core/src/errors/core-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/errors/core-error.js",
@@ -2127,19 +2311,23 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/errors/input-error.js",
       "loc": 2,
       "functions": [],
+      "implicit": [],
       "internal": [
         "core/src/errors/core-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/facade/make-disposable-facade.js",
@@ -2194,11 +2382,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/errors/input-error.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/assert-order-available.js",
@@ -2211,12 +2401,14 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/errors/input-error.js",
         "core/src/order-list/order-list.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/order-list-facade.js",
@@ -2235,6 +2427,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/facade/make-disposable-facade.js",
         "core/src/order-list/order-list-presentation.js",
@@ -2248,7 +2441,8 @@
       "external": [
         "@borshch/utilities"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/order-list-presentation.js",
@@ -2261,11 +2455,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/order-list.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/order-list.js",
@@ -2458,6 +2654,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-page.js",
         "core/src/errors/input-error.js",
@@ -2466,7 +2663,8 @@
       "external": [
         "valibot"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/use-cases/open-order.js",
@@ -2485,11 +2683,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/assert-order-available.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/use-cases/remove-order-from-list.js",
@@ -2514,12 +2714,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/assert-order-available.js",
         "core/src/order-list/order-list.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/use-cases/render-order-list.js",
@@ -2544,11 +2746,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/order-list.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/use-cases/update-order-in-list.js",
@@ -2567,11 +2771,13 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order-list/order-list.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order-list/use-cases/update-order-list.js",
@@ -2590,6 +2796,7 @@
           "cc": 15
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-page.js",
         "core/src/dependencies/read-record.js",
@@ -2599,7 +2806,8 @@
         "domain/src/user-record/user-record.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/order-facade.js",
@@ -2618,6 +2826,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/facade/make-disposable-facade.js",
         "core/src/order/order-presentation.js",
@@ -2631,7 +2840,8 @@
       "external": [
         "@borshch/utilities"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/order-presentation.js",
@@ -2650,11 +2860,13 @@
           "cc": 5
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order/order.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/order.js",
@@ -2781,12 +2993,14 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/errors/input-error.js",
         "domain/src/order-record/order-record.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/use-cases/change-order-field.js",
@@ -2805,11 +3019,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order/order.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/use-cases/close-order.js",
@@ -2828,9 +3044,11 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/use-cases/confirm-close.js",
@@ -2849,11 +3067,13 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/order/order.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/use-cases/render-order.js",
@@ -2878,6 +3098,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "core/src/dependencies/read-record.js",
@@ -2888,7 +3109,8 @@
         "domain/src/user-record/user-record.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "core/src/order/use-cases/save-order.js",
@@ -2919,6 +3141,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "core/src/dependencies/read-record.js",
@@ -2927,7 +3150,8 @@
         "domain/src/order-record/order-record.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "domain/src/errors/domain-error.js",
@@ -2946,9 +3170,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "domain/src/order-record/order-record.js",
@@ -2967,13 +3193,15 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "domain/src/parse-record.js"
       ],
       "external": [
         "valibot"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "domain/src/parse-record.js",
@@ -2992,13 +3220,15 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [
         "domain/src/errors/domain-error.js"
       ],
       "external": [
         "valibot"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "domain/src/user-record/user-record.js",
@@ -3017,6 +3247,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "domain/src/errors/domain-error.js",
         "domain/src/parse-record.js"
@@ -3024,7 +3255,8 @@
       "external": [
         "valibot"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/api/api-error.ts",
@@ -3049,9 +3281,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/api/http-backend.ts",
@@ -3118,12 +3352,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/api-error.ts",
         "native-example-bp/src/api/types.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/api/schemas.ts",
@@ -3190,6 +3426,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/api-error.ts",
         "native-example-bp/src/api/types.ts"
@@ -3197,7 +3434,8 @@
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/api/shop-api.ts",
@@ -3246,20 +3484,24 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/schemas.ts",
         "native-example-bp/src/api/types.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/api/types.ts",
       "loc": 38,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/app-root.ts",
@@ -3296,6 +3538,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/context.ts",
         "native-example-bp/src/order-list/order-list-page.ts",
@@ -3310,12 +3553,16 @@
       "framework": [
         "@lit/context",
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/app-root.ts"
       ]
     },
     {
       "name": "native-example-bp/src/context.ts",
       "loc": 12,
       "functions": [],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/shop-api.ts",
         "native-example-bp/src/services/notifier.ts",
@@ -3327,12 +3574,16 @@
       ],
       "framework": [
         "@lit/context"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/context.ts"
       ]
     },
     {
       "name": "native-example-bp/src/main.ts",
       "loc": 19,
       "functions": [],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/http-backend.ts",
         "native-example-bp/src/api/shop-api.ts",
@@ -3343,7 +3594,11 @@
         "native-example-bp/src/shared/web-awesome.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "native-example-bp/src/main.ts",
+        "native-example-bp/src/app-root.ts"
+      ]
     },
     {
       "name": "native-example-bp/src/order-list/order-list-controller.ts",
@@ -3518,6 +3773,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/api-error.ts",
         "native-example-bp/src/api/types.ts",
@@ -3528,6 +3784,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/order-list/order-list-controller.ts"
       ]
     },
     {
@@ -3643,6 +3902,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/context.ts",
         "native-example-bp/src/order-list/order-list-controller.ts",
@@ -3658,6 +3918,9 @@
       "framework": [
         "@lit/context",
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/order-list/order-list-page.ts"
       ]
     },
     {
@@ -3797,6 +4060,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/api-error.ts",
         "native-example-bp/src/api/types.ts",
@@ -3809,6 +4073,9 @@
       "framework": [
         "@lit/task",
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/order/order-controller.ts"
       ]
     },
     {
@@ -3894,6 +4161,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/api-error.ts",
         "native-example-bp/src/context.ts",
@@ -3911,6 +4179,9 @@
         "@lit/context",
         "@lit/task",
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/order/order-page.ts"
       ]
     },
     {
@@ -3966,6 +4237,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@awesome.me/webawesome",
@@ -3974,6 +4246,9 @@
       "framework": [
         "@awesome.me/webawesome",
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/services/notifier.ts"
       ]
     },
     {
@@ -4011,11 +4286,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example-bp/src/api/types.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/services/router.ts",
@@ -4148,9 +4425,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/shared/app-page.ts",
@@ -4163,12 +4442,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "lit"
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/shared/app-page.ts"
       ]
     },
     {
@@ -4188,9 +4471,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/shared/on-end-reached.ts",
@@ -4293,32 +4578,42 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example-bp/src/shared/styles.ts",
       "loc": 1,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "lit"
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/shared/styles.ts"
       ]
     },
     {
       "name": "native-example-bp/src/shared/web-awesome.ts",
       "loc": 13,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "@awesome.me/webawesome"
       ],
       "framework": [
         "@awesome.me/webawesome"
+      ],
+      "frameworkPath": [
+        "native-example-bp/src/shared/web-awesome.ts"
       ]
     },
     {
@@ -4362,6 +4657,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/page.js",
         "native-example/src/order-list/index.js",
@@ -4373,6 +4669,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/app.js"
       ]
     },
     {
@@ -4416,9 +4715,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/common/formatters.js",
@@ -4437,9 +4738,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/common/on-end-reached.js",
@@ -4542,9 +4845,11 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/common/page.js",
@@ -4557,24 +4862,32 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "lit"
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/common/page.js"
       ]
     },
     {
       "name": "native-example/src/common/web-awesome.js",
       "loc": 13,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "@awesome.me/webawesome"
       ],
       "framework": [
         "@awesome.me/webawesome"
+      ],
+      "frameworkPath": [
+        "native-example/src/common/web-awesome.js"
       ]
     },
     {
@@ -4600,9 +4913,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/dependencies/navigator.js",
@@ -4729,11 +5044,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/routes.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/dependencies/notifier.js",
@@ -4752,12 +5069,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "lit"
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/dependencies/notifier.js"
       ]
     },
     {
@@ -4807,12 +5128,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "native-example/src/dependencies/fetch-json.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/dependencies/prompter.js",
@@ -4843,12 +5166,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "lit"
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/dependencies/prompter.js"
       ]
     },
     {
@@ -4874,17 +5201,20 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/user-store/user-store.js",
         "native-example/src/dependencies/fetch-json.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/main.js",
       "loc": 27,
       "functions": [],
+      "implicit": [],
       "internal": [
         "core/src/app.js",
         "native-example/src/app.js",
@@ -4896,7 +5226,11 @@
         "native-example/src/dependencies/user-store.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "native-example/src/main.js",
+        "native-example/src/app.js"
+      ]
     },
     {
       "name": "native-example/src/order-list/controller.js",
@@ -4951,9 +5285,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/order-list/index.js",
@@ -4996,6 +5332,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/facade-controller.js",
         "native-example/src/common/on-end-reached.js",
@@ -5008,6 +5345,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/order-list/index.js"
       ]
     },
     {
@@ -5051,11 +5391,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/order-list/view.js",
@@ -5098,6 +5440,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/page.js"
       ],
@@ -5106,6 +5449,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/order-list/view.js"
       ]
     },
     {
@@ -5149,9 +5495,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/order/index.js",
@@ -5188,6 +5536,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/facade-controller.js",
         "native-example/src/order/controller.js",
@@ -5199,6 +5548,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/order/index.js"
       ]
     },
     {
@@ -5236,11 +5588,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "native-example/src/order/view.js",
@@ -5271,6 +5625,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "native-example/src/common/page.js"
       ],
@@ -5279,6 +5634,9 @@
       ],
       "framework": [
         "lit"
+      ],
+      "frameworkPath": [
+        "native-example/src/order/view.js"
       ]
     },
     {
@@ -5298,9 +5656,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example-bp/src/App.tsx",
@@ -5312,6 +5672,9 @@
           "column": 54,
           "cc": 1
         }
+      ],
+      "implicit": [
+        "JSX"
       ],
       "internal": [
         "react-example-bp/src/router.ts",
@@ -5328,12 +5691,18 @@
         "@mantine/notifications",
         "@tanstack/react-query",
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/App.tsx"
       ]
     },
     {
       "name": "react-example-bp/src/main.tsx",
       "loc": 15,
       "functions": [],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/App.tsx",
         "react-example-bp/src/query-client.ts",
@@ -5346,27 +5715,34 @@
       "framework": [
         "react",
         "react-dom"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/main.tsx"
       ]
     },
     {
       "name": "react-example-bp/src/orders/data-access/order-schemas.ts",
       "loc": 27,
       "functions": [],
+      "implicit": [],
       "internal": [
         "react-example-bp/src/orders/data-access/order.ts"
       ],
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example-bp/src/orders/data-access/order.ts",
       "loc": 39,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example-bp/src/orders/data-access/orders-api.ts",
@@ -5505,6 +5881,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example-bp/src/orders/data-access/order-schemas.ts",
         "react-example-bp/src/orders/data-access/order.ts"
@@ -5512,7 +5889,8 @@
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example-bp/src/orders/data-access/queries.ts",
@@ -5747,6 +6125,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example-bp/src/orders/data-access/orders-api.ts",
         "react-example-bp/src/shared/notifications.ts"
@@ -5756,6 +6135,9 @@
       ],
       "framework": [
         "@tanstack/react-query"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/orders/data-access/queries.ts"
       ]
     },
     {
@@ -5841,6 +6223,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/orders/data-access/order-schemas.ts",
         "react-example-bp/src/orders/data-access/order.ts",
@@ -5864,6 +6249,9 @@
         "lucide-react",
         "react",
         "react-hook-form"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/orders/order-detail/OrderDetailPage.tsx"
       ]
     },
     {
@@ -5967,6 +6355,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/orders/data-access/order.ts",
         "react-example-bp/src/orders/data-access/orders-api.ts",
@@ -5989,6 +6380,9 @@
         "@tanstack/react-router",
         "lucide-react",
         "react"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/orders/order-list/OrderListPage.tsx"
       ]
     },
     {
@@ -6008,6 +6402,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example-bp/src/orders/data-access/orders-api.ts"
       ],
@@ -6016,6 +6411,9 @@
       ],
       "framework": [
         "@tanstack/react-query"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/query-client.ts"
       ]
     },
     {
@@ -6029,12 +6427,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@tanstack/react-router"
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/router.ts"
       ]
     },
     {
@@ -6054,6 +6456,9 @@
           "cc": 3
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/orders/data-access/queries.ts"
       ],
@@ -6064,6 +6469,9 @@
       "framework": [
         "@mantine/core",
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/routes/__root.tsx"
       ]
     },
     {
@@ -6077,18 +6485,23 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@tanstack/react-router"
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/routes/$.tsx"
       ]
     },
     {
       "name": "react-example-bp/src/routes/index.tsx",
       "loc": 5,
       "functions": [],
+      "implicit": [],
       "internal": [
         "react-example-bp/src/orders/order-list/OrderListPage.tsx"
       ],
@@ -6097,6 +6510,9 @@
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/routes/index.tsx"
       ]
     },
     {
@@ -6110,6 +6526,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/orders/order-detail/OrderDetailPage.tsx"
       ],
@@ -6118,6 +6537,9 @@
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/routes/orders.$id.tsx"
       ]
     },
     {
@@ -6149,12 +6571,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "zustand"
       ],
       "framework": [
         "zustand"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/shared/confirmation-store.ts"
       ]
     },
     {
@@ -6192,6 +6618,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example-bp/src/shared/confirmation-store.ts"
       ],
@@ -6200,6 +6629,9 @@
       ],
       "framework": [
         "@mantine/core"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/shared/ConfirmationDialog.tsx"
       ]
     },
     {
@@ -6219,9 +6651,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example-bp/src/shared/notifications.ts",
@@ -6234,12 +6668,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@mantine/notifications"
       ],
       "framework": [
         "@mantine/notifications"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/shared/notifications.ts"
       ]
     },
     {
@@ -6349,12 +6787,16 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example-bp/src/shared/use-end-reached.ts"
       ]
     },
     {
@@ -6367,6 +6809,9 @@
           "column": 55,
           "cc": 1
         }
+      ],
+      "implicit": [
+        "JSX"
       ],
       "internal": [
         "react-example/src/common/app-context.ts",
@@ -6382,6 +6827,9 @@
         "@mantine/core",
         "@mantine/notifications",
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example/src/App.tsx"
       ]
     },
     {
@@ -6413,6 +6861,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/dependencies/prompter.ts"
       ],
@@ -6421,6 +6870,9 @@
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/common/app-context.ts"
       ]
     },
     {
@@ -6452,6 +6904,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/dependencies/prompter.ts"
       ],
@@ -6462,6 +6917,9 @@
       "framework": [
         "@mantine/core",
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/common/confirmation-host.tsx"
       ]
     },
     {
@@ -6481,9 +6939,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example/src/common/integration.ts",
@@ -6532,12 +6992,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/common/integration.ts"
       ]
     },
     {
@@ -6665,12 +7129,16 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/common/use-end-reached.ts"
       ]
     },
     {
@@ -6702,9 +7170,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example/src/dependencies/http-order-store.ts",
@@ -6771,6 +7241,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "react-example/src/dependencies/backend.ts"
@@ -6780,6 +7251,9 @@
       ],
       "framework": [
         "@tanstack/query-core"
+      ],
+      "frameworkPath": [
+        "react-example/src/dependencies/http-order-store.ts"
       ]
     },
     {
@@ -6835,6 +7309,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/user-store/user-store.js",
         "react-example/src/dependencies/backend.ts"
@@ -6844,6 +7319,9 @@
       ],
       "framework": [
         "@tanstack/query-core"
+      ],
+      "frameworkPath": [
+        "react-example/src/dependencies/http-user-store.ts"
       ]
     },
     {
@@ -6887,12 +7365,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@tanstack/react-router"
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example/src/dependencies/navigator.ts"
       ]
     },
     {
@@ -6906,12 +7388,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@mantine/notifications"
       ],
       "framework": [
         "@mantine/notifications"
+      ],
+      "frameworkPath": [
+        "react-example/src/dependencies/notifier.ts"
       ]
     },
     {
@@ -6967,9 +7453,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example/src/dependencies/query-client.ts",
@@ -6988,18 +7476,25 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "@tanstack/query-core"
       ],
       "framework": [
         "@tanstack/query-core"
+      ],
+      "frameworkPath": [
+        "react-example/src/dependencies/query-client.ts"
       ]
     },
     {
       "name": "react-example/src/main.tsx",
       "loc": 33,
       "functions": [],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "core/src/app.js",
         "react-example/src/App.tsx",
@@ -7019,6 +7514,9 @@
       "framework": [
         "react",
         "react-dom"
+      ],
+      "frameworkPath": [
+        "react-example/src/main.tsx"
       ]
     },
     {
@@ -7068,6 +7566,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/common/app-context.ts",
         "react-example/src/order-list/presenter.ts"
@@ -7077,6 +7576,9 @@
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order-list/controller.ts"
       ]
     },
     {
@@ -7108,6 +7610,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/common/app-context.ts",
         "react-example/src/common/integration.ts",
@@ -7120,6 +7625,9 @@
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order-list/index.tsx"
       ]
     },
     {
@@ -7157,6 +7665,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/order-list/controller.ts",
         "react-example/src/order-list/presenter.ts"
@@ -7168,6 +7679,9 @@
       "framework": [
         "@mantine/core",
         "lucide-react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order-list/OrderListItem.tsx"
       ]
     },
     {
@@ -7193,11 +7707,13 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example/src/order-list/view.tsx",
@@ -7240,6 +7756,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/common/use-end-reached.ts",
         "react-example/src/order-list/OrderListItem.tsx",
@@ -7255,6 +7774,9 @@
         "@mantine/core",
         "lucide-react",
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order-list/view.tsx"
       ]
     },
     {
@@ -7298,12 +7820,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order/controller.ts"
       ]
     },
     {
@@ -7341,6 +7867,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/common/app-context.ts",
         "react-example/src/common/integration.ts",
@@ -7356,6 +7885,9 @@
       "framework": [
         "@tanstack/react-router",
         "react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order/index.tsx"
       ]
     },
     {
@@ -7381,11 +7913,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-example/src/order/use-order-blocker.ts",
@@ -7404,6 +7938,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/order/controller.ts"
       ],
@@ -7412,6 +7947,9 @@
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example/src/order/use-order-blocker.ts"
       ]
     },
     {
@@ -7455,6 +7993,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-example/src/order/controller.ts",
         "react-example/src/order/presenter.ts"
@@ -7466,6 +8007,9 @@
       "framework": [
         "@mantine/core",
         "lucide-react"
+      ],
+      "frameworkPath": [
+        "react-example/src/order/view.tsx"
       ]
     },
     {
@@ -7515,6 +8059,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-example/src/order-list/index.tsx",
         "react-example/src/order/index.tsx"
@@ -7524,6 +8069,9 @@
       ],
       "framework": [
         "@tanstack/react-router"
+      ],
+      "frameworkPath": [
+        "react-example/src/router.tsx"
       ]
     },
     {
@@ -7542,6 +8090,9 @@
           "column": 11,
           "cc": 1
         }
+      ],
+      "implicit": [
+        "JSX"
       ],
       "internal": [
         "react-native-example-bp/src/orders/data-access/queries.ts",
@@ -7566,6 +8117,9 @@
         "react",
         "react-native-paper",
         "react-native-safe-area-context"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/app/_layout.tsx"
       ]
     },
     {
@@ -7579,11 +8133,17 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/order-list/OrderListScreen.tsx"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example-bp/app/index.tsx"
+      ]
     },
     {
       "name": "react-native-example-bp/app/orders/[id].tsx",
@@ -7596,6 +8156,9 @@
           "cc": 4
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx"
       ],
@@ -7604,6 +8167,9 @@
       ],
       "framework": [
         "expo-router"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/app/orders/[id].tsx"
       ]
     },
     {
@@ -7623,21 +8189,25 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order.ts"
       ],
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example-bp/src/orders/data-access/order.ts",
       "loc": 43,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example-bp/src/orders/data-access/orders-api.ts",
@@ -7734,6 +8304,7 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order-schemas.ts",
         "react-native-example-bp/src/orders/data-access/order.ts",
@@ -7742,7 +8313,11 @@
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/data-access/orders-api.ts",
+        "react-native-example-bp/src/shared/backend.ts"
+      ]
     },
     {
       "name": "react-native-example-bp/src/orders/data-access/queries.ts",
@@ -7917,6 +8492,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order.ts",
         "react-native-example-bp/src/orders/data-access/orders-api.ts",
@@ -7929,6 +8505,9 @@
       "framework": [
         "@tanstack/react-query",
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/data-access/queries.ts"
       ]
     },
     {
@@ -8068,6 +8647,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order-schemas.ts",
         "react-native-example-bp/src/orders/data-access/order.ts",
@@ -8090,6 +8672,9 @@
         "react-hook-form",
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx"
       ]
     },
     {
@@ -8115,6 +8700,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order.ts",
         "react-native-example-bp/src/orders/ui/StatusChip.tsx",
@@ -8129,6 +8717,9 @@
         "react",
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/order-list/OrderListItem.tsx"
       ]
     },
     {
@@ -8226,6 +8817,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order.ts",
         "react-native-example-bp/src/orders/data-access/orders-api.ts",
@@ -8245,6 +8839,9 @@
         "react",
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/order-list/OrderListScreen.tsx"
       ]
     },
     {
@@ -8258,6 +8855,9 @@
           "cc": 3
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/orders/data-access/order.ts",
         "react-native-example-bp/src/shared/theme.ts"
@@ -8269,6 +8869,9 @@
       "framework": [
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/orders/ui/StatusChip.tsx"
       ]
     },
     {
@@ -8282,12 +8885,16 @@
           "cc": 5
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react-native"
       ],
       "framework": [
         "react-native"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/backend.ts"
       ]
     },
     {
@@ -8367,12 +8974,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "zustand"
       ],
       "framework": [
         "zustand"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/confirmation-store.ts"
       ]
     },
     {
@@ -8416,6 +9027,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/shared/confirmation-store.ts"
       ],
@@ -8424,6 +9038,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/ConfirmationDialog.tsx"
       ]
     },
     {
@@ -8449,6 +9066,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/shared/confirmation-store.ts"
       ],
@@ -8457,6 +9077,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/ErrorSnackbar.tsx"
       ]
     },
     {
@@ -8476,9 +9099,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example-bp/src/shared/ReactNativeLogo.tsx",
@@ -8491,6 +9116,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example-bp/src/shared/theme.ts"
       ],
@@ -8499,18 +9127,25 @@
       ],
       "framework": [
         "react-native"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/ReactNativeLogo.tsx"
       ]
     },
     {
       "name": "react-native-example-bp/src/shared/theme.ts",
       "loc": 39,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "react-native-paper"
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example-bp/src/shared/theme.ts"
       ]
     },
     {
@@ -8548,6 +9183,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "core/src/app.js",
         "react-native-example/src/common/app-context.ts",
@@ -8575,6 +9213,9 @@
         "react",
         "react-native-paper",
         "react-native-safe-area-context"
+      ],
+      "frameworkPath": [
+        "react-native-example/app/_layout.tsx"
       ]
     },
     {
@@ -8588,11 +9229,17 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/order-list/index.tsx"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/app/index.tsx"
+      ]
     },
     {
       "name": "react-native-example/app/orders/[id].tsx",
@@ -8605,6 +9252,9 @@
           "cc": 4
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/order/index.tsx"
       ],
@@ -8613,6 +9263,9 @@
       ],
       "framework": [
         "expo-router"
+      ],
+      "frameworkPath": [
+        "react-native-example/app/orders/[id].tsx"
       ]
     },
     {
@@ -8644,6 +9297,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/dependencies/notifier.ts",
         "react-native-example/src/dependencies/prompter.ts"
@@ -8653,6 +9307,9 @@
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/app-context.ts"
       ]
     },
     {
@@ -8684,6 +9341,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/dependencies/external-store.ts",
         "react-native-example/src/dependencies/prompter.ts"
@@ -8693,6 +9353,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/confirmation-host.tsx"
       ]
     },
     {
@@ -8706,6 +9369,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/dependencies/external-store.ts",
         "react-native-example/src/dependencies/notifier.ts"
@@ -8715,6 +9381,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/error-snackbar.tsx"
       ]
     },
     {
@@ -8734,9 +9403,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example/src/common/integration.ts",
@@ -8785,12 +9456,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/integration.ts"
       ]
     },
     {
@@ -8804,6 +9479,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/common/theme.ts"
       ],
@@ -8812,18 +9490,25 @@
       ],
       "framework": [
         "react-native"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/ReactNativeLogo.tsx"
       ]
     },
     {
       "name": "react-native-example/src/common/theme.ts",
       "loc": 39,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "react-native-paper"
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/theme.ts"
       ]
     },
     {
@@ -8855,6 +9540,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "expo-router",
@@ -8863,6 +9549,9 @@
       "framework": [
         "expo-router",
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/common/use-confirm-leaving.ts"
       ]
     },
     {
@@ -8900,12 +9589,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react-native"
       ],
       "framework": [
         "react-native"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/backend.ts"
       ]
     },
     {
@@ -8955,12 +9648,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/external-store.ts"
       ]
     },
     {
@@ -9004,12 +9701,17 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "react-native-example/src/dependencies/backend.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/http-order-store.ts",
+        "react-native-example/src/dependencies/backend.ts"
+      ]
     },
     {
       "name": "react-native-example/src/dependencies/http-user-store.ts",
@@ -9034,12 +9736,17 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/user-store/user-store.js",
         "react-native-example/src/dependencies/backend.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/http-user-store.ts",
+        "react-native-example/src/dependencies/backend.ts"
+      ]
     },
     {
       "name": "react-native-example/src/dependencies/navigator.ts",
@@ -9064,6 +9771,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/navigator/navigator.js"
       ],
@@ -9072,6 +9780,9 @@
       ],
       "framework": [
         "expo-router"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/navigator.ts"
       ]
     },
     {
@@ -9097,11 +9808,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/dependencies/external-store.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/notifier.ts",
+        "react-native-example/src/dependencies/external-store.ts"
+      ]
     },
     {
       "name": "react-native-example/src/dependencies/prompter.ts",
@@ -9132,11 +9848,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/dependencies/external-store.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/src/dependencies/prompter.ts",
+        "react-native-example/src/dependencies/external-store.ts"
+      ]
     },
     {
       "name": "react-native-example/src/order-list/controller.ts",
@@ -9179,11 +9900,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/common/app-context.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "react-native-example/src/order-list/controller.ts",
+        "react-native-example/src/common/app-context.ts"
+      ]
     },
     {
       "name": "react-native-example/src/order-list/index.tsx",
@@ -9208,6 +9934,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/common/app-context.ts",
         "react-native-example/src/common/integration.ts",
@@ -9221,6 +9950,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order-list/index.tsx"
       ]
     },
     {
@@ -9246,6 +9978,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/common/theme.ts",
         "react-native-example/src/order-list/controller.ts",
@@ -9260,6 +9995,9 @@
         "react",
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order-list/OrderListItem.tsx"
       ]
     },
     {
@@ -9285,11 +10023,13 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example/src/order-list/use-pull-to-refresh.ts",
@@ -9308,12 +10048,16 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "react"
       ],
       "framework": [
         "react"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order-list/use-pull-to-refresh.ts"
       ]
     },
     {
@@ -9345,6 +10089,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/common/ReactNativeLogo.tsx",
         "react-native-example/src/order-list/OrderListItem.tsx",
@@ -9358,6 +10105,9 @@
       "framework": [
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order-list/view.tsx"
       ]
     },
     {
@@ -9401,9 +10151,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example/src/order/index.tsx",
@@ -9428,6 +10180,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/common/app-context.ts",
         "react-native-example/src/common/integration.ts",
@@ -9441,6 +10196,9 @@
       ],
       "framework": [
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order/index.tsx"
       ]
     },
     {
@@ -9466,11 +10224,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "react-native-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "react-native-example/src/order/view.tsx",
@@ -9525,6 +10285,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "JSX"
+      ],
       "internal": [
         "react-native-example/src/order/controller.ts",
         "react-native-example/src/order/presenter.ts"
@@ -9536,6 +10299,9 @@
       "framework": [
         "react-native",
         "react-native-paper"
+      ],
+      "frameworkPath": [
+        "react-native-example/src/order/view.tsx"
       ]
     },
     {
@@ -9561,9 +10327,11 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example-bp/src/lib/api/orders.ts",
@@ -9624,12 +10392,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "svelte-example-bp/src/lib/api/request.ts",
         "svelte-example-bp/src/lib/api/schemas.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example-bp/src/lib/api/request.ts",
@@ -9654,11 +10424,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example-bp/src/lib/api/schemas.ts",
@@ -9719,18 +10491,21 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts"
       ],
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example-bp/src/lib/context.ts",
       "loc": 7,
       "functions": [],
+      "implicit": [],
       "internal": [
         "svelte-example-bp/src/lib/notifications/confirmation.svelte.ts",
         "svelte-example-bp/src/lib/notifications/toasts.svelte.ts",
@@ -9741,6 +10516,9 @@
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/context.ts"
       ]
     },
     {
@@ -9760,9 +10538,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example-bp/src/lib/notifications/confirmation.svelte.ts",
@@ -9787,9 +10567,15 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/notifications/confirmation.svelte.ts"
+      ]
     },
     {
       "name": "svelte-example-bp/src/lib/notifications/ConfirmDialog.svelte",
@@ -9826,6 +10612,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/notifications/confirmation.svelte.ts"
       ],
@@ -9836,6 +10625,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/notifications/ConfirmDialog.svelte"
       ]
     },
     {
@@ -9855,6 +10647,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/notifications/toasts.svelte.ts"
       ],
@@ -9865,6 +10660,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/notifications/ToastList.svelte"
       ]
     },
     {
@@ -9902,9 +10700,15 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/notifications/toasts.svelte.ts"
+      ]
     },
     {
       "name": "svelte-example-bp/src/lib/orders/leave-guard.ts",
@@ -9941,12 +10745,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "$app"
       ],
       "framework": [
         "$app"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/leave-guard.ts"
       ]
     },
     {
@@ -9966,12 +10774,16 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "$app"
       ],
       "framework": [
         "$app"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/navigation.ts"
       ]
     },
     {
@@ -10039,6 +10851,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts",
         "svelte-example-bp/src/lib/api/orders.ts",
@@ -10047,7 +10862,10 @@
         "svelte-example-bp/src/lib/notifications/toasts.svelte.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/order-form.svelte.ts"
+      ]
     },
     {
       "name": "svelte-example-bp/src/lib/orders/order-list.svelte.ts",
@@ -10162,6 +10980,9 @@
           "cc": 5
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts",
         "svelte-example-bp/src/lib/api/orders.ts",
@@ -10174,6 +10995,9 @@
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/order-list.svelte.ts"
       ]
     },
     {
@@ -10235,6 +11059,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/schemas.ts",
         "svelte-example-bp/src/lib/context.ts",
@@ -10251,6 +11078,9 @@
       "framework": [
         "flowbite-svelte",
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/OrderEditor.svelte"
       ]
     },
     {
@@ -10264,6 +11094,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/ui/PageHeader.svelte"
       ],
@@ -10276,12 +11109,18 @@
         "flowbite-svelte",
         "flowbite-svelte-icons",
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/OrderLayout.svelte"
       ]
     },
     {
       "name": "svelte-example-bp/src/lib/orders/StatusBadge.svelte",
       "loc": 15,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/schemas.ts"
       ],
@@ -10292,6 +11131,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/orders/StatusBadge.svelte"
       ]
     },
     {
@@ -10401,24 +11243,34 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "svelte"
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/ui/on-end-reached.ts"
       ]
     },
     {
       "name": "svelte-example-bp/src/lib/ui/PageHeader.svelte",
       "loc": 15,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [
         "svelte"
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/lib/ui/PageHeader.svelte"
       ]
     },
     {
@@ -10432,12 +11284,18 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "SvelteKit route"
+      ],
       "internal": [],
       "external": [
         "@sveltejs/kit"
       ],
       "framework": [
         "@sveltejs/kit"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/[...path]/+page.ts"
       ]
     },
     {
@@ -10450,6 +11308,9 @@
           "column": 16,
           "cc": 1
         }
+      ],
+      "implicit": [
+        "Svelte component or rune module"
       ],
       "internal": [
         "svelte-example-bp/src/lib/context.ts",
@@ -10464,15 +11325,24 @@
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/+layout.svelte"
       ]
     },
     {
       "name": "svelte-example-bp/src/routes/+layout.ts",
       "loc": 1,
       "functions": [],
+      "implicit": [
+        "SvelteKit route"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/+layout.ts"
+      ]
     },
     {
       "name": "svelte-example-bp/src/routes/+page.svelte",
@@ -10545,6 +11415,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts",
         "svelte-example-bp/src/lib/context.ts",
@@ -10563,6 +11436,9 @@
         "flowbite-svelte",
         "flowbite-svelte-icons",
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/+page.svelte"
       ]
     },
     {
@@ -10582,6 +11458,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/api-error.ts",
         "svelte-example-bp/src/lib/context.ts",
@@ -10596,6 +11475,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/orders/[id]/+page.svelte"
       ]
     },
     {
@@ -10609,22 +11491,32 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "SvelteKit route"
+      ],
       "internal": [
         "svelte-example-bp/src/lib/api/orders.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example-bp/src/routes/orders/[id]/+page.ts"
+      ]
     },
     {
       "name": "svelte-example/src/lib/app.js",
       "loc": 2,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [
         "svelte"
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/app.js"
       ]
     },
     {
@@ -10668,12 +11560,18 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [
         "svelte"
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/common/facade.svelte.js"
       ]
     },
     {
@@ -10693,9 +11591,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/common/on-end-reached.js",
@@ -10804,17 +11704,25 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/common/PageHeader.svelte",
       "loc": 14,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/lib/common/PageHeader.svelte"
+      ]
     },
     {
       "name": "svelte-example/src/lib/dependencies/backend.js",
@@ -10839,9 +11747,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/dependencies/navigator.js",
@@ -10938,9 +11848,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/dependencies/notifier.svelte.js",
@@ -10983,9 +11895,15 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/lib/dependencies/notifier.svelte.js"
+      ]
     },
     {
       "name": "svelte-example/src/lib/dependencies/order-store.js",
@@ -11034,12 +11952,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "svelte-example/src/lib/dependencies/backend.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/dependencies/prompter.svelte.js",
@@ -11064,9 +11984,15 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/lib/dependencies/prompter.svelte.js"
+      ]
     },
     {
       "name": "svelte-example/src/lib/dependencies/user-store.js",
@@ -11097,12 +12023,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/user-store/user-store.js",
         "svelte-example/src/lib/dependencies/backend.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/notifications/ConfirmationDialog.svelte",
@@ -11139,6 +12067,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [
         "flowbite-svelte",
@@ -11147,6 +12078,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/notifications/ConfirmationDialog.svelte"
       ]
     },
     {
@@ -11166,6 +12100,9 @@
           "cc": 2
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [],
       "external": [
         "flowbite-svelte",
@@ -11174,6 +12111,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/notifications/Notifications.svelte"
       ]
     },
     {
@@ -11229,9 +12169,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/order-list/order-list.js",
@@ -11250,14 +12192,19 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/order-list/OrderList.svelte",
       "loc": 15,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example/src/lib/app.js",
         "svelte-example/src/lib/common/facade.svelte.js",
@@ -11266,7 +12213,10 @@
         "svelte-example/src/lib/order-list/presenter.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/lib/order-list/OrderList.svelte"
+      ]
     },
     {
       "name": "svelte-example/src/lib/order-list/OrderListView.svelte",
@@ -11285,6 +12235,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example/src/lib/common/PageHeader.svelte",
         "svelte-example/src/lib/common/on-end-reached.js"
@@ -11296,6 +12249,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/order-list/OrderListView.svelte"
       ]
     },
     {
@@ -11339,11 +12295,13 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "svelte-example/src/lib/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/order/controller.js",
@@ -11386,9 +12344,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/lib/order/Order.svelte",
@@ -11400,6 +12360,9 @@
           "column": 14,
           "cc": 1
         }
+      ],
+      "implicit": [
+        "Svelte component or rune module"
       ],
       "internal": [
         "svelte-example/src/lib/app.js",
@@ -11413,6 +12376,9 @@
       ],
       "framework": [
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/order/Order.svelte"
       ]
     },
     {
@@ -11432,6 +12398,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example/src/lib/common/PageHeader.svelte"
       ],
@@ -11442,6 +12411,9 @@
       "framework": [
         "flowbite-svelte",
         "flowbite-svelte-icons"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/lib/order/OrderView.svelte"
       ]
     },
     {
@@ -11479,11 +12451,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "svelte-example/src/lib/common/formatters.js"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "svelte-example/src/routes/[...path]/+page.js",
@@ -11496,26 +12470,41 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "SvelteKit route"
+      ],
       "internal": [],
       "external": [
         "@sveltejs/kit"
       ],
       "framework": [
         "@sveltejs/kit"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/routes/[...path]/+page.js"
       ]
     },
     {
       "name": "svelte-example/src/routes/+layout.js",
       "loc": 1,
       "functions": [],
+      "implicit": [
+        "SvelteKit route"
+      ],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/routes/+layout.js"
+      ]
     },
     {
       "name": "svelte-example/src/routes/+layout.svelte",
       "loc": 35,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "core/src/app.js",
         "svelte-example/src/lib/app.js",
@@ -11535,32 +12524,50 @@
       "framework": [
         "$app",
         "svelte"
+      ],
+      "frameworkPath": [
+        "svelte-example/src/routes/+layout.svelte"
       ]
     },
     {
       "name": "svelte-example/src/routes/+page.svelte",
       "loc": 7,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example/src/lib/order-list/OrderList.svelte"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/routes/+page.svelte"
+      ]
     },
     {
       "name": "svelte-example/src/routes/orders/[id]/+page.svelte",
       "loc": 10,
       "functions": [],
+      "implicit": [
+        "Svelte component or rune module"
+      ],
       "internal": [
         "svelte-example/src/lib/order/Order.svelte"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": [
+        "svelte-example/src/routes/orders/[id]/+page.svelte"
+      ]
     },
     {
       "name": "vue-example-bp/src/App.vue",
       "loc": 14,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example-bp/src/shared/ConfirmationDialogHost.vue"
       ],
@@ -11571,24 +12578,34 @@
       "framework": [
         "primevue",
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/App.vue"
       ]
     },
     {
       "name": "vue-example-bp/src/components/VueShell.vue",
       "loc": 43,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [],
       "external": [
         "lucide-vue-next"
       ],
       "framework": [
         "lucide-vue-next"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/components/VueShell.vue"
       ]
     },
     {
       "name": "vue-example-bp/src/main.ts",
       "loc": 26,
       "functions": [],
+      "implicit": [],
       "internal": [
         "vue-example-bp/src/App.vue",
         "vue-example-bp/src/router.ts"
@@ -11606,6 +12623,9 @@
         "pinia",
         "primevue",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/main.ts"
       ]
     },
     {
@@ -11619,21 +12639,25 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example-bp/src/orders/data-access/order.ts"
       ],
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example-bp/src/orders/data-access/order.ts",
       "loc": 43,
       "functions": [],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example-bp/src/orders/data-access/orders-api.ts",
@@ -11742,6 +12766,7 @@
           "cc": 4
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example-bp/src/orders/data-access/order-schemas.ts",
         "vue-example-bp/src/orders/data-access/order.ts"
@@ -11749,7 +12774,8 @@
       "external": [
         "zod"
       ],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example-bp/src/orders/data-access/queries.ts",
@@ -11918,6 +12944,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example-bp/src/orders/data-access/order.ts",
         "vue-example-bp/src/orders/data-access/orders-api.ts",
@@ -11931,6 +12958,9 @@
       "framework": [
         "@tanstack/vue-query",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/orders/data-access/queries.ts"
       ]
     },
     {
@@ -12028,6 +13058,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example-bp/src/components/VueShell.vue",
         "vue-example-bp/src/orders/data-access/order-schemas.ts",
@@ -12054,6 +13087,9 @@
         "vee-validate",
         "vue",
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/orders/order-detail/OrderDetailPage.vue"
       ]
     },
     {
@@ -12181,6 +13217,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example-bp/src/components/VueShell.vue",
         "vue-example-bp/src/orders/data-access/order.ts",
@@ -12203,6 +13242,9 @@
         "primevue",
         "vue",
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/orders/order-list/OrderListPage.vue"
       ]
     },
     {
@@ -12258,6 +13300,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example-bp/src/orders/order-detail/OrderDetailPage.vue",
         "vue-example-bp/src/orders/order-list/OrderListPage.vue",
@@ -12268,12 +13311,18 @@
       ],
       "framework": [
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/router.ts"
       ]
     },
     {
       "name": "vue-example-bp/src/shared/ConfirmationDialogHost.vue",
       "loc": 32,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example-bp/src/shared/ui.store.ts"
       ],
@@ -12282,6 +13331,9 @@
       ],
       "framework": [
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/shared/ConfirmationDialogHost.vue"
       ]
     },
     {
@@ -12301,9 +13353,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example-bp/src/shared/notifications.ts",
@@ -12316,12 +13370,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "primevue"
       ],
       "framework": [
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/shared/notifications.ts"
       ]
     },
     {
@@ -12371,6 +13429,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "pinia",
@@ -12379,6 +13438,9 @@
       "framework": [
         "pinia",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/shared/ui.store.ts"
       ]
     },
     {
@@ -12500,18 +13562,25 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "vue"
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example-bp/src/shared/use-end-reached.ts"
       ]
     },
     {
       "name": "vue-example/src/App.vue",
       "loc": 18,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/common/ConfirmationHost.vue",
         "vue-example/src/common/app-dependencies.ts"
@@ -12525,6 +13594,9 @@
         "primevue",
         "vue",
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example/src/App.vue"
       ]
     },
     {
@@ -12538,6 +13610,7 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example/src/dependencies/prompter.ts"
       ],
@@ -12546,12 +13619,18 @@
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/common/app-dependencies.ts"
       ]
     },
     {
       "name": "vue-example/src/common/ConfirmationHost.vue",
       "loc": 37,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/dependencies/prompter.ts"
       ],
@@ -12560,6 +13639,9 @@
       ],
       "framework": [
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/common/ConfirmationHost.vue"
       ]
     },
     {
@@ -12579,9 +13661,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/common/integration.ts",
@@ -12618,12 +13702,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "vue"
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/common/integration.ts"
       ]
     },
     {
@@ -12745,24 +13833,34 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "vue"
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/common/use-end-reached.ts"
       ]
     },
     {
       "name": "vue-example/src/components/VueShell.vue",
       "loc": 43,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [],
       "external": [
         "lucide-vue-next"
       ],
       "framework": [
         "lucide-vue-next"
+      ],
+      "frameworkPath": [
+        "vue-example/src/components/VueShell.vue"
       ]
     },
     {
@@ -12782,9 +13880,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/dependencies/http-order-store.ts",
@@ -12827,12 +13927,14 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/order-store/order-store.js",
         "vue-example/src/dependencies/backend.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/dependencies/http-user-store.ts",
@@ -12857,12 +13959,14 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "core/src/dependencies/user-store/user-store.js",
         "vue-example/src/dependencies/backend.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/dependencies/navigator.ts",
@@ -12905,12 +14009,16 @@
           "cc": 5
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "vue-router"
       ],
       "framework": [
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example/src/dependencies/navigator.ts"
       ]
     },
     {
@@ -12936,12 +14044,16 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "primevue"
       ],
       "framework": [
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/dependencies/notifier.ts"
       ]
     },
     {
@@ -12961,18 +14073,23 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [
         "vue"
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/dependencies/prompter.ts"
       ]
     },
     {
       "name": "vue-example/src/main.ts",
       "loc": 29,
       "functions": [],
+      "implicit": [],
       "internal": [
         "core/src/app.js",
         "vue-example/src/App.vue",
@@ -12992,6 +14109,9 @@
         "@primeuix/themes",
         "primevue",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/main.ts"
       ]
     },
     {
@@ -13041,9 +14161,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/order-list/index.vue",
@@ -13080,6 +14202,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/common/app-dependencies.ts",
         "vue-example/src/common/integration.ts",
@@ -13093,12 +14218,18 @@
       ],
       "framework": [
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order-list/index.vue"
       ]
     },
     {
       "name": "vue-example/src/order-list/OrderListItem.vue",
       "loc": 88,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/order-list/controller.ts",
         "vue-example/src/order-list/presenter.ts"
@@ -13110,6 +14241,9 @@
       "framework": [
         "lucide-vue-next",
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order-list/OrderListItem.vue"
       ]
     },
     {
@@ -13135,16 +14269,21 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/order-list/view.vue",
       "loc": 116,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/components/VueShell.vue",
         "vue-example/src/order-list/OrderListItem.vue",
@@ -13160,6 +14299,9 @@
         "lucide-vue-next",
         "primevue",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order-list/view.vue"
       ]
     },
     {
@@ -13203,9 +14345,11 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/order/index.vue",
@@ -13230,6 +14374,9 @@
           "cc": 1
         }
       ],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/common/app-dependencies.ts",
         "vue-example/src/order/use-order.ts",
@@ -13242,6 +14389,9 @@
       "framework": [
         "@vueuse/core",
         "vue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order/index.vue"
       ]
     },
     {
@@ -13267,11 +14417,13 @@
           "cc": 2
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example/src/common/formatters.ts"
       ],
       "external": [],
-      "framework": []
+      "framework": [],
+      "frameworkPath": null
     },
     {
       "name": "vue-example/src/order/use-order.ts",
@@ -13320,6 +14472,7 @@
           "cc": 3
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example/src/common/integration.ts",
         "vue-example/src/order/controller.ts",
@@ -13332,12 +14485,18 @@
       "framework": [
         "vue",
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order/use-order.ts"
       ]
     },
     {
       "name": "vue-example/src/order/view.vue",
       "loc": 181,
       "functions": [],
+      "implicit": [
+        "Vue component"
+      ],
       "internal": [
         "vue-example/src/components/VueShell.vue",
         "vue-example/src/order/controller.ts",
@@ -13350,6 +14509,9 @@
       "framework": [
         "lucide-vue-next",
         "primevue"
+      ],
+      "frameworkPath": [
+        "vue-example/src/order/view.vue"
       ]
     },
     {
@@ -13381,6 +14543,7 @@
           "cc": 1
         }
       ],
+      "implicit": [],
       "internal": [
         "vue-example/src/order-list/index.vue",
         "vue-example/src/order/index.vue"
@@ -13390,6 +14553,9 @@
       ],
       "framework": [
         "vue-router"
+      ],
+      "frameworkPath": [
+        "vue-example/src/router.ts"
       ]
     }
   ],
@@ -13743,9 +14909,13 @@
           "median": 0.5
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 43,
-        "loc": 941,
+        "loc": 941
+      },
+      "independent": {
+        "modules": 42,
+        "loc": 914,
         "totalLoc": 1313
       },
       "runtime": [
@@ -13912,9 +15082,13 @@
           "median": 0.38888888888888884
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 10,
-        "loc": 381,
+        "loc": 381
+      },
+      "independent": {
+        "modules": 9,
+        "loc": 362,
         "totalLoc": 1266
       },
       "runtime": [
@@ -14292,6 +15466,10 @@
           "median": 0.5
         }
       },
+      "noDirect": {
+        "modules": 35,
+        "loc": 755
+      },
       "independent": {
         "modules": 35,
         "loc": 755,
@@ -14460,6 +15638,10 @@
           "mean": 0.4703042328042328,
           "median": 0.45
         }
+      },
+      "noDirect": {
+        "modules": 4,
+        "loc": 156
       },
       "independent": {
         "modules": 4,
@@ -14848,6 +16030,10 @@
           "median": 0.5
         }
       },
+      "noDirect": {
+        "modules": 38,
+        "loc": 820
+      },
       "independent": {
         "modules": 38,
         "loc": 820,
@@ -14999,6 +16185,10 @@
           "mean": 0.3792592592592593,
           "median": 0.4
         }
+      },
+      "noDirect": {
+        "modules": 4,
+        "loc": 196
       },
       "independent": {
         "modules": 4,
@@ -15385,6 +16575,10 @@
           "median": 0.5
         }
       },
+      "noDirect": {
+        "modules": 35,
+        "loc": 678
+      },
       "independent": {
         "modules": 35,
         "loc": 678,
@@ -15562,6 +16756,10 @@
           "mean": 0.4068922305764411,
           "median": 0.5
         }
+      },
+      "noDirect": {
+        "modules": 2,
+        "loc": 65
       },
       "independent": {
         "modules": 2,
@@ -15962,9 +17160,13 @@
           "median": 0.5
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 48,
-        "loc": 956,
+        "loc": 956
+      },
+      "independent": {
+        "modules": 41,
+        "loc": 871,
         "totalLoc": 1311
       },
       "runtime": [
@@ -16164,9 +17366,13 @@
           "median": 0.42857142857142855
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 10,
-        "loc": 276,
+        "loc": 276
+      },
+      "independent": {
+        "modules": 5,
+        "loc": 155,
         "totalLoc": 881
       },
       "runtime": [
@@ -16563,9 +17769,13 @@
           "median": 0.5
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 40,
-        "loc": 827,
+        "loc": 827
+      },
+      "independent": {
+        "modules": 34,
+        "loc": 719,
         "totalLoc": 1619
       },
       "runtime": [
@@ -16731,9 +17941,13 @@
           "median": 0.5
         }
       },
-      "independent": {
+      "noDirect": {
         "modules": 5,
-        "loc": 194,
+        "loc": 194
+      },
+      "independent": {
+        "modules": 3,
+        "loc": 99,
         "totalLoc": 1072
       },
       "runtime": [

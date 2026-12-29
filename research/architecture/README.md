@@ -63,4 +63,14 @@ Dependency-cruiser resolves dependencies with TypeScript pre-compilation informa
 
 The direct-import metric counts modules with no explicit imports from the framework, UI library, router, state, forms, reactive or query packages listed in [the classifier](scripts/static-metrics.mjs). Type-only framework imports count. General utilities and validation packages are neutral. Unknown packages require classification. The LOC percentage weights each qualifying module by its full production LOC.
 
-This measure cannot detect all indirect coupling or implicit framework use such as JSX, Vue macros and Svelte runes. The separate boundary test checks the actual domain and core edges for outward dependencies. Runtime package counts use the union of external names in the included package manifests' `dependencies`, excluding workspace packages and counting shared declarations once. They do not measure installed transitive packages or bundle size.
+The stricter **framework independence** metric excludes any module with a direct framework import, recognized framework syntax or a path to either through the internal graph. It includes these implicit dependencies:
+
+- Svelte components and rune modules by filename (`.svelte`, `.svelte.js`, `.svelte.ts`) and SvelteKit `+` route files under `src/routes/`.
+- Vue single-file components and Angular components with attached HTML templates.
+- JSX elements and fragments detected by the parser, including automatic JSX runtime usage.
+
+A reverse breadth-first traversal follows all in-scope import edges, including lazy and type-only edges. Cycles count as dependent only if they reach a framework dependency. In the JSON, `framework` lists explicit imports, `implicit` records syntax or file conventions, and `frameworkPath` gives one shortest path to either kind of dependence. A null path means no detected dependence. The case totals use `independent` for this stricter measure and `noDirect` for the original direct-import figures.
+
+This remains a static estimate. For example, Svelte's KitNavigator receives router functions through constructor injection, so the import graph cannot reveal that coupling. The separate boundary test checks domain and core for outward edges and reachable framework dependencies.
+
+Runtime package counts use the union of external names in the included package manifests' `dependencies`, excluding workspace packages and counting shared declarations once. They do not measure installed transitive packages or bundle size.

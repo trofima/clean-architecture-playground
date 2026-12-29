@@ -14,6 +14,10 @@ const read = name => readFileSync(join(packages, name), 'utf8')
 // Capture original imports before SFC compilation can add helpers or erase types.
 function inspect(name) {
   const imports = new Map()
+  const implicit = new Set()
+  if (/\.svelte(?:\.[jt]s)?$/.test(name)) implicit.add('Svelte component or rune module')
+  if (name.endsWith('.vue')) implicit.add('Vue component')
+  if (/^svelte-example(-bp)?\/src\/routes\/.*\+\w+.*\.[jt]s$/.test(name)) implicit.add('SvelteKit route')
   function record(node) {
     if (!node.source) return
     const spec = node.source.value
@@ -26,6 +30,7 @@ function inspect(name) {
   }
   const labels = new Map()
   const collector = {create: ({sourceCode}) => ({
+    'JSXElement, JSXFragment'() { implicit.add('JSX') },
     ArrowFunctionExpression(node) {
       const {line, column} = sourceCode.getTokenBefore(node.body, t => t.value === '=>').loc.start
       const parent = node.parent
@@ -51,7 +56,7 @@ function inspect(name) {
     const [, label, cc] = message.match(/^(.+) has a complexity of (\d+)/)
     functions.push({label: labels.get(line + ':' + column) ?? label, line, column, cc: Number(cc)})
   }
-  return {imports, functions}
+  return {imports, functions, implicit: [...implicit]}
 }
 
 // The public barrels are outside src/. Resolve each named value to its defining module.
@@ -74,7 +79,7 @@ export async function analyze(files) {
   })
   const graph = new Map(JSON.parse(output).modules.map(m => [m.source, m.dependencies]))
   return scripts.map(({name, loc}) => {
-    const {imports, functions} = inspect(name)
+    const {imports, functions, implicit} = inspect(name)
     const deps = graph.get('packages/' + name)
     if (!deps) throw new Error('Missing module ' + name)
     const internal = new Set(), external = new Set()
@@ -99,6 +104,6 @@ export async function analyze(files) {
         external.add(spec.split('/').slice(0, spec.startsWith('@') ? 2 : 1).join('/'))
       }
     }
-    return {name, loc, functions, internal: [...internal].sort(), external: [...external].sort()}
+    return {name, loc, functions, implicit, internal: [...internal].sort(), external: [...external].sort()}
   })
 }

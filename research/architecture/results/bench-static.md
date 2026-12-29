@@ -38,11 +38,30 @@ Ca and Ce are shown as mean / median. Isolated modules are excluded from the ins
 | react-native | CA | 58 | 1.98 / 1 | 1.98 / 1 | 0.44 | 0.50 | 0 | 0 |
 | react-native | BP | 18 | 1.83 / 1 | 1.83 / 1 | 0.50 | 0.50 | 0 | 0 |
 
+## Framework independence
+
+A qualifying module neither uses a detected framework feature nor reaches one through internal imports. The JSON records one shortest path to framework use for each excluded module.
+
+| Platform | Variant | Independent modules | Independent LOC |
+| --- | --- | ---: | ---: |
+| native | CA | 42/52 (80.8%) | 914/1313 (69.6%) |
+| native | BP | 9/20 (45.0%) | 362/1266 (28.6%) |
+| react | CA | 35/55 (63.6%) | 755/1723 (43.8%) |
+| react | BP | 4/19 (21.1%) | 156/1065 (14.6%) |
+| vue | CA | 38/55 (69.1%) | 820/1630 (50.3%) |
+| vue | BP | 4/15 (26.7%) | 196/1064 (18.4%) |
+| angular | CA | 35/55 (63.6%) | 678/1528 (44.4%) |
+| angular | BP | 2/19 (10.5%) | 65/891 (7.3%) |
+| svelte | CA | 41/57 (71.9%) | 871/1311 (66.4%) |
+| svelte | BP | 5/25 (20.0%) | 155/881 (17.6%) |
+| react-native | CA | 34/58 (58.6%) | 719/1619 (44.4%) |
+| react-native | BP | 3/18 (16.7%) | 99/1072 (9.2%) |
+
 ## Direct framework imports
 
 Shares count modules without direct framework imports and the LOC in those modules. A module can still depend indirectly on a framework.
 
-| Platform | Variant | Modules without imports | LOC without imports | External runtime packages |
+| Platform | Variant | Modules without direct framework imports | LOC without direct framework imports | External runtime packages |
 | --- | --- | ---: | ---: | ---: |
 | native | CA | 43/52 (82.7%) | 941/1313 (71.7%) | 4 |
 | native | BP | 10/20 (50.0%) | 381/1266 (30.1%) | 5 |
