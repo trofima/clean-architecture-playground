@@ -1,4 +1,7 @@
 # Clean Architecture Playground
+
+[Research reports on testing and architecture](research/README.md)
+
 An opinionated example of how you can apply SOLID principles and CA to UI web development. Based on Uncle Bob Martin's Clean Architecture and Functional Design books.
 You will see **UseCases**, **Entities**, **Presenters**, **Controllers**, inverted dependencies etc.
 <br>

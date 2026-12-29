@@ -2,11 +2,11 @@ import {execFileSync} from 'node:child_process'
 import {renameSync, rmSync} from 'node:fs'
 import {join} from 'node:path'
 
-export const root = join(import.meta.dirname, '..', '..')
+export const root = join(import.meta.dirname, '..', '..', '..')
 
 export function benchmark(name, cases, {warmup = 1, runs = 5} = {}) {
   const smoke = process.argv.includes('--smoke')
-  const report = join(root, 'research', 'results', 'bench-' + name + '.json')
+  const report = join(root, 'research', 'tests', 'results', 'bench-' + name + '.json')
   const pending = report + '.' + process.pid + '.tmp'
   const options = smoke
     ? ['--runs', '1', '--show-output']

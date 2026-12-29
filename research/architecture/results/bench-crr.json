@@ -1,0 +1,1520 @@
+{
+  "cloc": "2.12",
+  "files": [
+    {
+      "name": "angular-example-bp/src/app/app-title-strategy.ts",
+      "layer": "bp",
+      "loc": 11
+    },
+    {
+      "name": "angular-example-bp/src/app/app.config.ts",
+      "layer": "bp",
+      "loc": 27
+    },
+    {
+      "name": "angular-example-bp/src/app/app.routes.ts",
+      "layer": "bp",
+      "loc": 18
+    },
+    {
+      "name": "angular-example-bp/src/app/app.ts",
+      "layer": "bp",
+      "loc": 8
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/data-access/order-schemas.ts",
+      "layer": "bp",
+      "loc": 26
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/data-access/order.ts",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/data-access/orders-api.ts",
+      "layer": "bp",
+      "loc": 72
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-detail/order-detail.html",
+      "layer": "bp",
+      "loc": 97
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-detail/order-detail.ts",
+      "layer": "bp",
+      "loc": 122
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-detail/order-modal.ts",
+      "layer": "bp",
+      "loc": 24
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-detail/unsaved-changes.guard.ts",
+      "layer": "bp",
+      "loc": 14
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-list/order-list.html",
+      "layer": "bp",
+      "loc": 83
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-list/order-list.store.ts",
+      "layer": "bp",
+      "loc": 113
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/order-list/order-list.ts",
+      "layer": "bp",
+      "loc": 57
+    },
+    {
+      "name": "angular-example-bp/src/app/orders/ui/status-pill.ts",
+      "layer": "bp",
+      "loc": 14
+    },
+    {
+      "name": "angular-example-bp/src/app/shared/app-navigator.ts",
+      "layer": "bp",
+      "loc": 17
+    },
+    {
+      "name": "angular-example-bp/src/app/shared/confirmation.ts",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "angular-example-bp/src/app/shared/end-reached.ts",
+      "layer": "bp",
+      "loc": 90
+    },
+    {
+      "name": "angular-example-bp/src/app/shared/navigation-errors.ts",
+      "layer": "bp",
+      "loc": 7
+    },
+    {
+      "name": "angular-example-bp/src/app/shared/notifications.ts",
+      "layer": "bp",
+      "loc": 9
+    },
+    {
+      "name": "angular-example-bp/src/main.ts",
+      "layer": "bp",
+      "loc": 4
+    },
+    {
+      "name": "angular-example/src/app/app.config.ts",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "angular-example/src/app/app.html",
+      "layer": "ui",
+      "loc": 1
+    },
+    {
+      "name": "angular-example/src/app/app.routes.ts",
+      "layer": "glue",
+      "loc": 19
+    },
+    {
+      "name": "angular-example/src/app/app.ts",
+      "layer": "ui",
+      "loc": 10
+    },
+    {
+      "name": "angular-example/src/app/common/confirmation-dialog.ts",
+      "layer": "ui",
+      "loc": 24
+    },
+    {
+      "name": "angular-example/src/app/common/end-reached.ts",
+      "layer": "glue",
+      "loc": 90
+    },
+    {
+      "name": "angular-example/src/app/common/formatters.js",
+      "layer": "glue",
+      "loc": 8
+    },
+    {
+      "name": "angular-example/src/app/common/inject-integration.ts",
+      "layer": "glue",
+      "loc": 26
+    },
+    {
+      "name": "angular-example/src/app/dependencies/backend.ts",
+      "layer": "glue",
+      "loc": 25
+    },
+    {
+      "name": "angular-example/src/app/dependencies/http-order-store.ts",
+      "layer": "glue",
+      "loc": 34
+    },
+    {
+      "name": "angular-example/src/app/dependencies/http-user-store.ts",
+      "layer": "glue",
+      "loc": 17
+    },
+    {
+      "name": "angular-example/src/app/dependencies/navigator.ts",
+      "layer": "glue",
+      "loc": 32
+    },
+    {
+      "name": "angular-example/src/app/dependencies/notifier.ts",
+      "layer": "glue",
+      "loc": 12
+    },
+    {
+      "name": "angular-example/src/app/dependencies/order-management.ts",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "angular-example/src/app/dependencies/prompter.ts",
+      "layer": "glue",
+      "loc": 43
+    },
+    {
+      "name": "angular-example/src/app/order-list/controller.ts",
+      "layer": "glue",
+      "loc": 23
+    },
+    {
+      "name": "angular-example/src/app/order-list/order-list-page.html",
+      "layer": "ui",
+      "loc": 106
+    },
+    {
+      "name": "angular-example/src/app/order-list/order-list-page.ts",
+      "layer": "ui",
+      "loc": 66
+    },
+    {
+      "name": "angular-example/src/app/order-list/order-list.ts",
+      "layer": "glue",
+      "loc": 19
+    },
+    {
+      "name": "angular-example/src/app/order-list/presenter.js",
+      "layer": "presenters",
+      "loc": 29
+    },
+    {
+      "name": "angular-example/src/app/order/bind-dialog-close.ts",
+      "layer": "glue",
+      "loc": 13
+    },
+    {
+      "name": "angular-example/src/app/order/confirm-close.guard.ts",
+      "layer": "glue",
+      "loc": 3
+    },
+    {
+      "name": "angular-example/src/app/order/controller.ts",
+      "layer": "glue",
+      "loc": 26
+    },
+    {
+      "name": "angular-example/src/app/order/order-dialog.html",
+      "layer": "ui",
+      "loc": 138
+    },
+    {
+      "name": "angular-example/src/app/order/order-dialog.ts",
+      "layer": "ui",
+      "loc": 92
+    },
+    {
+      "name": "angular-example/src/app/order/order-modal.ts",
+      "layer": "ui",
+      "loc": 39
+    },
+    {
+      "name": "angular-example/src/app/order/presenter.js",
+      "layer": "presenters",
+      "loc": 37
+    },
+    {
+      "name": "angular-example/src/main.ts",
+      "layer": "glue",
+      "loc": 5
+    },
+    {
+      "name": "core/src/app.js",
+      "layer": "shared",
+      "loc": 10
+    },
+    {
+      "name": "core/src/dependencies/navigator/navigator.js",
+      "layer": "shared",
+      "loc": 2
+    },
+    {
+      "name": "core/src/dependencies/order-store/order-page.js",
+      "layer": "shared",
+      "loc": 29
+    },
+    {
+      "name": "core/src/dependencies/order-store/order-store.js",
+      "layer": "shared",
+      "loc": 5
+    },
+    {
+      "name": "core/src/dependencies/read-record.js",
+      "layer": "shared",
+      "loc": 9
+    },
+    {
+      "name": "core/src/dependencies/user-store/user-store.js",
+      "layer": "shared",
+      "loc": 2
+    },
+    {
+      "name": "core/src/errors/core-error.js",
+      "layer": "shared",
+      "loc": 6
+    },
+    {
+      "name": "core/src/errors/input-error.js",
+      "layer": "shared",
+      "loc": 2
+    },
+    {
+      "name": "core/src/facade/make-disposable-facade.js",
+      "layer": "shared",
+      "loc": 29
+    },
+    {
+      "name": "core/src/order-list/assert-order-available.js",
+      "layer": "shared",
+      "loc": 8
+    },
+    {
+      "name": "core/src/order-list/order-list-facade.js",
+      "layer": "shared",
+      "loc": 25
+    },
+    {
+      "name": "core/src/order-list/order-list-presentation.js",
+      "layer": "shared",
+      "loc": 14
+    },
+    {
+      "name": "core/src/order-list/order-list.js",
+      "layer": "shared",
+      "loc": 92
+    },
+    {
+      "name": "core/src/order-list/use-cases/open-order.js",
+      "layer": "shared",
+      "loc": 9
+    },
+    {
+      "name": "core/src/order-list/use-cases/remove-order-from-list.js",
+      "layer": "shared",
+      "loc": 16
+    },
+    {
+      "name": "core/src/order-list/use-cases/render-order-list.js",
+      "layer": "shared",
+      "loc": 5
+    },
+    {
+      "name": "core/src/order-list/use-cases/update-order-in-list.js",
+      "layer": "shared",
+      "loc": 5
+    },
+    {
+      "name": "core/src/order-list/use-cases/update-order-list.js",
+      "layer": "shared",
+      "loc": 36
+    },
+    {
+      "name": "core/src/order/order-facade.js",
+      "layer": "shared",
+      "loc": 22
+    },
+    {
+      "name": "core/src/order/order-presentation.js",
+      "layer": "shared",
+      "loc": 22
+    },
+    {
+      "name": "core/src/order/order.js",
+      "layer": "shared",
+      "loc": 67
+    },
+    {
+      "name": "core/src/order/use-cases/change-order-field.js",
+      "layer": "shared",
+      "loc": 4
+    },
+    {
+      "name": "core/src/order/use-cases/close-order.js",
+      "layer": "shared",
+      "loc": 8
+    },
+    {
+      "name": "core/src/order/use-cases/confirm-close.js",
+      "layer": "shared",
+      "loc": 10
+    },
+    {
+      "name": "core/src/order/use-cases/render-order.js",
+      "layer": "shared",
+      "loc": 27
+    },
+    {
+      "name": "core/src/order/use-cases/save-order.js",
+      "layer": "shared",
+      "loc": 35
+    },
+    {
+      "name": "domain/src/errors/domain-error.js",
+      "layer": "shared",
+      "loc": 11
+    },
+    {
+      "name": "domain/src/order-record/order-record.js",
+      "layer": "shared",
+      "loc": 21
+    },
+    {
+      "name": "domain/src/parse-record.js",
+      "layer": "shared",
+      "loc": 8
+    },
+    {
+      "name": "domain/src/user-record/user-record.js",
+      "layer": "shared",
+      "loc": 16
+    },
+    {
+      "name": "native-example-bp/src/api/api-error.ts",
+      "layer": "bp",
+      "loc": 18
+    },
+    {
+      "name": "native-example-bp/src/api/http-backend.ts",
+      "layer": "bp",
+      "loc": 45
+    },
+    {
+      "name": "native-example-bp/src/api/schemas.ts",
+      "layer": "bp",
+      "loc": 44
+    },
+    {
+      "name": "native-example-bp/src/api/shop-api.ts",
+      "layer": "bp",
+      "loc": 26
+    },
+    {
+      "name": "native-example-bp/src/api/types.ts",
+      "layer": "bp",
+      "loc": 38
+    },
+    {
+      "name": "native-example-bp/src/app-root.ts",
+      "layer": "bp",
+      "loc": 47
+    },
+    {
+      "name": "native-example-bp/src/context.ts",
+      "layer": "bp",
+      "loc": 12
+    },
+    {
+      "name": "native-example-bp/src/main.ts",
+      "layer": "bp",
+      "loc": 19
+    },
+    {
+      "name": "native-example-bp/src/order-list/order-list-controller.ts",
+      "layer": "bp",
+      "loc": 156
+    },
+    {
+      "name": "native-example-bp/src/order-list/order-list-page.ts",
+      "layer": "bp",
+      "loc": 254
+    },
+    {
+      "name": "native-example-bp/src/order/order-controller.ts",
+      "layer": "bp",
+      "loc": 137
+    },
+    {
+      "name": "native-example-bp/src/order/order-page.ts",
+      "layer": "bp",
+      "loc": 174
+    },
+    {
+      "name": "native-example-bp/src/services/notifier.ts",
+      "layer": "bp",
+      "loc": 62
+    },
+    {
+      "name": "native-example-bp/src/services/order-events.ts",
+      "layer": "bp",
+      "loc": 19
+    },
+    {
+      "name": "native-example-bp/src/services/router.ts",
+      "layer": "bp",
+      "loc": 106
+    },
+    {
+      "name": "native-example-bp/src/shared/app-page.ts",
+      "layer": "bp",
+      "loc": 29
+    },
+    {
+      "name": "native-example-bp/src/shared/formatters.ts",
+      "layer": "bp",
+      "loc": 4
+    },
+    {
+      "name": "native-example-bp/src/shared/on-end-reached.ts",
+      "layer": "bp",
+      "loc": 62
+    },
+    {
+      "name": "native-example-bp/src/shared/styles.ts",
+      "layer": "bp",
+      "loc": 1
+    },
+    {
+      "name": "native-example-bp/src/shared/web-awesome.ts",
+      "layer": "bp",
+      "loc": 13
+    },
+    {
+      "name": "native-example/src/app.js",
+      "layer": "ui",
+      "loc": 46
+    },
+    {
+      "name": "native-example/src/common/facade-controller.js",
+      "layer": "glue",
+      "loc": 39
+    },
+    {
+      "name": "native-example/src/common/formatters.js",
+      "layer": "glue",
+      "loc": 4
+    },
+    {
+      "name": "native-example/src/common/on-end-reached.js",
+      "layer": "glue",
+      "loc": 58
+    },
+    {
+      "name": "native-example/src/common/page.js",
+      "layer": "ui",
+      "loc": 17
+    },
+    {
+      "name": "native-example/src/common/web-awesome.js",
+      "layer": "glue",
+      "loc": 13
+    },
+    {
+      "name": "native-example/src/dependencies/fetch-json.js",
+      "layer": "glue",
+      "loc": 15
+    },
+    {
+      "name": "native-example/src/dependencies/navigator.js",
+      "layer": "glue",
+      "loc": 73
+    },
+    {
+      "name": "native-example/src/dependencies/notifier.js",
+      "layer": "glue",
+      "loc": 14
+    },
+    {
+      "name": "native-example/src/dependencies/order-store.js",
+      "layer": "glue",
+      "loc": 28
+    },
+    {
+      "name": "native-example/src/dependencies/prompter.js",
+      "layer": "glue",
+      "loc": 31
+    },
+    {
+      "name": "native-example/src/dependencies/user-store.js",
+      "layer": "glue",
+      "loc": 16
+    },
+    {
+      "name": "native-example/src/main.js",
+      "layer": "glue",
+      "loc": 27
+    },
+    {
+      "name": "native-example/src/order-list/controller.js",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "native-example/src/order-list/index.js",
+      "layer": "ui",
+      "loc": 35
+    },
+    {
+      "name": "native-example/src/order-list/presenter.js",
+      "layer": "presenters",
+      "loc": 44
+    },
+    {
+      "name": "native-example/src/order-list/view.js",
+      "layer": "ui",
+      "loc": 100
+    },
+    {
+      "name": "native-example/src/order/controller.js",
+      "layer": "glue",
+      "loc": 10
+    },
+    {
+      "name": "native-example/src/order/index.js",
+      "layer": "ui",
+      "loc": 32
+    },
+    {
+      "name": "native-example/src/order/presenter.js",
+      "layer": "presenters",
+      "loc": 43
+    },
+    {
+      "name": "native-example/src/order/view.js",
+      "layer": "ui",
+      "loc": 84
+    },
+    {
+      "name": "native-example/src/routes.js",
+      "layer": "glue",
+      "loc": 11
+    },
+    {
+      "name": "react-example-bp/src/App.tsx",
+      "layer": "bp",
+      "loc": 24
+    },
+    {
+      "name": "react-example-bp/src/main.tsx",
+      "layer": "bp",
+      "loc": 15
+    },
+    {
+      "name": "react-example-bp/src/orders/data-access/order-schemas.ts",
+      "layer": "bp",
+      "loc": 27
+    },
+    {
+      "name": "react-example-bp/src/orders/data-access/order.ts",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "react-example-bp/src/orders/data-access/orders-api.ts",
+      "layer": "bp",
+      "loc": 81
+    },
+    {
+      "name": "react-example-bp/src/orders/data-access/queries.ts",
+      "layer": "bp",
+      "loc": 120
+    },
+    {
+      "name": "react-example-bp/src/orders/order-detail/OrderDetailPage.tsx",
+      "layer": "bp",
+      "loc": 259
+    },
+    {
+      "name": "react-example-bp/src/orders/order-list/OrderListPage.tsx",
+      "layer": "bp",
+      "loc": 258
+    },
+    {
+      "name": "react-example-bp/src/query-client.ts",
+      "layer": "bp",
+      "loc": 13
+    },
+    {
+      "name": "react-example-bp/src/router.ts",
+      "layer": "bp",
+      "loc": 14
+    },
+    {
+      "name": "react-example-bp/src/routes/__root.tsx",
+      "layer": "bp",
+      "loc": 51
+    },
+    {
+      "name": "react-example-bp/src/routes/$.tsx",
+      "layer": "bp",
+      "loc": 6
+    },
+    {
+      "name": "react-example-bp/src/routes/index.tsx",
+      "layer": "bp",
+      "loc": 5
+    },
+    {
+      "name": "react-example-bp/src/routes/orders.$id.tsx",
+      "layer": "bp",
+      "loc": 9
+    },
+    {
+      "name": "react-example-bp/src/shared/confirmation-store.ts",
+      "layer": "bp",
+      "loc": 26
+    },
+    {
+      "name": "react-example-bp/src/shared/ConfirmationDialog.tsx",
+      "layer": "bp",
+      "loc": 35
+    },
+    {
+      "name": "react-example-bp/src/shared/formatters.ts",
+      "layer": "bp",
+      "loc": 9
+    },
+    {
+      "name": "react-example-bp/src/shared/notifications.ts",
+      "layer": "bp",
+      "loc": 4
+    },
+    {
+      "name": "react-example-bp/src/shared/use-end-reached.ts",
+      "layer": "bp",
+      "loc": 70
+    },
+    {
+      "name": "react-example/src/App.tsx",
+      "layer": "ui",
+      "loc": 24
+    },
+    {
+      "name": "react-example/src/common/app-context.ts",
+      "layer": "glue",
+      "loc": 33
+    },
+    {
+      "name": "react-example/src/common/confirmation-host.tsx",
+      "layer": "ui",
+      "loc": 32
+    },
+    {
+      "name": "react-example/src/common/formatters.ts",
+      "layer": "glue",
+      "loc": 9
+    },
+    {
+      "name": "react-example/src/common/integration.ts",
+      "layer": "glue",
+      "loc": 44
+    },
+    {
+      "name": "react-example/src/common/use-end-reached.ts",
+      "layer": "glue",
+      "loc": 74
+    },
+    {
+      "name": "react-example/src/dependencies/backend.ts",
+      "layer": "glue",
+      "loc": 17
+    },
+    {
+      "name": "react-example/src/dependencies/http-order-store.ts",
+      "layer": "glue",
+      "loc": 50
+    },
+    {
+      "name": "react-example/src/dependencies/http-user-store.ts",
+      "layer": "glue",
+      "loc": 34
+    },
+    {
+      "name": "react-example/src/dependencies/navigator.ts",
+      "layer": "glue",
+      "loc": 32
+    },
+    {
+      "name": "react-example/src/dependencies/notifier.ts",
+      "layer": "glue",
+      "loc": 10
+    },
+    {
+      "name": "react-example/src/dependencies/prompter.ts",
+      "layer": "glue",
+      "loc": 37
+    },
+    {
+      "name": "react-example/src/dependencies/query-client.ts",
+      "layer": "glue",
+      "loc": 10
+    },
+    {
+      "name": "react-example/src/main.tsx",
+      "layer": "glue",
+      "loc": 33
+    },
+    {
+      "name": "react-example/src/order-list/controller.ts",
+      "layer": "glue",
+      "loc": 25
+    },
+    {
+      "name": "react-example/src/order-list/index.tsx",
+      "layer": "ui",
+      "loc": 19
+    },
+    {
+      "name": "react-example/src/order-list/OrderListItem.tsx",
+      "layer": "ui",
+      "loc": 69
+    },
+    {
+      "name": "react-example/src/order-list/presenter.ts",
+      "layer": "presenters",
+      "loc": 69
+    },
+    {
+      "name": "react-example/src/order-list/view.tsx",
+      "layer": "ui",
+      "loc": 169
+    },
+    {
+      "name": "react-example/src/order/controller.ts",
+      "layer": "glue",
+      "loc": 15
+    },
+    {
+      "name": "react-example/src/order/index.tsx",
+      "layer": "ui",
+      "loc": 30
+    },
+    {
+      "name": "react-example/src/order/presenter.ts",
+      "layer": "presenters",
+      "loc": 68
+    },
+    {
+      "name": "react-example/src/order/use-order-blocker.ts",
+      "layer": "glue",
+      "loc": 8
+    },
+    {
+      "name": "react-example/src/order/view.tsx",
+      "layer": "ui",
+      "loc": 215
+    },
+    {
+      "name": "react-example/src/router.tsx",
+      "layer": "glue",
+      "loc": 42
+    },
+    {
+      "name": "react-native-example-bp/app/_layout.tsx",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "react-native-example-bp/app/index.tsx",
+      "layer": "bp",
+      "loc": 4
+    },
+    {
+      "name": "react-native-example-bp/app/orders/[id].tsx",
+      "layer": "bp",
+      "loc": 7
+    },
+    {
+      "name": "react-native-example-bp/src/orders/data-access/order-schemas.ts",
+      "layer": "bp",
+      "loc": 38
+    },
+    {
+      "name": "react-native-example-bp/src/orders/data-access/order.ts",
+      "layer": "bp",
+      "loc": 43
+    },
+    {
+      "name": "react-native-example-bp/src/orders/data-access/orders-api.ts",
+      "layer": "bp",
+      "loc": 91
+    },
+    {
+      "name": "react-native-example-bp/src/orders/data-access/queries.ts",
+      "layer": "bp",
+      "loc": 116
+    },
+    {
+      "name": "react-native-example-bp/src/orders/order-detail/OrderDetailScreen.tsx",
+      "layer": "bp",
+      "loc": 262
+    },
+    {
+      "name": "react-native-example-bp/src/orders/order-list/OrderListItem.tsx",
+      "layer": "bp",
+      "loc": 71
+    },
+    {
+      "name": "react-native-example-bp/src/orders/order-list/OrderListScreen.tsx",
+      "layer": "bp",
+      "loc": 170
+    },
+    {
+      "name": "react-native-example-bp/src/orders/ui/StatusChip.tsx",
+      "layer": "bp",
+      "loc": 16
+    },
+    {
+      "name": "react-native-example-bp/src/shared/backend.ts",
+      "layer": "bp",
+      "loc": 9
+    },
+    {
+      "name": "react-native-example-bp/src/shared/confirmation-store.ts",
+      "layer": "bp",
+      "loc": 60
+    },
+    {
+      "name": "react-native-example-bp/src/shared/ConfirmationDialog.tsx",
+      "layer": "bp",
+      "loc": 28
+    },
+    {
+      "name": "react-native-example-bp/src/shared/ErrorSnackbar.tsx",
+      "layer": "bp",
+      "loc": 26
+    },
+    {
+      "name": "react-native-example-bp/src/shared/formatters.ts",
+      "layer": "bp",
+      "loc": 18
+    },
+    {
+      "name": "react-native-example-bp/src/shared/ReactNativeLogo.tsx",
+      "layer": "bp",
+      "loc": 35
+    },
+    {
+      "name": "react-native-example-bp/src/shared/theme.ts",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "react-native-example/app/_layout.tsx",
+      "layer": "ui",
+      "loc": 61
+    },
+    {
+      "name": "react-native-example/app/index.tsx",
+      "layer": "ui",
+      "loc": 4
+    },
+    {
+      "name": "react-native-example/app/orders/[id].tsx",
+      "layer": "ui",
+      "loc": 7
+    },
+    {
+      "name": "react-native-example/src/common/app-context.ts",
+      "layer": "glue",
+      "loc": 35
+    },
+    {
+      "name": "react-native-example/src/common/confirmation-host.tsx",
+      "layer": "ui",
+      "loc": 29
+    },
+    {
+      "name": "react-native-example/src/common/error-snackbar.tsx",
+      "layer": "ui",
+      "loc": 26
+    },
+    {
+      "name": "react-native-example/src/common/formatters.ts",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "react-native-example/src/common/integration.ts",
+      "layer": "glue",
+      "loc": 44
+    },
+    {
+      "name": "react-native-example/src/common/ReactNativeLogo.tsx",
+      "layer": "ui",
+      "loc": 35
+    },
+    {
+      "name": "react-native-example/src/common/theme.ts",
+      "layer": "glue",
+      "loc": 39
+    },
+    {
+      "name": "react-native-example/src/common/use-confirm-leaving.ts",
+      "layer": "glue",
+      "loc": 20
+    },
+    {
+      "name": "react-native-example/src/dependencies/backend.ts",
+      "layer": "glue",
+      "loc": 25
+    },
+    {
+      "name": "react-native-example/src/dependencies/external-store.ts",
+      "layer": "glue",
+      "loc": 22
+    },
+    {
+      "name": "react-native-example/src/dependencies/http-order-store.ts",
+      "layer": "glue",
+      "loc": 35
+    },
+    {
+      "name": "react-native-example/src/dependencies/http-user-store.ts",
+      "layer": "glue",
+      "loc": 20
+    },
+    {
+      "name": "react-native-example/src/dependencies/navigator.ts",
+      "layer": "glue",
+      "loc": 27
+    },
+    {
+      "name": "react-native-example/src/dependencies/notifier.ts",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "react-native-example/src/dependencies/prompter.ts",
+      "layer": "glue",
+      "loc": 22
+    },
+    {
+      "name": "react-native-example/src/order-list/controller.ts",
+      "layer": "glue",
+      "loc": 9
+    },
+    {
+      "name": "react-native-example/src/order-list/index.tsx",
+      "layer": "ui",
+      "loc": 27
+    },
+    {
+      "name": "react-native-example/src/order-list/OrderListItem.tsx",
+      "layer": "ui",
+      "loc": 82
+    },
+    {
+      "name": "react-native-example/src/order-list/presenter.ts",
+      "layer": "presenters",
+      "loc": 67
+    },
+    {
+      "name": "react-native-example/src/order-list/use-pull-to-refresh.ts",
+      "layer": "glue",
+      "loc": 14
+    },
+    {
+      "name": "react-native-example/src/order-list/view.tsx",
+      "layer": "ui",
+      "loc": 120
+    },
+    {
+      "name": "react-native-example/src/order/controller.ts",
+      "layer": "glue",
+      "loc": 9
+    },
+    {
+      "name": "react-native-example/src/order/index.tsx",
+      "layer": "ui",
+      "loc": 23
+    },
+    {
+      "name": "react-native-example/src/order/presenter.ts",
+      "layer": "presenters",
+      "loc": 70
+    },
+    {
+      "name": "react-native-example/src/order/view.tsx",
+      "layer": "ui",
+      "loc": 156
+    },
+    {
+      "name": "svelte-example-bp/src/lib/api/api-error.ts",
+      "layer": "bp",
+      "loc": 11
+    },
+    {
+      "name": "svelte-example-bp/src/lib/api/orders.ts",
+      "layer": "bp",
+      "loc": 52
+    },
+    {
+      "name": "svelte-example-bp/src/lib/api/request.ts",
+      "layer": "bp",
+      "loc": 24
+    },
+    {
+      "name": "svelte-example-bp/src/lib/api/schemas.ts",
+      "layer": "bp",
+      "loc": 60
+    },
+    {
+      "name": "svelte-example-bp/src/lib/context.ts",
+      "layer": "bp",
+      "loc": 7
+    },
+    {
+      "name": "svelte-example-bp/src/lib/format.ts",
+      "layer": "bp",
+      "loc": 8
+    },
+    {
+      "name": "svelte-example-bp/src/lib/notifications/confirmation.svelte.ts",
+      "layer": "bp",
+      "loc": 20
+    },
+    {
+      "name": "svelte-example-bp/src/lib/notifications/ConfirmDialog.svelte",
+      "layer": "bp",
+      "loc": 29
+    },
+    {
+      "name": "svelte-example-bp/src/lib/notifications/ToastList.svelte",
+      "layer": "bp",
+      "loc": 23
+    },
+    {
+      "name": "svelte-example-bp/src/lib/notifications/toasts.svelte.ts",
+      "layer": "bp",
+      "loc": 21
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/leave-guard.ts",
+      "layer": "bp",
+      "loc": 22
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/navigation.ts",
+      "layer": "bp",
+      "loc": 12
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/order-form.svelte.ts",
+      "layer": "bp",
+      "loc": 76
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/order-list.svelte.ts",
+      "layer": "bp",
+      "loc": 94
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/OrderEditor.svelte",
+      "layer": "bp",
+      "loc": 93
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/OrderLayout.svelte",
+      "layer": "bp",
+      "loc": 35
+    },
+    {
+      "name": "svelte-example-bp/src/lib/orders/StatusBadge.svelte",
+      "layer": "bp",
+      "loc": 15
+    },
+    {
+      "name": "svelte-example-bp/src/lib/ui/on-end-reached.ts",
+      "layer": "bp",
+      "loc": 63
+    },
+    {
+      "name": "svelte-example-bp/src/lib/ui/PageHeader.svelte",
+      "layer": "bp",
+      "loc": 15
+    },
+    {
+      "name": "svelte-example-bp/src/routes/[...path]/+page.ts",
+      "layer": "bp",
+      "loc": 2
+    },
+    {
+      "name": "svelte-example-bp/src/routes/+layout.svelte",
+      "layer": "bp",
+      "loc": 18
+    },
+    {
+      "name": "svelte-example-bp/src/routes/+layout.ts",
+      "layer": "bp",
+      "loc": 1
+    },
+    {
+      "name": "svelte-example-bp/src/routes/+page.svelte",
+      "layer": "bp",
+      "loc": 143
+    },
+    {
+      "name": "svelte-example-bp/src/routes/orders/[id]/+page.svelte",
+      "layer": "bp",
+      "loc": 34
+    },
+    {
+      "name": "svelte-example-bp/src/routes/orders/[id]/+page.ts",
+      "layer": "bp",
+      "loc": 3
+    },
+    {
+      "name": "svelte-example/src/lib/app.js",
+      "layer": "glue",
+      "loc": 2
+    },
+    {
+      "name": "svelte-example/src/lib/common/facade.svelte.js",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "svelte-example/src/lib/common/formatters.js",
+      "layer": "glue",
+      "loc": 8
+    },
+    {
+      "name": "svelte-example/src/lib/common/on-end-reached.js",
+      "layer": "glue",
+      "loc": 58
+    },
+    {
+      "name": "svelte-example/src/lib/common/PageHeader.svelte",
+      "layer": "ui",
+      "loc": 14
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/backend.js",
+      "layer": "glue",
+      "loc": 16
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/navigator.js",
+      "layer": "glue",
+      "loc": 64
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/notifier.svelte.js",
+      "layer": "glue",
+      "loc": 19
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/order-store.js",
+      "layer": "glue",
+      "loc": 28
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/prompter.svelte.js",
+      "layer": "glue",
+      "loc": 19
+    },
+    {
+      "name": "svelte-example/src/lib/dependencies/user-store.js",
+      "layer": "glue",
+      "loc": 19
+    },
+    {
+      "name": "svelte-example/src/lib/notifications/ConfirmationDialog.svelte",
+      "layer": "ui",
+      "loc": 31
+    },
+    {
+      "name": "svelte-example/src/lib/notifications/Notifications.svelte",
+      "layer": "ui",
+      "loc": 26
+    },
+    {
+      "name": "svelte-example/src/lib/order-list/controller.js",
+      "layer": "glue",
+      "loc": 18
+    },
+    {
+      "name": "svelte-example/src/lib/order-list/order-list.js",
+      "layer": "glue",
+      "loc": 8
+    },
+    {
+      "name": "svelte-example/src/lib/order-list/OrderList.svelte",
+      "layer": "ui",
+      "loc": 15
+    },
+    {
+      "name": "svelte-example/src/lib/order-list/OrderListView.svelte",
+      "layer": "ui",
+      "loc": 124
+    },
+    {
+      "name": "svelte-example/src/lib/order-list/presenter.js",
+      "layer": "presenters",
+      "loc": 46
+    },
+    {
+      "name": "svelte-example/src/lib/order/controller.js",
+      "layer": "glue",
+      "loc": 10
+    },
+    {
+      "name": "svelte-example/src/lib/order/Order.svelte",
+      "layer": "ui",
+      "loc": 20
+    },
+    {
+      "name": "svelte-example/src/lib/order/OrderView.svelte",
+      "layer": "ui",
+      "loc": 97
+    },
+    {
+      "name": "svelte-example/src/lib/order/presenter.js",
+      "layer": "presenters",
+      "loc": 41
+    },
+    {
+      "name": "svelte-example/src/routes/[...path]/+page.js",
+      "layer": "glue",
+      "loc": 2
+    },
+    {
+      "name": "svelte-example/src/routes/+layout.js",
+      "layer": "glue",
+      "loc": 1
+    },
+    {
+      "name": "svelte-example/src/routes/+layout.svelte",
+      "layer": "ui",
+      "loc": 35
+    },
+    {
+      "name": "svelte-example/src/routes/+page.svelte",
+      "layer": "ui",
+      "loc": 7
+    },
+    {
+      "name": "svelte-example/src/routes/orders/[id]/+page.svelte",
+      "layer": "ui",
+      "loc": 10
+    },
+    {
+      "name": "vue-example-bp/src/App.vue",
+      "layer": "bp",
+      "loc": 14
+    },
+    {
+      "name": "vue-example-bp/src/components/VueShell.vue",
+      "layer": "bp",
+      "loc": 43
+    },
+    {
+      "name": "vue-example-bp/src/main.ts",
+      "layer": "bp",
+      "loc": 26
+    },
+    {
+      "name": "vue-example-bp/src/orders/data-access/order-schemas.ts",
+      "layer": "bp",
+      "loc": 39
+    },
+    {
+      "name": "vue-example-bp/src/orders/data-access/order.ts",
+      "layer": "bp",
+      "loc": 43
+    },
+    {
+      "name": "vue-example-bp/src/orders/data-access/orders-api.ts",
+      "layer": "bp",
+      "loc": 109
+    },
+    {
+      "name": "vue-example-bp/src/orders/data-access/queries.ts",
+      "layer": "bp",
+      "loc": 126
+    },
+    {
+      "name": "vue-example-bp/src/orders/order-detail/OrderDetailPage.vue",
+      "layer": "bp",
+      "loc": 240
+    },
+    {
+      "name": "vue-example-bp/src/orders/order-list/OrderListPage.vue",
+      "layer": "bp",
+      "loc": 222
+    },
+    {
+      "name": "vue-example-bp/src/router.ts",
+      "layer": "bp",
+      "loc": 57
+    },
+    {
+      "name": "vue-example-bp/src/shared/ConfirmationDialogHost.vue",
+      "layer": "bp",
+      "loc": 32
+    },
+    {
+      "name": "vue-example-bp/src/shared/formatters.ts",
+      "layer": "bp",
+      "loc": 5
+    },
+    {
+      "name": "vue-example-bp/src/shared/notifications.ts",
+      "layer": "bp",
+      "loc": 4
+    },
+    {
+      "name": "vue-example-bp/src/shared/ui.store.ts",
+      "layer": "bp",
+      "loc": 33
+    },
+    {
+      "name": "vue-example-bp/src/shared/use-end-reached.ts",
+      "layer": "bp",
+      "loc": 71
+    },
+    {
+      "name": "vue-example/src/App.vue",
+      "layer": "ui",
+      "loc": 18
+    },
+    {
+      "name": "vue-example/src/common/app-dependencies.ts",
+      "layer": "glue",
+      "loc": 14
+    },
+    {
+      "name": "vue-example/src/common/ConfirmationHost.vue",
+      "layer": "ui",
+      "loc": 37
+    },
+    {
+      "name": "vue-example/src/common/formatters.ts",
+      "layer": "glue",
+      "loc": 5
+    },
+    {
+      "name": "vue-example/src/common/integration.ts",
+      "layer": "glue",
+      "loc": 34
+    },
+    {
+      "name": "vue-example/src/common/use-end-reached.ts",
+      "layer": "glue",
+      "loc": 71
+    },
+    {
+      "name": "vue-example/src/components/VueShell.vue",
+      "layer": "ui",
+      "loc": 43
+    },
+    {
+      "name": "vue-example/src/dependencies/backend.ts",
+      "layer": "glue",
+      "loc": 30
+    },
+    {
+      "name": "vue-example/src/dependencies/http-order-store.ts",
+      "layer": "glue",
+      "loc": 39
+    },
+    {
+      "name": "vue-example/src/dependencies/http-user-store.ts",
+      "layer": "glue",
+      "loc": 20
+    },
+    {
+      "name": "vue-example/src/dependencies/navigator.ts",
+      "layer": "glue",
+      "loc": 44
+    },
+    {
+      "name": "vue-example/src/dependencies/notifier.ts",
+      "layer": "glue",
+      "loc": 15
+    },
+    {
+      "name": "vue-example/src/dependencies/prompter.ts",
+      "layer": "glue",
+      "loc": 23
+    },
+    {
+      "name": "vue-example/src/main.ts",
+      "layer": "glue",
+      "loc": 29
+    },
+    {
+      "name": "vue-example/src/order-list/controller.ts",
+      "layer": "glue",
+      "loc": 24
+    },
+    {
+      "name": "vue-example/src/order-list/index.vue",
+      "layer": "ui",
+      "loc": 27
+    },
+    {
+      "name": "vue-example/src/order-list/OrderListItem.vue",
+      "layer": "ui",
+      "loc": 88
+    },
+    {
+      "name": "vue-example/src/order-list/presenter.ts",
+      "layer": "presenters",
+      "loc": 69
+    },
+    {
+      "name": "vue-example/src/order-list/view.vue",
+      "layer": "ui",
+      "loc": 116
+    },
+    {
+      "name": "vue-example/src/order/controller.ts",
+      "layer": "glue",
+      "loc": 10
+    },
+    {
+      "name": "vue-example/src/order/index.vue",
+      "layer": "ui",
+      "loc": 18
+    },
+    {
+      "name": "vue-example/src/order/presenter.ts",
+      "layer": "presenters",
+      "loc": 68
+    },
+    {
+      "name": "vue-example/src/order/use-order.ts",
+      "layer": "glue",
+      "loc": 26
+    },
+    {
+      "name": "vue-example/src/order/view.vue",
+      "layer": "ui",
+      "loc": 181
+    },
+    {
+      "name": "vue-example/src/router.ts",
+      "layer": "glue",
+      "loc": 26
+    }
+  ]
+}

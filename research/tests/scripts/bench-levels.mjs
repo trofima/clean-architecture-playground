@@ -11,7 +11,7 @@ const sizes = smoke ? [10] : [10, 100, 500, 1000]
 const cwd = join(root, 'packages/react-example')
 const tmp = mkdtempSync(join(tmpdir(), 'order-levels-'))
 const sample = join(tmp, 'sample.json')
-const report = join(root, 'research/results/bench-levels.json')
+const report = join(root, 'research/tests/results/bench-levels.json')
 const measurements = []
 let metadata
 

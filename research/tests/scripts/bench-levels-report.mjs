@@ -32,7 +32,7 @@ From ${unit[0].count} to ${unit.at(-1).count} tests, the change in median wall t
 
 ## What the comparison covers
 
-- Both levels run the [same five inputs](../../packages/react-example/bench/order.test.tsx) equally often. They check Save availability for unchanged and modified orders, disabled editing during save, a missing address and a load failure.
+- Both levels run the [same five inputs](../../../packages/react-example/bench/order.test.tsx) equally often. They check Save availability for unchanged and modified orders, disabled editing during save, a missing address and a load failure.
 - Both start a fresh Vitest process with jsdom, load the same dependencies and call the production presenter. Unit tests read the view model. Component tests also mount the full React order view with Mantine, check the DOM and unmount after each case.
 - Each size uses ${data.warmups} warmups and ${data.runs} measured rounds per level. The first level alternates each round. [Raw measurements](bench-levels.json) include process startup and cleanup.
 - These are repetitions of five checks in one application. The component path also checks UI bindings. Neither path exercises user interactions or real network requests. The ratio depends on the view, test count and runner.

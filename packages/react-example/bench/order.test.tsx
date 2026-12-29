@@ -67,7 +67,7 @@ const scenarios: Scenario[] = [
 const level = process.env.BENCH_LEVEL
 const count = Number(process.env.BENCH_COUNT)
 if ((level !== 'unit' && level !== 'component') || !Number.isSafeInteger(count) || count <= 0 || count % scenarios.length)
-  throw new Error('Run via research/scripts/bench-levels.mjs')
+  throw new Error('Run via research/tests/scripts/bench-levels.mjs')
 
 for (let i = 0; i < count; i++) {
   const scenario = scenarios[i % scenarios.length]!

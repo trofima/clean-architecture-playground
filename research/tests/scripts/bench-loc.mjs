@@ -1,7 +1,7 @@
 import {existsSync, readdirSync, readFileSync} from 'node:fs'
 import {join} from 'node:path'
 
-const packages = join(import.meta.dirname, '..', '..', 'packages')
+const packages = join(import.meta.dirname, '..', '..', '..', 'packages')
 const ignored = new Set(['node_modules', 'dist', '.svelte-kit', '.angular', 'coverage', '__bench__', 'alternatives'])
 const frameworks = ['native', 'react', 'vue', 'angular', 'svelte', 'react-native']
 

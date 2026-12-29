@@ -1,11 +1,11 @@
-research/results/bench-cold.json
+research/tests/results/bench-cold.json
 Node + Mocha (core)            n=5  median=266.3ms  mean=270.5ms  CV=2.7%  IQR=9.3ms  medianPeakRSS=103.7MiB
 Mocha + happy-dom (native)     n=5  median=421.5ms  mean=420.8ms  CV=0.5%  IQR=0.8ms  medianPeakRSS=105.0MiB
 Vitest + jsdom (react)         n=5  median=642.6ms  mean=640.6ms  CV=2.3%  IQR=13.5ms  medianPeakRSS=146.9MiB
 Vitest + TestBed (angular-bp)  n=5  median=2195.4ms  mean=2200.0ms  CV=2.5%  IQR=36.8ms  medianPeakRSS=575.3MiB
 Vitest Browser (svelte-bp)     n=5  median=2340.2ms  mean=2340.8ms  CV=0.6%  IQR=2.6ms  medianPeakRSS=383.2MiB
 Jest (rn-bp)                   n=5  median=1330.5ms  mean=1356.5ms  CV=5.5%  IQR=129.3ms  medianPeakRSS=155.3MiB
-research/results/bench-levels.json
+research/tests/results/bench-levels.json
 React unit (10)                n=10  median=651.9ms  mean=652.9ms  CV=3.4%  IQR=32.5ms  medianPeakRSS=217.1MiB
 React component (10)           n=10  median=835.3ms  mean=849.9ms  CV=6.1%  IQR=54.5ms  medianPeakRSS=241.0MiB
 React unit (100)               n=10  median=649.2ms  mean=669.9ms  CV=8.4%  IQR=38.2ms  medianPeakRSS=217.1MiB
@@ -14,7 +14,7 @@ React unit (500)               n=10  median=691.4ms  mean=691.1ms  CV=3.6%  IQR=
 React component (500)          n=10  median=4784.4ms  mean=4970.0ms  CV=11.1%  IQR=432.5ms  medianPeakRSS=541.0MiB
 React unit (1000)              n=10  median=703.2ms  mean=717.3ms  CV=7.0%  IQR=31.7ms  medianPeakRSS=226.3MiB
 React component (1000)         n=10  median=8440.4ms  mean=8532.4ms  CV=2.9%  IQR=382.0ms  medianPeakRSS=943.7MiB
-research/results/bench-pairs.json
+research/tests/results/bench-pairs.json
 core+domain                    n=10  median=485.1ms  mean=489.0ms  CV=3.6%  IQR=32.1ms  medianPeakRSS=89.3MiB
 native (CA)                    n=10  median=970.8ms  mean=982.9ms  CV=4.4%  IQR=88.7ms  medianPeakRSS=118.0MiB
 native (BP)                    n=10  median=5630.4ms  mean=5666.7ms  CV=2.1%  IQR=111.0ms  medianPeakRSS=372.9MiB
@@ -28,7 +28,7 @@ svelte (CA)                    n=10  median=2652.4ms  mean=2651.0ms  CV=3.9%  IQ
 svelte (BP)                    n=10  median=4484.1ms  mean=4510.8ms  CV=2.2%  IQR=152.9ms  medianPeakRSS=603.2MiB
 rn (CA)                        n=10  median=1948.4ms  mean=1957.5ms  CV=2.1%  IQR=60.3ms  medianPeakRSS=235.2MiB
 rn (BP)                        n=10  median=3356.5ms  mean=3346.6ms  CV=1.7%  IQR=61.5ms  medianPeakRSS=382.5MiB
-research/results/bench-scale.json
+research/tests/results/bench-scale.json
 1k                             n=5  median=356.3ms  mean=361.9ms  CV=6.5%  IQR=42.5ms  medianPeakRSS=103.4MiB
 5k                             n=5  median=624.6ms  mean=627.3ms  CV=2.5%  IQR=8.6ms  medianPeakRSS=126.7MiB
 20k                            n=5  median=1738.9ms  mean=1742.7ms  CV=0.8%  IQR=13.3ms  medianPeakRSS=217.2MiB
