@@ -74,3 +74,36 @@ A reverse breadth-first traversal follows all in-scope import edges, including l
 This remains a static estimate. For example, Svelte's KitNavigator receives router functions through constructor injection, so the import graph cannot reveal that coupling. The separate boundary test checks domain and core for outward edges and reachable framework dependencies.
 
 Runtime package counts use the union of external names in the included package manifests' `dependencies`, excluding workspace packages and counting shared declarations once. They do not measure installed transitive packages or bundle size.
+
+## Client bundle size
+
+See the [three comparisons](results/bench-bundle.md) and [exact bytes, exports, versions and file inventory](results/bench-bundle.json). Run from the repository root with the workspace dependencies installed, including esbuild, Playwright and its Chromium browser.
+
+```sh
+node research/architecture/scripts/bench-bundle.mjs
+node --test research/architecture/scripts/bundle.test.mjs
+```
+
+The benchmark runs the builds sequentially. Avoid concurrent builds of the same apps. It temporarily moves each previous output into a package-local `.bench-bundle-*/previous` directory and restores it after copying the fresh client output. The reports are written only after all clients pass the startup checks.
+
+### A. Library entry points
+
+The [symbol lists](scripts/bundle-esbuild.mjs) represent the union of production runtime bindings observed across the examples. Update them when imports change. Type-only imports are excluded. The validation rows retain the specific namespace members used, including `iso.datetime`. Native and Svelte BP use Zod, while Angular, Vue, React and React Native BP use Zod Mini. The NgRx RxJS interop helper is measured separately.
+
+Each entry runs through esbuild twice as a browser ESM bundle with production mode and Vue production devtools disabled. React, React DOM, Vue, Angular and RxJS are external. Raw is bundled without minification. Min is the minified output, and gzip compresses that output. Tree shaking, shared dependencies and different features prevent adding the rows together to predict app size.
+
+React CA deliberately uses TanStack Query Core in its [HTTP adapter](../../packages/react-example/src/dependencies/http-order-store.ts) for caching and retries. The other CA clients do not include that query client. This choice contributes to the measured React bundle.
+
+### B. Core and domain
+
+Both runs use `packages/core/index.js` and follow its domain dependencies. The own-logic run keeps imports of utilities and Valibot external. The full run bundles both. These measurements describe the application core, separately from individual libraries.
+
+### C. Production clients
+
+The benchmark uses each web package's `npm run build` and invokes each installed Expo CLI with `export --platform web`. The two Expo exports must have matching chunk names after removing hashes. This measures web delivery only. The inventory includes Vite's dist, Angular's browser directory, SvelteKit's static build and Expo's web dist. It excludes server output, source maps, fonts, images, remote assets and HTML including inline code. CSS embedded in JS remains part of JS.
+
+- Total JS and CSS sum emitted files once each. Min uses the production bytes as emitted. All gzip figures sum independent level-9 gzip streams, in KiB (bytes / 1024).
+- Initial JS uses a fresh Chromium context on `/` until network idle, with local files intercepted by Playwright and an empty successful orders response. It includes requested preloads and lazy chunks needed on that visit. Missing local scripts, startup exceptions or a missing orders request fail the run. Different routes, data and prefetching can change the result.
+- The delta is CA minus BP, divided by BP for the percentage. Core share uses standalone full-core gzip divided by CA total JS gzip. It is an estimate because production tree shaking, shared compression and chunk boundaries change the marginal cost.
+
+For the recorded run, both Expo Web apps resolved the same shared versions and emitted six matching JS chunk roles. The local installation contained Expo 58.1.2, Expo Router 58.0.35, React Native 0.89.0 and React Native Web 0.21.4. These differ from the versions requested by the manifests. Use the JSON version inventory when comparing future runs.

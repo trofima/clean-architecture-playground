@@ -1,0 +1,1090 @@
+{
+  "tools": {
+    "node": "v26.12.1",
+    "esbuild": "0.28.2",
+    "chromium": "159.0.8154.6",
+    "playwright": "1.65.2"
+  },
+  "external": [
+    "react",
+    "react-dom",
+    "vue",
+    "@angular/*",
+    "rxjs"
+  ],
+  "libraries": [
+    {
+      "group": "State",
+      "spec": "@borshch/utilities",
+      "version": "4.3.0",
+      "symbols": [
+        "Atom",
+        "EventEmitter"
+      ],
+      "raw": 10077,
+      "min": 8573,
+      "gzip": 2655
+    },
+    {
+      "group": "State",
+      "spec": "zustand",
+      "version": "5.1.0",
+      "symbols": [
+        "create"
+      ],
+      "raw": 1691,
+      "min": 603,
+      "gzip": 386
+    },
+    {
+      "group": "State",
+      "spec": "pinia",
+      "version": "3.0.4",
+      "symbols": [
+        "createPinia",
+        "defineStore"
+      ],
+      "raw": 21325,
+      "min": 6458,
+      "gzip": 3087
+    },
+    {
+      "group": "State",
+      "spec": "@ngrx/signals",
+      "version": "22.0.1",
+      "symbols": [
+        "signalStore",
+        "withState",
+        "withComputed",
+        "withMethods",
+        "patchState"
+      ],
+      "raw": 7684,
+      "min": 3687,
+      "gzip": 1597
+    },
+    {
+      "group": "Interop",
+      "spec": "@ngrx/signals/rxjs-interop",
+      "version": "22.0.1",
+      "symbols": [
+        "rxMethod"
+      ],
+      "raw": 2474,
+      "min": 1408,
+      "gzip": 751
+    },
+    {
+      "group": "Query",
+      "spec": "@tanstack/query-core",
+      "version": "5.108.5",
+      "symbols": [
+        "QueryClient"
+      ],
+      "raw": 104853,
+      "min": 24875,
+      "gzip": 7403
+    },
+    {
+      "group": "Query",
+      "spec": "@tanstack/react-query",
+      "version": "5.108.5",
+      "symbols": [
+        "QueryClient",
+        "QueryClientProvider",
+        "infiniteQueryOptions",
+        "queryOptions",
+        "useInfiniteQuery",
+        "useMutation",
+        "useMutationState",
+        "useQuery",
+        "useQueryClient"
+      ],
+      "raw": 145662,
+      "min": 37507,
+      "gzip": 11070
+    },
+    {
+      "group": "Query",
+      "spec": "@tanstack/vue-query",
+      "version": "5.108.5",
+      "symbols": [
+        "QueryClient",
+        "VueQueryPlugin",
+        "useInfiniteQuery",
+        "useMutation",
+        "useQuery",
+        "useQueryClient"
+      ],
+      "raw": 151648,
+      "min": 40963,
+      "gzip": 11958
+    },
+    {
+      "group": "Validation",
+      "spec": "valibot",
+      "version": "1.6.0",
+      "symbols": [
+        "array",
+        "finite",
+        "integer",
+        "is",
+        "isoTimestamp",
+        "looseObject",
+        "minValue",
+        "number",
+        "object",
+        "picklist",
+        "pipe",
+        "regex",
+        "safeParse",
+        "string",
+        "unknown"
+      ],
+      "raw": 15012,
+      "min": 6757,
+      "gzip": 2056
+    },
+    {
+      "group": "Validation",
+      "spec": "zod",
+      "version": "4.6.7",
+      "symbols": [
+        "array",
+        "enum",
+        "int",
+        "iso.datetime",
+        "number",
+        "object",
+        "string",
+        "unknown"
+      ],
+      "raw": 180598,
+      "min": 90241,
+      "gzip": 26327
+    },
+    {
+      "group": "Validation",
+      "spec": "zod/mini",
+      "version": "4.6.7",
+      "symbols": [
+        "array",
+        "enum",
+        "int",
+        "iso.datetime",
+        "nonnegative",
+        "number",
+        "object",
+        "pipe",
+        "refine",
+        "regex",
+        "safeParse",
+        "string",
+        "unknown"
+      ],
+      "raw": 45396,
+      "min": 21897,
+      "gzip": 7326
+    }
+  ],
+  "core": {
+    "excluded": [
+      "@borshch/utilities",
+      "valibot"
+    ],
+    "own": {
+      "raw": 23516,
+      "min": 12913,
+      "gzip": 4207
+    },
+    "full": {
+      "raw": 47731,
+      "min": 27532,
+      "gzip": 8326
+    }
+  },
+  "pairs": [
+    {
+      "platform": "native",
+      "ca": {
+        "pkg": "native-example",
+        "jsMin": 337633,
+        "jsGzip": 86395,
+        "initialGzip": 86395,
+        "cssGzip": 14850,
+        "totalGzip": 101245,
+        "files": [
+          {
+            "path": "assets/index-DVWbzJIT.js",
+            "min": 337633,
+            "gzip": 86395,
+            "initial": true
+          },
+          {
+            "path": "assets/index-Dx0uNFTa.css",
+            "min": 105379,
+            "gzip": 14850,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@awesome.me/webawesome": "3.15.0",
+          "lit": "3.3.3",
+          "vite": "8.4.1"
+        }
+      },
+      "bp": {
+        "pkg": "native-example-bp",
+        "jsMin": 411791,
+        "jsGzip": 106538,
+        "initialGzip": 106538,
+        "cssGzip": 14850,
+        "totalGzip": 121388,
+        "files": [
+          {
+            "path": "assets/index-BsOLnu7d.js",
+            "min": 411791,
+            "gzip": 106538,
+            "initial": true
+          },
+          {
+            "path": "assets/index-Dx0uNFTa.css",
+            "min": 105379,
+            "gzip": 14850,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@awesome.me/webawesome": "3.15.0",
+          "@lit/context": "1.1.6",
+          "@lit/task": "1.0.3",
+          "lit": "3.3.3",
+          "vite": "8.4.1",
+          "zod": "4.6.7"
+        }
+      },
+      "delta": -20143,
+      "deltaPercent": -18.90686891062344,
+      "estimatedCorePercent": 9.637131778459402
+    },
+    {
+      "platform": "react",
+      "ca": {
+        "pkg": "react-example",
+        "jsMin": 607537,
+        "jsGzip": 190347,
+        "initialGzip": 170809,
+        "cssGzip": 39393,
+        "totalGzip": 229740,
+        "files": [
+          {
+            "path": "assets/index-D2QQR-te.css",
+            "min": 269916,
+            "gzip": 39393,
+            "initial": true
+          },
+          {
+            "path": "assets/index-DYCnuNJ9.js",
+            "min": 507794,
+            "gzip": 158725,
+            "initial": true
+          },
+          {
+            "path": "assets/order-3e_giGAY.js",
+            "min": 64567,
+            "gzip": 19538,
+            "initial": false
+          },
+          {
+            "path": "assets/order-list-Dr5QIqTH.js",
+            "min": 21212,
+            "gzip": 7154,
+            "initial": true
+          },
+          {
+            "path": "assets/react-logo-CLRiW95X.js",
+            "min": 13964,
+            "gzip": 4930,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@mantine/core": "9.9.1",
+          "@mantine/hooks": "9.9.1",
+          "@mantine/notifications": "9.9.1",
+          "@tanstack/query-core": "5.108.5",
+          "@tanstack/react-router": "1.171.0",
+          "lucide-react": "0.511.0",
+          "react": "19.3.1",
+          "react-dom": "19.3.1",
+          "vite": "8.4.1"
+        }
+      },
+      "bp": {
+        "pkg": "react-example-bp",
+        "jsMin": 666169,
+        "jsGzip": 210975,
+        "initialGzip": 176356,
+        "cssGzip": 39393,
+        "totalGzip": 250368,
+        "files": [
+          {
+            "path": "assets/formatters-CPSrEX-m.js",
+            "min": 11272,
+            "gzip": 4099,
+            "initial": true
+          },
+          {
+            "path": "assets/index-D2QQR-te.css",
+            "min": 269916,
+            "gzip": 39393,
+            "initial": true
+          },
+          {
+            "path": "assets/index-D6GZYiyM.js",
+            "min": 524983,
+            "gzip": 164471,
+            "initial": true
+          },
+          {
+            "path": "assets/orders._id-C72W0Ssc.js",
+            "min": 108052,
+            "gzip": 34619,
+            "initial": false
+          },
+          {
+            "path": "assets/routes-B_gFiL84.js",
+            "min": 21862,
+            "gzip": 7786,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@hookform/resolvers": "7.0.12",
+          "@mantine/core": "9.9.1",
+          "@mantine/hooks": "9.9.1",
+          "@mantine/notifications": "9.9.1",
+          "@tanstack/react-query": "5.108.5",
+          "@tanstack/react-router": "1.171.0",
+          "lucide-react": "0.511.0",
+          "react": "19.3.1",
+          "react-dom": "19.3.1",
+          "react-hook-form": "7.92.0",
+          "vite": "8.4.1",
+          "zod": "4.6.7",
+          "zustand": "5.1.0"
+        }
+      },
+      "delta": -20628,
+      "deltaPercent": -9.777461784571631,
+      "estimatedCorePercent": 4.37411674468208
+    },
+    {
+      "platform": "vue",
+      "ca": {
+        "pkg": "vue-example",
+        "jsMin": 554098,
+        "jsGzip": 139205,
+        "initialGzip": 117110,
+        "cssGzip": 2060,
+        "totalGzip": 141265,
+        "files": [
+          {
+            "path": "assets/VueShell-1BQAlsC6.js",
+            "min": 25313,
+            "gzip": 5934,
+            "initial": true
+          },
+          {
+            "path": "assets/VueShell-CNrC_l0Q.css",
+            "min": 1909,
+            "gzip": 597,
+            "initial": true
+          },
+          {
+            "path": "assets/index-BO2ld_0m.js",
+            "min": 421092,
+            "gzip": 105330,
+            "initial": true
+          },
+          {
+            "path": "assets/index-Dsr1XSLg.css",
+            "min": 4135,
+            "gzip": 1463,
+            "initial": true
+          },
+          {
+            "path": "assets/order-DH50aWje.js",
+            "min": 88797,
+            "gzip": 22095,
+            "initial": false
+          },
+          {
+            "path": "assets/order-list-BoB8lZmR.js",
+            "min": 18896,
+            "gzip": 5846,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@primeuix/themes": "2.0.3",
+          "@vueuse/core": "13.9.0",
+          "lucide-vue-next": "0.511.0",
+          "primevue": "4.5.5",
+          "vite": "8.4.1",
+          "vue": "3.5.47",
+          "vue-router": "4.6.5"
+        }
+      },
+      "bp": {
+        "pkg": "vue-example-bp",
+        "jsMin": 634397,
+        "jsGzip": 165459,
+        "initialGzip": 132064,
+        "cssGzip": 2060,
+        "totalGzip": 167519,
+        "files": [
+          {
+            "path": "assets/OrderDetailPage-D90ZEbvv.js",
+            "min": 123590,
+            "gzip": 33395,
+            "initial": false
+          },
+          {
+            "path": "assets/OrderListPage-DrLoyZ8T.js",
+            "min": 18071,
+            "gzip": 5557,
+            "initial": true
+          },
+          {
+            "path": "assets/index-DGIAEzl1.js",
+            "min": 432289,
+            "gzip": 109027,
+            "initial": true
+          },
+          {
+            "path": "assets/index-Dsr1XSLg.css",
+            "min": 4135,
+            "gzip": 1463,
+            "initial": true
+          },
+          {
+            "path": "assets/queries-CNrC_l0Q.css",
+            "min": 1909,
+            "gzip": 597,
+            "initial": true
+          },
+          {
+            "path": "assets/queries-DfdC-drE.js",
+            "min": 60447,
+            "gzip": 17480,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@primeuix/themes": "2.0.3",
+          "@tanstack/vue-query": "5.108.5",
+          "@vueuse/core": "13.9.0",
+          "lucide-vue-next": "0.511.0",
+          "pinia": "3.0.4",
+          "primevue": "4.5.5",
+          "vee-validate": "4.15.1",
+          "vite": "8.4.1",
+          "vue": "3.5.47",
+          "vue-router": "4.6.5",
+          "zod": "4.6.7"
+        }
+      },
+      "delta": -26254,
+      "deltaPercent": -15.867374999244525,
+      "estimatedCorePercent": 5.981107000466937
+    },
+    {
+      "platform": "angular",
+      "ca": {
+        "pkg": "angular-example",
+        "jsMin": 745877,
+        "jsGzip": 198098,
+        "initialGzip": 155171,
+        "cssGzip": 1708,
+        "totalGzip": 199806,
+        "files": [
+          {
+            "path": "chunk-B2SSrBxw.js",
+            "min": 132570,
+            "gzip": 30913,
+            "initial": true
+          },
+          {
+            "path": "chunk-BX-f4kQK.js",
+            "min": 30207,
+            "gzip": 7917,
+            "initial": false
+          },
+          {
+            "path": "chunk-C8fwVlZf.js",
+            "min": 51667,
+            "gzip": 13329,
+            "initial": true
+          },
+          {
+            "path": "chunk-DfLDbIl9.js",
+            "min": 89786,
+            "gzip": 23789,
+            "initial": true
+          },
+          {
+            "path": "chunk-ObonUuia.js",
+            "min": 156348,
+            "gzip": 34162,
+            "initial": false
+          },
+          {
+            "path": "chunk-h_lExydj.js",
+            "min": 933,
+            "gzip": 557,
+            "initial": false
+          },
+          {
+            "path": "chunk-xp-Brf66.js",
+            "min": 525,
+            "gzip": 291,
+            "initial": false
+          },
+          {
+            "path": "main-5RUBURT3.js",
+            "min": 283841,
+            "gzip": 87140,
+            "initial": true
+          },
+          {
+            "path": "styles-C7EZQRH3.css",
+            "min": 8656,
+            "gzip": 1708,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@angular/build": "22.3.0",
+          "@angular/cdk": "22.3.2",
+          "@angular/cli": "22.3.0",
+          "@angular/common": "22.3.2",
+          "@angular/compiler": "22.3.2",
+          "@angular/core": "22.3.2",
+          "@angular/forms": "22.3.2",
+          "@angular/material": "22.3.2",
+          "@angular/platform-browser": "22.3.2",
+          "@angular/router": "22.3.2",
+          "rxjs": "7.8.2",
+          "tslib": "2.9.1"
+        }
+      },
+      "bp": {
+        "pkg": "angular-example-bp",
+        "jsMin": 817047,
+        "jsGzip": 219416,
+        "initialGzip": 173563,
+        "cssGzip": 1861,
+        "totalGzip": 221277,
+        "files": [
+          {
+            "path": "chunk-BVWeaXRy.js",
+            "min": 195660,
+            "gzip": 45853,
+            "initial": false
+          },
+          {
+            "path": "chunk-tymPzDUt.js",
+            "min": 51253,
+            "gzip": 13052,
+            "initial": true
+          },
+          {
+            "path": "chunk-wWTAAinw.js",
+            "min": 65885,
+            "gzip": 19039,
+            "initial": true
+          },
+          {
+            "path": "main-OE2C4RYQ.js",
+            "min": 504249,
+            "gzip": 141472,
+            "initial": true
+          },
+          {
+            "path": "styles-TMUN74EW.css",
+            "min": 8912,
+            "gzip": 1861,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@angular/build": "22.3.0",
+          "@angular/cdk": "22.3.2",
+          "@angular/cli": "22.3.0",
+          "@angular/common": "22.3.2",
+          "@angular/compiler": "22.3.2",
+          "@angular/core": "22.3.2",
+          "@angular/forms": "22.3.2",
+          "@angular/material": "22.3.2",
+          "@angular/platform-browser": "22.3.2",
+          "@angular/router": "22.3.2",
+          "@ngrx/signals": "22.0.1",
+          "rxjs": "7.8.2",
+          "tslib": "2.9.1",
+          "zod": "4.6.7"
+        }
+      },
+      "delta": -21318,
+      "deltaPercent": -9.715791008859883,
+      "estimatedCorePercent": 4.20297024704944
+    },
+    {
+      "platform": "svelte",
+      "ca": {
+        "pkg": "svelte-example",
+        "jsMin": 442351,
+        "jsGzip": 128855,
+        "initialGzip": 124440,
+        "cssGzip": 34008,
+        "totalGzip": 162863,
+        "files": [
+          {
+            "path": "_app/immutable/assets/0.Cd6gy5Hs.css",
+            "min": 276910,
+            "gzip": 33939,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/assets/ExclamationCircleSolid.CD54FDqW.css",
+            "min": 63,
+            "gzip": 69,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/AbKjb62S.js",
+            "min": 41683,
+            "gzip": 15321,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/BERA9UY2.js",
+            "min": 3890,
+            "gzip": 1806,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/BM8ud3am.js",
+            "min": 2637,
+            "gzip": 1329,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/Bbkvzshl.js",
+            "min": 459,
+            "gzip": 272,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/Beqi9dRN.js",
+            "min": 1320,
+            "gzip": 655,
+            "initial": false
+          },
+          {
+            "path": "_app/immutable/chunks/BmkIZLm3.js",
+            "min": 22,
+            "gzip": 42,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/CsC8To25.js",
+            "min": 62950,
+            "gzip": 24112,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/D7_nq3CX.js",
+            "min": 1694,
+            "gzip": 699,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/DJExBisr.js",
+            "min": 52,
+            "gzip": 69,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/DUTjbZNf.js",
+            "min": 1732,
+            "gzip": 885,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/JDJinSVH.js",
+            "min": 271616,
+            "gzip": 64762,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/P3Pd_6ND.js",
+            "min": 220,
+            "gzip": 196,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/app.Bb4klNTN.js",
+            "min": 1608,
+            "gzip": 740,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/payload.DSmR2FwN.js",
+            "min": 65,
+            "gzip": 77,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/start.B-Btpyqm.js",
+            "min": 600,
+            "gzip": 342,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/0.xFCK87Pa.js",
+            "min": 27931,
+            "gzip": 9062,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/1.C2L5KrY8.js",
+            "min": 355,
+            "gzip": 259,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/2.DZngG10a.js",
+            "min": 14626,
+            "gzip": 4467,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/3.BRCMlm0N.js",
+            "min": 751,
+            "gzip": 454,
+            "initial": false
+          },
+          {
+            "path": "_app/immutable/nodes/4.DS2gOCpB.js",
+            "min": 8140,
+            "gzip": 3306,
+            "initial": false
+          }
+        ],
+        "versions": {
+          "@sveltejs/adapter-static": "4.0.1",
+          "@sveltejs/kit": "3.5.0",
+          "flowbite": "3.1.2",
+          "flowbite-svelte": "1.33.1",
+          "flowbite-svelte-icons": "3.1.0",
+          "svelte": "5.60.2",
+          "vite": "8.4.1"
+        }
+      },
+      "bp": {
+        "pkg": "svelte-example-bp",
+        "jsMin": 509139,
+        "jsGzip": 148398,
+        "initialGzip": 143530,
+        "cssGzip": 34008,
+        "totalGzip": 182406,
+        "files": [
+          {
+            "path": "_app/immutable/assets/0.Cd6gy5Hs.css",
+            "min": 276910,
+            "gzip": 33939,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/assets/api-error.CD54FDqW.css",
+            "min": 63,
+            "gzip": 69,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/0sLzk6aC.js",
+            "min": 22,
+            "gzip": 42,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/AAf6rcAt.js",
+            "min": 2732,
+            "gzip": 1377,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/AnAC6DSl.js",
+            "min": 2191,
+            "gzip": 822,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/B95LjD7h.js",
+            "min": 41685,
+            "gzip": 15311,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/Bbkvzshl.js",
+            "min": 459,
+            "gzip": 272,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/Beqi9dRN.js",
+            "min": 1320,
+            "gzip": 655,
+            "initial": false
+          },
+          {
+            "path": "_app/immutable/chunks/C5CyH7R2.js",
+            "min": 86249,
+            "gzip": 24758,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/CSr5A28S.js",
+            "min": 4612,
+            "gzip": 2124,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/CYmvTrlb.js",
+            "min": 273210,
+            "gzip": 65745,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/CgRdt9GV.js",
+            "min": 52,
+            "gzip": 69,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/DUTjbZNf.js",
+            "min": 1732,
+            "gzip": 885,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/DmHeOvlD.js",
+            "min": 63711,
+            "gzip": 24375,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/chunks/P3Pd_6ND.js",
+            "min": 220,
+            "gzip": 196,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/app.DWLKmCI_.js",
+            "min": 1644,
+            "gzip": 742,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/payload.DSmR2FwN.js",
+            "min": 65,
+            "gzip": 77,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/entry/start.BXnXys7O.js",
+            "min": 600,
+            "gzip": 341,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/0.CyccnZFz.js",
+            "min": 4878,
+            "gzip": 2064,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/1.CDFpcP8j.js",
+            "min": 355,
+            "gzip": 258,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/2.CX2KOhUc.js",
+            "min": 13290,
+            "gzip": 4072,
+            "initial": true
+          },
+          {
+            "path": "_app/immutable/nodes/3.-Y9eYBi5.js",
+            "min": 746,
+            "gzip": 450,
+            "initial": false
+          },
+          {
+            "path": "_app/immutable/nodes/4.DI-HNudG.js",
+            "min": 9366,
+            "gzip": 3763,
+            "initial": false
+          }
+        ],
+        "versions": {
+          "@sveltejs/adapter-static": "4.0.1",
+          "@sveltejs/kit": "3.5.0",
+          "flowbite": "3.1.2",
+          "flowbite-svelte": "1.33.1",
+          "flowbite-svelte-icons": "3.1.0",
+          "svelte": "5.60.2",
+          "vite": "8.4.1",
+          "zod": "4.6.7"
+        }
+      },
+      "delta": -19543,
+      "deltaPercent": -13.169314950336258,
+      "estimatedCorePercent": 6.461526522059679
+    },
+    {
+      "platform": "react-native",
+      "ca": {
+        "pkg": "react-native-example",
+        "jsMin": 1911856,
+        "jsGzip": 478806,
+        "initialGzip": 476392,
+        "cssGzip": 0,
+        "totalGzip": 478806,
+        "files": [
+          {
+            "path": "_expo/static/js/web/[id]-80c9dfb8c8c0b41ac525ef2ce47dbc66.js",
+            "min": 7650,
+            "gzip": 2414,
+            "initial": false
+          },
+          {
+            "path": "_expo/static/js/web/__common-148e8bdebc6971913cc3db1df1bf3834.js",
+            "min": 602477,
+            "gzip": 145388,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+            "min": 3829,
+            "gzip": 1565,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/_layout-b4d6f2459073040129d7902ca70bf79a.js",
+            "min": 153522,
+            "gzip": 28458,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/entry-aec9c9b51dac9d44392a21925e1048ed.js",
+            "min": 1133590,
+            "gzip": 297702,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/index-1a83761ad63e7b1b1f81ca3e2d7d0df0.js",
+            "min": 10788,
+            "gzip": 3279,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@expo/vector-icons": "15.1.1",
+          "expo": "58.1.2",
+          "expo-constants": "58.0.16",
+          "expo-linking": "58.0.17",
+          "expo-router": "58.0.35",
+          "expo-status-bar": "58.0.6",
+          "react": "19.3.1",
+          "react-dom": "19.3.1",
+          "react-native": "0.89.0",
+          "react-native-paper": "5.15.5",
+          "react-native-safe-area-context": "5.11.1",
+          "react-native-screens": "4.31.0",
+          "react-native-web": "0.21.4"
+        }
+      },
+      "bp": {
+        "pkg": "react-native-example-bp",
+        "jsMin": 2415880,
+        "jsGzip": 579630,
+        "initialGzip": 560685,
+        "cssGzip": 0,
+        "totalGzip": 579630,
+        "files": [
+          {
+            "path": "_expo/static/js/web/[id]-47ec16d47fce3065f29dff2bd6f4c434.js",
+            "min": 58017,
+            "gzip": 18945,
+            "initial": false
+          },
+          {
+            "path": "_expo/static/js/web/__common-031b075d6631327e76eb1ef84fb1412d.js",
+            "min": 1207918,
+            "gzip": 257185,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/__expo-metro-runtime-6e3724ee93cf01d4fc4eda69f1d718fc.js",
+            "min": 3829,
+            "gzip": 1565,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/_layout-b9527dc1fe5c786f864f4ea9248db0b2.js",
+            "min": 2573,
+            "gzip": 980,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/entry-5d7b6705ccfa3548b78a5c4aff26159a.js",
+            "min": 1133705,
+            "gzip": 297740,
+            "initial": true
+          },
+          {
+            "path": "_expo/static/js/web/index-bc25adae3ab0b5300333adeef462a4df.js",
+            "min": 9838,
+            "gzip": 3215,
+            "initial": true
+          }
+        ],
+        "versions": {
+          "@expo/vector-icons": "15.1.1",
+          "@tanstack/react-query": "5.108.5",
+          "expo": "58.1.2",
+          "expo-constants": "58.0.16",
+          "expo-linking": "58.0.17",
+          "expo-router": "58.0.35",
+          "expo-status-bar": "58.0.6",
+          "react": "19.3.1",
+          "react-dom": "19.3.1",
+          "react-hook-form": "7.92.0",
+          "react-native": "0.89.0",
+          "react-native-paper": "5.15.5",
+          "react-native-safe-area-context": "5.11.1",
+          "react-native-screens": "4.31.0",
+          "react-native-web": "0.21.4",
+          "zod": "4.6.7",
+          "zustand": "5.1.0"
+        }
+      },
+      "delta": -100824,
+      "deltaPercent": -17.39454479581802,
+      "estimatedCorePercent": 1.7389088691453323
+    }
+  ]
+}
