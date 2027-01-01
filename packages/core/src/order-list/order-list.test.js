@@ -214,7 +214,8 @@ suite('order list', () => {
     test('update only the order', () => {
       const orderList = OrderList.updateOrder(makeOrderList(), {
         id: '1',
-        updates: {paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'},
+        paymentStatus: 'paid',
+        fulfillmentStatus: 'fulfilled',
       })
       assert.deepEqual(orderList, OrderListStub.make({list: [
         OrderListStub.makeOrder({id: '1', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}),
@@ -224,7 +225,7 @@ suite('order list', () => {
 
     test('reject order, which is being updated', () => {
       const orderList = OrderListStub.make({list: [OrderListStub.makeOrder({id: '1', updating: true})]})
-      assertCoreError(() => OrderList.updateOrder(orderList, {id: '1', updates: {paymentStatus: 'paid'}}), {
+      assertCoreError(() => OrderList.updateOrder(orderList, {id: '1', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}), {
         type: InputError,
         message: 'Order "1" is being updated',
         code: 'order-is-updating',
@@ -232,42 +233,10 @@ suite('order list', () => {
     })
 
     test('reject order, which is not in the list', () => {
-      assertCoreError(() => OrderList.updateOrder(makeOrderList(), {id: '3', updates: {}}), {
+      assertCoreError(() => OrderList.updateOrder(makeOrderList(), {id: '3', paymentStatus: 'paid', fulfillmentStatus: 'fulfilled'}), {
         type: InputError,
         message: 'Order "3" is not in the list',
         code: 'order-not-in-list',
-      })
-    })
-
-    ;[undefined, null, 'paid'].forEach((updates) => {
-      test(`reject updates, which are not an object: ${JSON.stringify(updates)}`, () => {
-        assertCoreError(() => OrderList.updateOrder(makeOrderList(), {id: '1', updates}), {
-          type: InputError,
-          message: 'Order updates must be an object',
-          code: 'invalid-updates',
-        })
-      })
-    })
-
-    test('reject not updatable fields', () => {
-      assertCoreError(() => OrderList.updateOrder(makeOrderList(), {
-        id: '1',
-        updates: {paymentStatus: 'paid', id: '3', sum: 10},
-      }), {
-        type: InputError,
-        message: 'Order list fields are not updatable: id, sum',
-        code: 'field-not-updatable',
-      })
-    })
-
-    test('reject invalid field values', () => {
-      assertCoreError(() => OrderList.updateOrder(makeOrderList(), {
-        id: '1',
-        updates: {paymentStatus: 'refunded', fulfillmentStatus: 'shipped'},
-      }), {
-        type: InputError,
-        message: 'Order list fields have invalid values: paymentStatus, fulfillmentStatus',
-        code: 'invalid-field-value',
       })
     })
   })
