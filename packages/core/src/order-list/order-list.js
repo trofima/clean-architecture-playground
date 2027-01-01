@@ -107,11 +107,17 @@ export const makeOrderNotInListError = (id) =>
 
 const defaultLimit = 5
 
-const makeOrders = (page, users) => OrderPage.getList(page).map((order) => makeOrder(order, users))
+const makeOrders = (page, users) => {
+  const userNames = new Map()
+  for (const {id, name} of users)
+    if (!userNames.has(id)) userNames.set(id, name)
 
-const makeOrder = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus}, users) => ({
+  return OrderPage.getList(page).map((order) => makeOrder(order, userNames))
+}
+
+const makeOrder = ({id, createdDate, user, sum, paymentStatus, fulfillmentStatus}, userNames) => ({
   id, createdDate, sum, paymentStatus, fulfillmentStatus,
-  userName: users.find(({id: userId}) => userId === user)?.name,
+  userName: userNames.get(user),
   updating: false,
 })
 
