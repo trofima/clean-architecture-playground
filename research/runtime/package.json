@@ -13,7 +13,9 @@
     "bench:stores": "node scripts/bench-layers.mjs --stores && node scripts/stores/report.mjs",
     "report:stores": "node scripts/stores/report.mjs",
     "bench": "node scripts/bench-layers.mjs && node scripts/report.mjs",
-    "report": "node scripts/report.mjs"
+    "report": "node scripts/report.mjs",
+    "bench:lifecycle": "node scripts/lifecycle/bench.mjs && node scripts/lifecycle/report.mjs",
+    "report:lifecycle": "node scripts/lifecycle/report.mjs"
   },
   "dependencies": {
     "tinybench": "6.2.5"
