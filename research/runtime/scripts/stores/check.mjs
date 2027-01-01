@@ -45,4 +45,4 @@ for (const store of stores) {
   assert.strictEqual(outputs[0][1], outputs[1][1], store)
   assert.equal(outputs[1][2].sum, 42, store)
 }
-console.log('Verified ' + paths.length + ' store workloads and duplicate IDs across all five implementations.')
+console.log('Verified ' + paths.length + ' store workloads and duplicate IDs across all ' + stores.length + ' implementations.')

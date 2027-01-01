@@ -1,0 +1,6262 @@
+{
+  "source": "4813a7233cb0919cfe81f93928c974ba9a8f1028",
+  "packagesDirty": false,
+  "node": "v26.12.1",
+  "v8": "14.6.202.34-node.40",
+  "icu": "78.3",
+  "env": {
+    "NODE_ENV": "production",
+    "TZ": "UTC",
+    "LC_ALL": "en_US.UTF-8"
+  },
+  "cpu": "Apple M3 Pro",
+  "platform": [
+    "darwin",
+    "25.6.0",
+    "arm64"
+  ],
+  "ram": 38654705664,
+  "seed": 7251,
+  "rounds": [
+    [
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954000,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23289744,
+            "bytesEach": 34774.928
+          },
+          {
+            "count": 1000,
+            "heap": 40639184,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5686960,
+            "bytesEach": 8376
+          },
+          {
+            "count": 100,
+            "heap": 5754072,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227720,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582720,
+            "bytesEach": 490.4136
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5622472,
+            "bytesEach": 8392
+          },
+          {
+            "count": 500,
+            "heap": 6314400,
+            "bytesEach": 1400.64
+          },
+          {
+            "count": 1000,
+            "heap": 6966552,
+            "bytesEach": 1352.472
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8645912,
+            "bytesEach": 1376984
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5857920,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6040688,
+            "bytesEach": 182768
+          },
+          {
+            "count": 500,
+            "heap": 9908816,
+            "bytesEach": 8101.792
+          },
+          {
+            "count": 1000,
+            "heap": 13941128,
+            "bytesEach": 8083.208
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7500088,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8587176,
+            "bytesEach": 1087088
+          },
+          {
+            "count": 5,
+            "heap": 12788648,
+            "bytesEach": 1057712
+          },
+          {
+            "count": 10,
+            "heap": 18012400,
+            "bytesEach": 1051231.2
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040208,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6355064,
+            "bytesEach": 314856
+          },
+          {
+            "count": 50,
+            "heap": 21130672,
+            "bytesEach": 301809.28
+          },
+          {
+            "count": 100,
+            "heap": 36179528,
+            "bytesEach": 301393.2
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5818320,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5837576,
+            "bytesEach": 19256
+          },
+          {
+            "count": 500,
+            "heap": 8814176,
+            "bytesEach": 5991.712
+          },
+          {
+            "count": 1000,
+            "heap": 11754440,
+            "bytesEach": 5936.12
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95306920,
+        "bytesEach": 953.0692,
+        "elapsedMs": 24.852874999999997,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.6406669616699219
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5873800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5897056,
+            "bytesEach": 23256
+          },
+          {
+            "count": 100,
+            "heap": 6547520,
+            "bytesEach": 6737.2
+          },
+          {
+            "count": 1000,
+            "heap": 12300328,
+            "bytesEach": 6426.528
+          },
+          {
+            "count": 10000,
+            "heap": 68388480,
+            "bytesEach": 6251.468
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77982464,
+        "bytesEach": 779.82464,
+        "elapsedMs": 21.874708,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.4316201210021973
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875768,
+            "bytesEach": 111992
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5849264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5869328,
+            "bytesEach": 20064
+          },
+          {
+            "count": 100,
+            "heap": 6467872,
+            "bytesEach": 6186.08
+          },
+          {
+            "count": 1000,
+            "heap": 11700968,
+            "bytesEach": 5851.704
+          },
+          {
+            "count": 10000,
+            "heap": 62753128,
+            "bytesEach": 5690.3864
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5641736,
+            "bytesEach": 13936
+          },
+          {
+            "count": 500,
+            "heap": 11007392,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342320,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717616,
+            "bytesEach": 12352
+          },
+          {
+            "count": 100,
+            "heap": 6142568,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859936,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388832,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5786056,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5805928,
+            "bytesEach": 19872
+          },
+          {
+            "count": 100,
+            "heap": 6334480,
+            "bytesEach": 5484.24
+          },
+          {
+            "count": 1000,
+            "heap": 10939856,
+            "bytesEach": 5153.8
+          },
+          {
+            "count": 10000,
+            "heap": 55994736,
+            "bytesEach": 5020.868
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5880144,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5906560,
+            "bytesEach": 26416
+          },
+          {
+            "count": 500,
+            "heap": 13547352,
+            "bytesEach": 15334.416
+          },
+          {
+            "count": 1000,
+            "heap": 21166904,
+            "bytesEach": 15286.76
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102047552,
+        "bytesEach": 1020.47552,
+        "elapsedMs": 26.347457999999996,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.6488289833068848
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5719296,
+            "bytesEach": 11776
+          },
+          {
+            "count": 100,
+            "heap": 5845968,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882048,
+            "bytesEach": 1174.528
+          },
+          {
+            "count": 10000,
+            "heap": 16606032,
+            "bytesEach": 1089.8512
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540048,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10523600,
+            "bytesEach": 2983552
+          },
+          {
+            "count": 5,
+            "heap": 22400400,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225336,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 225728408,
+        "bytesEach": 2257.28408,
+        "elapsedMs": 249.35550000000003,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.6966300010681152
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6149600,
+            "bytesEach": 122080
+          },
+          {
+            "count": 50,
+            "heap": 11503136,
+            "bytesEach": 109512.32
+          },
+          {
+            "count": 100,
+            "heap": 16940216,
+            "bytesEach": 109126.96
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205908968,
+        "bytesEach": 2059.08968,
+        "elapsedMs": 242.24679199999997,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.271289110183716
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5705680,
+            "bytesEach": 9968
+          },
+          {
+            "count": 100,
+            "heap": 5781600,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6360448,
+            "bytesEach": 664.736
+          },
+          {
+            "count": 10000,
+            "heap": 11650552,
+            "bytesEach": 595.484
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5722536,
+            "bytesEach": 17152
+          },
+          {
+            "count": 100,
+            "heap": 6142688,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9860056,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388952,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811144,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6336016,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941416,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55996296,
+            "bytesEach": 5020.3712
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843624,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5827288,
+            "bytesEach": -16336
+          },
+          {
+            "count": 500,
+            "heap": 8812872,
+            "bytesEach": 5938.496
+          },
+          {
+            "count": 1000,
+            "heap": 11753160,
+            "bytesEach": 5909.536
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5968440,
+            "bytesEach": 272728
+          },
+          {
+            "count": 100,
+            "heap": 5781600,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6359968,
+            "bytesEach": 664.256
+          },
+          {
+            "count": 10000,
+            "heap": 11650408,
+            "bytesEach": 595.4696
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8730616,
+            "bytesEach": 1461688
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5645736,
+            "bytesEach": 17752
+          },
+          {
+            "count": 500,
+            "heap": 11007576,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342504,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902392,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5953056,
+            "bytesEach": 50664
+          },
+          {
+            "count": 500,
+            "heap": 23289904,
+            "bytesEach": 34775.024
+          },
+          {
+            "count": 1000,
+            "heap": 40639296,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5622472,
+            "bytesEach": 8392
+          },
+          {
+            "count": 500,
+            "heap": 6314712,
+            "bytesEach": 1401.264
+          },
+          {
+            "count": 1000,
+            "heap": 6966552,
+            "bytesEach": 1352.472
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830792,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5853840,
+            "bytesEach": 23048
+          },
+          {
+            "count": 500,
+            "heap": 9909792,
+            "bytesEach": 8158
+          },
+          {
+            "count": 1000,
+            "heap": 13941544,
+            "bytesEach": 8110.752
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886680,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6461824,
+            "bytesEach": 575144
+          },
+          {
+            "count": 500,
+            "heap": 13548200,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21166936,
+            "bytesEach": 15280.256
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205743256,
+        "bytesEach": 2057.43256,
+        "elapsedMs": 241.073917,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.276958703994751
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95808224,
+        "bytesEach": 958.08224,
+        "elapsedMs": 24.6685,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.58774995803833
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6039968,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6356648,
+            "bytesEach": 316680
+          },
+          {
+            "count": 50,
+            "heap": 21130672,
+            "bytesEach": 301814.08
+          },
+          {
+            "count": 100,
+            "heap": 36179168,
+            "bytesEach": 301392
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7507408,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8594096,
+            "bytesEach": 1086688
+          },
+          {
+            "count": 5,
+            "heap": 12789656,
+            "bytesEach": 1056449.6
+          },
+          {
+            "count": 10,
+            "heap": 18015848,
+            "bytesEach": 1050844
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 227502168,
+        "bytesEach": 2275.02168,
+        "elapsedMs": 247.253625,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.6778790950775146
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102367952,
+        "bytesEach": 1023.67952,
+        "elapsedMs": 26.244208,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.7271263599395752
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5688352,
+            "bytesEach": 9864
+          },
+          {
+            "count": 100,
+            "heap": 5753976,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227624,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582600,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855632,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875872,
+            "bytesEach": 20240
+          },
+          {
+            "count": 100,
+            "heap": 6469248,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702344,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62753168,
+            "bytesEach": 5689.7536
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77998096,
+        "bytesEach": 779.98096,
+        "elapsedMs": 21.711833000000006,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.315039873123169
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5871456,
+            "bytesEach": 107680
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6145640,
+            "bytesEach": 117736
+          },
+          {
+            "count": 50,
+            "heap": 11503976,
+            "bytesEach": 109521.44
+          },
+          {
+            "count": 100,
+            "heap": 16940120,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540152,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10523176,
+            "bytesEach": 2983024
+          },
+          {
+            "count": 5,
+            "heap": 22400504,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225440,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5867352,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5894016,
+            "bytesEach": 26664
+          },
+          {
+            "count": 100,
+            "heap": 6546064,
+            "bytesEach": 6787.12
+          },
+          {
+            "count": 1000,
+            "heap": 12298872,
+            "bytesEach": 6431.52
+          },
+          {
+            "count": 10000,
+            "heap": 68387056,
+            "bytesEach": 6251.9704
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717808,
+            "bytesEach": 10288
+          },
+          {
+            "count": 100,
+            "heap": 5845968,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882144,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606128,
+            "bytesEach": 1089.8608
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205724856,
+        "bytesEach": 2057.24856,
+        "elapsedMs": 237.27499999999998,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.376751661300659
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7499072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8865664,
+            "bytesEach": 1366592
+          },
+          {
+            "count": 5,
+            "heap": 12788064,
+            "bytesEach": 1057798.4
+          },
+          {
+            "count": 10,
+            "heap": 18013160,
+            "bytesEach": 1051408.8
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5849144,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5865392,
+            "bytesEach": 16248
+          },
+          {
+            "count": 100,
+            "heap": 6467752,
+            "bytesEach": 6186.08
+          },
+          {
+            "count": 1000,
+            "heap": 11700848,
+            "bytesEach": 5851.704
+          },
+          {
+            "count": 10000,
+            "heap": 62751672,
+            "bytesEach": 5690.2528
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102267824,
+        "bytesEach": 1022.67824,
+        "elapsedMs": 27.30475,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.6658358573913574
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8844936,
+            "bytesEach": 1576008
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95322912,
+        "bytesEach": 953.22912,
+        "elapsedMs": 24.881165999999993,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.5857892036437988
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5824304,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5847176,
+            "bytesEach": 22872
+          },
+          {
+            "count": 500,
+            "heap": 9908296,
+            "bytesEach": 8167.984
+          },
+          {
+            "count": 1000,
+            "heap": 13940368,
+            "bytesEach": 8116.064
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614016,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5625112,
+            "bytesEach": 11096
+          },
+          {
+            "count": 500,
+            "heap": 6314360,
+            "bytesEach": 1400.688
+          },
+          {
+            "count": 1000,
+            "heap": 6973496,
+            "bytesEach": 1359.48
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5818360,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5837616,
+            "bytesEach": 19256
+          },
+          {
+            "count": 500,
+            "heap": 8814216,
+            "bytesEach": 5991.712
+          },
+          {
+            "count": 1000,
+            "heap": 11754504,
+            "bytesEach": 5936.144
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5645520,
+            "bytesEach": 17656
+          },
+          {
+            "count": 500,
+            "heap": 11007456,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342384,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707704,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717992,
+            "bytesEach": 10288
+          },
+          {
+            "count": 100,
+            "heap": 5846152,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882328,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606576,
+            "bytesEach": 1089.8872
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 226939664,
+        "bytesEach": 2269.39664,
+        "elapsedMs": 251.80254199999996,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.6687533855438232
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77459456,
+        "bytesEach": 774.59456,
+        "elapsedMs": 22.555875,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.4436635971069336
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7547304,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10731928,
+            "bytesEach": 3184624
+          },
+          {
+            "count": 5,
+            "heap": 22402064,
+            "bytesEach": 2970952
+          },
+          {
+            "count": 10,
+            "heap": 37227000,
+            "bytesEach": 2967969.6
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902392,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954112,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23289904,
+            "bytesEach": 34775.024
+          },
+          {
+            "count": 1000,
+            "heap": 40639296,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811144,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6336016,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941416,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55996296,
+            "bytesEach": 5020.3712
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695832,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5705800,
+            "bytesEach": 9968
+          },
+          {
+            "count": 100,
+            "heap": 5781720,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6361072,
+            "bytesEach": 665.24
+          },
+          {
+            "count": 10000,
+            "heap": 11650672,
+            "bytesEach": 595.484
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5880192,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5911520,
+            "bytesEach": 31328
+          },
+          {
+            "count": 500,
+            "heap": 13546704,
+            "bytesEach": 15333.024
+          },
+          {
+            "count": 1000,
+            "heap": 21166352,
+            "bytesEach": 15286.16
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6149880,
+            "bytesEach": 122360
+          },
+          {
+            "count": 50,
+            "heap": 11503328,
+            "bytesEach": 109516.16
+          },
+          {
+            "count": 100,
+            "heap": 16940336,
+            "bytesEach": 109128.16
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5871056,
+            "bytesEach": 107280
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5688080,
+            "bytesEach": 9472
+          },
+          {
+            "count": 100,
+            "heap": 5754096,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227744,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582720,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717616,
+            "bytesEach": 12352
+          },
+          {
+            "count": 100,
+            "heap": 6142568,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859936,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388832,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5873880,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5894952,
+            "bytesEach": 21072
+          },
+          {
+            "count": 100,
+            "heap": 6546472,
+            "bytesEach": 6725.92
+          },
+          {
+            "count": 1000,
+            "heap": 12299456,
+            "bytesEach": 6425.576
+          },
+          {
+            "count": 10000,
+            "heap": 68387464,
+            "bytesEach": 6251.3584
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6039968,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6756424,
+            "bytesEach": 716456
+          },
+          {
+            "count": 50,
+            "heap": 21130672,
+            "bytesEach": 301814.08
+          },
+          {
+            "count": 100,
+            "heap": 36179168,
+            "bytesEach": 301392
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855632,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875872,
+            "bytesEach": 20240
+          },
+          {
+            "count": 100,
+            "heap": 6469248,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702344,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62753168,
+            "bytesEach": 5689.7536
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7529960,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8592544,
+            "bytesEach": 1062584
+          },
+          {
+            "count": 5,
+            "heap": 12788168,
+            "bytesEach": 1051641.6
+          },
+          {
+            "count": 10,
+            "heap": 18010712,
+            "bytesEach": 1048075.2
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5683168,
+            "bytesEach": 4560
+          },
+          {
+            "count": 100,
+            "heap": 5754096,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227744,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582720,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 101489096,
+        "bytesEach": 1014.89096,
+        "elapsedMs": 26.5015,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.715959072113037
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707640,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5719416,
+            "bytesEach": 11776
+          },
+          {
+            "count": 100,
+            "heap": 5846088,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882264,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606512,
+            "bytesEach": 1089.8872
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5876760,
+            "bytesEach": 112984
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77798296,
+        "bytesEach": 777.98296,
+        "elapsedMs": 22.102124999999994,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.3490383625030518
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205830360,
+        "bytesEach": 2058.3036,
+        "elapsedMs": 238.38649999999998,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.2059686183929443
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95343968,
+        "bytesEach": 953.43968,
+        "elapsedMs": 25.103249999999996,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.5591695308685303
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5895840,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5947880,
+            "bytesEach": 52040
+          },
+          {
+            "count": 500,
+            "heap": 23288368,
+            "bytesEach": 34785.056
+          },
+          {
+            "count": 1000,
+            "heap": 40637760,
+            "bytesEach": 34741.92
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8709536,
+            "bytesEach": 1440608
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811024,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6335896,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941296,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55996176,
+            "bytesEach": 5020.3712
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5824120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5846992,
+            "bytesEach": 22872
+          },
+          {
+            "count": 500,
+            "heap": 9908088,
+            "bytesEach": 8167.936
+          },
+          {
+            "count": 1000,
+            "heap": 13939968,
+            "bytesEach": 8115.848
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5827216,
+            "bytesEach": -16768
+          },
+          {
+            "count": 500,
+            "heap": 8812824,
+            "bytesEach": 5937.68
+          },
+          {
+            "count": 1000,
+            "heap": 11753088,
+            "bytesEach": 5909.104
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040032,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6355656,
+            "bytesEach": 315624
+          },
+          {
+            "count": 50,
+            "heap": 21130736,
+            "bytesEach": 301814.08
+          },
+          {
+            "count": 100,
+            "heap": 36179232,
+            "bytesEach": 301392
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5867312,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5890392,
+            "bytesEach": 23080
+          },
+          {
+            "count": 100,
+            "heap": 6546024,
+            "bytesEach": 6787.12
+          },
+          {
+            "count": 1000,
+            "heap": 12298832,
+            "bytesEach": 6431.52
+          },
+          {
+            "count": 10000,
+            "heap": 68386984,
+            "bytesEach": 6251.9672
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5618656,
+            "bytesEach": 4576
+          },
+          {
+            "count": 500,
+            "heap": 6314400,
+            "bytesEach": 1400.64
+          },
+          {
+            "count": 1000,
+            "heap": 6966552,
+            "bytesEach": 1352.472
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5641800,
+            "bytesEach": 13936
+          },
+          {
+            "count": 500,
+            "heap": 11007456,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342384,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540096,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10524704,
+            "bytesEach": 2984608
+          },
+          {
+            "count": 5,
+            "heap": 22400448,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225384,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886952,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5917360,
+            "bytesEach": 30408
+          },
+          {
+            "count": 500,
+            "heap": 13548472,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21168024,
+            "bytesEach": 15281.072
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695648,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5705616,
+            "bytesEach": 9968
+          },
+          {
+            "count": 100,
+            "heap": 5781536,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6360384,
+            "bytesEach": 664.736
+          },
+          {
+            "count": 10000,
+            "heap": 11650488,
+            "bytesEach": 595.484
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6029280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6151688,
+            "bytesEach": 122408
+          },
+          {
+            "count": 50,
+            "heap": 11505352,
+            "bytesEach": 109521.44
+          },
+          {
+            "count": 100,
+            "heap": 16941496,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 226951648,
+        "bytesEach": 2269.51648,
+        "elapsedMs": 246.04554099999996,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.6529176235198975
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5724144,
+            "bytesEach": 18760
+          },
+          {
+            "count": 100,
+            "heap": 6142688,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9860056,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388952,
+            "bytesEach": 4068.3568
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95782160,
+        "bytesEach": 957.8216,
+        "elapsedMs": 25.151416999999995,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.8826591968536377
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614200,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5618776,
+            "bytesEach": 4576
+          },
+          {
+            "count": 500,
+            "heap": 6314392,
+            "bytesEach": 1400.384
+          },
+          {
+            "count": 1000,
+            "heap": 6968160,
+            "bytesEach": 1353.96
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5646088,
+            "bytesEach": 18152
+          },
+          {
+            "count": 500,
+            "heap": 11007528,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342456,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 78021096,
+        "bytesEach": 780.21096,
+        "elapsedMs": 21.897041,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.467832326889038
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 225754848,
+        "bytesEach": 2257.54848,
+        "elapsedMs": 247.535875,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.7887825965881348
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902512,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954232,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23290408,
+            "bytesEach": 34775.792
+          },
+          {
+            "count": 1000,
+            "heap": 40639416,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5690448,
+            "bytesEach": 11960
+          },
+          {
+            "count": 100,
+            "heap": 5753976,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227624,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582600,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102409592,
+        "bytesEach": 1024.09592,
+        "elapsedMs": 26.401041999999997,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.6789987087249756
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695648,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5700312,
+            "bytesEach": 4664
+          },
+          {
+            "count": 100,
+            "heap": 5781536,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6360384,
+            "bytesEach": 664.736
+          },
+          {
+            "count": 10000,
+            "heap": 11650488,
+            "bytesEach": 595.484
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8316112,
+            "bytesEach": 1047184
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5849144,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5870696,
+            "bytesEach": 21552
+          },
+          {
+            "count": 100,
+            "heap": 6467752,
+            "bytesEach": 6186.08
+          },
+          {
+            "count": 1000,
+            "heap": 11700848,
+            "bytesEach": 5851.704
+          },
+          {
+            "count": 10000,
+            "heap": 62751672,
+            "bytesEach": 5690.2528
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5867368,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5886632,
+            "bytesEach": 19264
+          },
+          {
+            "count": 100,
+            "heap": 6546080,
+            "bytesEach": 6787.12
+          },
+          {
+            "count": 1000,
+            "heap": 12298888,
+            "bytesEach": 6431.52
+          },
+          {
+            "count": 10000,
+            "heap": 68388816,
+            "bytesEach": 6252.1448
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811080,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6335952,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941352,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55996232,
+            "bytesEach": 5020.3712
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830672,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5853720,
+            "bytesEach": 23048
+          },
+          {
+            "count": 500,
+            "heap": 9909648,
+            "bytesEach": 8157.952
+          },
+          {
+            "count": 1000,
+            "heap": 13941744,
+            "bytesEach": 8111.072
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5714056,
+            "bytesEach": 6472
+          },
+          {
+            "count": 100,
+            "heap": 5846032,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882208,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606192,
+            "bytesEach": 1089.8608
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5827216,
+            "bytesEach": -16768
+          },
+          {
+            "count": 500,
+            "heap": 8812800,
+            "bytesEach": 5937.632
+          },
+          {
+            "count": 1000,
+            "heap": 11753088,
+            "bytesEach": 5909.104
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540032,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10722672,
+            "bytesEach": 3182640
+          },
+          {
+            "count": 5,
+            "heap": 22400384,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225320,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5722528,
+            "bytesEach": 17264
+          },
+          {
+            "count": 100,
+            "heap": 6142568,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859936,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388832,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205769680,
+        "bytesEach": 2057.6968,
+        "elapsedMs": 249.94975,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 4.092500448226929
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040224,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6356880,
+            "bytesEach": 316656
+          },
+          {
+            "count": 50,
+            "heap": 21130688,
+            "bytesEach": 301809.28
+          },
+          {
+            "count": 100,
+            "heap": 36179544,
+            "bytesEach": 301393.2
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7499072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8873632,
+            "bytesEach": 1374560
+          },
+          {
+            "count": 5,
+            "heap": 12788064,
+            "bytesEach": 1057798.4
+          },
+          {
+            "count": 10,
+            "heap": 18014312,
+            "bytesEach": 1051524
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763896,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5871576,
+            "bytesEach": 107680
+          },
+          {
+            "count": 50,
+            "heap": 11008816,
+            "bytesEach": 104898.4
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104587.2
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5887016,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5917424,
+            "bytesEach": 30408
+          },
+          {
+            "count": 500,
+            "heap": 13548536,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21168088,
+            "bytesEach": 15281.072
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6149600,
+            "bytesEach": 122080
+          },
+          {
+            "count": 50,
+            "heap": 11503136,
+            "bytesEach": 109512.32
+          },
+          {
+            "count": 100,
+            "heap": 16940216,
+            "bytesEach": 109126.96
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5714056,
+            "bytesEach": 6472
+          },
+          {
+            "count": 100,
+            "heap": 5846032,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882112,
+            "bytesEach": 1174.528
+          },
+          {
+            "count": 10000,
+            "heap": 16606096,
+            "bytesEach": 1089.8512
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811024,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6335896,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941296,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55996176,
+            "bytesEach": 5020.3712
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855632,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6066904,
+            "bytesEach": 211272
+          },
+          {
+            "count": 100,
+            "heap": 6469248,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702344,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62754120,
+            "bytesEach": 5689.8488
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6042080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6622808,
+            "bytesEach": 580728
+          },
+          {
+            "count": 50,
+            "heap": 21131632,
+            "bytesEach": 301791.04
+          },
+          {
+            "count": 100,
+            "heap": 36181400,
+            "bytesEach": 301393.2
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695832,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5705688,
+            "bytesEach": 9856
+          },
+          {
+            "count": 100,
+            "heap": 5781720,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6361072,
+            "bytesEach": 665.24
+          },
+          {
+            "count": 10000,
+            "heap": 11651080,
+            "bytesEach": 595.5248
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5832360,
+            "bytesEach": -11464
+          },
+          {
+            "count": 500,
+            "heap": 8812640,
+            "bytesEach": 5937.632
+          },
+          {
+            "count": 1000,
+            "heap": 11752904,
+            "bytesEach": 5909.08
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763968,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5871648,
+            "bytesEach": 107680
+          },
+          {
+            "count": 50,
+            "heap": 11009752,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222808,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830672,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5853720,
+            "bytesEach": 23048
+          },
+          {
+            "count": 500,
+            "heap": 9909648,
+            "bytesEach": 8157.952
+          },
+          {
+            "count": 1000,
+            "heap": 13941744,
+            "bytesEach": 8111.072
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205967184,
+        "bytesEach": 2059.67184,
+        "elapsedMs": 234.916833,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.194044828414917
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5690448,
+            "bytesEach": 11960
+          },
+          {
+            "count": 100,
+            "heap": 5753976,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227624,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582600,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 96011048,
+        "bytesEach": 960.11048,
+        "elapsedMs": 24.783583999999998,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.5386652946472168
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614200,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5623088,
+            "bytesEach": 8888
+          },
+          {
+            "count": 500,
+            "heap": 6314520,
+            "bytesEach": 1400.64
+          },
+          {
+            "count": 1000,
+            "heap": 6966792,
+            "bytesEach": 1352.592
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5867072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5890152,
+            "bytesEach": 23080
+          },
+          {
+            "count": 100,
+            "heap": 6545784,
+            "bytesEach": 6787.12
+          },
+          {
+            "count": 1000,
+            "heap": 12297896,
+            "bytesEach": 6430.824
+          },
+          {
+            "count": 10000,
+            "heap": 68386048,
+            "bytesEach": 6251.8976
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 227124504,
+        "bytesEach": 2271.24504,
+        "elapsedMs": 254.355459,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 4.5339601039886475
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6153872,
+            "bytesEach": 251592
+          },
+          {
+            "count": 500,
+            "heap": 23289744,
+            "bytesEach": 34774.928
+          },
+          {
+            "count": 1000,
+            "heap": 40639184,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8732560,
+            "bytesEach": 1463632
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7547136,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10965592,
+            "bytesEach": 3418456
+          },
+          {
+            "count": 5,
+            "heap": 22401896,
+            "bytesEach": 2970952
+          },
+          {
+            "count": 10,
+            "heap": 37226832,
+            "bytesEach": 2967969.6
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6029280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6151640,
+            "bytesEach": 122360
+          },
+          {
+            "count": 50,
+            "heap": 11504440,
+            "bytesEach": 109503.2
+          },
+          {
+            "count": 100,
+            "heap": 16941496,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5880144,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5906560,
+            "bytesEach": 26416
+          },
+          {
+            "count": 500,
+            "heap": 13547352,
+            "bytesEach": 15334.416
+          },
+          {
+            "count": 1000,
+            "heap": 21167000,
+            "bytesEach": 15286.856
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7499840,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8592552,
+            "bytesEach": 1092712
+          },
+          {
+            "count": 5,
+            "heap": 12788112,
+            "bytesEach": 1057654.4
+          },
+          {
+            "count": 10,
+            "heap": 18013176,
+            "bytesEach": 1051333.6
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 101509032,
+        "bytesEach": 1015.09032,
+        "elapsedMs": 26.672416999999996,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.7054169178009033
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77803632,
+        "bytesEach": 778.03632,
+        "elapsedMs": 22.435415999999996,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.4148271083831787
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705320,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721488,
+            "bytesEach": 16168
+          },
+          {
+            "count": 100,
+            "heap": 6142624,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859992,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388888,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627872,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5645656,
+            "bytesEach": 17784
+          },
+          {
+            "count": 500,
+            "heap": 11007464,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342392,
+            "bytesEach": 10714.52
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855568,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875808,
+            "bytesEach": 20240
+          },
+          {
+            "count": 100,
+            "heap": 6469184,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702280,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62753104,
+            "bytesEach": 5689.7536
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5641800,
+            "bytesEach": 13936
+          },
+          {
+            "count": 500,
+            "heap": 11007456,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342384,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5850432,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5837656,
+            "bytesEach": -12776
+          },
+          {
+            "count": 500,
+            "heap": 8814232,
+            "bytesEach": 5927.6
+          },
+          {
+            "count": 1000,
+            "heap": 11754520,
+            "bytesEach": 5904.088
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614200,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5624080,
+            "bytesEach": 9880
+          },
+          {
+            "count": 500,
+            "heap": 6314832,
+            "bytesEach": 1401.264
+          },
+          {
+            "count": 1000,
+            "heap": 6966792,
+            "bytesEach": 1352.592
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205213280,
+        "bytesEach": 2052.1328,
+        "elapsedMs": 251.021417,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.4902164936065674
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027840,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6149144,
+            "bytesEach": 121304
+          },
+          {
+            "count": 50,
+            "heap": 11503000,
+            "bytesEach": 109503.2
+          },
+          {
+            "count": 100,
+            "heap": 16940056,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540216,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10795536,
+            "bytesEach": 3255320
+          },
+          {
+            "count": 5,
+            "heap": 22400568,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225504,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77823632,
+        "bytesEach": 778.23632,
+        "elapsedMs": 22.179916999999996,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.3846280574798584
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717616,
+            "bytesEach": 12352
+          },
+          {
+            "count": 100,
+            "heap": 6142568,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859936,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388832,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95903120,
+        "bytesEach": 959.0312,
+        "elapsedMs": 25.255291999999997,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.5840365886688232
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886680,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5917088,
+            "bytesEach": 30408
+          },
+          {
+            "count": 500,
+            "heap": 13548200,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21167848,
+            "bytesEach": 15281.168
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902512,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954232,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23290408,
+            "bytesEach": 34775.792
+          },
+          {
+            "count": 1000,
+            "heap": 40639416,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678424,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5687368,
+            "bytesEach": 8944
+          },
+          {
+            "count": 100,
+            "heap": 5753912,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227560,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582536,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5824696,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5843752,
+            "bytesEach": 19056
+          },
+          {
+            "count": 500,
+            "heap": 9909760,
+            "bytesEach": 8170.128
+          },
+          {
+            "count": 1000,
+            "heap": 13940056,
+            "bytesEach": 8115.36
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102553400,
+        "bytesEach": 1025.534,
+        "elapsedMs": 27.940458000000007,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.8139171600341797
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5873800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5896000,
+            "bytesEach": 22200
+          },
+          {
+            "count": 100,
+            "heap": 6547520,
+            "bytesEach": 6737.2
+          },
+          {
+            "count": 1000,
+            "heap": 12300328,
+            "bytesEach": 6426.528
+          },
+          {
+            "count": 10000,
+            "heap": 68388480,
+            "bytesEach": 6251.468
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 225621880,
+        "bytesEach": 2256.2188,
+        "elapsedMs": 240.61529199999998,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.615833282470703
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7500072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8591136,
+            "bytesEach": 1091064
+          },
+          {
+            "count": 5,
+            "heap": 12788320,
+            "bytesEach": 1057649.6
+          },
+          {
+            "count": 10,
+            "heap": 18014488,
+            "bytesEach": 1051441.6
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706896,
+            "bytesEach": 11184
+          },
+          {
+            "count": 100,
+            "heap": 5781600,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6360448,
+            "bytesEach": 664.736
+          },
+          {
+            "count": 10000,
+            "heap": 11650552,
+            "bytesEach": 595.484
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717872,
+            "bytesEach": 10288
+          },
+          {
+            "count": 100,
+            "heap": 5846032,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882208,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606192,
+            "bytesEach": 1089.8608
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811024,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6335896,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941296,
+            "bytesEach": 5148.832
+          },
+          {
+            "count": 10000,
+            "heap": 55995792,
+            "bytesEach": 5020.3328
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040272,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6356664,
+            "bytesEach": 316392
+          },
+          {
+            "count": 50,
+            "heap": 21129824,
+            "bytesEach": 301791.04
+          },
+          {
+            "count": 100,
+            "heap": 36179592,
+            "bytesEach": 301393.2
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5876368,
+            "bytesEach": 112592
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8506384,
+            "bytesEach": 1237456
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6029400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6148080,
+            "bytesEach": 118680
+          },
+          {
+            "count": 50,
+            "heap": 11504560,
+            "bytesEach": 109503.2
+          },
+          {
+            "count": 100,
+            "heap": 16941616,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5867432,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5890512,
+            "bytesEach": 23080
+          },
+          {
+            "count": 100,
+            "heap": 6546144,
+            "bytesEach": 6787.12
+          },
+          {
+            "count": 1000,
+            "heap": 12298952,
+            "bytesEach": 6431.52
+          },
+          {
+            "count": 10000,
+            "heap": 68387104,
+            "bytesEach": 6251.9672
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5623960,
+            "bytesEach": 9880
+          },
+          {
+            "count": 500,
+            "heap": 6314424,
+            "bytesEach": 1400.688
+          },
+          {
+            "count": 1000,
+            "heap": 6966576,
+            "bytesEach": 1352.496
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5690568,
+            "bytesEach": 11960
+          },
+          {
+            "count": 100,
+            "heap": 5754096,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227744,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582720,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540096,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10523008,
+            "bytesEach": 2982912
+          },
+          {
+            "count": 5,
+            "heap": 22400448,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225384,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7529936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8946312,
+            "bytesEach": 1416376
+          },
+          {
+            "count": 5,
+            "heap": 12788144,
+            "bytesEach": 1051641.6
+          },
+          {
+            "count": 10,
+            "heap": 18010688,
+            "bytesEach": 1048075.2
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95636032,
+        "bytesEach": 956.36032,
+        "elapsedMs": 25.230249999999998,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.7317051887512207
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102657168,
+        "bytesEach": 1026.57168,
+        "elapsedMs": 26.646209,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.8155443668365479
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040896,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6616424,
+            "bytesEach": 575528
+          },
+          {
+            "count": 50,
+            "heap": 21132032,
+            "bytesEach": 301822.72
+          },
+          {
+            "count": 100,
+            "heap": 36180528,
+            "bytesEach": 301396.32
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5785912,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6010032,
+            "bytesEach": 224120
+          },
+          {
+            "count": 100,
+            "heap": 6334336,
+            "bytesEach": 5484.24
+          },
+          {
+            "count": 1000,
+            "heap": 10939736,
+            "bytesEach": 5153.824
+          },
+          {
+            "count": 10000,
+            "heap": 55994616,
+            "bytesEach": 5020.8704
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902512,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6156168,
+            "bytesEach": 253656
+          },
+          {
+            "count": 500,
+            "heap": 23290408,
+            "bytesEach": 34775.792
+          },
+          {
+            "count": 1000,
+            "heap": 40639416,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763784,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875280,
+            "bytesEach": 111496
+          },
+          {
+            "count": 50,
+            "heap": 11009568,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222624,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705200,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721368,
+            "bytesEach": 16168
+          },
+          {
+            "count": 100,
+            "heap": 6142504,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859872,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388768,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205968416,
+        "bytesEach": 2059.68416,
+        "elapsedMs": 241.480084,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.286958932876587
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695768,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706952,
+            "bytesEach": 11184
+          },
+          {
+            "count": 100,
+            "heap": 5781656,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6361008,
+            "bytesEach": 665.24
+          },
+          {
+            "count": 10000,
+            "heap": 11650608,
+            "bytesEach": 595.484
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8648880,
+            "bytesEach": 1380016
+          },
+          {
+            "count": 5,
+            "heap": 12499800,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703104,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 227127832,
+        "bytesEach": 2271.27832,
+        "elapsedMs": 240.70383300000003,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.523622989654541
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5832424,
+            "bytesEach": -11056
+          },
+          {
+            "count": 500,
+            "heap": 8812704,
+            "bytesEach": 5938.448
+          },
+          {
+            "count": 1000,
+            "heap": 11752944,
+            "bytesEach": 5909.464
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5719360,
+            "bytesEach": 11776
+          },
+          {
+            "count": 100,
+            "heap": 5846032,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882208,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606192,
+            "bytesEach": 1089.8608
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830792,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5852784,
+            "bytesEach": 21992
+          },
+          {
+            "count": 500,
+            "heap": 9909768,
+            "bytesEach": 8157.952
+          },
+          {
+            "count": 1000,
+            "heap": 13941864,
+            "bytesEach": 8111.072
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855752,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875992,
+            "bytesEach": 20240
+          },
+          {
+            "count": 100,
+            "heap": 6469368,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702464,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62753672,
+            "bytesEach": 5689.792
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5645640,
+            "bytesEach": 17656
+          },
+          {
+            "count": 500,
+            "heap": 11007576,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342504,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886680,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5916032,
+            "bytesEach": 29352
+          },
+          {
+            "count": 500,
+            "heap": 13548200,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21167848,
+            "bytesEach": 15281.168
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77994520,
+        "bytesEach": 779.9452,
+        "elapsedMs": 22.040874999999993,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.456796407699585
+      }
+    ],
+    [
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886680,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5919144,
+            "bytesEach": 32464
+          },
+          {
+            "count": 500,
+            "heap": 13548200,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21166936,
+            "bytesEach": 15280.256
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7506088,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8871752,
+            "bytesEach": 1365664
+          },
+          {
+            "count": 5,
+            "heap": 12789560,
+            "bytesEach": 1056694.4
+          },
+          {
+            "count": 10,
+            "heap": 18015776,
+            "bytesEach": 1050968.8
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855352,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6130840,
+            "bytesEach": 275488
+          },
+          {
+            "count": 100,
+            "heap": 6468968,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702544,
+            "bytesEach": 5847.192
+          },
+          {
+            "count": 10000,
+            "heap": 62753144,
+            "bytesEach": 5689.7792
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614200,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5625296,
+            "bytesEach": 11096
+          },
+          {
+            "count": 500,
+            "heap": 6314520,
+            "bytesEach": 1400.64
+          },
+          {
+            "count": 1000,
+            "heap": 6966792,
+            "bytesEach": 1352.592
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 101389240,
+        "bytesEach": 1013.8924,
+        "elapsedMs": 26.968833000000004,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.7292094230651855
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5714056,
+            "bytesEach": 6472
+          },
+          {
+            "count": 100,
+            "heap": 5846032,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882208,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606192,
+            "bytesEach": 1089.8608
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6041648,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6354648,
+            "bytesEach": 313000
+          },
+          {
+            "count": 50,
+            "heap": 21132352,
+            "bytesEach": 301814.08
+          },
+          {
+            "count": 100,
+            "heap": 36180848,
+            "bytesEach": 301392
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95684920,
+        "bytesEach": 956.8492,
+        "elapsedMs": 25.227083,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.6135833263397217
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5873800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5897056,
+            "bytesEach": 23256
+          },
+          {
+            "count": 100,
+            "heap": 6547520,
+            "bytesEach": 6737.2
+          },
+          {
+            "count": 1000,
+            "heap": 12300328,
+            "bytesEach": 6426.528
+          },
+          {
+            "count": 10000,
+            "heap": 68388480,
+            "bytesEach": 6251.468
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205705472,
+        "bytesEach": 2057.05472,
+        "elapsedMs": 245.32262500000002,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.360042095184326
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540272,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10790552,
+            "bytesEach": 3250280
+          },
+          {
+            "count": 5,
+            "heap": 22400792,
+            "bytesEach": 2972104
+          },
+          {
+            "count": 10,
+            "heap": 37225728,
+            "bytesEach": 2968545.6
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 225789928,
+        "bytesEach": 2257.89928,
+        "elapsedMs": 254.879833,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.829120635986328
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7268928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8314280,
+            "bytesEach": 1045352
+          },
+          {
+            "count": 5,
+            "heap": 12499864,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703168,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830672,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5853720,
+            "bytesEach": 23048
+          },
+          {
+            "count": 500,
+            "heap": 9909648,
+            "bytesEach": 8157.952
+          },
+          {
+            "count": 1000,
+            "heap": 13941744,
+            "bytesEach": 8111.072
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5647104,
+            "bytesEach": 19240
+          },
+          {
+            "count": 500,
+            "heap": 11007456,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342384,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77551096,
+        "bytesEach": 775.51096,
+        "elapsedMs": 21.984375,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.4527089595794678
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954064,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23289808,
+            "bytesEach": 34774.928
+          },
+          {
+            "count": 1000,
+            "heap": 40639248,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695664,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6084424,
+            "bytesEach": 388760
+          },
+          {
+            "count": 100,
+            "heap": 5781552,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6359416,
+            "bytesEach": 663.752
+          },
+          {
+            "count": 10000,
+            "heap": 11650360,
+            "bytesEach": 595.4696
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5792608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5811168,
+            "bytesEach": 18560
+          },
+          {
+            "count": 100,
+            "heap": 6336040,
+            "bytesEach": 5434.32
+          },
+          {
+            "count": 1000,
+            "heap": 10941416,
+            "bytesEach": 5148.808
+          },
+          {
+            "count": 10000,
+            "heap": 55996296,
+            "bytesEach": 5020.3688
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027792,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6146080,
+            "bytesEach": 118288
+          },
+          {
+            "count": 50,
+            "heap": 11502952,
+            "bytesEach": 109503.2
+          },
+          {
+            "count": 100,
+            "heap": 16940008,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705600,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721768,
+            "bytesEach": 16168
+          },
+          {
+            "count": 100,
+            "heap": 6142904,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9860056,
+            "bytesEach": 4154.456
+          },
+          {
+            "count": 10000,
+            "heap": 46388952,
+            "bytesEach": 4068.3352
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5818384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5836584,
+            "bytesEach": 18200
+          },
+          {
+            "count": 500,
+            "heap": 8814216,
+            "bytesEach": 5991.664
+          },
+          {
+            "count": 1000,
+            "heap": 11754480,
+            "bytesEach": 5936.096
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5871392,
+            "bytesEach": 107680
+          },
+          {
+            "count": 50,
+            "heap": 11009496,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222552,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5686864,
+            "bytesEach": 8376
+          },
+          {
+            "count": 100,
+            "heap": 5753976,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227624,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582600,
+            "bytesEach": 490.4112
+          }
+        ]
+      }
+    ],
+    [
+      {
+        "kind": "form",
+        "path": "entity",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5678488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5683048,
+            "bytesEach": 4560
+          },
+          {
+            "count": 100,
+            "heap": 5753976,
+            "bytesEach": 754.88
+          },
+          {
+            "count": 1000,
+            "heap": 6227624,
+            "bytesEach": 549.136
+          },
+          {
+            "count": 10000,
+            "heap": 10582600,
+            "bytesEach": 490.4112
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 5763776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5875768,
+            "bytesEach": 111992
+          },
+          {
+            "count": 50,
+            "heap": 11009560,
+            "bytesEach": 104915.68
+          },
+          {
+            "count": 100,
+            "heap": 16222616,
+            "bytesEach": 104588.4
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6027784,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6150144,
+            "bytesEach": 122360
+          },
+          {
+            "count": 50,
+            "heap": 11502944,
+            "bytesEach": 109503.2
+          },
+          {
+            "count": 100,
+            "heap": 16940000,
+            "bytesEach": 109122.16
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controller",
+        "operations": 100000,
+        "allocated": 102395912,
+        "bytesEach": 1023.95912,
+        "elapsedMs": 27.152459,
+        "minor": 48,
+        "major": 0,
+        "gcMs": 1.8079614639282227
+      },
+      {
+        "kind": "edit",
+        "path": "directUI",
+        "operations": 100000,
+        "allocated": 205030016,
+        "bytesEach": 2050.30016,
+        "elapsedMs": 241.50708300000002,
+        "minor": 99,
+        "major": 0,
+        "gcMs": 3.2023274898529053
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7269120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8738728,
+            "bytesEach": 1469608
+          },
+          {
+            "count": 5,
+            "heap": 12500056,
+            "bytesEach": 1046187.2
+          },
+          {
+            "count": 10,
+            "heap": 17703360,
+            "bytesEach": 1043424
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5627800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5645552,
+            "bytesEach": 17752
+          },
+          {
+            "count": 500,
+            "heap": 11007392,
+            "bytesEach": 10759.184
+          },
+          {
+            "count": 1000,
+            "heap": 16342320,
+            "bytesEach": 10714.52
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7540032,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10784720,
+            "bytesEach": 3244688
+          },
+          {
+            "count": 5,
+            "heap": 22400384,
+            "bytesEach": 2972070.4
+          },
+          {
+            "count": 10,
+            "heap": 37225320,
+            "bytesEach": 2968528.8
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "direct",
+        "operations": 100000,
+        "allocated": 77499376,
+        "bytesEach": 774.99376,
+        "elapsedMs": 22.159959000000008,
+        "minor": 37,
+        "major": 0,
+        "gcMs": 1.282668113708496
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5843904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5832048,
+            "bytesEach": -11856
+          },
+          {
+            "count": 500,
+            "heap": 8812720,
+            "bytesEach": 5937.632
+          },
+          {
+            "count": 1000,
+            "heap": 11753008,
+            "bytesEach": 5909.104
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "emptyFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5705264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5722920,
+            "bytesEach": 17656
+          },
+          {
+            "count": 100,
+            "heap": 6142568,
+            "bytesEach": 4373.04
+          },
+          {
+            "count": 1000,
+            "heap": 9859936,
+            "bytesEach": 4154.672
+          },
+          {
+            "count": 10000,
+            "heap": 46388832,
+            "bytesEach": 4068.3568
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "atom",
+        "operations": 100000,
+        "allocated": 95205376,
+        "bytesEach": 952.05376,
+        "elapsedMs": 24.785624999999996,
+        "minor": 45,
+        "major": 0,
+        "gcMs": 1.525291919708252
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 1000,
+        "counts": [
+          1,
+          50,
+          100
+        ],
+        "baseline": 6040784,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6357896,
+            "bytesEach": 317112
+          },
+          {
+            "count": 50,
+            "heap": 21131920,
+            "bytesEach": 301822.72
+          },
+          {
+            "count": 100,
+            "heap": 36180416,
+            "bytesEach": 301396.32
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "direct",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5614080,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5625176,
+            "bytesEach": 11096
+          },
+          {
+            "count": 500,
+            "heap": 6314424,
+            "bytesEach": 1400.688
+          },
+          {
+            "count": 1000,
+            "heap": 6966576,
+            "bytesEach": 1352.496
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5830792,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5853840,
+            "bytesEach": 23048
+          },
+          {
+            "count": 500,
+            "heap": 9909768,
+            "bytesEach": 8157.952
+          },
+          {
+            "count": 1000,
+            "heap": 13941544,
+            "bytesEach": 8110.752
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controllerUI",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5902392,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5954112,
+            "bytesEach": 51720
+          },
+          {
+            "count": 500,
+            "heap": 23289904,
+            "bytesEach": 34775.024
+          },
+          {
+            "count": 1000,
+            "heap": 40639296,
+            "bytesEach": 34736.904
+          }
+        ]
+      },
+      {
+        "kind": "edit",
+        "path": "controllerUI",
+        "operations": 100000,
+        "allocated": 226974376,
+        "bytesEach": 2269.74376,
+        "elapsedMs": 242.993667,
+        "minor": 109,
+        "major": 0,
+        "gcMs": 3.741792678833008
+      },
+      {
+        "kind": "form",
+        "path": "loadedFacade",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5785936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5804320,
+            "bytesEach": 18384
+          },
+          {
+            "count": 100,
+            "heap": 6334552,
+            "bytesEach": 5486.16
+          },
+          {
+            "count": 1000,
+            "heap": 10939736,
+            "bytesEach": 5153.8
+          },
+          {
+            "count": 10000,
+            "heap": 55994616,
+            "bytesEach": 5020.868
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "directUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5707520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717808,
+            "bytesEach": 10288
+          },
+          {
+            "count": 100,
+            "heap": 5845968,
+            "bytesEach": 1384.48
+          },
+          {
+            "count": 1000,
+            "heap": 6882144,
+            "bytesEach": 1174.624
+          },
+          {
+            "count": 10000,
+            "heap": 16606128,
+            "bytesEach": 1089.8608
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5886680,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5917088,
+            "bytesEach": 30408
+          },
+          {
+            "count": 500,
+            "heap": 13548200,
+            "bytesEach": 15323.04
+          },
+          {
+            "count": 1000,
+            "heap": 21167848,
+            "bytesEach": 15281.168
+          }
+        ]
+      },
+      {
+        "kind": "list",
+        "path": "controller",
+        "size": 10000,
+        "counts": [
+          1,
+          5,
+          10
+        ],
+        "baseline": 7500480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 8589360,
+            "bytesEach": 1088880
+          },
+          {
+            "count": 5,
+            "heap": 12787432,
+            "bytesEach": 1057390.4
+          },
+          {
+            "count": 10,
+            "heap": 18012400,
+            "bytesEach": 1051192
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controllerUI",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5873800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5897056,
+            "bytesEach": 23256
+          },
+          {
+            "count": 100,
+            "heap": 6547520,
+            "bytesEach": 6737.2
+          },
+          {
+            "count": 1000,
+            "heap": 12300328,
+            "bytesEach": 6426.528
+          },
+          {
+            "count": 10000,
+            "heap": 68388480,
+            "bytesEach": 6251.468
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "controller",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5855568,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5874752,
+            "bytesEach": 19184
+          },
+          {
+            "count": 100,
+            "heap": 6469184,
+            "bytesEach": 6136.16
+          },
+          {
+            "count": 1000,
+            "heap": 11702280,
+            "bytesEach": 5846.712
+          },
+          {
+            "count": 10000,
+            "heap": 62753104,
+            "bytesEach": 5689.7536
+          }
+        ]
+      },
+      {
+        "kind": "form",
+        "path": "direct",
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5695712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5700376,
+            "bytesEach": 4664
+          },
+          {
+            "count": 100,
+            "heap": 5781600,
+            "bytesEach": 858.88
+          },
+          {
+            "count": 1000,
+            "heap": 6360448,
+            "bytesEach": 664.736
+          },
+          {
+            "count": 10000,
+            "heap": 11650552,
+            "bytesEach": 595.484
+          }
+        ]
+      }
+    ]
+  ]
+}

@@ -1,0 +1,9112 @@
+{
+  "source": "4813a7233cb0919cfe81f93928c974ba9a8f1028",
+  "packagesDirty": false,
+  "node": "v26.12.1",
+  "v8": "14.6.202.34-node.40",
+  "icu": "78.3",
+  "env": {
+    "NODE_ENV": "production",
+    "TZ": "UTC",
+    "LC_ALL": "en_US.UTF-8"
+  },
+  "cpu": "Apple M3 Pro",
+  "platform": [
+    "darwin",
+    "25.6.0",
+    "arm64"
+  ],
+  "ram": 38654705664,
+  "seed": 7251,
+  "rounds": [
+    [
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485216,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19504472,
+            "bytesEach": 19256
+          },
+          {
+            "count": 500,
+            "heap": 25908160,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32110192,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715408,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6731576,
+            "bytesEach": 16168
+          },
+          {
+            "count": 500,
+            "heap": 13382672,
+            "bytesEach": 13334.528
+          },
+          {
+            "count": 1000,
+            "heap": 19876960,
+            "bytesEach": 13161.552
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18494360,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18797800,
+            "bytesEach": 303440
+          },
+          {
+            "count": 500,
+            "heap": 20468752,
+            "bytesEach": 3948.784
+          },
+          {
+            "count": 1000,
+            "heap": 21782088,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20535872,
+            "bytesEach": 119392
+          },
+          {
+            "count": 250,
+            "heap": 47967384,
+            "bytesEach": 110203.616
+          },
+          {
+            "count": 500,
+            "heap": 75451184,
+            "bytesEach": 110069.408
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455504,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5474248,
+            "bytesEach": 18744
+          },
+          {
+            "count": 500,
+            "heap": 10927784,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344352,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65208216,
+            "bytesEach": 1124872
+          },
+          {
+            "count": 25,
+            "heap": 92137568,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120168944,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012400,
+            "bytesEach": 1048584
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211728,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6221480,
+            "bytesEach": 9752
+          },
+          {
+            "count": 500,
+            "heap": 9381080,
+            "bytesEach": 6338.704
+          },
+          {
+            "count": 1000,
+            "heap": 12283472,
+            "bytesEach": 6071.744
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5740864,
+            "bytesEach": 11120
+          },
+          {
+            "count": 500,
+            "heap": 7714464,
+            "bytesEach": 3969.44
+          },
+          {
+            "count": 1000,
+            "heap": 9554272,
+            "bytesEach": 3824.528
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15360496,
+            "bytesEach": 213152
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420384,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61125488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171304,
+            "bytesEach": 1045816
+          },
+          {
+            "count": 25,
+            "heap": 87217784,
+            "bytesEach": 1043691.84
+          },
+          {
+            "count": 50,
+            "heap": 113283560,
+            "bytesEach": 1043161.44
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9696280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9708152,
+            "bytesEach": 11872
+          },
+          {
+            "count": 100,
+            "heap": 10335376,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15537112,
+            "bytesEach": 5840.832
+          },
+          {
+            "count": 10000,
+            "heap": 65538680,
+            "bytesEach": 5584.24
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098472,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16217648,
+            "bytesEach": 119176
+          },
+          {
+            "count": 250,
+            "heap": 44447944,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793704,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9739600,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9753944,
+            "bytesEach": 14344
+          },
+          {
+            "count": 500,
+            "heap": 13293368,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16535640,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639824,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5889984,
+            "bytesEach": 2520.88
+          },
+          {
+            "count": 1000,
+            "heap": 7072976,
+            "bytesEach": 2443.432
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17646168,
+            "bytesEach": 700232
+          },
+          {
+            "count": 250,
+            "heap": 44260720,
+            "bytesEach": 109259.136
+          },
+          {
+            "count": 500,
+            "heap": 71572288,
+            "bytesEach": 109252.704
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6219856,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229432,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855680,
+            "bytesEach": 6358.24
+          },
+          {
+            "count": 1000,
+            "heap": 12143320,
+            "bytesEach": 5923.464
+          },
+          {
+            "count": 10000,
+            "heap": 63309200,
+            "bytesEach": 5708.9344
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29190720,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29300288,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55767824,
+            "bytesEach": 106308.416
+          },
+          {
+            "count": 500,
+            "heap": 82392840,
+            "bytesEach": 106404.24
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4578824,
+            "bytesEach": 11832
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5933072,
+            "bytesEach": 1366.08
+          },
+          {
+            "count": 10000,
+            "heap": 17526288,
+            "bytesEach": 1295.9296
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18706080,
+            "bytesEach": 252008
+          },
+          {
+            "count": 100,
+            "heap": 18718120,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20781488,
+            "bytesEach": 2327.416
+          },
+          {
+            "count": 10000,
+            "heap": 39770264,
+            "bytesEach": 2131.6192
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 11145424,
+            "bytesEach": 419600
+          },
+          {
+            "count": 500,
+            "heap": 18960112,
+            "bytesEach": 16468.576
+          },
+          {
+            "count": 1000,
+            "heap": 26882816,
+            "bytesEach": 16156.992
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408952,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518720,
+            "bytesEach": 109768
+          },
+          {
+            "count": 250,
+            "heap": 43139256,
+            "bytesEach": 106921.216
+          },
+          {
+            "count": 500,
+            "heap": 69870136,
+            "bytesEach": 106922.368
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470600,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4476304,
+            "bytesEach": 5704
+          },
+          {
+            "count": 500,
+            "heap": 5264136,
+            "bytesEach": 1587.072
+          },
+          {
+            "count": 1000,
+            "heap": 6000344,
+            "bytesEach": 1529.744
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61356856,
+            "bytesEach": 1383576
+          },
+          {
+            "count": 25,
+            "heap": 86007032,
+            "bytesEach": 1041350.08
+          },
+          {
+            "count": 50,
+            "heap": 112018080,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62732024,
+            "bytesEach": 1049640
+          },
+          {
+            "count": 25,
+            "heap": 87835416,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956672,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199960,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7219072,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073912,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672432,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74061928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75107352,
+            "bytesEach": 1045424
+          },
+          {
+            "count": 25,
+            "heap": 100139944,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194144,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6055304,
+            "bytesEach": 344840
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8843792,
+            "bytesEach": 3133.328
+          },
+          {
+            "count": 10000,
+            "heap": 35716528,
+            "bytesEach": 3000.6064
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098472,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16625688,
+            "bytesEach": 527216
+          },
+          {
+            "count": 250,
+            "heap": 44447944,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793704,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10726064,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 11045072,
+            "bytesEach": 319008
+          },
+          {
+            "count": 500,
+            "heap": 18960328,
+            "bytesEach": 16468.528
+          },
+          {
+            "count": 1000,
+            "heap": 26883032,
+            "bytesEach": 16156.968
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199736,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7218848,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073688,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672208,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15419000,
+            "bytesEach": 271472
+          },
+          {
+            "count": 250,
+            "heap": 41293000,
+            "bytesEach": 104581.888
+          },
+          {
+            "count": 500,
+            "heap": 67420352,
+            "bytesEach": 104545.648
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500320,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18506496,
+            "bytesEach": 6176
+          },
+          {
+            "count": 500,
+            "heap": 20242416,
+            "bytesEach": 3484.192
+          },
+          {
+            "count": 1000,
+            "heap": 21788048,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6736720,
+            "bytesEach": 21472
+          },
+          {
+            "count": 500,
+            "heap": 13383152,
+            "bytesEach": 13335.808
+          },
+          {
+            "count": 1000,
+            "heap": 19877616,
+            "bytesEach": 13162.368
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454168,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19144672,
+            "bytesEach": 690504
+          },
+          {
+            "count": 100,
+            "heap": 18718216,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20782880,
+            "bytesEach": 2328.712
+          },
+          {
+            "count": 10000,
+            "heap": 39771704,
+            "bytesEach": 2131.7536
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5262400,
+            "bytesEach": 1583.744
+          },
+          {
+            "count": 1000,
+            "heap": 5998608,
+            "bytesEach": 1528.08
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220232,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6233624,
+            "bytesEach": 13392
+          },
+          {
+            "count": 100,
+            "heap": 6856080,
+            "bytesEach": 6358.48
+          },
+          {
+            "count": 1000,
+            "heap": 12143424,
+            "bytesEach": 5923.192
+          },
+          {
+            "count": 10000,
+            "heap": 63309280,
+            "bytesEach": 5708.9048
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4427096,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5004808,
+            "bytesEach": 577712
+          },
+          {
+            "count": 100,
+            "heap": 4518272,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025632,
+            "bytesEach": 598.536
+          },
+          {
+            "count": 10000,
+            "heap": 9922312,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74062248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75107672,
+            "bytesEach": 1045424
+          },
+          {
+            "count": 25,
+            "heap": 100140264,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194464,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9693960,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9705944,
+            "bytesEach": 11984
+          },
+          {
+            "count": 100,
+            "heap": 10333056,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534872,
+            "bytesEach": 5840.912
+          },
+          {
+            "count": 10000,
+            "heap": 65550648,
+            "bytesEach": 5585.6688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61336632,
+            "bytesEach": 1363472
+          },
+          {
+            "count": 25,
+            "heap": 86006984,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112017960,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083768,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65706448,
+            "bytesEach": 1622680
+          },
+          {
+            "count": 25,
+            "heap": 92137608,
+            "bytesEach": 1122153.6
+          },
+          {
+            "count": 50,
+            "heap": 120169560,
+            "bytesEach": 1121715.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485288,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19500824,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25908232,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32110264,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682216,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62731504,
+            "bytesEach": 1049288
+          },
+          {
+            "count": 25,
+            "heap": 87837216,
+            "bytesEach": 1046200
+          },
+          {
+            "count": 50,
+            "heap": 113956552,
+            "bytesEach": 1045486.72
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4578824,
+            "bytesEach": 11832
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526632,
+            "bytesEach": 1295.964
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66017800,
+            "bytesEach": 1053984
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416320,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20538176,
+            "bytesEach": 121856
+          },
+          {
+            "count": 250,
+            "heap": 47967248,
+            "bytesEach": 110203.712
+          },
+          {
+            "count": 500,
+            "heap": 75451048,
+            "bytesEach": 110069.456
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408856,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16745584,
+            "bytesEach": 336728
+          },
+          {
+            "count": 250,
+            "heap": 43139376,
+            "bytesEach": 106922.08
+          },
+          {
+            "count": 500,
+            "heap": 69870136,
+            "bytesEach": 106922.56
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5474128,
+            "bytesEach": 18744
+          },
+          {
+            "count": 500,
+            "heap": 10927784,
+            "bytesEach": 10944.8
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17437136,
+            "bytesEach": 491336
+          },
+          {
+            "count": 250,
+            "heap": 44260544,
+            "bytesEach": 109258.976
+          },
+          {
+            "count": 500,
+            "heap": 71572080,
+            "bytesEach": 109252.56
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706880,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981808,
+            "bytesEach": 12590.576
+          },
+          {
+            "count": 1000,
+            "heap": 18211080,
+            "bytesEach": 12524.56
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211664,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6225728,
+            "bytesEach": 14064
+          },
+          {
+            "count": 500,
+            "heap": 9376544,
+            "bytesEach": 6329.76
+          },
+          {
+            "count": 1000,
+            "heap": 12304224,
+            "bytesEach": 6092.56
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61125536,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171472,
+            "bytesEach": 1045936
+          },
+          {
+            "count": 25,
+            "heap": 87217952,
+            "bytesEach": 1043696.64
+          },
+          {
+            "count": 50,
+            "heap": 113283728,
+            "bytesEach": 1043163.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639824,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5888360,
+            "bytesEach": 2517.632
+          },
+          {
+            "count": 1000,
+            "heap": 7073136,
+            "bytesEach": 2443.592
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9740944,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9755680,
+            "bytesEach": 14736
+          },
+          {
+            "count": 500,
+            "heap": 13294712,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16536984,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184928,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29298312,
+            "bytesEach": 113384
+          },
+          {
+            "count": 250,
+            "heap": 55762016,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82387008,
+            "bytesEach": 106404.16
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721360,
+            "bytesEach": 10896
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8842432,
+            "bytesEach": 3131.968
+          },
+          {
+            "count": 10000,
+            "heap": 35715152,
+            "bytesEach": 3000.4688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5741856,
+            "bytesEach": 12112
+          },
+          {
+            "count": 500,
+            "heap": 7716400,
+            "bytesEach": 3973.312
+          },
+          {
+            "count": 1000,
+            "heap": 9554800,
+            "bytesEach": 3825.056
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416328,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20528984,
+            "bytesEach": 112656
+          },
+          {
+            "count": 250,
+            "heap": 47967408,
+            "bytesEach": 110204.32
+          },
+          {
+            "count": 500,
+            "heap": 75451432,
+            "bytesEach": 110070.208
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408832,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518600,
+            "bytesEach": 109768
+          },
+          {
+            "count": 250,
+            "heap": 43139184,
+            "bytesEach": 106921.408
+          },
+          {
+            "count": 500,
+            "heap": 69870088,
+            "bytesEach": 106922.512
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012496,
+            "bytesEach": 1048680
+          },
+          {
+            "count": 25,
+            "heap": 91143088,
+            "bytesEach": 1047170.88
+          },
+          {
+            "count": 50,
+            "heap": 117291808,
+            "bytesEach": 1046559.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4431752,
+            "bytesEach": 4776
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9740800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9754528,
+            "bytesEach": 13728
+          },
+          {
+            "count": 500,
+            "heap": 13294568,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16536840,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17548840,
+            "bytesEach": 603096
+          },
+          {
+            "count": 250,
+            "heap": 44260488,
+            "bytesEach": 109258.976
+          },
+          {
+            "count": 500,
+            "heap": 71572024,
+            "bytesEach": 109252.56
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199960,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7219072,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073744,
+            "bytesEach": 15747.568
+          },
+          {
+            "count": 1000,
+            "heap": 22672264,
+            "bytesEach": 15472.304
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5266096,
+            "bytesEach": 1591.136
+          },
+          {
+            "count": 1000,
+            "heap": 6002088,
+            "bytesEach": 1531.56
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211664,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6225728,
+            "bytesEach": 14064
+          },
+          {
+            "count": 500,
+            "heap": 9376544,
+            "bytesEach": 6329.76
+          },
+          {
+            "count": 1000,
+            "heap": 12304224,
+            "bytesEach": 6092.56
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19479032,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19494568,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25902088,
+            "bytesEach": 12846.112
+          },
+          {
+            "count": 1000,
+            "heap": 32104008,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18448136,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18938040,
+            "bytesEach": 489904
+          },
+          {
+            "count": 100,
+            "heap": 18712184,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20776848,
+            "bytesEach": 2328.712
+          },
+          {
+            "count": 10000,
+            "heap": 39765672,
+            "bytesEach": 2131.7536
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29319416,
+            "bytesEach": 134640
+          },
+          {
+            "count": 250,
+            "heap": 55761864,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82384960,
+            "bytesEach": 106400.368
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5736552,
+            "bytesEach": 6808
+          },
+          {
+            "count": 500,
+            "heap": 7714240,
+            "bytesEach": 3968.992
+          },
+          {
+            "count": 1000,
+            "heap": 9554200,
+            "bytesEach": 3824.456
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61177608,
+            "bytesEach": 1204328
+          },
+          {
+            "count": 25,
+            "heap": 86007104,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112018080,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682320,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62731560,
+            "bytesEach": 1049240
+          },
+          {
+            "count": 25,
+            "heap": 87835352,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956608,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5717680,
+            "bytesEach": 7216
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8842432,
+            "bytesEach": 3131.968
+          },
+          {
+            "count": 10000,
+            "heap": 35715152,
+            "bytesEach": 3000.4688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500352,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18928376,
+            "bytesEach": 428024
+          },
+          {
+            "count": 500,
+            "heap": 20239680,
+            "bytesEach": 3478.656
+          },
+          {
+            "count": 1000,
+            "heap": 21788080,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15255088,
+            "bytesEach": 107744
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420360,
+            "bytesEach": 104546.032
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4567112,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4952976,
+            "bytesEach": 385864
+          },
+          {
+            "count": 100,
+            "heap": 4736904,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5933120,
+            "bytesEach": 1366.008
+          },
+          {
+            "count": 10000,
+            "heap": 17526336,
+            "bytesEach": 1295.9224
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706880,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.192
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.368
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74061952,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75112776,
+            "bytesEach": 1050824
+          },
+          {
+            "count": 25,
+            "heap": 100139968,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194168,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455504,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5474248,
+            "bytesEach": 18744
+          },
+          {
+            "count": 500,
+            "heap": 10927784,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344352,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229616,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855960,
+            "bytesEach": 6359.2
+          },
+          {
+            "count": 1000,
+            "heap": 12143256,
+            "bytesEach": 5923.216
+          },
+          {
+            "count": 10000,
+            "heap": 63309112,
+            "bytesEach": 5708.9072
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9706600,
+            "bytesEach": 12480
+          },
+          {
+            "count": 100,
+            "heap": 10333216,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534992,
+            "bytesEach": 5840.872
+          },
+          {
+            "count": 10000,
+            "heap": 65551968,
+            "bytesEach": 5585.7848
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16216504,
+            "bytesEach": 117960
+          },
+          {
+            "count": 250,
+            "heap": 44448016,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793776,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65480064,
+            "bytesEach": 1396720
+          },
+          {
+            "count": 25,
+            "heap": 92137568,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120168944,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61124832,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171104,
+            "bytesEach": 1046272
+          },
+          {
+            "count": 25,
+            "heap": 87217584,
+            "bytesEach": 1043710.08
+          },
+          {
+            "count": 50,
+            "heap": 113283360,
+            "bytesEach": 1043170.56
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725848,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10744736,
+            "bytesEach": 18888
+          },
+          {
+            "count": 500,
+            "heap": 18960112,
+            "bytesEach": 16468.528
+          },
+          {
+            "count": 1000,
+            "heap": 26882816,
+            "bytesEach": 16156.968
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715408,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6738976,
+            "bytesEach": 23568
+          },
+          {
+            "count": 500,
+            "heap": 13382672,
+            "bytesEach": 13334.528
+          },
+          {
+            "count": 1000,
+            "heap": 19877136,
+            "bytesEach": 13161.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629640,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639920,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5889648,
+            "bytesEach": 2520.016
+          },
+          {
+            "count": 1000,
+            "heap": 7073184,
+            "bytesEach": 2443.544
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9953280,
+            "bytesEach": 259160
+          },
+          {
+            "count": 100,
+            "heap": 10333216,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534952,
+            "bytesEach": 5840.832
+          },
+          {
+            "count": 10000,
+            "heap": 65552072,
+            "bytesEach": 5585.7952
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20529256,
+            "bytesEach": 112776
+          },
+          {
+            "count": 250,
+            "heap": 47967408,
+            "bytesEach": 110203.712
+          },
+          {
+            "count": 500,
+            "heap": 75451208,
+            "bytesEach": 110069.456
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5010352,
+            "bytesEach": 380808
+          },
+          {
+            "count": 500,
+            "heap": 5890536,
+            "bytesEach": 2521.984
+          },
+          {
+            "count": 1000,
+            "heap": 7072832,
+            "bytesEach": 2443.288
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62735840,
+            "bytesEach": 1053456
+          },
+          {
+            "count": 25,
+            "heap": 87835416,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956672,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485000,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19500536,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25906048,
+            "bytesEach": 12842.096
+          },
+          {
+            "count": 1000,
+            "heap": 32108080,
+            "bytesEach": 12623.08
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16218600,
+            "bytesEach": 120056
+          },
+          {
+            "count": 250,
+            "heap": 44448016,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793776,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211656,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6225720,
+            "bytesEach": 14064
+          },
+          {
+            "count": 500,
+            "heap": 9381008,
+            "bytesEach": 6338.704
+          },
+          {
+            "count": 1000,
+            "heap": 12283992,
+            "bytesEach": 6072.336
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65625432,
+            "bytesEach": 1541968
+          },
+          {
+            "count": 25,
+            "heap": 92137688,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120169064,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721360,
+            "bytesEach": 10896
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8846272,
+            "bytesEach": 3135.808
+          },
+          {
+            "count": 10000,
+            "heap": 35721744,
+            "bytesEach": 3001.128
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199736,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7222664,
+            "bytesEach": 22928
+          },
+          {
+            "count": 500,
+            "heap": 15073688,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672208,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29294344,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55761864,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82386856,
+            "bytesEach": 106404.16
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5741464,
+            "bytesEach": 11720
+          },
+          {
+            "count": 500,
+            "heap": 7714392,
+            "bytesEach": 3969.296
+          },
+          {
+            "count": 1000,
+            "heap": 9554200,
+            "bytesEach": 3824.456
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454072,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18652768,
+            "bytesEach": 198696
+          },
+          {
+            "count": 100,
+            "heap": 18718096,
+            "bytesEach": 2640.24
+          },
+          {
+            "count": 1000,
+            "heap": 20782688,
+            "bytesEach": 2328.616
+          },
+          {
+            "count": 10000,
+            "heap": 39771512,
+            "bytesEach": 2131.744
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18992248,
+            "bytesEach": 491904
+          },
+          {
+            "count": 500,
+            "heap": 20244488,
+            "bytesEach": 3488.288
+          },
+          {
+            "count": 1000,
+            "heap": 21788072,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61125416,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171352,
+            "bytesEach": 1045936
+          },
+          {
+            "count": 25,
+            "heap": 87217832,
+            "bytesEach": 1043696.64
+          },
+          {
+            "count": 50,
+            "heap": 113283608,
+            "bytesEach": 1043163.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74062368,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75113192,
+            "bytesEach": 1050824
+          },
+          {
+            "count": 25,
+            "heap": 100140384,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194584,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408808,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16882664,
+            "bytesEach": 473856
+          },
+          {
+            "count": 250,
+            "heap": 43139160,
+            "bytesEach": 106921.408
+          },
+          {
+            "count": 500,
+            "heap": 69870040,
+            "bytesEach": 106922.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4578824,
+            "bytesEach": 11832
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526144,
+            "bytesEach": 1295.9152
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012496,
+            "bytesEach": 1048680
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61570344,
+            "bytesEach": 1597184
+          },
+          {
+            "count": 25,
+            "heap": 86006984,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112017960,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15255088,
+            "bytesEach": 107744
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420384,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6731416,
+            "bytesEach": 16168
+          },
+          {
+            "count": 500,
+            "heap": 13382624,
+            "bytesEach": 13334.752
+          },
+          {
+            "count": 1000,
+            "heap": 19876912,
+            "bytesEach": 13161.664
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5472544,
+            "bytesEach": 17160
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 11150096,
+            "bytesEach": 424272
+          },
+          {
+            "count": 500,
+            "heap": 18960136,
+            "bytesEach": 16468.624
+          },
+          {
+            "count": 1000,
+            "heap": 26882840,
+            "bytesEach": 16157.016
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5263968,
+            "bytesEach": 1586.88
+          },
+          {
+            "count": 1000,
+            "heap": 6000176,
+            "bytesEach": 1529.648
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17289704,
+            "bytesEach": 343840
+          },
+          {
+            "count": 250,
+            "heap": 44261472,
+            "bytesEach": 109262.432
+          },
+          {
+            "count": 500,
+            "heap": 71572144,
+            "bytesEach": 109252.56
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9739528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9752760,
+            "bytesEach": 13232
+          },
+          {
+            "count": 500,
+            "heap": 13293296,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16535568,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220048,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229624,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855968,
+            "bytesEach": 6359.2
+          },
+          {
+            "count": 1000,
+            "heap": 12143264,
+            "bytesEach": 5923.216
+          },
+          {
+            "count": 10000,
+            "heap": 63309120,
+            "bytesEach": 5708.9072
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20529464,
+            "bytesEach": 112560
+          },
+          {
+            "count": 250,
+            "heap": 47967376,
+            "bytesEach": 110201.888
+          },
+          {
+            "count": 500,
+            "heap": 75451608,
+            "bytesEach": 110069.408
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9741640,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9754984,
+            "bytesEach": 13344
+          },
+          {
+            "count": 500,
+            "heap": 13295408,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16537680,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6111320,
+            "bytesEach": 381576
+          },
+          {
+            "count": 500,
+            "heap": 7973056,
+            "bytesEach": 4486.624
+          },
+          {
+            "count": 1000,
+            "heap": 9554800,
+            "bytesEach": 3825.056
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74061872,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75107296,
+            "bytesEach": 1045424
+          },
+          {
+            "count": 25,
+            "heap": 100139888,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194088,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199736,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7218848,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073688,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672208,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61177408,
+            "bytesEach": 1204248
+          },
+          {
+            "count": 25,
+            "heap": 86006984,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112017960,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639800,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5892912,
+            "bytesEach": 2526.784
+          },
+          {
+            "count": 1000,
+            "heap": 7073136,
+            "bytesEach": 2443.616
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229616,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855960,
+            "bytesEach": 6359.2
+          },
+          {
+            "count": 1000,
+            "heap": 12143304,
+            "bytesEach": 5923.264
+          },
+          {
+            "count": 10000,
+            "heap": 63309160,
+            "bytesEach": 5708.912
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 63188688,
+            "bytesEach": 1506424
+          },
+          {
+            "count": 25,
+            "heap": 87835296,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956552,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5471568,
+            "bytesEach": 16184
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4575240,
+            "bytesEach": 8248
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526632,
+            "bytesEach": 1295.964
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4478328,
+            "bytesEach": 7800
+          },
+          {
+            "count": 500,
+            "heap": 5264088,
+            "bytesEach": 1587.12
+          },
+          {
+            "count": 1000,
+            "heap": 6000296,
+            "bytesEach": 1529.768
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6735232,
+            "bytesEach": 19984
+          },
+          {
+            "count": 500,
+            "heap": 13382624,
+            "bytesEach": 13334.752
+          },
+          {
+            "count": 1000,
+            "heap": 19877088,
+            "bytesEach": 13161.84
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454232,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18867952,
+            "bytesEach": 413720
+          },
+          {
+            "count": 100,
+            "heap": 18718280,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20782944,
+            "bytesEach": 2328.712
+          },
+          {
+            "count": 10000,
+            "heap": 39771768,
+            "bytesEach": 2131.7536
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721360,
+            "bytesEach": 10896
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8842432,
+            "bytesEach": 3131.968
+          },
+          {
+            "count": 10000,
+            "heap": 35715152,
+            "bytesEach": 3000.4688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408856,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518744,
+            "bytesEach": 109888
+          },
+          {
+            "count": 250,
+            "heap": 43139376,
+            "bytesEach": 106922.08
+          },
+          {
+            "count": 500,
+            "heap": 69870112,
+            "bytesEach": 106922.512
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211736,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6277936,
+            "bytesEach": 66200
+          },
+          {
+            "count": 500,
+            "heap": 9382840,
+            "bytesEach": 6342.208
+          },
+          {
+            "count": 1000,
+            "heap": 12285376,
+            "bytesEach": 6073.64
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500376,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18516632,
+            "bytesEach": 16256
+          },
+          {
+            "count": 500,
+            "heap": 20239552,
+            "bytesEach": 3478.352
+          },
+          {
+            "count": 1000,
+            "heap": 21788104,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184600,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29298648,
+            "bytesEach": 114048
+          },
+          {
+            "count": 250,
+            "heap": 55761280,
+            "bytesEach": 106306.72
+          },
+          {
+            "count": 500,
+            "heap": 82386632,
+            "bytesEach": 106404.064
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15421784,
+            "bytesEach": 274320
+          },
+          {
+            "count": 250,
+            "heap": 41292888,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420504,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012400,
+            "bytesEach": 1048584
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485240,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19983000,
+            "bytesEach": 497760
+          },
+          {
+            "count": 500,
+            "heap": 25908184,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32110216,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098664,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16215632,
+            "bytesEach": 116968
+          },
+          {
+            "count": 250,
+            "heap": 44448136,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793896,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 11044832,
+            "bytesEach": 319008
+          },
+          {
+            "count": 500,
+            "heap": 18960088,
+            "bytesEach": 16468.528
+          },
+          {
+            "count": 1000,
+            "heap": 26882792,
+            "bytesEach": 16156.968
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945864,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17066976,
+            "bytesEach": 121112
+          },
+          {
+            "count": 250,
+            "heap": 44260680,
+            "bytesEach": 109259.264
+          },
+          {
+            "count": 500,
+            "heap": 71574104,
+            "bytesEach": 109256.48
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61122440,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171032,
+            "bytesEach": 1048592
+          },
+          {
+            "count": 25,
+            "heap": 87217344,
+            "bytesEach": 1043796.16
+          },
+          {
+            "count": 50,
+            "heap": 113283288,
+            "bytesEach": 1043216.96
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083768,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65362784,
+            "bytesEach": 1279016
+          },
+          {
+            "count": 25,
+            "heap": 92137608,
+            "bytesEach": 1122153.6
+          },
+          {
+            "count": 50,
+            "heap": 120169560,
+            "bytesEach": 1121715.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9706600,
+            "bytesEach": 12480
+          },
+          {
+            "count": 100,
+            "heap": 10333216,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534992,
+            "bytesEach": 5840.872
+          },
+          {
+            "count": 10000,
+            "heap": 65548776,
+            "bytesEach": 5585.4656
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639800,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5889312,
+            "bytesEach": 2519.584
+          },
+          {
+            "count": 1000,
+            "heap": 7072992,
+            "bytesEach": 2443.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61017312,
+            "bytesEach": 1044152
+          },
+          {
+            "count": 25,
+            "heap": 86006984,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112017960,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9741640,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9751168,
+            "bytesEach": 9528
+          },
+          {
+            "count": 500,
+            "heap": 13295408,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16537680,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6736720,
+            "bytesEach": 21472
+          },
+          {
+            "count": 500,
+            "heap": 13383152,
+            "bytesEach": 13335.808
+          },
+          {
+            "count": 1000,
+            "heap": 19877616,
+            "bytesEach": 13162.368
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17260832,
+            "bytesEach": 315088
+          },
+          {
+            "count": 250,
+            "heap": 44260528,
+            "bytesEach": 109259.136
+          },
+          {
+            "count": 500,
+            "heap": 71572096,
+            "bytesEach": 109252.704
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5473072,
+            "bytesEach": 17688
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19504736,
+            "bytesEach": 19352
+          },
+          {
+            "count": 500,
+            "heap": 25908440,
+            "bytesEach": 12846.112
+          },
+          {
+            "count": 1000,
+            "heap": 32110360,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10030528,
+            "bytesEach": 336408
+          },
+          {
+            "count": 100,
+            "heap": 10333216,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534952,
+            "bytesEach": 5840.832
+          },
+          {
+            "count": 10000,
+            "heap": 65550776,
+            "bytesEach": 5585.6656
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18501384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18815088,
+            "bytesEach": 313704
+          },
+          {
+            "count": 500,
+            "heap": 20242512,
+            "bytesEach": 3482.256
+          },
+          {
+            "count": 1000,
+            "heap": 21789168,
+            "bytesEach": 3287.784
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65622984,
+            "bytesEach": 1539640
+          },
+          {
+            "count": 25,
+            "heap": 92137568,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120168944,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4577944,
+            "bytesEach": 10952
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526632,
+            "bytesEach": 1295.964
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7200024,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7219136,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073976,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672496,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5262400,
+            "bytesEach": 1583.744
+          },
+          {
+            "count": 1000,
+            "heap": 5998608,
+            "bytesEach": 1528.08
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012496,
+            "bytesEach": 1048680
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20535872,
+            "bytesEach": 119392
+          },
+          {
+            "count": 250,
+            "heap": 47967384,
+            "bytesEach": 110203.616
+          },
+          {
+            "count": 500,
+            "heap": 75451184,
+            "bytesEach": 110069.408
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725848,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 11045488,
+            "bytesEach": 319640
+          },
+          {
+            "count": 500,
+            "heap": 18960136,
+            "bytesEach": 16468.576
+          },
+          {
+            "count": 1000,
+            "heap": 26882840,
+            "bytesEach": 16156.992
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184808,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29294376,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55761896,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82386888,
+            "bytesEach": 106404.16
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098472,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16215344,
+            "bytesEach": 116872
+          },
+          {
+            "count": 250,
+            "heap": 44447944,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793704,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408760,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518648,
+            "bytesEach": 109888
+          },
+          {
+            "count": 250,
+            "heap": 43139328,
+            "bytesEach": 106922.272
+          },
+          {
+            "count": 500,
+            "heap": 69870064,
+            "bytesEach": 106922.608
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18778184,
+            "bytesEach": 323200
+          },
+          {
+            "count": 100,
+            "heap": 18719056,
+            "bytesEach": 2640.72
+          },
+          {
+            "count": 1000,
+            "heap": 20783752,
+            "bytesEach": 2328.768
+          },
+          {
+            "count": 10000,
+            "heap": 39772504,
+            "bytesEach": 2131.752
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5703080,
+            "bytesEach": 16680
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6219920,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6233808,
+            "bytesEach": 13888
+          },
+          {
+            "count": 100,
+            "heap": 6855720,
+            "bytesEach": 6358
+          },
+          {
+            "count": 1000,
+            "heap": 12143504,
+            "bytesEach": 5923.584
+          },
+          {
+            "count": 10000,
+            "heap": 63309360,
+            "bytesEach": 5708.944
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5743072,
+            "bytesEach": 13328
+          },
+          {
+            "count": 500,
+            "heap": 7705024,
+            "bytesEach": 3950.56
+          },
+          {
+            "count": 1000,
+            "heap": 9554200,
+            "bytesEach": 3824.456
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61124640,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62170936,
+            "bytesEach": 1046296
+          },
+          {
+            "count": 25,
+            "heap": 87217512,
+            "bytesEach": 1043714.88
+          },
+          {
+            "count": 50,
+            "heap": 113283288,
+            "bytesEach": 1043172.96
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710584,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5942424,
+            "bytesEach": 231840
+          },
+          {
+            "count": 100,
+            "heap": 6047464,
+            "bytesEach": 3368.8
+          },
+          {
+            "count": 1000,
+            "heap": 8842552,
+            "bytesEach": 3131.968
+          },
+          {
+            "count": 10000,
+            "heap": 35715272,
+            "bytesEach": 3000.4688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15257200,
+            "bytesEach": 109856
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420384,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74062128,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75107552,
+            "bytesEach": 1045424
+          },
+          {
+            "count": 25,
+            "heap": 100140144,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194344,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6221152,
+            "bytesEach": 9752
+          },
+          {
+            "count": 500,
+            "heap": 9382672,
+            "bytesEach": 6342.544
+          },
+          {
+            "count": 1000,
+            "heap": 12285208,
+            "bytesEach": 6073.808
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 63123760,
+            "bytesEach": 1441496
+          },
+          {
+            "count": 25,
+            "heap": 87835368,
+            "bytesEach": 1046124.16
+          },
+          {
+            "count": 50,
+            "heap": 113956696,
+            "bytesEach": 1045488.64
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      }
+    ],
+    [
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012496,
+            "bytesEach": 1048680
+          },
+          {
+            "count": 25,
+            "heap": 91143064,
+            "bytesEach": 1047169.92
+          },
+          {
+            "count": 50,
+            "heap": 117291784,
+            "bytesEach": 1046559.36
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61018304,
+            "bytesEach": 1045144
+          },
+          {
+            "count": 25,
+            "heap": 86006984,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112017960,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18447912,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18754424,
+            "bytesEach": 306512
+          },
+          {
+            "count": 100,
+            "heap": 18711960,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20776528,
+            "bytesEach": 2328.616
+          },
+          {
+            "count": 10000,
+            "heap": 39765352,
+            "bytesEach": 2131.744
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715408,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6738096,
+            "bytesEach": 22688
+          },
+          {
+            "count": 500,
+            "heap": 13382672,
+            "bytesEach": 13334.528
+          },
+          {
+            "count": 1000,
+            "heap": 19877136,
+            "bytesEach": 13161.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694192,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9706176,
+            "bytesEach": 11984
+          },
+          {
+            "count": 100,
+            "heap": 10333288,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15535064,
+            "bytesEach": 5840.872
+          },
+          {
+            "count": 10000,
+            "heap": 65550168,
+            "bytesEach": 5585.5976
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098472,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16216040,
+            "bytesEach": 117568
+          },
+          {
+            "count": 250,
+            "heap": 44447944,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793704,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20529352,
+            "bytesEach": 112872
+          },
+          {
+            "count": 250,
+            "heap": 47967336,
+            "bytesEach": 110203.424
+          },
+          {
+            "count": 500,
+            "heap": 75451136,
+            "bytesEach": 110069.312
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61651720,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62731000,
+            "bytesEach": 1079280
+          },
+          {
+            "count": 25,
+            "heap": 87836640,
+            "bytesEach": 1047396.8
+          },
+          {
+            "count": 50,
+            "heap": 113957968,
+            "bytesEach": 1046124.96
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7200024,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7219136,
+            "bytesEach": 19112
+          },
+          {
+            "count": 500,
+            "heap": 15073976,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672496,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083840,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65812200,
+            "bytesEach": 1728360
+          },
+          {
+            "count": 25,
+            "heap": 92137680,
+            "bytesEach": 1122153.6
+          },
+          {
+            "count": 50,
+            "heap": 120169632,
+            "bytesEach": 1121715.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17061552,
+            "bytesEach": 115808
+          },
+          {
+            "count": 250,
+            "heap": 44260600,
+            "bytesEach": 109259.424
+          },
+          {
+            "count": 500,
+            "heap": 71573984,
+            "bytesEach": 109256.48
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9741088,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9750616,
+            "bytesEach": 9528
+          },
+          {
+            "count": 500,
+            "heap": 13294856,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16537128,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485184,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19500720,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25908128,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32110160,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184808,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29298192,
+            "bytesEach": 113384
+          },
+          {
+            "count": 250,
+            "heap": 55761896,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82386888,
+            "bytesEach": 106404.16
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61125488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171400,
+            "bytesEach": 1045912
+          },
+          {
+            "count": 25,
+            "heap": 87217784,
+            "bytesEach": 1043691.84
+          },
+          {
+            "count": 50,
+            "heap": 113283560,
+            "bytesEach": 1043161.44
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6055672,
+            "bytesEach": 345208
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8843744,
+            "bytesEach": 3133.28
+          },
+          {
+            "count": 10000,
+            "heap": 35728232,
+            "bytesEach": 3001.7768
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5263968,
+            "bytesEach": 1586.88
+          },
+          {
+            "count": 1000,
+            "heap": 6000176,
+            "bytesEach": 1529.648
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6221152,
+            "bytesEach": 9752
+          },
+          {
+            "count": 500,
+            "heap": 9378960,
+            "bytesEach": 6335.12
+          },
+          {
+            "count": 1000,
+            "heap": 12286336,
+            "bytesEach": 6074.936
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220184,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6235064,
+            "bytesEach": 14880
+          },
+          {
+            "count": 100,
+            "heap": 6856032,
+            "bytesEach": 6358.48
+          },
+          {
+            "count": 1000,
+            "heap": 12143376,
+            "bytesEach": 5923.192
+          },
+          {
+            "count": 10000,
+            "heap": 63309232,
+            "bytesEach": 5708.9048
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408760,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518432,
+            "bytesEach": 109672
+          },
+          {
+            "count": 250,
+            "heap": 43139112,
+            "bytesEach": 106921.408
+          },
+          {
+            "count": 500,
+            "heap": 69869992,
+            "bytesEach": 106922.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4575736,
+            "bytesEach": 8744
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526144,
+            "bytesEach": 1295.9152
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10744712,
+            "bytesEach": 18888
+          },
+          {
+            "count": 500,
+            "heap": 18960112,
+            "bytesEach": 16468.576
+          },
+          {
+            "count": 1000,
+            "heap": 26882816,
+            "bytesEach": 16156.992
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5856736,
+            "bytesEach": 401352
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15254992,
+            "bytesEach": 107648
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420360,
+            "bytesEach": 104546.032
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5741024,
+            "bytesEach": 11120
+          },
+          {
+            "count": 500,
+            "heap": 7716312,
+            "bytesEach": 3972.816
+          },
+          {
+            "count": 1000,
+            "heap": 9554920,
+            "bytesEach": 3825.016
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74061936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75107456,
+            "bytesEach": 1045520
+          },
+          {
+            "count": 25,
+            "heap": 100139952,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126194152,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500352,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19154464,
+            "bytesEach": 654112
+          },
+          {
+            "count": 500,
+            "heap": 20239832,
+            "bytesEach": 3478.96
+          },
+          {
+            "count": 1000,
+            "heap": 21788080,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639824,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 5889984,
+            "bytesEach": 2520.88
+          },
+          {
+            "count": 1000,
+            "heap": 7072976,
+            "bytesEach": 2443.432
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4427096,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435552,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518272,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025632,
+            "bytesEach": 598.536
+          },
+          {
+            "count": 10000,
+            "heap": 9922312,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9740224,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9753568,
+            "bytesEach": 13344
+          },
+          {
+            "count": 500,
+            "heap": 13293992,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16536264,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416480,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20529352,
+            "bytesEach": 112872
+          },
+          {
+            "count": 250,
+            "heap": 47967336,
+            "bytesEach": 110203.424
+          },
+          {
+            "count": 500,
+            "heap": 75451136,
+            "bytesEach": 110069.312
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6226272,
+            "bytesEach": 14664
+          },
+          {
+            "count": 500,
+            "heap": 9376488,
+            "bytesEach": 6329.76
+          },
+          {
+            "count": 1000,
+            "heap": 12304168,
+            "bytesEach": 6092.56
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16215416,
+            "bytesEach": 116872
+          },
+          {
+            "count": 250,
+            "heap": 44448016,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793776,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74067040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75112560,
+            "bytesEach": 1045520
+          },
+          {
+            "count": 25,
+            "heap": 100145128,
+            "bytesEach": 1043123.52
+          },
+          {
+            "count": 50,
+            "heap": 126199328,
+            "bytesEach": 1042645.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4846448,
+            "bytesEach": 375920
+          },
+          {
+            "count": 500,
+            "heap": 5264088,
+            "bytesEach": 1587.12
+          },
+          {
+            "count": 1000,
+            "heap": 6000296,
+            "bytesEach": 1529.768
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65210520,
+            "bytesEach": 1127176
+          },
+          {
+            "count": 25,
+            "heap": 92137568,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120168944,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7200024,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7225656,
+            "bytesEach": 25632
+          },
+          {
+            "count": 500,
+            "heap": 15073808,
+            "bytesEach": 15747.568
+          },
+          {
+            "count": 1000,
+            "heap": 22672328,
+            "bytesEach": 15472.304
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16923800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17036512,
+            "bytesEach": 112712
+          },
+          {
+            "count": 250,
+            "heap": 44243880,
+            "bytesEach": 109280.32
+          },
+          {
+            "count": 500,
+            "heap": 71550632,
+            "bytesEach": 109253.664
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18714144,
+            "bytesEach": 260024
+          },
+          {
+            "count": 100,
+            "heap": 18718168,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20782736,
+            "bytesEach": 2328.616
+          },
+          {
+            "count": 10000,
+            "heap": 39771560,
+            "bytesEach": 2131.744
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19500920,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25908440,
+            "bytesEach": 12846.112
+          },
+          {
+            "count": 1000,
+            "heap": 32110360,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4576336,
+            "bytesEach": 9344
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17526144,
+            "bytesEach": 1295.9152
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682360,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62736312,
+            "bytesEach": 1053952
+          },
+          {
+            "count": 25,
+            "heap": 87835392,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956648,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4637360,
+            "bytesEach": 7816
+          },
+          {
+            "count": 500,
+            "heap": 5894560,
+            "bytesEach": 2530.032
+          },
+          {
+            "count": 1000,
+            "heap": 7072992,
+            "bytesEach": 2443.448
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500488,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18510480,
+            "bytesEach": 9992
+          },
+          {
+            "count": 500,
+            "heap": 20244248,
+            "bytesEach": 3487.52
+          },
+          {
+            "count": 1000,
+            "heap": 21789512,
+            "bytesEach": 3289.024
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715408,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6738096,
+            "bytesEach": 22688
+          },
+          {
+            "count": 500,
+            "heap": 13382744,
+            "bytesEach": 13334.672
+          },
+          {
+            "count": 1000,
+            "heap": 19877208,
+            "bytesEach": 13161.8
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64965312,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66013992,
+            "bytesEach": 1048680
+          },
+          {
+            "count": 25,
+            "heap": 91144584,
+            "bytesEach": 1047170.88
+          },
+          {
+            "count": 50,
+            "heap": 117293304,
+            "bytesEach": 1046559.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9708280,
+            "bytesEach": 13536
+          },
+          {
+            "count": 100,
+            "heap": 10333840,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15535616,
+            "bytesEach": 5840.872
+          },
+          {
+            "count": 10000,
+            "heap": 65550720,
+            "bytesEach": 5585.5976
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973160,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61017336,
+            "bytesEach": 1044176
+          },
+          {
+            "count": 25,
+            "heap": 86006528,
+            "bytesEach": 1041334.72
+          },
+          {
+            "count": 50,
+            "heap": 112017888,
+            "bytesEach": 1040894.56
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5472576,
+            "bytesEach": 17192
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408760,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518528,
+            "bytesEach": 109768
+          },
+          {
+            "count": 250,
+            "heap": 43139112,
+            "bytesEach": 106921.408
+          },
+          {
+            "count": 500,
+            "heap": 69869992,
+            "bytesEach": 106922.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729744,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5743952,
+            "bytesEach": 14208
+          },
+          {
+            "count": 500,
+            "heap": 7716040,
+            "bytesEach": 3972.592
+          },
+          {
+            "count": 1000,
+            "heap": 9554800,
+            "bytesEach": 3825.056
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229616,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855960,
+            "bytesEach": 6359.2
+          },
+          {
+            "count": 1000,
+            "heap": 12143232,
+            "bytesEach": 5923.192
+          },
+          {
+            "count": 10000,
+            "heap": 63309088,
+            "bytesEach": 5708.9048
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721360,
+            "bytesEach": 10896
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8842408,
+            "bytesEach": 3131.944
+          },
+          {
+            "count": 10000,
+            "heap": 35726848,
+            "bytesEach": 3001.6384
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15550816,
+            "bytesEach": 403472
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420384,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61124712,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62170888,
+            "bytesEach": 1046176
+          },
+          {
+            "count": 25,
+            "heap": 87217464,
+            "bytesEach": 1043710.08
+          },
+          {
+            "count": 50,
+            "heap": 113283240,
+            "bytesEach": 1043170.56
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10748528,
+            "bytesEach": 22704
+          },
+          {
+            "count": 500,
+            "heap": 18960136,
+            "bytesEach": 16468.624
+          },
+          {
+            "count": 1000,
+            "heap": 26882840,
+            "bytesEach": 16157.016
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184848,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29294416,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55761936,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82386928,
+            "bytesEach": 106404.16
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19478984,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19494520,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25901928,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32103960,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5743232,
+            "bytesEach": 13328
+          },
+          {
+            "count": 500,
+            "heap": 7714720,
+            "bytesEach": 3969.632
+          },
+          {
+            "count": 1000,
+            "heap": 9554320,
+            "bytesEach": 3824.416
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416272,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20529144,
+            "bytesEach": 112872
+          },
+          {
+            "count": 250,
+            "heap": 47967176,
+            "bytesEach": 110203.616
+          },
+          {
+            "count": 500,
+            "heap": 75450976,
+            "bytesEach": 110069.408
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61020544,
+            "bytesEach": 1047264
+          },
+          {
+            "count": 25,
+            "heap": 86007104,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112018080,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64963816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66012400,
+            "bytesEach": 1048584
+          },
+          {
+            "count": 25,
+            "heap": 91143088,
+            "bytesEach": 1047170.88
+          },
+          {
+            "count": 50,
+            "heap": 117291808,
+            "bytesEach": 1046559.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083768,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65212248,
+            "bytesEach": 1128480
+          },
+          {
+            "count": 25,
+            "heap": 92137608,
+            "bytesEach": 1122153.6
+          },
+          {
+            "count": 50,
+            "heap": 120169560,
+            "bytesEach": 1121715.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6220040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6229616,
+            "bytesEach": 9576
+          },
+          {
+            "count": 100,
+            "heap": 6855960,
+            "bytesEach": 6359.2
+          },
+          {
+            "count": 1000,
+            "heap": 12143304,
+            "bytesEach": 5923.264
+          },
+          {
+            "count": 10000,
+            "heap": 63309160,
+            "bytesEach": 5708.912
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629520,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4635016,
+            "bytesEach": 5496
+          },
+          {
+            "count": 500,
+            "heap": 5889312,
+            "bytesEach": 2519.584
+          },
+          {
+            "count": 1000,
+            "heap": 7072992,
+            "bytesEach": 2443.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61122632,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62177024,
+            "bytesEach": 1054392
+          },
+          {
+            "count": 25,
+            "heap": 87217536,
+            "bytesEach": 1043796.16
+          },
+          {
+            "count": 50,
+            "heap": 113283360,
+            "bytesEach": 1043214.56
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500352,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18983936,
+            "bytesEach": 483584
+          },
+          {
+            "count": 500,
+            "heap": 20260776,
+            "bytesEach": 3520.848
+          },
+          {
+            "count": 1000,
+            "heap": 21788080,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5470448,
+            "bytesEach": 15064
+          },
+          {
+            "count": 500,
+            "heap": 10927664,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344232,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18454040,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18722656,
+            "bytesEach": 268616
+          },
+          {
+            "count": 100,
+            "heap": 18718088,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20782656,
+            "bytesEach": 2328.616
+          },
+          {
+            "count": 10000,
+            "heap": 39771480,
+            "bytesEach": 2131.744
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098472,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16215440,
+            "bytesEach": 116968
+          },
+          {
+            "count": 250,
+            "heap": 44447944,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793704,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10744712,
+            "bytesEach": 18888
+          },
+          {
+            "count": 500,
+            "heap": 18960112,
+            "bytesEach": 16468.576
+          },
+          {
+            "count": 1000,
+            "heap": 26882816,
+            "bytesEach": 16156.992
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5942464,
+            "bytesEach": 232000
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8842432,
+            "bytesEach": 3131.968
+          },
+          {
+            "count": 10000,
+            "heap": 35715152,
+            "bytesEach": 3000.4688
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945816,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17329936,
+            "bytesEach": 384120
+          },
+          {
+            "count": 250,
+            "heap": 44261512,
+            "bytesEach": 109262.784
+          },
+          {
+            "count": 500,
+            "heap": 71572168,
+            "bytesEach": 109252.704
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5262400,
+            "bytesEach": 1583.744
+          },
+          {
+            "count": 1000,
+            "heap": 5998608,
+            "bytesEach": 1528.08
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694264,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9706248,
+            "bytesEach": 11984
+          },
+          {
+            "count": 100,
+            "heap": 10333360,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15535096,
+            "bytesEach": 5840.832
+          },
+          {
+            "count": 10000,
+            "heap": 65534384,
+            "bytesEach": 5584.012
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6736328,
+            "bytesEach": 21080
+          },
+          {
+            "count": 500,
+            "heap": 13383152,
+            "bytesEach": 13335.808
+          },
+          {
+            "count": 1000,
+            "heap": 19877616,
+            "bytesEach": 13162.368
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62731624,
+            "bytesEach": 1049240
+          },
+          {
+            "count": 25,
+            "heap": 87835416,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956672,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74066936,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75116272,
+            "bytesEach": 1049336
+          },
+          {
+            "count": 25,
+            "heap": 100145024,
+            "bytesEach": 1043123.52
+          },
+          {
+            "count": 50,
+            "heap": 126199224,
+            "bytesEach": 1042645.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9739528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9754360,
+            "bytesEach": 14832
+          },
+          {
+            "count": 500,
+            "heap": 13293296,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16535568,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7199736,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7222664,
+            "bytesEach": 22928
+          },
+          {
+            "count": 500,
+            "heap": 15073688,
+            "bytesEach": 15747.904
+          },
+          {
+            "count": 1000,
+            "heap": 22672208,
+            "bytesEach": 15472.472
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29190720,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29300288,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55767824,
+            "bytesEach": 106308.416
+          },
+          {
+            "count": 500,
+            "heap": 82392840,
+            "bytesEach": 106404.24
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16407064,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16518848,
+            "bytesEach": 111784
+          },
+          {
+            "count": 250,
+            "heap": 43139432,
+            "bytesEach": 106929.472
+          },
+          {
+            "count": 500,
+            "heap": 69870336,
+            "bytesEach": 106926.544
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4575272,
+            "bytesEach": 8280
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17527232,
+            "bytesEach": 1296.024
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211728,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6221480,
+            "bytesEach": 9752
+          },
+          {
+            "count": 500,
+            "heap": 9382136,
+            "bytesEach": 6340.816
+          },
+          {
+            "count": 1000,
+            "heap": 12284672,
+            "bytesEach": 6072.944
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15255112,
+            "bytesEach": 107648
+          },
+          {
+            "count": 250,
+            "heap": 41292888,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420480,
+            "bytesEach": 104546.032
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      }
+    ],
+    [
+      {
+        "store": "pinia",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 10725800,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 10744688,
+            "bytesEach": 18888
+          },
+          {
+            "count": 500,
+            "heap": 18960088,
+            "bytesEach": 16468.576
+          },
+          {
+            "count": 1000,
+            "heap": 26882792,
+            "bytesEach": 16156.992
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6211728,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6225792,
+            "bytesEach": 14064
+          },
+          {
+            "count": 500,
+            "heap": 9382136,
+            "bytesEach": 6340.816
+          },
+          {
+            "count": 1000,
+            "heap": 12284672,
+            "bytesEach": 6072.944
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5455504,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5473192,
+            "bytesEach": 17688
+          },
+          {
+            "count": 500,
+            "heap": 10927784,
+            "bytesEach": 10944.56
+          },
+          {
+            "count": 1000,
+            "heap": 16344352,
+            "bytesEach": 10888.848
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 18500344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18917496,
+            "bytesEach": 417152
+          },
+          {
+            "count": 500,
+            "heap": 20447400,
+            "bytesEach": 3894.112
+          },
+          {
+            "count": 1000,
+            "heap": 21788072,
+            "bytesEach": 3287.728
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 6715248,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6731416,
+            "bytesEach": 16168
+          },
+          {
+            "count": 500,
+            "heap": 13383152,
+            "bytesEach": 13335.808
+          },
+          {
+            "count": 1000,
+            "heap": 19877616,
+            "bytesEach": 13162.368
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 9741688,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9757640,
+            "bytesEach": 15952
+          },
+          {
+            "count": 500,
+            "heap": 13295456,
+            "bytesEach": 7107.536
+          },
+          {
+            "count": 1000,
+            "heap": 16537728,
+            "bytesEach": 6796.04
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 59973280,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 61319728,
+            "bytesEach": 1346448
+          },
+          {
+            "count": 25,
+            "heap": 86007104,
+            "bytesEach": 1041352.96
+          },
+          {
+            "count": 50,
+            "heap": 112018080,
+            "bytesEach": 1040896
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ca",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61682384,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62731528,
+            "bytesEach": 1049144
+          },
+          {
+            "count": 25,
+            "heap": 87835416,
+            "bytesEach": 1046121.28
+          },
+          {
+            "count": 50,
+            "heap": 113956672,
+            "bytesEach": 1045485.76
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "plain",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 15147344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 15257296,
+            "bytesEach": 109952
+          },
+          {
+            "count": 250,
+            "heap": 41292768,
+            "bytesEach": 104581.696
+          },
+          {
+            "count": 500,
+            "heap": 67420384,
+            "bytesEach": 104546.08
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 7200024,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 7222952,
+            "bytesEach": 22928
+          },
+          {
+            "count": 500,
+            "heap": 15073808,
+            "bytesEach": 15747.568
+          },
+          {
+            "count": 1000,
+            "heap": 22672328,
+            "bytesEach": 15472.304
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 74068392,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 75113912,
+            "bytesEach": 1045520
+          },
+          {
+            "count": 25,
+            "heap": 100146408,
+            "bytesEach": 1043120.64
+          },
+          {
+            "count": 50,
+            "heap": 126200608,
+            "bytesEach": 1042644.32
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "ngrx",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 19485208,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 19500744,
+            "bytesEach": 15536
+          },
+          {
+            "count": 500,
+            "heap": 25908152,
+            "bytesEach": 12845.888
+          },
+          {
+            "count": 1000,
+            "heap": 32110184,
+            "bytesEach": 12624.976
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64965312,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 66017808,
+            "bytesEach": 1052496
+          },
+          {
+            "count": 25,
+            "heap": 91144584,
+            "bytesEach": 1047170.88
+          },
+          {
+            "count": 50,
+            "heap": 117293304,
+            "bytesEach": 1046559.84
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 100,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5686400,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5706760,
+            "bytesEach": 20360
+          },
+          {
+            "count": 500,
+            "heap": 11981616,
+            "bytesEach": 12590.432
+          },
+          {
+            "count": 1000,
+            "heap": 18210888,
+            "bytesEach": 12524.488
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 5729904,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5742016,
+            "bytesEach": 12112
+          },
+          {
+            "count": 500,
+            "heap": 7950176,
+            "bytesEach": 4440.544
+          },
+          {
+            "count": 1000,
+            "heap": 9554920,
+            "bytesEach": 3825.016
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 18447824,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 18712792,
+            "bytesEach": 264968
+          },
+          {
+            "count": 100,
+            "heap": 18711872,
+            "bytesEach": 2640.48
+          },
+          {
+            "count": 1000,
+            "heap": 20775144,
+            "bytesEach": 2327.32
+          },
+          {
+            "count": 10000,
+            "heap": 39763920,
+            "bytesEach": 2131.6096
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ngrx",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 29184776,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 29294344,
+            "bytesEach": 109568
+          },
+          {
+            "count": 250,
+            "heap": 55761864,
+            "bytesEach": 106308.352
+          },
+          {
+            "count": 500,
+            "heap": 82384960,
+            "bytesEach": 106400.368
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 6219920,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 6233312,
+            "bytesEach": 13392
+          },
+          {
+            "count": 100,
+            "heap": 6855720,
+            "bytesEach": 6358
+          },
+          {
+            "count": 1000,
+            "heap": 12143504,
+            "bytesEach": 5923.584
+          },
+          {
+            "count": 10000,
+            "heap": 63309360,
+            "bytesEach": 5708.944
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16408952,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16522704,
+            "bytesEach": 113752
+          },
+          {
+            "count": 250,
+            "heap": 43139448,
+            "bytesEach": 106921.984
+          },
+          {
+            "count": 500,
+            "heap": 69870088,
+            "bytesEach": 106922.272
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 20416312,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 20528968,
+            "bytesEach": 112656
+          },
+          {
+            "count": 250,
+            "heap": 47967344,
+            "bytesEach": 110204.128
+          },
+          {
+            "count": 500,
+            "heap": 75451368,
+            "bytesEach": 110070.112
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4470528,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4479912,
+            "bytesEach": 9384
+          },
+          {
+            "count": 500,
+            "heap": 5262400,
+            "bytesEach": 1583.744
+          },
+          {
+            "count": 1000,
+            "heap": 5998608,
+            "bytesEach": 1528.08
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "pinia",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 9694120,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 9706104,
+            "bytesEach": 11984
+          },
+          {
+            "count": 100,
+            "heap": 10333216,
+            "bytesEach": 6390.96
+          },
+          {
+            "count": 1000,
+            "heap": 15534952,
+            "bytesEach": 5840.832
+          },
+          {
+            "count": 10000,
+            "heap": 65539208,
+            "bytesEach": 5584.5088
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16098664,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 16348400,
+            "bytesEach": 249736
+          },
+          {
+            "count": 250,
+            "heap": 44448136,
+            "bytesEach": 113397.888
+          },
+          {
+            "count": 500,
+            "heap": 72793896,
+            "bytesEach": 113390.464
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 64083344,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 65518696,
+            "bytesEach": 1435352
+          },
+          {
+            "count": 25,
+            "heap": 92137568,
+            "bytesEach": 1122168.96
+          },
+          {
+            "count": 50,
+            "heap": 120168944,
+            "bytesEach": 1121712
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      },
+      {
+        "store": "zustand",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4566992,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4578040,
+            "bytesEach": 11048
+          },
+          {
+            "count": 100,
+            "heap": 4736784,
+            "bytesEach": 1697.92
+          },
+          {
+            "count": 1000,
+            "heap": 5932928,
+            "bytesEach": 1365.936
+          },
+          {
+            "count": 10000,
+            "heap": 17527232,
+            "bytesEach": 1296.024
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 5710464,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 5721360,
+            "bytesEach": 10896
+          },
+          {
+            "count": 100,
+            "heap": 6047296,
+            "bytesEach": 3368.32
+          },
+          {
+            "count": 1000,
+            "heap": 8844008,
+            "bytesEach": 3133.544
+          },
+          {
+            "count": 10000,
+            "heap": 35728496,
+            "bytesEach": 3001.8032
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "ca",
+        "size": 1000,
+        "counts": [
+          1,
+          250,
+          500
+        ],
+        "baseline": 16945888,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 17320184,
+            "bytesEach": 374296
+          },
+          {
+            "count": 250,
+            "heap": 44266568,
+            "bytesEach": 109282.72
+          },
+          {
+            "count": 500,
+            "heap": 71572360,
+            "bytesEach": 109252.944
+          }
+        ],
+        "verified": 500,
+        "warm": 100
+      },
+      {
+        "store": "plain",
+        "size": 0,
+        "counts": [
+          1,
+          100,
+          1000,
+          10000
+        ],
+        "baseline": 4426976,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4435432,
+            "bytesEach": 8456
+          },
+          {
+            "count": 100,
+            "heap": 4518152,
+            "bytesEach": 911.76
+          },
+          {
+            "count": 1000,
+            "heap": 5025472,
+            "bytesEach": 598.496
+          },
+          {
+            "count": 10000,
+            "heap": 9922192,
+            "bytesEach": 549.5216
+          }
+        ],
+        "verified": 10000,
+        "warm": 100
+      },
+      {
+        "store": "zustand",
+        "size": 10,
+        "counts": [
+          1,
+          500,
+          1000
+        ],
+        "baseline": 4629544,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 4639824,
+            "bytesEach": 10280
+          },
+          {
+            "count": 500,
+            "heap": 6115904,
+            "bytesEach": 2972.72
+          },
+          {
+            "count": 1000,
+            "heap": 7072992,
+            "bytesEach": 2443.448
+          }
+        ],
+        "verified": 1000,
+        "warm": 100
+      },
+      {
+        "store": "minimal",
+        "size": 10000,
+        "counts": [
+          1,
+          25,
+          50
+        ],
+        "baseline": 61125608,
+        "samples": [
+          {
+            "count": 1,
+            "heap": 62171520,
+            "bytesEach": 1045912
+          },
+          {
+            "count": 25,
+            "heap": 87217904,
+            "bytesEach": 1043691.84
+          },
+          {
+            "count": 50,
+            "heap": 113283680,
+            "bytesEach": 1043161.44
+          }
+        ],
+        "verified": 50,
+        "warm": 50
+      }
+    ]
+  ],
+  "dependencies": {
+    "zustand": "5.1.0",
+    "vue": "3.5.47",
+    "pinia": "3.0.4",
+    "@angular/core": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@ngrx/signals": "22.0.1",
+    "@borshch/utilities": "4.3.0",
+    "valibot": "1.6.0"
+  }
+}

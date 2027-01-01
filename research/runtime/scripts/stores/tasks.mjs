@@ -1,4 +1,8 @@
-export const stores = ['plain', 'ca', 'zustand', 'pinia', 'ngrx']
+export const names = {
+  plain: 'Plain JS', minimal: 'CA minimal', zustand: 'Zustand', pinia: 'Pinia', ngrx: 'NgRx Signals', ca: 'CA production',
+}
+export const stores = Object.keys(names)
+export const alternatives = stores.filter(store => store !== 'minimal' && store !== 'ca')
 export const workloads = ['edit', 'typing', '10', '100', '1000', '10000']
 export const paths = workloads.flatMap(work => stores.map(store => store + '-' + work))
 

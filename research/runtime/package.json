@@ -4,6 +4,12 @@
   "type": "module",
   "scripts": {
     "test": "node scripts/check.mjs && node scripts/stores/check.mjs",
+    "bench:retained": "node scripts/memory/bench.mjs --live && node scripts/memory/live-report.mjs",
+    "report:retained": "node scripts/memory/live-report.mjs",
+    "bench:allocations": "node scripts/memory/bench.mjs --stores && node scripts/memory/allocations.mjs",
+    "report:allocations": "node scripts/memory/allocations.mjs",
+    "bench:memory": "node scripts/memory/bench.mjs && node scripts/memory/report.mjs",
+    "report:memory": "node scripts/memory/report.mjs",
     "bench:stores": "node scripts/bench-layers.mjs --stores && node scripts/stores/report.mjs",
     "report:stores": "node scripts/stores/report.mjs",
     "bench": "node scripts/bench-layers.mjs && node scripts/report.mjs",

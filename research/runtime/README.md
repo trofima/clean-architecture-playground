@@ -2,7 +2,7 @@
 
 [Results](results/bench-layers.md) · [Per-process measurements](results/bench-layers.json) · [Paths](scripts/paths.mjs)
 
-The [store comparison](stores.md) measures the same user operations across five implementations.
+The [store comparison](stores.md) measures the same user operations across six implementations. It compares CA minimal with the alternatives and includes the production facade as a reference. The [memory study](memory.md) measures retained heap, allocation pressure and list scaling.
 
 How much time does this application spend routing an update through its layers when the business rules and required output stay fixed?
 
