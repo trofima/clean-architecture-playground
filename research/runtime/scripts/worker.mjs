@@ -1,8 +1,8 @@
 import {Bench} from 'tinybench'
-import {makeTask} from './paths.mjs'
 import assert from 'node:assert/strict'
 
-const [name, config] = process.argv.slice(2)
+const [name, config, suite] = process.argv.slice(2)
+const {makeTask} = await import(suite === 'stores' ? './stores/tasks.mjs' : './paths.mjs')
 const {warmupTime, time, singleTime, batchSize} = JSON.parse(config)
 let last
 let deliveries = 0

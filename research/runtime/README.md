@@ -2,6 +2,8 @@
 
 [Results](results/bench-layers.md) · [Per-process measurements](results/bench-layers.json) · [Paths](scripts/paths.mjs)
 
+The [store comparison](stores.md) measures the same user operations across five implementations.
+
 How much time does this application spend routing an update through its layers when the business rules and required output stay fixed?
 
 The direct path calls the same production functions in sequence with a local state variable. It delivers each result to the same kind of synchronous consumer. The difference estimates the cost of the wiring that the direct path bypasses. The baseline already includes the entity, immutable updates, validation and the required presentation work. The experiment cannot assign a cost to those design choices in isolation or generalize to every CA application.

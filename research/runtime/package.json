@@ -3,7 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/check.mjs",
+    "test": "node scripts/check.mjs && node scripts/stores/check.mjs",
+    "bench:stores": "node scripts/bench-layers.mjs --stores && node scripts/stores/report.mjs",
+    "report:stores": "node scripts/stores/report.mjs",
     "bench": "node scripts/bench-layers.mjs && node scripts/report.mjs",
     "report": "node scripts/report.mjs"
   },

@@ -2,7 +2,12 @@ import {execFileSync} from 'node:child_process'
 import {writeFileSync, readFileSync} from 'node:fs'
 import {cpus, totalmem, release, loadavg} from 'node:os'
 import {fileURLToPath} from 'node:url'
-import {paths} from './paths.mjs'
+
+const stores = process.argv.includes('--stores')
+const {paths} = await import(stores ? './stores/tasks.mjs' : './paths.mjs')
+const output = stores ? 'bench-stores' : 'bench-layers'
+const collectionsOnly = process.argv.includes('--collections')
+const destination = 'results/' + output + '.json'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
 const busy = () => cpus().reduce((sum, {times}) => sum + times.user + times.nice + times.sys + times.irq, 0)
@@ -17,6 +22,15 @@ const raw = {
   cpu: cpus()[0].model, platform: [process.platform, release(), process.arch], ram: totalmem(),
   config, unit: 'microseconds per operation', rounds: [],
 }
+if (stores) {
+  const dependencies = ['zustand', 'vue', 'pinia', '@angular/core', '@angular/compiler', '@ngrx/signals', '@borshch/utilities', 'valibot']
+  raw.dependencies = Object.fromEntries(dependencies.map(name =>
+    [name, JSON.parse(readFileSync('../../node_modules/' + name + '/package.json')).version]))
+}
+if (collectionsOnly) {
+  if (!stores) throw new Error('--collections requires --stores')
+  raw.collectionsOnly = true
+}
 let seed = config.seed
 function shuffled() {
   const order = [...paths]
@@ -27,18 +41,20 @@ function shuffled() {
   }
   return order
 }
-console.log(node('scripts/check.mjs').trim())
+console.log(node(stores ? 'scripts/stores/check.mjs' : 'scripts/check.mjs').trim())
 for (let round = 1; round <= config.rounds; round++) {
   const rows = []
   for (const path of shuffled()) {
+    if (collectionsOnly && !/-\d+$/.test(path)) continue
     const start = performance.now()
     const before = busy()
-    const row = JSON.parse(node('scripts/worker.mjs', path, JSON.stringify(config)))
+    const row = JSON.parse(node('scripts/worker.mjs', path, JSON.stringify(config), stores ? 'stores' : 'layers'))
     row.busyCores = (busy() - before) / (performance.now() - start)
     row.load1m = loadavg()[0]
     console.log(round, path, row.batchMean.toFixed(4))
     rows.push(row)
   }
   raw.rounds.push(rows)
-  writeFileSync('results/bench-layers.json', JSON.stringify(raw, null, 2) + '\n')
+  if (!collectionsOnly || round === config.rounds)
+    writeFileSync(destination, JSON.stringify(raw, null, 2) + '\n')
 }

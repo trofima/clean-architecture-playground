@@ -67,7 +67,7 @@ async function list(path, size, consume) {
     let state = OrderList.refresh(OrderList.make({limit: size}), {page, users: [userRecord]})
     change = ({id, paymentStatus, fulfillmentStatus}) => {
       if (!OrderList.hasOrder(state, id) || OrderList.isOrderUpdating(state, id)) return
-      state = OrderList.updateOrder(state, {id, updates: {paymentStatus, fulfillmentStatus}})
+      state = OrderList.updateOrder(state, {id, paymentStatus, fulfillmentStatus})
       consume(OrderListPresentation.fromOrderList(state))
     }
   }
