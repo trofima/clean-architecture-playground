@@ -2,8 +2,6 @@
 
 [Results](results/bench-layers.md) · [Per-process measurements](results/bench-layers.json) · [Paths](scripts/paths.mjs)
 
-[Rerun with CPU diagnostics](results/bench-layers-rerun.md) · [Rerun measurements](results/bench-layers-rerun.json)
-
 How much time does this application spend routing an update through its layers when the business rules and required output stay fixed?
 
 The direct path calls the same production functions in sequence with a local state variable. It delivers each result to the same kind of synchronous consumer. The difference estimates the cost of the wiring that the direct path bypasses. The baseline already includes the entity, immutable updates, validation and the required presentation work. The experiment cannot assign a cost to those design choices in isolation or generalize to every CA application.
@@ -21,7 +19,7 @@ npm run bench
 
 The benchmark runs the checks again before timing. Allow roughly 14 minutes on an idle machine. It replaces the JSON after each complete round and generates Markdown once all ten finish. Use `npm run report` to regenerate the tables from the saved data.
 
-To keep the first run intact, use `node scripts/bench-layers.mjs --rerun` followed by `node scripts/report.mjs --rerun`. These commands replace only the rerun files. The rerun kept the original seed, path order, source revision and timing budgets. CPU counters were added outside the timed operations. No rounds were excluded.
+CPU counters are sampled outside the timed operations. All ten rounds are included.
 
 ## Address edits
 

@@ -3,8 +3,7 @@ import assert from 'node:assert/strict'
 import {paths, sizes} from './paths.mjs'
 
 const results = new URL('../results/', import.meta.url)
-const rerun = process.argv.includes('--rerun')
-const output = rerun ? 'bench-layers-rerun' : 'bench-layers'
+const output = 'bench-layers'
 const data = JSON.parse(readFileSync(new URL(output + '.json', results)))
 const {rounds, config} = data
 assert.equal(rounds.length, 10, 'The t critical value assumes ten complete rounds')
@@ -67,15 +66,15 @@ const stats = paths.map(name => [
   ...['mean', 'median', 'p95', 'p99'].map(key => fixed(avg(name, key))),
   series(name, 'samples').reduce((a, b) => a + b),
 ])
-const diagnostics = rerun ? [
-  '## System activity during the rerun',
+const diagnostics = [
+  '## System activity during measurement',
   'The median across all workers was ' + fixed(seriesMedianBusy()) + ' busy cores. The table shows the 10,000-row event path in each round. The busy-core estimate includes all processes during the worker lifetime. Worker CPU time covers batch warm-up, measurement and statistics across all worker threads. It can exceed elapsed time. The JSON also includes one-minute system load averages.',
   table(['Round', 'Mean µs', 'System busy cores', 'Worker CPU / elapsed'], rounds.map((rows, i) => {
     const row = rows.find(row => row.name === 'event-10000')
     return [i + 1, fixed(row.batchMean), fixed(row.busyCores), fixed(row.cpuMs / row.wallMs)]
   })),
-  'All measurements are retained. These counters can reveal coincident load but cannot identify its cause. The [first run](bench-layers.md) did not record load.',
-] : []
+  'All measurements are retained. These counters can reveal coincident load but cannot identify its cause.',
+]
 function seriesMedianBusy() {
   const busy = rounds.flat().map(row => row.busyCores).sort((a, b) => a - b)
   return mean(busy.slice(busy.length / 2 - 1, busy.length / 2 + 1))

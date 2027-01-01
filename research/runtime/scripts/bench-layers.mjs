@@ -5,7 +5,6 @@ import {fileURLToPath} from 'node:url'
 import {paths} from './paths.mjs'
 
 process.chdir(fileURLToPath(new URL('../', import.meta.url)))
-const output = process.argv.includes('--rerun') ? 'bench-layers-rerun' : 'bench-layers'
 const busy = () => cpus().reduce((sum, {times}) => sum + times.user + times.nice + times.sys + times.irq, 0)
 const env = {NODE_ENV: 'production', TZ: 'UTC', LC_ALL: 'en_US.UTF-8'}
 const node = (...args) => execFileSync(process.execPath, args, {encoding: 'utf8', env: {...process.env, ...env}})
@@ -41,5 +40,5 @@ for (let round = 1; round <= config.rounds; round++) {
     rows.push(row)
   }
   raw.rounds.push(rows)
-  writeFileSync('results/' + output + '.json', JSON.stringify(raw, null, 2) + '\n')
+  writeFileSync('results/bench-layers.json', JSON.stringify(raw, null, 2) + '\n')
 }
