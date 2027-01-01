@@ -52,7 +52,7 @@ const report = [
   'All times are microseconds per operation. The direct path calls the same production business rules and projections. The CA path routes the result through the application’s reactive state and adapters.',
   '## Matched comparisons',
   table(headers, main),
-  'The first row measures form wiring through the controller. The second includes the same native presenter on both sides. List rows begin at the saved-order handler and end at core presentation. The list paths both perform the same availability checks, validation and immutable replacement.',
+  'The first row measures form wiring through the controller. The second includes the same native presenter on both sides. List rows begin with an already validated saved order and end at core presentation. Both paths perform the same availability checks and immutable replacement.',
   'The differences use paired round means from timed batches of ' + config.batchSize + '. Median Δ shows the middle of the paired differences and is less sensitive to slow runs. An interval spanning zero is marked unresolved. It does not establish equivalence.',
   '## Address edits by round',
   table(['Round', 'Direct core', 'CA core', 'Core Δ', 'Direct UI', 'CA UI', 'UI Δ'], formRounds),
