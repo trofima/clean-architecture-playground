@@ -3,12 +3,15 @@ import {Order} from './order.js'
 export const OrderPresentation = {
   fromOrder: (order) => {
     const status = getStatus(order)
-    if (status === 'editing' || status === 'saving') return {
-      status,
-      order: order.data,
-      canSave: Order.canSave(order),
-      closeNeedsConfirmation: Order.hasChanges(order),
-      fieldErrors: order.fieldErrors,
+    if (status === 'editing' || status === 'saving') {
+      const {hasChanges, canSave} = Order.getEditState(order)
+      return {
+        status,
+        order: order.data,
+        canSave,
+        closeNeedsConfirmation: hasChanges,
+        fieldErrors: order.fieldErrors,
+      }
     }
     if (status === 'failed') return {status, error: order.error}
     return {status}

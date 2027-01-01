@@ -43,7 +43,15 @@ export const Order = {
 
   isEditable: ({data, busy}) => data !== undefined && !busy,
 
-  canSave: (order) => Order.isEditable(order) && Order.hasChanges(order) && !Order.hasFieldErrors(order),
+  getEditState: (order) => {
+    const hasChanges = Order.hasChanges(order)
+    return {
+      hasChanges,
+      canSave: Order.isEditable(order) && hasChanges && !Order.hasFieldErrors(order),
+    }
+  },
+
+  canSave: (order) => Order.getEditState(order).canSave,
 
   setFailed: (order, {message, code}) => ({...order, error: {message, code}, busy: false}),
 
@@ -83,7 +91,15 @@ const editableFields = {
   },
 }
 
-const hasDifferences = (data, originalData) => Object.entries(data).some(([key, value]) =>
-  isObject(value) && isObject(originalData[key]) ? hasDifferences(value, originalData[key]) : value !== originalData[key])
+const hasDifferences = (data, originalData) => {
+  if (data === originalData) return false
+  for (const key in data) {
+    const value = data[key]
+    const original = originalData[key]
+    if (value === original) continue
+    if (!isObject(value) || !isObject(original) || hasDifferences(value, original)) return true
+  }
+  return false
+}
 
 const isObject = (value) => value !== null && typeof value === 'object' && !Array.isArray(value)

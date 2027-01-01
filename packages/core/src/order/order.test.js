@@ -181,6 +181,18 @@ suite('order', () => {
       assert.isTrue(Order.hasChanges(order))
     })
 
+    test('detect changes after a shared nested object', () => {
+      const user = {name: 'Alice'}
+      const data = {user, shippingAddress: 'New'}
+      const originalData = {user, shippingAddress: 'Original'}
+      assert.isTrue(Order.hasChanges(OrderStub.make({data, originalData})))
+    })
+
+    test('false for distinct nested objects with equal values', () => {
+      const order = OrderStub.make({data: {user: {name: 'Alice'}}, originalData: {user: {name: 'Alice'}}})
+      assert.isFalse(Order.hasChanges(order))
+    })
+
     test('false, when data equals original data', () => {
       assert.isFalse(Order.hasChanges(OrderStub.makeLoaded()))
     })
@@ -205,6 +217,17 @@ suite('order', () => {
         fieldErrors: {shippingAddress: {code: 'required', message: 'Shipping address is required'}},
       })
       assert.isTrue(Order.hasFieldErrors(order))
+    })
+  })
+
+  suite('get edit state', () => {
+    test('allow saving once a changed address becomes valid', () => {
+      const order = OrderStub.make({data: {shippingAddress: 'Original'}})
+      const invalid = Order.updateField(order, {name: 'shippingAddress', value: ''})
+      assert.deepEqual(Order.getEditState(invalid), {hasChanges: true, canSave: false})
+
+      const valid = Order.updateField(invalid, {name: 'shippingAddress', value: 'New'})
+      assert.deepEqual(Order.getEditState(valid), {hasChanges: true, canSave: true})
     })
   })
 

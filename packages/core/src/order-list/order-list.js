@@ -55,17 +55,22 @@ export const OrderList = {
       throw new InputError(`Order "${id}" is being updated`, {code: 'order-is-updating'})
     if (!v.is(updatesSchema, updates)) throw new InputError('Order updates must be an object', {code: 'invalid-updates'})
 
-    const notUpdatableFields = Object.keys(updates).filter((name) => !updatableFields.includes(name))
+    const fields = Object.keys(updates)
+    const notUpdatableFields = fields.filter((name) => !updatableFields.includes(name))
     if (notUpdatableFields.length) throw new InputError(
       `Order list fields are not updatable: ${notUpdatableFields.join(', ')}`,
       {code: 'field-not-updatable'},
     )
 
-    const invalidFields = Object.keys(updates).filter((name) => !OrderRecord.isValidField(name, updates[name]))
+    const invalidFields = fields.filter((name) => !OrderRecord.isValidField(name, updates[name]))
     if (invalidFields.length) throw new InputError(
       `Order list fields have invalid values: ${invalidFields.join(', ')}`,
       {code: 'invalid-field-value'},
     )
+
+    const hasChanges = orderList.list.some((order) =>
+      order.id === id && fields.some((name) => order[name] !== updates[name]))
+    if (!hasChanges) return orderList
 
     return {
       ...orderList,

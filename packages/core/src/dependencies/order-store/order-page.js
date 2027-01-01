@@ -17,8 +17,8 @@ export const OrderPage = {
   getTotal: ({total}) => total,
 
   getUniqueUserIds: ({list}) => {
-    const userIds = list.map(({user}) => user)
-    const uniqueUserIds = new Set(userIds)
+    const uniqueUserIds = new Set()
+    for (const {user} of list) uniqueUserIds.add(user)
     return Array.from(uniqueUserIds)
   },
 
