@@ -1,4 +1,4 @@
-# Memory cost of order state
+# Q4. What is the memory cost of CA?
 
 [Retained heap across stores](results/bench-retained.md) · [Allocation comparison](results/bench-allocations.md) · [Retained memory and CA layers](results/bench-memory.md) · [Raw data](results/bench-memory.json) · [Worker](scripts/memory/worker.mjs)
 

@@ -15,7 +15,9 @@
     "bench": "node scripts/bench-layers.mjs && node scripts/report.mjs",
     "report": "node scripts/report.mjs",
     "bench:lifecycle": "node scripts/lifecycle/bench.mjs && node scripts/lifecycle/report.mjs",
-    "report:lifecycle": "node scripts/lifecycle/report.mjs"
+    "report:lifecycle": "node scripts/lifecycle/report.mjs",
+    "bench:refresh": "node scripts/bench-layers.mjs --refresh && node scripts/refresh/report.mjs",
+    "report:refresh": "node scripts/refresh/report.mjs"
   },
   "dependencies": {
     "tinybench": "6.2.5"

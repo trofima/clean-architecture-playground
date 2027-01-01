@@ -4,8 +4,9 @@ import {cpus, totalmem, release, loadavg} from 'node:os'
 import {fileURLToPath} from 'node:url'
 
 const stores = process.argv.includes('--stores')
-const {paths} = await import(stores ? './stores/tasks.mjs' : './paths.mjs')
-const output = stores ? 'bench-stores' : 'bench-layers'
+const refresh = process.argv.includes('--refresh')
+const {paths} = refresh ? {paths: ['refresh', 'event', 'cold', 'warm']} : await import(stores ? './stores/tasks.mjs' : './paths.mjs')
+const output = refresh ? 'bench-refresh' : stores ? 'bench-stores' : 'bench-layers'
 const collectionsOnly = process.argv.includes('--collections')
 const destination = 'results/' + output + '.json'
 
@@ -14,7 +15,8 @@ const busy = () => cpus().reduce((sum, {times}) => sum + times.user + times.nice
 const env = {NODE_ENV: 'production', TZ: 'UTC', LC_ALL: 'en_US.UTF-8'}
 const node = (...args) => execFileSync(process.execPath, args, {encoding: 'utf8', env: {...process.env, ...env}})
 const git = (...args) => execFileSync('git', args, {encoding: 'utf8'}).trim()
-const config = {rounds: 10, warmupTime: 1000, time: 3000, batchSize: 32, singleTime: 300, seed: 7251}
+const config = {rounds: 10, warmupTime: 1000, time: 3000, seed: 7251,
+  ...(refresh ? {size: 1000} : {batchSize: 32, singleTime: 300})}
 const raw = {
   source: git('rev-parse', 'HEAD'), packagesDirty: Boolean(git('status', '--porcelain', '../../packages')),
   node: process.version, v8: process.versions.v8, icu: process.versions.icu, env,
@@ -48,13 +50,14 @@ for (let round = 1; round <= config.rounds; round++) {
     if (collectionsOnly && !/-\d+$/.test(path)) continue
     const start = performance.now()
     const before = busy()
-    const row = JSON.parse(node('scripts/worker.mjs', path, JSON.stringify(config), stores ? 'stores' : 'layers'))
+    const worker = refresh ? 'scripts/refresh/worker.mjs' : 'scripts/worker.mjs'
+    const row = JSON.parse(node(worker, path, JSON.stringify(config), stores ? 'stores' : 'layers'))
     row.busyCores = (busy() - before) / (performance.now() - start)
     row.load1m = loadavg()[0]
-    console.log(round, path, row.batchMean.toFixed(4))
+    console.log(round, path, (row.batchMean ?? row.mean).toFixed(4))
     rows.push(row)
   }
   raw.rounds.push(rows)
-  if (!collectionsOnly || round === config.rounds)
+  if ((!collectionsOnly && !refresh) || round === config.rounds)
     writeFileSync(destination, JSON.stringify(raw, null, 2) + '\n')
 }

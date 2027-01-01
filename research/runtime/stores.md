@@ -1,4 +1,4 @@
-# How do order updates compare across state management implementations?
+# Q2. How does CA compare with idiomatic state management solutions?
 
 [Report](results/bench-stores.md) · [Per-process results](results/bench-stores.json) · [Contract checks](scripts/stores/check.mjs)
 

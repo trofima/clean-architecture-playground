@@ -1,4 +1,4 @@
-# Does disposed order state stay in memory?
+# Q5. Do architectural abstractions introduce lifecycle-related memory leaks?
 
 [Results](results/bench-lifecycle.md) · [Raw checkpoints](results/bench-lifecycle.json) · [Worker](scripts/lifecycle/worker.mjs)
 
