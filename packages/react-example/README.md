@@ -18,7 +18,7 @@ List pages and user batches (`listOrders`, `getUsers`) are never served from the
 
 ## Rendering by section
 
-The [order presenter](src/order/presenter.ts) groups the view model by section of the screen: heading, statuses, address and inspector. [`useIntegrationStore`](src/common/integration.ts) keeps the presented view model, and the [order screen](src/order/index.tsx) connects the parts that change during editing (Save button, statuses and address) to it one by one with `useViewModel`. The [order view](src/order/view.tsx) has no hooks and only draws its props. Parts that did not change keep their identity (`replaceEqualDeep` from `@tanstack/query-core`), so typing an address renders only the address field. The presenter stays a pure function and knows nothing about rendering. Pages that render as a whole, such as the order list, use `useIntegration`.
+The [order presenter](src/order/presenter.ts) groups the order content by section of the screen: heading, statuses, address and inspector. [`useIntegration`](src/common/integration.ts) keeps the identity of the parts that did not change (`replaceEqualDeep` from `@tanstack/query-core`), and the sections of the [order view](src/order/view.tsx) are memoized. Typing an address therefore renders the page layout and the address field, not the other sections. The presenter stays a pure function and knows nothing about rendering.
 
 ## Testing
 

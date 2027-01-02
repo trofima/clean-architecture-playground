@@ -1,4 +1,4 @@
-import type {ReactNode} from 'react'
+import {memo} from 'react'
 import {
   Alert,
   Badge,
@@ -37,7 +37,7 @@ const InspectorField = ({id, label, value, mono = false}: {
   />
 )
 
-const OrderNav = ({orderId}: {orderId: string | undefined}) => (
+const OrderNav = memo(({orderId}: {orderId: string | undefined}) => (
   <Box
     component="nav"
     pos="sticky"
@@ -69,9 +69,9 @@ const OrderNav = ({orderId}: {orderId: string | undefined}) => (
       </Group>
     </Container>
   </Box>
-)
+))
 
-export const StatusFields = ({statuses, controller}: {
+const StatusFields = memo(({statuses, controller}: {
   statuses: OrderContentViewModel['statuses']
   controller: OrderController
 }) => (
@@ -100,9 +100,9 @@ export const StatusFields = ({statuses, controller}: {
       onChange={(value) => controller.change('fulfillmentStatus', value)}
     />
   </SimpleGrid>
-)
+))
 
-const OrderInspector = ({inspector}: {inspector: OrderContentViewModel['inspector']}) => (
+const OrderInspector = memo(({inspector}: {inspector: OrderContentViewModel['inspector']}) => (
   <Card withBorder padding={0} radius="md" bg="gray.0">
     <Group
       justify="space-between"
@@ -126,13 +126,13 @@ const OrderInspector = ({inspector}: {inspector: OrderContentViewModel['inspecto
       <InspectorField id="billing-address" label="Billing Address" value={inspector.billingAddress} />
     </Stack>
   </Card>
-)
+))
 
-export const SaveButton = ({label, disabled}: OrderViewModel['saveButton']) => (
+const SaveButton = memo(({label, disabled}: OrderViewModel['saveButton']) => (
   <Button id="save" type="submit" size="sm" color="dark" disabled={disabled}>{label}</Button>
-)
+))
 
-export const ShippingAddress = ({address, controller}: {
+const ShippingAddress = memo(({address, controller}: {
   address: OrderContentViewModel['address']
   controller: OrderController
 }) => (
@@ -145,102 +145,114 @@ export const ShippingAddress = ({address, controller}: {
     error={address.error}
     onChange={(event) => controller.change('shippingAddress', event.currentTarget.value)}
   />
-)
+))
 
-interface OrderViewProps extends Pick<OrderViewModel, 'state' | 'saving' | 'backButton' | 'error'> {
+interface OrderHeaderProps extends Pick<OrderViewModel, 'backButton' | 'saveButton'> {
   heading: OrderContentViewModel['heading'] | undefined
-  inspector: OrderContentViewModel['inspector'] | undefined
-  saveButton: ReactNode
-  statusFields: ReactNode
-  shippingAddress: ReactNode
   controller: OrderController
 }
 
-export const OrderView = ({
-  state, saving, backButton, error, heading, inspector, saveButton, statusFields, shippingAddress, controller,
-}: OrderViewProps) => (
+const OrderHeader = memo(({heading, backButton, saveButton, controller}: OrderHeaderProps) => (
+  <Group
+    component="header"
+    justify="space-between"
+    align="center"
+    mb="lg"
+    pb="md"
+    wrap="wrap"
+    gap="md"
+    style={{borderBottom: '1px solid var(--mantine-color-gray-3)'}}
+  >
+    <Box>
+      {heading ? (
+        <>
+          <Title order={1} size="h2">Order #{heading.id}</Title>
+          <Text size="xs" c="dimmed" ff="monospace" mt={4}>
+            {heading.user} · {heading.sum}
+          </Text>
+        </>
+      ) : (
+        <>
+          <Title order={1} size="h2">Order</Title>
+          <Text size="sm" c="dimmed" mt={4}>Order details</Text>
+        </>
+      )}
+    </Box>
+
+    <Group gap="xs">
+      <Button
+        id="back"
+        variant="default"
+        size="sm"
+        disabled={backButton.disabled}
+        leftSection={<ArrowLeft size={15} />}
+        onClick={() => void controller.close()}
+      >
+        {backButton.label}
+      </Button>
+      <SaveButton {...saveButton} />
+    </Group>
+  </Group>
+))
+
+const EditableHeader = memo(({sum}: {sum: string}) => (
+  <Group
+    justify="space-between"
+    px="lg"
+    py="sm"
+    bg="gray.0"
+    style={{borderBottom: '1px solid var(--mantine-color-gray-2)'}}
+  >
+    <Text size="xs" fw={600} tt="uppercase" ff="monospace" c="dimmed">
+      Editable Parameters
+    </Text>
+    <Badge color="dark" variant="filled" radius="sm" ff="monospace" className="tabular-nums">
+      {sum}
+    </Badge>
+  </Group>
+))
+
+interface OrderViewProps {
+  viewModel: OrderViewModel
+  controller: OrderController
+}
+
+export const OrderView = ({viewModel, controller}: OrderViewProps) => (
   <Box mih="100vh">
-    <OrderNav orderId={heading?.id} />
+    <OrderNav orderId={viewModel.content?.heading.id} />
 
     <Container size="md" py="xl">
       <form onSubmit={controller.save}>
-        <Group
-          component="header"
-          justify="space-between"
-          align="center"
-          mb="lg"
-          pb="md"
-          wrap="wrap"
-          gap="md"
-          style={{borderBottom: '1px solid var(--mantine-color-gray-3)'}}
-        >
-          <Box>
-            {heading ? (
-              <>
-                <Title order={1} size="h2">Order #{heading.id}</Title>
-                <Text size="xs" c="dimmed" ff="monospace" mt={4}>
-                  {heading.user} · {heading.sum}
-                </Text>
-              </>
-            ) : (
-              <>
-                <Title order={1} size="h2">Order</Title>
-                <Text size="sm" c="dimmed" mt={4}>Order details</Text>
-              </>
-            )}
-          </Box>
+        <OrderHeader
+          heading={viewModel.content?.heading}
+          backButton={viewModel.backButton}
+          saveButton={viewModel.saveButton}
+          controller={controller}
+        />
 
-          <Group gap="xs">
-            <Button
-              id="back"
-              variant="default"
-              size="sm"
-              disabled={backButton.disabled}
-              leftSection={<ArrowLeft size={15} />}
-              onClick={() => void controller.close()}
-            >
-              {backButton.label}
-            </Button>
-            {saveButton}
-          </Group>
-        </Group>
+        {viewModel.saving && <Progress value={100} animated size={3} color="cyan" mb="md" />}
 
-        {saving && <Progress value={100} animated size={3} color="cyan" mb="md" />}
-
-        {state === 'content' && heading && inspector ? (
+        {viewModel.state === 'content' && viewModel.content ? (
           <Grid id="order-data" gap="lg">
             <Grid.Col span={{base: 12, md: 8}}>
               <Card withBorder padding={0} radius="md">
-                <Group
-                  justify="space-between"
-                  px="lg"
-                  py="sm"
-                  bg="gray.0"
-                  style={{borderBottom: '1px solid var(--mantine-color-gray-2)'}}
-                >
-                  <Text size="xs" fw={600} tt="uppercase" ff="monospace" c="dimmed">
-                    Editable Parameters
-                  </Text>
-                  <Badge color="dark" variant="filled" radius="sm" ff="monospace" className="tabular-nums">
-                    {heading.sum}
-                  </Badge>
-                </Group>
+                <EditableHeader sum={viewModel.content.heading.sum} />
 
                 <Stack p="lg" gap="md">
-                  {statusFields}
-                  {shippingAddress}
+                  <StatusFields statuses={viewModel.content.statuses} controller={controller} />
+                  <ShippingAddress address={viewModel.content.address} controller={controller} />
                 </Stack>
               </Card>
             </Grid.Col>
 
             <Grid.Col span={{base: 12, md: 4}}>
-              <OrderInspector inspector={inspector} />
+              <OrderInspector inspector={viewModel.content.inspector} />
             </Grid.Col>
           </Grid>
-        ) : state === 'error' && error ? (
+        ) : viewModel.state === 'error' && viewModel.error ? (
           <Card withBorder padding="lg" radius="md">
-            <Alert color="red" variant="light" title={error.title} icon={<AlertCircle size={18} />}>
-              {error.description}
+            <Alert color="red" variant="light" title={viewModel.error.title} icon={<AlertCircle size={18} />}>
+              {viewModel.error.description}
             </Alert>
           </Card>
         ) : (

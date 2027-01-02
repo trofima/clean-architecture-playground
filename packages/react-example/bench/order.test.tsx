@@ -3,7 +3,7 @@ import {render} from '@testing-library/react'
 import {expect, it} from 'vitest'
 import type {OrderPresentation} from '@clean-architecture-playground/core'
 import {presentOrder, type OrderViewModel} from '../src/order/presenter'
-import {OrderView, SaveButton, ShippingAddress, StatusFields} from '../src/order/view'
+import {OrderView} from '../src/order/view'
 import type {OrderController} from '../src/order/controller'
 
 // Both levels import the same modules. Testing Library cleans up after each test.
@@ -24,18 +24,6 @@ const editing = {
   },
   canSave: false, closeNeedsConfirmation: false, fieldErrors: {},
 } satisfies OrderPresentation
-
-const renderOrderView = ({content, saveButton, ...rest}: OrderViewModel) => (
-  <OrderView
-    {...rest}
-    heading={content?.heading}
-    inspector={content?.inspector}
-    saveButton={<SaveButton {...saveButton} />}
-    statusFields={content && <StatusFields statuses={content.statuses} controller={controller} />}
-    shippingAddress={content && <ShippingAddress address={content.address} controller={controller} />}
-    controller={controller}
-  />
-)
 
 type Scenario = {
   name: string
@@ -88,7 +76,7 @@ for (let i = 0; i < count; i++) {
     const actual = level === 'unit'
       ? scenario.unit(model)
       : scenario.component(render(
-        <MantineProvider>{renderOrderView(model)}</MantineProvider>,
+        <MantineProvider><OrderView viewModel={model} controller={controller} /></MantineProvider>,
       ).container)
     expect(actual).toBe(scenario.expected)
   })

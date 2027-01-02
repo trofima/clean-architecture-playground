@@ -1,7 +1,7 @@
-import {act, cleanup, fireEvent, render} from '@testing-library/react'
+import {act, cleanup, fireEvent, render, renderHook} from '@testing-library/react'
 import {afterEach, assert, describe, it, vi} from 'vitest'
 import type {PresentationContainer} from '@clean-architecture-playground/core'
-import {useIntegration, useIntegrationStore, useViewModel, type ViewModelStore} from './integration'
+import {useIntegration} from './integration'
 
 describe('useIntegration', () => {
   afterEach(() => cleanup())
@@ -71,52 +71,22 @@ describe('useIntegration', () => {
     unmount()
     assert.equal(unsubscribe.mock.calls.length, 1)
   })
-})
 
-describe('useIntegrationStore', () => {
-  afterEach(() => cleanup())
-
-  it('renders a component only when the part of the view model it selects changes', () => {
-    const {presentation, unsubscribe, emit} = makePresentation({name: 'A', address: 'B'})
+  it('keeps the identity of the view model parts that did not change', () => {
+    const {presentation, emit} = makePresentation({name: 'A', address: 'B'})
     const makeIntegration = () => ({
       presentation,
       present: ({name, address}: {name: string, address: string}) => ({heading: {name}, field: {address}}),
       controller: {initialize: vi.fn()},
     })
-    type Store = ViewModelStore<ReturnType<ReturnType<typeof makeIntegration>['present']>>
-    const pageRendered = vi.fn()
-    const headingRendered = vi.fn()
 
-    const Heading = ({store}: {store: Store}) => {
-      const {name} = useViewModel(store, model => model.heading)
-      headingRendered()
-      return <span data-testid="name">{name}</span>
-    }
-    const Field = ({store}: {store: Store}) => {
-      const {address} = useViewModel(store, model => model.field)
-      return <span data-testid="address">{address}</span>
-    }
-    const Page = () => {
-      const integration = useIntegrationStore(makeIntegration)
-      pageRendered()
-      return integration ? <><Heading store={integration.store} /><Field store={integration.store} /></> : null
-    }
-
-    const {getByTestId, unmount} = render(<Page />)
-    pageRendered.mockClear()
-    headingRendered.mockClear()
+    const {result} = renderHook(() => useIntegration(makeIntegration))
+    const initial = result.current.viewModel
 
     emit({name: 'A', address: 'BC'})
-    assert.equal(getByTestId('address').textContent, 'BC')
-    assert.equal(headingRendered.mock.calls.length, 0)
-
-    emit({name: 'AB', address: 'BC'})
-    assert.equal(getByTestId('name').textContent, 'AB')
-    assert.equal(headingRendered.mock.calls.length, 1)
-    assert.equal(pageRendered.mock.calls.length, 0)
-
-    unmount()
-    assert.equal(unsubscribe.mock.calls.length, 1)
+    assert.deepEqual(result.current.viewModel, {heading: {name: 'A'}, field: {address: 'BC'}})
+    assert.strictEqual(result.current.viewModel?.heading, initial?.heading)
+    assert.notStrictEqual(result.current.viewModel?.field, initial?.field)
   })
 })
 
