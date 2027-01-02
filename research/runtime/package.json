@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node scripts/check.mjs && node scripts/stores/check.mjs",
+    "test": "node scripts/check.mjs && node scripts/stores/check.mjs && node --test scripts/browser.test.mjs",
+    "bench:browser": "node scripts/bench-browser.mjs",
     "bench:retained": "node scripts/memory/bench.mjs --live && node scripts/memory/live-report.mjs",
     "report:retained": "node scripts/memory/live-report.mjs",
     "bench:allocations": "node scripts/memory/bench.mjs --stores && node scripts/memory/allocations.mjs",

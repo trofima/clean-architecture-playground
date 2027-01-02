@@ -24,6 +24,10 @@ The [memory study](memory.md) covers [layer costs and list size](results/bench-m
 
 The [lifecycle results](results/bench-lifecycle.md) track whether disposed facades, subscriptions and replaced rows become collectible. The [method](lifecycle.md) covers normal cleanup, pending reads and saves, and repeated refreshes of an open list.
 
+## Q6. How does Clean Architecture affect browser startup, interaction responsiveness and rendering scalability?
+
+The [browser results](results/bench-browser.md) compare five pairs of production web clients in Chromium at ×1 and ×4 CPU. The [method](browser.md) covers startup, pagination through 500 rows, opening an order and editing its shipping address. The [raw observations](results/bench-browser.json) include every measured pair.
+
 ## Layer benchmark method
 
 [Results](results/bench-layers.md) · [Per-process measurements](results/bench-layers.json) · [Paths](scripts/paths.mjs)
