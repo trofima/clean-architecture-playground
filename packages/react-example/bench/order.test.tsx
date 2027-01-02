@@ -3,7 +3,7 @@ import {render} from '@testing-library/react'
 import {expect, it} from 'vitest'
 import type {OrderPresentation} from '@clean-architecture-playground/core'
 import {presentOrder, type OrderViewModel} from '../src/order/presenter'
-import {OrderView} from '../src/order/view'
+import {OrderView, SaveButton, ShippingAddress, StatusFields} from '../src/order/view'
 import type {OrderController} from '../src/order/controller'
 
 // Both levels import the same modules. Testing Library cleans up after each test.
@@ -25,6 +25,18 @@ const editing = {
   canSave: false, closeNeedsConfirmation: false, fieldErrors: {},
 } satisfies OrderPresentation
 
+const renderOrderView = ({content, saveButton, ...rest}: OrderViewModel) => (
+  <OrderView
+    {...rest}
+    heading={content?.heading}
+    inspector={content?.inspector}
+    saveButton={<SaveButton {...saveButton} />}
+    statusFields={content && <StatusFields statuses={content.statuses} controller={controller} />}
+    shippingAddress={content && <ShippingAddress address={content.address} controller={controller} />}
+    controller={controller}
+  />
+)
+
 type Scenario = {
   name: string
   input: OrderPresentation
@@ -42,7 +54,7 @@ const scenarios: Scenario[] = [
   {name: 'modified', input: {...editing, canSave: true, closeNeedsConfirmation: true}, expected: false, ...saveDisabled},
   {
     name: 'saving', input: {...editing, status: 'saving'}, expected: true,
-    unit: model => model.disabled,
+    unit: model => model.content?.address.disabled,
     component: dom => dom.querySelector<HTMLInputElement>('#shipping-address')!.disabled,
   },
   {
@@ -50,7 +62,7 @@ const scenarios: Scenario[] = [
     input: {...editing, order: {...editing.order, shippingAddress: ''},
       fieldErrors: {shippingAddress: {code: 'required', message: 'Shipping address is required'}}},
     expected: 'Shipping address is required',
-    unit: model => model.fieldErrors.shippingAddress?.message,
+    unit: model => model.content?.address.error,
     component: dom => dom.querySelector('#shipping-address-error')!.textContent,
   },
   {
@@ -76,7 +88,7 @@ for (let i = 0; i < count; i++) {
     const actual = level === 'unit'
       ? scenario.unit(model)
       : scenario.component(render(
-        <MantineProvider><OrderView viewModel={model} controller={controller} /></MantineProvider>,
+        <MantineProvider>{renderOrderView(model)}</MantineProvider>,
       ).container)
     expect(actual).toBe(scenario.expected)
   })

@@ -1,4 +1,5 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useState, useSyncExternalStore} from 'react'
+import {replaceEqualDeep} from '@tanstack/query-core'
 import type {PresentationContainer} from '@clean-architecture-playground/core'
 
 export interface IntegrationParts<TPresentation, TViewModel, TController extends {initialize: () => unknown}> {
@@ -13,7 +14,35 @@ export interface IntegrationState<TViewModel, TController> {
   controller: TController | undefined
 }
 
-export const useIntegration = <
+export interface ViewModelStore<TViewModel> {
+  get: () => TViewModel
+  subscribe: (listener: () => void) => () => void
+}
+
+// Unchanged parts of the view model keep their identity, so a component that selects one renders only when it changes
+const makeViewModelStore = <TViewModel>(initial: TViewModel) => {
+  let viewModel = initial
+  const listeners = new Set<() => void>()
+  return {
+    get: () => viewModel,
+    subscribe: (listener: () => void) => {
+      listeners.add(listener)
+      return () => void listeners.delete(listener)
+    },
+    update: (next: TViewModel) => {
+      viewModel = replaceEqualDeep(viewModel, next)
+      listeners.forEach(listener => listener())
+    },
+  }
+}
+
+// `select` must return a part of the view model, not build a new object
+export const useViewModel = <TViewModel, TSelected>(
+  store: ViewModelStore<TViewModel>,
+  select: (viewModel: TViewModel) => TSelected,
+) => useSyncExternalStore(store.subscribe, () => select(store.get()))
+
+export const useIntegrationStore = <
   TPresentation,
   TViewModel,
   TController extends {initialize: () => unknown},
@@ -21,11 +50,8 @@ export const useIntegration = <
 >(
     makeIntegration: (...args: TArgs) => IntegrationParts<TPresentation, TViewModel, TController>,
     ...options: TArgs
-  ): IntegrationState<TViewModel, TController> => {
-  const [state, setState] = useState<IntegrationState<TViewModel, TController>>({
-    viewModel: undefined,
-    controller: undefined,
-  })
+  ) => {
+  const [integration, setIntegration] = useState<{store: ViewModelStore<TViewModel>, controller: TController}>()
 
   useEffect(() => {
     const {
@@ -35,10 +61,9 @@ export const useIntegration = <
       dispose = () => {},
     } = makeIntegration(...options)
 
-    setState({viewModel: present(presentation.get()), controller})
-    const unsubscribe = presentation.subscribe((model) => {
-      setState((state) => ({...state, viewModel: present(model)}))
-    })
+    const store = makeViewModelStore(present(presentation.get()))
+    const unsubscribe = presentation.subscribe((model) => store.update(present(model)))
+    setIntegration({store, controller})
     controller.initialize()
 
     return () => {
@@ -49,5 +74,21 @@ export const useIntegration = <
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  return state
+  return integration
+}
+
+const noStore: ViewModelStore<undefined> = {get: () => undefined, subscribe: () => () => {}}
+
+export const useIntegration = <
+  TPresentation,
+  TViewModel,
+  TController extends {initialize: () => unknown},
+  TArgs extends unknown[],
+>(
+    makeIntegration: (...args: TArgs) => IntegrationParts<TPresentation, TViewModel, TController>,
+    ...options: TArgs
+  ): IntegrationState<TViewModel, TController> => {
+  const integration = useIntegrationStore(makeIntegration, ...options)
+  const viewModel = useViewModel<TViewModel | undefined, TViewModel | undefined>(integration?.store ?? noStore, model => model)
+  return {viewModel, controller: integration?.controller}
 }
